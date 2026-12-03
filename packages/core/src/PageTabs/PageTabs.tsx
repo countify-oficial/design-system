@@ -1,8 +1,9 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
-import type { ComponentPropsWithRef, ElementType } from "react";
+import { useEffect, useRef, type ComponentPropsWithRef, type ElementType } from "react";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { Icon } from "../Icon/Icon";
+import { keepInView } from "../keepInView";
 import type { PolymorphicProps } from "../polymorphic";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./PageTabs.module.css";
@@ -41,8 +42,14 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
   const { component, label, icon, active, onClose, className, style, classNames, styles, ...rest } = useComponentProps("PageTab", {}, props);
   const getStyles = useStyles("PageTab", classes, { className, style, classNames, styles }, "tab");
   const Componente: ElementType = component ?? "a";
+  const aba = useRef<HTMLLIElement>(null);
+  // a aba da frente fica à vista quando não cabem todas
+  useEffect(() => {
+    const faixa = aba.current?.closest("nav");
+    if (active && aba.current && faixa) keepInView(faixa, aba.current);
+  }, [active]);
   return (
-    <li data-active={active || undefined} {...getStyles("tab")}>
+    <li ref={aba} data-active={active || undefined} {...getStyles("tab")}>
       <Componente aria-current={active ? "page" : undefined} {...rest} {...getStyles("link")}>
         {icon && <Icon name={icon} size="xs" />}
         {label}

@@ -1,7 +1,8 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
-import { createContext, useContext, type ComponentPropsWithRef, type ElementType, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ComponentPropsWithRef, type ElementType, type ReactNode } from "react";
 import { Icon } from "../Icon/Icon";
+import { keepInView } from "../keepInView";
 import type { PolymorphicProps } from "../polymorphic";
 import { useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
@@ -65,6 +66,14 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
   const messages = useMessages();
   const { logo, collapsed = false, onCollapsedChange, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellSidebar", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  const menu = useRef<HTMLElement>(null);
+  const atual = useRef<Element>(null);
+  // em tela baixa, a seção atual fica à vista quando ela muda; sem dependências, porque quem a marca são os filhos
+  useEffect(() => {
+    const item = menu.current?.querySelector<HTMLElement>("[aria-current]") ?? menu.current?.querySelector<HTMLElement>("[data-active]") ?? null;
+    if (menu.current && item && item !== atual.current) keepInView(menu.current, item);
+    atual.current = item;
+  });
   const acao = collapsed ? messages.openMenu : messages.collapseMenu;
   return (
     <aside data-collapsed={collapsed || undefined} {...rest} {...getStyles("sidebar")}>
@@ -76,7 +85,7 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
       ) : (
         logo !== undefined && <div {...getStyles("sidebarLogo")}>{logo}</div>
       )}
-      <nav aria-label={messages.sections} {...getStyles("sidebarMenu")}>
+      <nav ref={menu} aria-label={messages.sections} {...getStyles("sidebarMenu")}>
         <SidebarCollapsed value={collapsed}>{children}</SidebarCollapsed>
       </nav>
       {end}

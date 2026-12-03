@@ -1,5 +1,12 @@
 # @countify-oficial/tokens
 
+## 0.6.0
+
+### Minor Changes
+
+- 35c2b8d: AppShell.Sidebar (web): menu lateral de 264 a partir de 768, com a marca do programa em cima, o menu que rola e a pessoa embaixo. NavLink ganhou `size="sm"`, a linha compacta (web e celular). Token novo: `appShell.sidebarWidth`.
+- fe48e8d: Moldura completa do computador. `AppShell.Sidebar` recolhe (`collapsed` e `onCollapsedChange`) e os `NavLink` viram ícones que abrem os filhos ao lado; `AppShell.Body` e `AppShell.Topbar`; `PageTabs` para as telas abertas; `Spotlight.Trigger`, o botão de busca. `Icon name="star" variant="filled"` sai cheia (web e celular). `CountifyProvider density="normal"` desliga a densidade compacta; o padrão continua automático.
+
 ## 0.5.0
 
 ### Minor Changes

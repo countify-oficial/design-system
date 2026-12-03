@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ActionIcon, AppShell, Badge, Button, Icon, Marquee, NavLink, PageTabs, ScrollArea, Scroller, Splitter, Toolbar } from "../src";
+import { keepInView } from "../src/keepInView";
 import { semViolacoes } from "./setup";
 
 describe("ScrollArea, Scroller e Marquee", () => {
@@ -102,6 +103,17 @@ describe("AppShell", () => {
     expect(atual.getAttribute("data-size")).toBe("sm");
     expect(menu.contains(screen.getByRole("button", { name: "Conta de Ana" }))).toBe(false);
     await semViolacoes(container);
+  });
+
+  it("o que está na frente fica à vista: rola só a caixa, e só o necessário", () => {
+    const em = (r: Partial<DOMRect>) => Object.assign(document.createElement("div"), { getBoundingClientRect: () => r });
+    const caixa = em({ top: 100, bottom: 300, left: 0, right: 200 });
+    keepInView(caixa, em({ top: 120, bottom: 160, left: 10, right: 90 }));
+    expect([caixa.scrollTop, caixa.scrollLeft]).toEqual([0, 0]);
+    keepInView(caixa, em({ top: 420, bottom: 460, left: 250, right: 320 }));
+    expect([caixa.scrollTop, caixa.scrollLeft]).toEqual([160, 120]);
+    keepInView(caixa, em({ top: 40, bottom: 80, left: -50, right: 30 }));
+    expect([caixa.scrollTop, caixa.scrollLeft]).toEqual([100, 70]);
   });
 
   it("Sidebar recolhido: a marca recolhe, o item vira ícone com nome e os filhos abrem ao lado e fecham na escolha", async () => {

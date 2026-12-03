@@ -1,5 +1,17 @@
 # @countify-oficial/provider
 
+## 0.6.0
+
+### Minor Changes
+
+- fe48e8d: Moldura completa do computador. `AppShell.Sidebar` recolhe (`collapsed` e `onCollapsedChange`) e os `NavLink` viram ícones que abrem os filhos ao lado; `AppShell.Body` e `AppShell.Topbar`; `PageTabs` para as telas abertas; `Spotlight.Trigger`, o botão de busca. `Icon name="star" variant="filled"` sai cheia (web e celular). `CountifyProvider density="normal"` desliga a densidade compacta; o padrão continua automático.
+
+### Patch Changes
+
+- Updated dependencies [35c2b8d]
+- Updated dependencies [fe48e8d]
+  - @countify-oficial/tokens@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
