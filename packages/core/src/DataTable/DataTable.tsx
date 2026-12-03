@@ -1,10 +1,11 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { formatNumber, pageLabel, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
-import { useMemo, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useMemo, type ChangeEvent, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ActionBar } from "../ActionBar/ActionBar";
 import { CheckboxItem as Checkbox } from "../Checkbox/Checkbox";
 import { EmptyState } from "../EmptyState/EmptyState";
+import { NativeSelect } from "../NativeSelect/NativeSelect";
 import { Pagination } from "../Pagination/Pagination";
 import { Skeleton } from "../Skeleton/Skeleton";
 import { useStyles, type StylesApiProps } from "../styles";
@@ -33,6 +34,8 @@ export interface DataTableColumn<T> {
    * com a ordem do idioma (localeCompare, "Loja 2" antes de "Loja 10"); vazios sempre no fim.
    */
   compare?: ((a: T, b: T) => number) | undefined;
+  /** Some quando a tabela está em lista (`narrowLayout="list"`): deixe só o que importa no celular. */
+  hideWhenNarrow?: boolean | undefined;
 }
 
 /** A coluna ordenada e o sentido. */
@@ -42,7 +45,7 @@ export interface DataTableSort {
 }
 
 export interface DataTableProps<T>
-  extends StylesApiProps<"root" | "footer" | "check" | "empty" | "total">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
+  extends StylesApiProps<"root" | "footer" | "check" | "empty" | "total" | "cellLabel" | "narrowBar">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
   /** As colunas, na ordem. A primeira é o cabeçalho da linha (o nome que o leitor de tela anuncia em cada célula). */
   columns: DataTableColumn<T>[];
   /** As linhas: todas (paginação no cliente) ou só as da página (`manual`). */
@@ -99,6 +102,11 @@ export interface DataTableProps<T>
   stickyHeader?: boolean | undefined;
   /** Primeira coluna fixa ao rolar para o lado. */
   stickyFirstColumn?: boolean | undefined;
+  /**
+   * Com menos de 600 de espaço (da tabela, não da janela): "scroll" rola para o lado; "list" põe cada linha numa ficha,
+   * com o nome da coluna ao lado do valor, e a ordenação e o "selecionar todas" em cima. Padrão: scroll.
+   */
+  narrowLayout?: "scroll" | "list" | undefined;
   /** Linhas alternadas. */
   striped?: boolean | undefined;
   /** Véu na linha sob o mouse (sempre ligado com `onRowClick`). */
@@ -112,7 +120,7 @@ export interface DataTableProps<T>
 const ler = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
 const vazio = (v: unknown) => v === null || v === undefined || v === "";
 
-/** Tabela pronta: colunas e linhas, com ordenação, seleção com barra de ações, paginação e os estados de carregando e vazio. Só no computador. */
+/** Tabela pronta: colunas e linhas, com ordenação, seleção com barra de ações, paginação e os estados de carregando e vazio. */
 export function DataTable<T>(props: DataTableProps<T>) {
   const { locale, messages } = useCountifyTheme();
   const {
@@ -121,7 +129,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     pageSize, page, defaultPage, onPageChange, total, manual,
     selectable, selectedIds, defaultSelectedIds, onSelectedIdsChange, actions,
     loading, emptyState, onRowClick,
-    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, maxHeight,
+    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, maxHeight, narrowLayout = "scroll",
     className, style, classNames, styles, ...rest
   } = useComponentProps("DataTable", {}, props);
   const getStyles = useStyles("DataTable", classes, { className, style, classNames, styles });
@@ -181,12 +189,49 @@ export function DataTable<T>(props: DataTableProps<T>) {
         if (!(e.target as Element).closest("button, a, input, label, select, textarea, [data-row-select]")) onRowClick(row);
       }
     : undefined;
+  const emLista = narrowLayout === "list";
+  // em lista, o CSS troca o display das partes da tabela, o que apagaria o significado delas para o leitor de tela
+  const papel = (role: string) => (emLista ? { role } : {});
+  const dica = (c: DataTableColumn<T>) => emLista && <span aria-hidden {...getStyles("cellLabel")}>{c.title}</span>;
+  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined });
+  const ordenaveis = columns.filter((c) => c.sortable);
+  const todas = () => (
+    <Checkbox
+      aria-label={messages.selectPageRows}
+      checked={todasDaPagina}
+      indeterminate={naPagina > 0 && !todasDaPagina}
+      disabled={loading || idsDaPagina.length === 0}
+      onChange={alternarPagina}
+    />
+  );
   const colunasNoTotal = columns.length + (selectable ? 1 : 0);
 
   return (
-    <div {...rest} {...getStyles("root")}>
+    <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} {...getStyles("root")}>
       <Table.ScrollContainer maxHeight={maxHeight}>
+        {emLista && (selectable || ordenaveis.length > 0) && (
+          <div {...getStyles("narrowBar")}>
+            {selectable && todas()}
+            {ordenaveis.length > 0 && (
+              <NativeSelect
+                aria-label={messages.sortBy}
+                placeholder={messages.sortBy}
+                size="sm"
+                value={ordem ? `${ordem.direction}:${ordem.key}` : ""}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+                  const [direction, ...key] = e.currentTarget.value.split(":");
+                  setOrdem({ key: key.join(":"), direction: direction as DataTableSort["direction"] });
+                  if (pageSize) setPagina(1);
+                }}
+                data={ordenaveis.flatMap((c) =>
+                  (["ascending", "descending"] as const).map((d) => ({ value: `${d}:${c.key}`, label: messages.sortOption(typeof c.title === "string" ? c.title : c.key, d) })),
+                )}
+              />
+            )}
+          </div>
+        )}
         <Table
+          {...papel("table")}
           aria-label={ariaLabel}
           aria-busy={loading || undefined}
           stickyHeader={stickyHeader}
@@ -196,22 +241,17 @@ export function DataTable<T>(props: DataTableProps<T>) {
           verticalSpacing={verticalSpacing}
         >
           {caption !== undefined && <Table.Caption>{caption}</Table.Caption>}
-          <Table.Thead>
-            <Table.Tr>
+          <Table.Thead {...papel("rowgroup")}>
+            <Table.Tr {...papel("row")}>
               {selectable && (
-                <Table.Th {...getStyles("check")}>
-                  <Checkbox
-                    aria-label={messages.selectPageRows}
-                    checked={todasDaPagina}
-                    indeterminate={naPagina > 0 && !todasDaPagina}
-                    disabled={loading || idsDaPagina.length === 0}
-                    onChange={alternarPagina}
-                  />
+                <Table.Th {...papel("columnheader")} {...getStyles("check")}>
+                  {todas()}
                 </Table.Th>
               )}
               {columns.map((c) => (
                 <Table.Th
                   key={c.key}
+                  {...papel("columnheader")}
                   numeric={c.numeric}
                   style={c.width === undefined ? undefined : { width: c.width }}
                   sort={c.sortable ? (ordem?.key === c.key ? ordem.direction : "none") : undefined}
@@ -222,21 +262,21 @@ export function DataTable<T>(props: DataTableProps<T>) {
               ))}
             </Table.Tr>
           </Table.Thead>
-          <Table.Tbody>
+          <Table.Tbody {...papel("rowgroup")}>
             {loading ? (
               Array.from({ length: pageSize ?? 5 }, (_, i) => (
-                <Table.Tr key={i}>
-                  {selectable && <Table.Td {...getStyles("check")} />}
+                <Table.Tr key={i} {...papel("row")}>
+                  {selectable && <Table.Td {...papel("cell")} data-row-select {...getStyles("check")} />}
                   {columns.map((c) => (
-                    <Table.Td key={c.key}>
+                    <Table.Td key={c.key} {...papel("cell")} {...estreita(c)}>
                       <Skeleton />
                     </Table.Td>
                   ))}
                 </Table.Tr>
               ))
             ) : visiveis.length === 0 ? (
-              <Table.Tr>
-                <Table.Td colSpan={colunasNoTotal} {...getStyles("empty")}>
+              <Table.Tr {...papel("row")}>
+                <Table.Td colSpan={colunasNoTotal} {...papel("cell")} data-empty {...getStyles("empty")}>
                   {emptyState ?? <EmptyState title={messages.emptyTable} />}
                 </Table.Td>
               </Table.Tr>
@@ -245,19 +285,20 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 const id = getRowId(row);
                 const nome = rotulo(row);
                 return (
-                  <Table.Tr key={id} data-clickable={onRowClick ? true : undefined} onClick={abrir?.(row)}>
+                  <Table.Tr key={id} {...papel("row")} data-clickable={onRowClick ? true : undefined} onClick={abrir?.(row)}>
                     {selectable && (
-                      <Table.Td data-row-select {...getStyles("check")}>
+                      <Table.Td {...papel("cell")} data-row-select {...getStyles("check")}>
                         <Checkbox aria-label={messages.selectRow(nome)} checked={escolhidas.includes(id)} onChange={() => alternar(id)} />
                       </Table.Td>
                     )}
                     {columns.map((c, i) =>
                       i === 0 ? (
-                        <Table.Th key={c.key} scope="row" numeric={c.numeric}>
+                        <Table.Th key={c.key} scope="row" {...papel("rowheader")} numeric={c.numeric}>
                           {onRowClick ? <UnstyledButton onClick={() => onRowClick(row)}>{conteudo(c, row)}</UnstyledButton> : conteudo(c, row)}
                         </Table.Th>
                       ) : (
-                        <Table.Td key={c.key} numeric={c.numeric}>
+                        <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} numeric={c.numeric}>
+                          {dica(c)}
                           {conteudo(c, row)}
                         </Table.Td>
                       ),
@@ -268,15 +309,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
             )}
           </Table.Tbody>
           {!loading && visiveis.length > 0 && columns.some((c) => c.total !== undefined) && (
-            <Table.Tfoot>
-              <Table.Tr>
-                {selectable && <Table.Td {...getStyles("total")} />}
+            <Table.Tfoot {...papel("rowgroup")}>
+              <Table.Tr {...papel("row")}>
+                {selectable && <Table.Td {...papel("cell")} data-row-select {...getStyles("total")} />}
                 {columns.map((c, i) => {
                   const total = typeof c.total === "number" ? formatNumber(c.total, { locale }) : c.total;
                   return i === 0 ? (
-                    <Table.Th key={c.key} scope="row" numeric={c.numeric} {...getStyles("total")}>{total}</Table.Th>
+                    <Table.Th key={c.key} scope="row" {...papel("rowheader")} numeric={c.numeric} {...getStyles("total")}>{total}</Table.Th>
                   ) : (
-                    <Table.Td key={c.key} numeric={c.numeric} {...getStyles("total")}>{total}</Table.Td>
+                    <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} data-no-value={total === undefined || undefined} numeric={c.numeric} {...getStyles("total")}>{total !== undefined && dica(c)}{total}</Table.Td>
                   );
                 })}
               </Table.Tr>

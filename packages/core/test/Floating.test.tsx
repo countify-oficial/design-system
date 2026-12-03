@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -38,6 +38,19 @@ describe("FloatingIndicator, FloatingWindow, Tour e Menubar", () => {
     await user.click(screen.getByRole("button", { name: "Fechar" }));
     expect(fechar).toHaveBeenCalled();
     await semViolacoes(baseElement);
+  });
+
+  it("FloatingWindow: arrasta pelo título; toque cancelado solta", () => {
+    Element.prototype.setPointerCapture = () => undefined;
+    const mudou = vi.fn();
+    render(<FloatingWindow opened title="Câmera" defaultPosition={{ x: 40, y: 40 }} onPositionChange={mudou}>Imagem</FloatingWindow>);
+    const titulo = screen.getByRole("button", { name: "Câmera" });
+    fireEvent(titulo, new MouseEvent("pointerdown", { bubbles: true, clientX: 50, clientY: 50 }));
+    fireEvent(titulo, new MouseEvent("pointermove", { bubbles: true, clientX: 90, clientY: 70 }));
+    expect(mudou).toHaveBeenLastCalledWith({ x: 80, y: 60 });
+    fireEvent(titulo, new MouseEvent("pointercancel", { bubbles: true }));
+    fireEvent(titulo, new MouseEvent("pointermove", { bubbles: true, clientX: 200, clientY: 200 }));
+    expect(mudou).toHaveBeenCalledTimes(1);
   });
 
   it("Tour: passo a passo, com contador, Voltar e Concluir", async () => {

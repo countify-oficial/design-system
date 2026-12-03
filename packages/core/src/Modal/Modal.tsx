@@ -3,6 +3,7 @@ import { useComponentProps } from "@countify-oficial/provider";
 import { useRef, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { FocusTrap } from "../FocusTrap/FocusTrap";
+import { keyboardInset } from "../keyboardInset";
 import { Overlay } from "../Overlay/Overlay";
 import { Portal } from "../Portal/Portal";
 import { useCloseOnEscape, useScrollLock } from "../scrollLock";
@@ -28,11 +29,13 @@ export interface ModalBaseProps {
   lockScroll?: boolean | undefined;
   /** Devolve o foco a quem abriu. Padrão: true. */
   returnFocus?: boolean | undefined;
+  /** Botões no pé, sempre à vista: com conteúdo comprido, só o meio rola. */
+  footer?: ReactNode;
   children?: ReactNode;
 }
 
 export interface ModalProps
-  extends ModalBaseProps, StylesApiProps<"root" | "inner" | "content" | "header" | "title" | "close" | "body">, Omit<ComponentPropsWithRef<"section">, "className" | "style" | "title"> {
+  extends ModalBaseProps, StylesApiProps<"root" | "inner" | "content" | "header" | "title" | "close" | "body" | "footer">, Omit<ComponentPropsWithRef<"section">, "className" | "style" | "title"> {
   /** Largura máxima. Padrão: 440 (o alerta do mockup). */
   size?: CSSProperties["maxWidth"];
   /** No meio da tela (true) ou mais perto do topo. Padrão: true. */
@@ -44,7 +47,7 @@ export interface ModalProps
 /** Janela sobre a tela, com o véu: prende o foco, fecha com Esc e devolve o foco a quem abriu. */
 export function Modal(props: ModalProps) {
   const {
-    opened, onClose, title, withCloseButton = true, closeButtonLabel, closeOnEscape = true, closeOnClickOutside = true, lockScroll = true, returnFocus = true,
+    opened, onClose, title, withCloseButton = true, closeButtonLabel, closeOnEscape = true, closeOnClickOutside = true, lockScroll = true, returnFocus = true, footer,
     size, centered = true, fullScreen, children, id, className, style, classNames, styles, ...rest
   } = useComponentProps("Modal", {}, props);
   const getStyles = useStyles("Modal", classes, { className, style, classNames, styles });
@@ -71,6 +74,7 @@ export function Modal(props: ModalProps) {
       <Transition mounted={opened} transition={fullScreen ? "fade" : "scale"} duration="base">
         {(s) => (
           <div
+            ref={keyboardInset}
             role="presentation"
             data-full-screen={fullScreen || undefined}
             onMouseDown={aoApertar}
@@ -94,6 +98,7 @@ export function Modal(props: ModalProps) {
                   </header>
                 )}
                 <div {...getStyles("body")}>{children}</div>
+                {footer !== undefined && <footer {...getStyles("footer")}>{footer}</footer>}
               </section>
             </FocusTrap>
           </div>

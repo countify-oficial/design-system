@@ -4,6 +4,7 @@ import { breakpoints, type Responsive } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef, CSSProperties, MouseEvent } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { FocusTrap } from "../FocusTrap/FocusTrap";
+import { keyboardInset } from "../keyboardInset";
 import type { ModalBaseProps } from "../Modal/Modal";
 import { Overlay } from "../Overlay/Overlay";
 import { Portal } from "../Portal/Portal";
@@ -15,7 +16,7 @@ import classes from "./Drawer.module.css";
 export type DrawerPosition = "bottom" | "right" | "left";
 
 export interface DrawerProps
-  extends ModalBaseProps, StylesApiProps<"root" | "inner" | "content" | "header" | "title" | "close" | "body">, Omit<ComponentPropsWithRef<"section">, "className" | "style" | "title"> {
+  extends ModalBaseProps, StylesApiProps<"root" | "inner" | "content" | "header" | "title" | "close" | "body" | "footer">, Omit<ComponentPropsWithRef<"section">, "className" | "style" | "title"> {
   /** De onde vem, por ponto de quebra. Padrão: bottom (folha) no celular e right (painel de 380) a partir de 768. */
   position?: Responsive<DrawerPosition> | undefined;
   /** Largura do painel (right e left). Padrão: 380. */
@@ -27,7 +28,7 @@ const entrada: Record<DrawerPosition, TransitionName> = { bottom: "slide-up", ri
 /** Folha que sobe no celular e painel lateral no computador, sobre o véu. Prende o foco e fecha com Esc. */
 export function Drawer(props: DrawerProps) {
   const {
-    opened, onClose, title, withCloseButton = true, closeButtonLabel, closeOnEscape = true, closeOnClickOutside = true, lockScroll = true, returnFocus = true,
+    opened, onClose, title, withCloseButton = true, closeButtonLabel, closeOnEscape = true, closeOnClickOutside = true, lockScroll = true, returnFocus = true, footer,
     position = { base: "bottom", sm: "right" }, size, children, id, className, style, classNames, styles, ...rest
   } = useComponentProps("Drawer", {}, props);
   const getStyles = useStyles("Drawer", classes, { className, style, classNames, styles });
@@ -48,6 +49,7 @@ export function Drawer(props: DrawerProps) {
       <Transition mounted={opened} transition={entrada[agora]} duration="slow">
         {(s) => (
           <div
+            ref={keyboardInset}
             role="presentation"
             data-position={pos.base}
             data-position-sm={pos.sm}
@@ -71,6 +73,7 @@ export function Drawer(props: DrawerProps) {
                   </header>
                 )}
                 <div {...getStyles("body")}>{children}</div>
+                {footer !== undefined && <footer {...getStyles("footer")}>{footer}</footer>}
               </section>
             </FocusTrap>
           </div>

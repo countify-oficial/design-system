@@ -21,3 +21,7 @@ export const PorPontoDeQuebra: Story = {
   parameters: { docs: { description: { story: "Mude a largura da janela para ver a troca." } } },
 };
 export const EspacoVertical: Story = { name: "Espaço vertical diferente", args: { spacing: "sm", verticalSpacing: "xl" } };
+export const LarguraMinima: Story = {
+  name: "Largura mínima: quantas colunas couberem (minColWidth)",
+  args: { minColWidth: 220, children: cartoes },
+};

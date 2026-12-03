@@ -95,3 +95,14 @@
   caption-side: bottom;
   text-align: start;
 }
+
+@media (pointer: coarse) {
+  .sort {
+    min-width: var(--cf-touch-target);
+    min-height: var(--cf-touch-target);
+  }
+
+  .th[data-numeric] .sort {
+    justify-content: flex-end;
+  }
+}

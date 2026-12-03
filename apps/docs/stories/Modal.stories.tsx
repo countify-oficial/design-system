@@ -1,4 +1,4 @@
-import { Button, Drawer, Group, Modal, Radio, Stack, Text } from "@countify-oficial/core";
+import { Button, Drawer, Group, Modal, Radio, Stack, Text, TextInput } from "@countify-oficial/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -42,4 +42,32 @@ function Periodo() {
 export const FolhaOuPainel: Story = {
   name: "Drawer: folha no celular, painel no computador",
   render: () => <Stack align="flex-start"><Periodo /><Text size="sm" color="text2">Mude a largura da janela (768) para ver a folha virar painel.</Text></Stack>,
+};
+
+function Longo({ tipo }: { tipo: "modal" | "drawer" }) {
+  const [aberta, setAberta] = useState(false);
+  const Janela = tipo === "modal" ? Modal : Drawer;
+  const fechar = () => setAberta(false);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setAberta(true)}>{tipo === "modal" ? "Abrir janela" : "Abrir painel"}</Button>
+      <Janela
+        opened={aberta}
+        onClose={fechar}
+        title="Nova loja"
+        footer={
+          <>
+            <Button variant="outline" size="sm" onClick={fechar}>Cancelar</Button>
+            <Button size="sm" onClick={fechar}>Salvar</Button>
+          </>
+        }
+      >
+        {Array.from({ length: 14 }, (_, i) => <TextInput key={i} variant="outline" label={`Campo ${i + 1}`} />)}
+      </Janela>
+    </>
+  );
+}
+export const ConteudoLongo: Story = {
+  name: "Conteúdo comprido: só o meio rola, com título e rodapé à vista",
+  render: () => <Group><Longo tipo="modal" /><Longo tipo="drawer" /></Group>,
 };

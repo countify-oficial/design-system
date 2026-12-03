@@ -1,0 +1,30 @@
+/* Dentro do AppShell.Main, vai de uma borda à outra e fica acima das abas do celular (--main-gutter e --main-bottom) */
+.root {
+  position: sticky;
+  z-index: var(--cf-z-sticky);
+  bottom: var(--main-bottom, 0);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cf-space-2);
+  margin-inline: calc(-1 * var(--main-gutter, var(--cf-space-4)));
+  padding: var(--cf-space-3) var(--main-gutter, var(--cf-space-4));
+  border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+  background-color: var(--cf-color-nav);
+  font-family: var(--cf-font-sans);
+  line-height: var(--cf-line-height);
+}
+
+.message {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-sm);
+}
+
+/* sem espaço ao lado do aviso, desce e continua à direita */
+.actions {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cf-space-2);
+}

@@ -11,7 +11,7 @@ import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./NavLink.module.css";
 
-export interface NavLinkOwnProps extends StylesApiProps<"root" | "section" | "body" | "label" | "description" | "chevron" | "children" | "flyout" | "flyoutTitle"> {
+export interface NavLinkOwnProps extends StylesApiProps<"root" | "section" | "body" | "label" | "description" | "chevron" | "children" | "flyout" | "flyoutTitle" | "railLabel"> {
   label: ReactNode;
   description?: ReactNode;
   /** Antes do texto: um ThemeIcon (o quadro de 40 do mockup) ou um Avatar. */
@@ -51,6 +51,8 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
     <>
       {leftSection}
       <VisuallyHidden>{label}</VisuallyHidden>
+      {/* só aparece no toque, que não tem a dica do mouse */}
+      <span aria-hidden {...getStyles("railLabel")}>{label}</span>
     </>
   ) : (
     <>

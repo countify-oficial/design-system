@@ -106,8 +106,11 @@ Painel lateral no computador: 380 de largura (**mockup**, telas W- com folha abe
 ## Pontos de quebra
 
 Origem: **guia** ("Abaixo de 768 px"; "Celular primeiro; o computador ganha espaço, não telas novas") e **app** §1.1:
-- 768: a partir daqui, layout de computador (menu superior, folha vira painel lateral, lista vira tabela);
-- 1280: entre 768 e 1279 os itens do menu superior mostram só o ícone.
+- 600: a partir daqui, a moldura do computador (menu no topo ou do lado); no toque, só com 480 de altura (**aprovado em
+  03/12/2026**; antes, 768);
+- 768: a partir daqui, layout de computador (folha vira painel lateral, lista vira tabela);
+- 1280: entre 600 e 1279 os itens do menu superior mostram só o ícone;
+- 1024 e 1600 (**aprovados em 03/12/2026**): notebook a 125% e tablet deitado; fim da densidade compacta.
 
 ## Movimento
 
@@ -200,7 +203,7 @@ Valores que a identidade já usa, agora com nome nos tokens:
     32 entre logo, menu e o lado direito); itens do menu de 44, recuo de 12, canto 12, ícone de 20, rótulo 15/500 na
     cor `label`, o atual em pílula (`accent` sobre `accentTint`). No celular, abas embaixo: barra com recuo de 4, canto
     20, fundo `card` e anel da divisória, a 16 das bordas; itens de 56, ícone de 24, rótulo 13/500 na cor `text2`, o
-    atual em pílula de canto 16. De 768 a 1279, o menu fica só com ícones (o nome continua para o leitor de tela).
+    atual em pílula de canto 16. De 600 a 1279 (antes, 768), o menu fica só com ícones (o nome continua para o leitor de tela).
     Origem: **mockup** (`M-Hoje`, `W-Hoje`, `X-DocNavegacao`).
 28. **Velocidade do Marquee** (`marqueeSpeed`, aprovado em 13/11/2026): 50 px por segundo; para com o mouse em cima,
     com o foco dentro e para quem pediu menos movimento.
@@ -311,3 +314,16 @@ Valores que a identidade já usa, agora com nome nos tokens:
     - Telas abertas (`PageTabs`): abas na altura do `touchTarget`, letra `sm`, traço `borderWidth.thick` na `accent` na atual.
     - Estrela cheia: o mesmo desenho, preenchido (`filledIcons`).
     - `density="normal"` no provider desliga a densidade compacta; o padrão continua automático.
+48. **Adaptação a telas, toque e janela baixa** (aprovada em 03/12/2026):
+    - A densidade compacta só entra com mouse (`pointer: fine`). No toque, controles e alvos ficam em 44 ou mais, com o
+      mesmo desenho: a área cresce em volta da caixa, do interruptor, da alça e da estrela.
+    - Janela baixa (`shortWindow`, altura até 700 e largura de 600 ou mais): cabeçalho 48 e margem 16, em qualquer densidade.
+    - Letras (`font-size`, `control-font-size` e títulos) em rem na web, com o mesmo tamanho de antes: 16 px por rem.
+    - Campo no toque: letra de 17 ou mais (abaixo de 16, o iPhone aproxima a tela).
+    - Menu recolhido no toque: o nome `xs` embaixo do ícone, na largura toda dos 72.
+    - Modal e Drawer: só o meio rola; botões em `footer`, à direita, a `space 2`.
+    - `DataTable narrowLayout="list"`: fichas com recuo `space 2` × `space 4` e a divisória entre elas.
+49. **FilterBar, FormFooter e MasterDetail** (aprovados em 03/12/2026, pelos desenhos), sem token novo:
+    - `FilterBar`: filtros a `space 2`; a busca tem até `sidebarWidth` (264) e, abaixo de 600, a linha toda.
+    - `FormFooter`: fundo `nav`, divisória em cima, recuo `space 3`; aviso `sm` na `text2`; sem espaço, os botões descem.
+    - `MasterDetail`: 1/3 e 2/3, a `space 4`, a partir de 600.

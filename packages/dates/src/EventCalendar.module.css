@@ -68,7 +68,8 @@
   min-height: calc(var(--event-rows) * var(--cf-space-6) + (var(--event-rows) - 1) * var(--cf-space-1));
 }
 
-.event {
+/* button na frente: o CSS do core (Badge) pode carregar depois */
+button.event {
   justify-content: flex-start;
   width: 100%;
   min-width: 0;
@@ -89,7 +90,8 @@
   }
 }
 
-.more {
+/* button na frente: o CSS do core (UnstyledButton) pode carregar depois */
+button.more {
   align-self: flex-start;
   height: var(--cf-space-6);
   padding-inline: var(--cf-space-2);
@@ -98,6 +100,20 @@
   font-family: var(--cf-font-sans);
   font-size: var(--cf-font-size-xs);
   font-weight: var(--cf-font-weight-medium);
+}
+
+/* no toque, a área passa do texto até os 44 de altura */
+@media (pointer: coarse) {
+  .more {
+    position: relative;
+    min-width: var(--cf-touch-target);
+  }
+
+  .more::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--cf-space-6) - var(--cf-touch-target)) / 2) 0;
+  }
 }
 
 /* a lista do "+N mais": o dia e todos os eventos dele */

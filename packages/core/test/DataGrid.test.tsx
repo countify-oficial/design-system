@@ -272,4 +272,19 @@ describe("DataGrid", () => {
     tecla("Enter");
     expect(texto(celula(0, 2))).toBe("5");
   });
+
+  it("no toque, o primeiro toque escolhe a célula e o segundo edita; o clique do mouse não", () => {
+    montar();
+    const tocar = (pointerType: string) => {
+      fireEvent.mouseDown(celula(1, 1));
+      act(() => celula(1, 1).focus());
+      fireEvent(celula(1, 1), Object.assign(new MouseEvent("click", { bubbles: true }), { pointerType }));
+    };
+    tocar("touch");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    tocar("mouse");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    tocar("touch");
+    expect((editor() as HTMLInputElement).value).toBe("Produto 2");
+  });
 });

@@ -96,4 +96,26 @@ describe("Modal e Drawer", () => {
     await act(() => new Promise((r) => setTimeout(r, 250)));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it.each([["Modal", Modal], ["Drawer", Drawer]])("%s: rodapé fora da parte que rola", (_nome, C) => {
+    render(<C opened onClose={() => undefined} title="Loja" footer={<Button>Salvar</Button>}>Campos</C>);
+    const pe = screen.getByRole("button", { name: "Salvar" }).closest("footer");
+    expect(pe?.previousElementSibling?.textContent).toBe("Campos");
+  });
+
+  it("teclado virtual: a janela sobe a altura dele; com a tela ampliada, não", () => {
+    const visivel = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0, scale: 1 });
+    vi.stubGlobal("visualViewport", visivel);
+    render(<Modal opened onClose={() => undefined} title="Loja"><input aria-label="Nome" /></Modal>);
+    const fundo = screen.getByRole("dialog").closest('[role="presentation"]') as HTMLElement;
+    const subida = () => fundo.style.getPropertyValue("--keyboard-inset");
+    expect(subida()).toBe("0px");
+    visivel.height -= 300;
+    visivel.dispatchEvent(new Event("resize"));
+    expect(subida()).toBe("300px");
+    visivel.scale = 2;
+    visivel.dispatchEvent(new Event("resize"));
+    expect(subida()).toBe("0px");
+    vi.unstubAllGlobals();
+  });
 });

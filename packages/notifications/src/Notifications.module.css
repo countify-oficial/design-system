@@ -1,4 +1,4 @@
-/* Aviso da 0.1.0: no celular, no meio, acima das abas; a partir de 768, no canto de baixo à direita, a 32 das bordas */
+/* Aviso da 0.1.0: no celular, no meio, acima das abas; com a moldura do computador (a mesma regra do AppShell), no canto de baixo à direita */
 .root {
   position: fixed;
   z-index: var(--cf-z-notification);
@@ -17,7 +17,7 @@
   pointer-events: auto;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) and (min-height: 480px), (min-width: 600px) and (pointer: fine) {
   .root {
     right: var(--cf-gutter-desktop);
     bottom: var(--cf-gutter-desktop);

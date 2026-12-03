@@ -30,7 +30,7 @@ export interface AppShellHeaderProps extends StylesApiProps<"header" | "logo" | 
   children?: ReactNode;
 }
 
-/** Cabeçalho de 64 do computador (a partir de 768): marca, menu e, à direita, conta e usuário. */
+/** Cabeçalho de 64 do computador (a partir de 600): marca, menu e, à direita, conta e usuário. */
 export function AppShellHeader(props: AppShellHeaderProps) {
   const messages = useMessages();
   const { logo, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellHeader", {}, props);
@@ -61,7 +61,7 @@ export interface AppShellSidebarProps extends StylesApiProps<"sidebar" | "sideba
   children?: ReactNode;
 }
 
-/** Menu lateral de 264 do computador (a partir de 768), no lugar do cabeçalho: marca, menu que rola e, embaixo, a pessoa. */
+/** Menu lateral de 264 do computador (a partir de 600), no lugar do cabeçalho: marca, menu que rola e, embaixo, a pessoa. */
 export function AppShellSidebar(props: AppShellSidebarProps) {
   const messages = useMessages();
   const { logo, collapsed = false, onCollapsedChange, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellSidebar", {}, props);
@@ -111,7 +111,7 @@ export interface AppShellTopbarProps extends StylesApiProps<"topbar" | "topbarRo
   children?: ReactNode;
 }
 
-/** Barra de 64 no alto do AppShell.Body, só no computador (a partir de 768). */
+/** Barra de 64 no alto do AppShell.Body, só no computador (a partir de 600). */
 export function AppShellTopbar(props: AppShellTopbarProps) {
   const { end, tabs, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellTopbar", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
@@ -140,7 +140,7 @@ export interface AppShellTabBarProps extends StylesApiProps<"tabBar" | "tabs">, 
   children?: ReactNode;
 }
 
-/** Abas embaixo, no celular (abaixo de 768). */
+/** Abas embaixo, no celular (abaixo de 600, ou deitado). */
 export function AppShellTabBar(props: AppShellTabBarProps) {
   const messages = useMessages();
   const { children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellTabBar", {}, props);
@@ -175,7 +175,7 @@ export function AppShellNavItem<C extends ElementType = "a">(props: AppShellNavI
     <li>
       <Componente aria-current={active ? "page" : undefined} data-place={lugar} {...rest} {...getStyles("item")}>
         <Icon name={icon} />
-        {/* o nome some da tela entre 768 e 1279 (só ícones), mas fica para o leitor de tela */}
+        {/* o nome some da tela entre 600 e 1279 (só ícones), mas fica para o leitor de tela */}
         <VisuallyHidden>{label}</VisuallyHidden>
         <span aria-hidden {...getStyles("label")}>{label}</span>
         {lugar === "header" && badge}

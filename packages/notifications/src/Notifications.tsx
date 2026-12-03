@@ -30,7 +30,9 @@ export function Notifications({ limit = 1, autoClose = duration.notification, st
 
 function Aviso({ dados, padrao, store }: { dados: NotificationItem; padrao: number | false; store: NotificationsStore }) {
   const { id, title, message, color, icon, loading, action, withCloseButton, autoClose } = dados;
-  const tempo = autoClose ?? padrao;
+  // com ação ("Desfazer"), espera a pessoa: no toque não dá para parar o tempo com o mouse
+  const espera = autoClose === undefined && action !== undefined;
+  const tempo = espera ? false : (autoClose ?? padrao);
   // com o mouse em cima ou o foco dentro, o tempo para (dá para ler e usar a ação)
   const [parado, setParado] = useState(false);
   useEffect(() => {
@@ -41,12 +43,15 @@ function Aviso({ dados, padrao, store }: { dados: NotificationItem; padrao: numb
   return (
     <div
       className={classes["item"]}
+      onPointerDown={() => setParado(true)}
+      onPointerUp={(e) => e.pointerType !== "mouse" && setParado(false)}
+      onPointerCancel={() => setParado(false)}
       onMouseEnter={() => setParado(true)}
       onMouseLeave={() => setParado(false)}
       onFocus={() => setParado(true)}
       onBlur={() => setParado(false)}
     >
-      <Notification title={title} color={color} icon={icon} loading={loading} action={action} withCloseButton={withCloseButton} onClose={() => store.hide(id)}>
+      <Notification title={title} color={color} icon={icon} loading={loading} action={action} withCloseButton={withCloseButton ?? espera} onClose={() => store.hide(id)}>
         {message}
       </Notification>
     </div>

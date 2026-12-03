@@ -1,7 +1,7 @@
 .dropdown {
   z-index: var(--cf-z-dropdown);
   box-sizing: border-box;
-  max-height: var(--combobox-max-height);
+  max-height: min(var(--combobox-max-height), var(--popover-available-height, 100dvh));
   overflow-y: auto;
   padding: var(--cf-space-1);
   border-radius: var(--cf-radius-md);

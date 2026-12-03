@@ -56,4 +56,18 @@ describe("Notifications (web)", () => {
     await user.click(screen.getByRole("button", { name: "Fechar" }));
     expect(screen.queryByRole("status")).toBeNull();
   });
+
+  it("com ação, espera a pessoa e mostra o fechar", () => {
+    vi.useFakeTimers();
+    const store = createNotificationsStore();
+    render(<Notifications store={store} />);
+    act(() => {
+      store.show({ message: "Loja excluída", action: <button>Desfazer</button> });
+    });
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(screen.getByRole("button", { name: "Desfazer" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Fechar" })).toBeTruthy();
+  });
 });

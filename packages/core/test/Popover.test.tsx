@@ -39,6 +39,13 @@ describe("Popover, Tooltip, HoverCard, Menu e ColorInput", () => {
     expect(await screen.findByText("1.102 entradas hoje")).toBeTruthy();
   });
 
+  it("HoverCard abre no toque", async () => {
+    const user = userEvent.setup();
+    render(<HoverCard><HoverCard.Target><Button>Lume Jardins</Button></HoverCard.Target><HoverCard.Dropdown>1.102 entradas hoje</HoverCard.Dropdown></HoverCard>);
+    await user.pointer({ keys: "[TouchA]", target: screen.getByRole("button", { name: "Lume Jardins" }) });
+    expect(await screen.findByText("1.102 entradas hoje")).toBeTruthy();
+  });
+
   it("Menu: itens com setas e Enter; escolher fecha", async () => {
     const user = userEvent.setup();
     const duplicar = vi.fn();

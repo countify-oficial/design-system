@@ -62,12 +62,12 @@ export const compactRowHeight = 56;
 /**
  * Densidade compacta (aprovada pelo dono em 15/11/2026): no computador com janela pequena (notebook de 1366 × 768),
  * letras, controles, linhas e margem menores, para a tela caber sem rolar. Vale sozinha pela `media`: em monitor grande
- * fica a escala normal, e no celular (abaixo de 768) nunca. A fonte mínima continua 13; com mouse, os controles podem
- * ficar abaixo de 44. Aprovados: texto 15/14/13, seção 17, título da página e número 24, botão e campo sm/md 36/40,
+ * fica a escala normal; no celular (abaixo de 768) e na tela de toque (tablet, dobrável), nunca. A fonte mínima continua
+ * 13; com mouse, os controles podem ficar abaixo de 44. Aprovados: texto 15/14/13, seção 17, título da página e número 24, botão e campo sm/md 36/40,
  * botão de ícone 36, linha de lista 48 e margem 24. Os demais degraus seguem a mesma proporção.
  */
 export const compactDensity = {
-  media: "(min-width: 768px) and (max-width: 1600px), (min-width: 768px) and (max-height: 860px)",
+  media: "(min-width: 768px) and (max-width: 1600px) and (pointer: fine), (min-width: 768px) and (max-height: 860px) and (pointer: fine)",
   fontSize: { xs: 13, sm: 14, md: 15, lg: 18, xl: 20 },
   headings: { pageTitle: 24, screenTitle: 20, section: 17, number: 24 },
   controlHeight: {
@@ -92,6 +92,12 @@ export const compactDensity = {
   compactRowHeight: number;
   gutterDesktop: number;
 };
+
+/**
+ * Janela baixa (notebook com Windows a 125%, celular deitado): barra de cima e margem menores, em qualquer densidade.
+ * Aprovada em 03/12/2026.
+ */
+export const shortWindow = { media: "(min-width: 600px) and (max-height: 700px)", headerHeight: 48, gutterDesktop: 16 } as const;
 
 /** Alerta no centro (mockup W-Confirmar): 440 de largura. */
 export const dialogWidth = 440;
@@ -201,7 +207,8 @@ export const transition = { slide: space[2], scale: 0.95 } as const;
 // ---------- anel de foco (teclado): linha na cor accent; aprovado em 13/11/2026
 export const focusRing = { width: 2, offset: 2 } as const;
 
-// ---------- pontos de quebra: sm = layout de computador; lg = menu superior com texto
-export const breakpoints = { sm: 768, lg: 1280 } as const;
+// ---------- pontos de quebra: xs = dobrável aberto (moldura com menu); sm = layout de computador; md = tablet deitado e
+// notebook a 125%; lg = menu com texto; xl = fim da densidade compacta
+export const breakpoints = { xs: 600, sm: 768, md: 1024, lg: 1280, xl: 1600 } as const;
 /** Valor por ponto de quebra: base (celular), sm (a partir de 768) e lg (a partir de 1280); o que falta herda o menor. */
 export type Responsive<T extends string | number> = T | { base: T; sm?: T | undefined; lg?: T | undefined };

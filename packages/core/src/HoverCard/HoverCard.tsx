@@ -7,6 +7,7 @@ import {
   FloatingFocusManager,
   FloatingPortal,
   safePolygon,
+  useClick,
   useDismiss,
   useFocus,
   useHover,
@@ -106,7 +107,7 @@ export function HoverCardDropdown(
   );
 }
 
-/** Cartão que abre no hover (e no foco do teclado): detalhes de uma loja na tabela. Só computador. */
+/** Cartão que abre no hover, no foco do teclado e no toque: detalhes de uma loja na tabela. */
 function HoverCardRoot(props: HoverCardProps) {
   const {
     openDelay = 0,
@@ -125,6 +126,8 @@ function HoverCardRoot(props: HoverCardProps) {
       handleClose: safePolygon(),
     }),
     useFocus(p.context, { enabled: !disabled }),
+    // no toque não há hover: um toque abre (o teclado já abre pelo foco)
+    useClick(p.context, { enabled: !disabled, ignoreMouse: true, keyboardHandlers: false }),
     useDismiss(p.context),
     useRole(p.context, { role: "dialog" }),
   ]);

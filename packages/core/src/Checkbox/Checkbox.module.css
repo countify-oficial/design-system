@@ -47,6 +47,19 @@
   clip-path: inset(40% 0);
 }
 
+/* no toque, a área é a de 44 em volta da caixa, sem mudar o desenho (vale também para o Radio) */
+@media (pointer: coarse) {
+  .input {
+    position: relative;
+  }
+
+  .input::after {
+    content: "";
+    position: absolute;
+    inset: min(0%, calc((var(--check-size) - var(--cf-touch-target)) / 2));
+  }
+}
+
 @media (forced-colors: active) {
   .input {
     appearance: auto;

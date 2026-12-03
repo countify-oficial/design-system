@@ -126,6 +126,9 @@ importers:
       '@countify-oficial/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@countify-oficial/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
       '@countify-oficial/modals':
         specifier: workspace:*
         version: link:../../packages/modals

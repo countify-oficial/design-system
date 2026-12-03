@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colors, compactDensity, createCssVariables, duration, fontSize, nativeRaisedShadow, palette, primary, resolveSpacing, type ColorRole, type ColorScheme } from "../src/index.js";
+import { colors, compactDensity, createCssVariables, duration, fontSize, nativeRaisedShadow, palette, primary, resolveSpacing, shortWindow, type ColorRole, type ColorScheme } from "../src/index.js";
 
 // contraste WCAG: o guia pede 4,5:1 no texto
 function contrast(a: string, b: string): number {
@@ -101,7 +101,8 @@ describe("espaço", () => {
 
 describe("densidade compacta", () => {
   it("só no computador com janela pequena, e nenhuma letra abaixo de 13", () => {
-    expect(compactDensity.media).toContain("min-width: 768px");
+    // em cada alternativa da media: largura de computador e mouse (no toque, os alvos de 44 ficam)
+    for (const parte of compactDensity.media.split(", ")) expect(parte).toMatch(/^\(min-width: 768px\).*\(pointer: fine\)$/);
     expect(Math.min(...Object.values(compactDensity.fontSize), ...Object.values(compactDensity.controlFontSize))).toBeGreaterThanOrEqual(13);
     // menor que a escala normal, nunca maior
     for (const k of Object.keys(fontSize) as (keyof typeof fontSize)[]) expect(compactDensity.fontSize[k]).toBeLessThanOrEqual(fontSize[k]);
@@ -109,11 +110,13 @@ describe("densidade compacta", () => {
   it("o CSS redefine as variáveis dentro da media da janela pequena", () => {
     const css = createCssVariables();
     const bloco = css.slice(css.indexOf(`@media ${compactDensity.media}`));
-    expect(bloco).toContain("--cf-font-size-md: 15px;");
+    expect(bloco).toContain("--cf-font-size-md: 0.9375rem;");
     expect(bloco).toContain("--cf-button-height-sm: 36px;");
-    expect(bloco).toContain("--cf-heading-page-title-size: 24px;");
+    expect(bloco).toContain("--cf-heading-page-title-size: 1.5rem;");
     expect(bloco).toContain("--cf-gutter-desktop: 24px;");
     // density="normal" no provider desliga, sem dar mais peso ao bloco
     expect(bloco).toContain(':root:where(:not([data-cf-density="normal"])) {');
+    // a janela baixa vem depois, para a margem dela vencer a da compacta
+    expect(bloco.slice(bloco.indexOf(`@media ${shortWindow.media}`))).toContain("--cf-gutter-desktop: 16px;");
   });
 });

@@ -25,7 +25,8 @@
   scrollbar-width: none;
 }
 
-.preset {
+/* button na frente: o CSS do core (UnstyledButton) pode carregar depois */
+button.preset {
   flex: none;
   min-height: var(--cf-touch-target);
   padding-inline: var(--cf-space-4);

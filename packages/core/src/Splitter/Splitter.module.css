@@ -59,3 +59,17 @@
     background-color: var(--cf-color-border-strong);
   }
 }
+
+/* no toque, a alça pega 44 de largura, sem mudar o desenho */
+@media (pointer: coarse) {
+  .handle::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 calc((var(--cf-space-2) - var(--cf-touch-target)) / 2);
+  }
+
+  .root[data-orientation="vertical"] > .handle::before {
+    inset: calc((var(--cf-space-2) - var(--cf-touch-target)) / 2) 0;
+  }
+}

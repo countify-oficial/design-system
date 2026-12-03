@@ -26,6 +26,8 @@
 .input {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -35,4 +37,18 @@
   border-radius: var(--cf-space-1);
   outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
   outline-offset: var(--cf-focus-ring-offset);
+}
+
+/* no toque, cada estrela que se escolhe ocupa o alvo inteiro */
+@media (pointer: coarse) {
+  .root:not([data-read-only]) {
+    gap: 0;
+  }
+
+  .root:not([data-read-only]) .symbol {
+    align-items: center;
+    justify-content: center;
+    min-width: var(--cf-touch-target);
+    min-height: var(--cf-touch-target);
+  }
 }

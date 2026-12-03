@@ -6,7 +6,10 @@
   gap: var(--cf-space-2);
   box-sizing: border-box;
   width: min(var(--dialog-size), calc(100vw - 2 * var(--cf-gutter-mobile)));
+  max-height: calc(100dvh - 2 * var(--cf-gutter-mobile) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: var(--cf-space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: var(--cf-radius-md);
   background-color: var(--cf-color-card);
   box-shadow: var(--cf-shadow-lg);
@@ -17,23 +20,23 @@
 }
 
 .root[data-position="bottom-right"] {
-  right: var(--cf-gutter-mobile);
-  bottom: var(--cf-gutter-mobile);
+  right: calc(var(--cf-gutter-mobile) + env(safe-area-inset-right));
+  bottom: calc(var(--cf-gutter-mobile) + env(safe-area-inset-bottom));
 }
 
 .root[data-position="bottom-left"] {
-  bottom: var(--cf-gutter-mobile);
-  left: var(--cf-gutter-mobile);
+  bottom: calc(var(--cf-gutter-mobile) + env(safe-area-inset-bottom));
+  left: calc(var(--cf-gutter-mobile) + env(safe-area-inset-left));
 }
 
 .root[data-position="top-right"] {
-  top: var(--cf-gutter-mobile);
-  right: var(--cf-gutter-mobile);
+  top: calc(var(--cf-gutter-mobile) + env(safe-area-inset-top));
+  right: calc(var(--cf-gutter-mobile) + env(safe-area-inset-right));
 }
 
 .root[data-position="top-left"] {
-  top: var(--cf-gutter-mobile);
-  left: var(--cf-gutter-mobile);
+  top: calc(var(--cf-gutter-mobile) + env(safe-area-inset-top));
+  left: calc(var(--cf-gutter-mobile) + env(safe-area-inset-left));
 }
 
 .close {

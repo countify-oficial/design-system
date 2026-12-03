@@ -65,7 +65,7 @@ const meta = {
       description: {
         component:
           "Tabela pronta: recebe colunas e linhas e resolve ordenação, seleção com barra de ações, paginação, carregando e vazio. " +
-          "Só no computador: no celular, a identidade troca a tabela por lista (NavLink, DataList), com os campos juntos na linha.",
+          'Em espaço estreito, narrowLayout="list" põe cada linha numa ficha. No app do celular, a identidade usa lista (NavLink, DataList), com os campos juntos na linha.',
       },
     },
   },
@@ -144,6 +144,21 @@ function Selecao() {
   );
 }
 export const Selecionavel: Story = { name: "Seleção, barra de ações, paginação e linha clicável (W-Lojas)", render: () => <Selecao /> };
+
+export const EmLista: Story = {
+  name: "Em lista quando falta espaço (narrowLayout, abaixo de 600)",
+  render: () => (
+    <DataTable
+      columns={colunasLoja.map((c) => (c.key === "grupos" ? { ...c, hideWhenNarrow: true } : c))}
+      rows={lojas}
+      getRowId={(l) => l.id}
+      aria-label="Estabelecimentos em lista"
+      narrowLayout="list"
+      pageSize={5}
+      selectable
+    />
+  ),
+};
 
 export const ComTotal: Story = {
   name: "Linha de total (total em cada coluna)",

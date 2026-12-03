@@ -107,6 +107,13 @@ export interface CountifyMessages {
   selectPageRows: string;
   selectedCount: (n: number) => string;
   selectionActions: string;
+  /** DataTable em lista (narrowLayout): o campo de ordenar e cada opção dele */
+  sortBy: string;
+  sortOption: (coluna: string, direction: "ascending" | "descending") => string;
+  /** FilterBar: o botão e o título da folha (0: sem a contagem) */
+  filters: (n: number) => string;
+  /** FormFooter */
+  unsavedChanges: string;
   /** DataTable sem linhas */
   emptyTable: string;
   /** NotificationList: grupo de ontem (o de hoje é `today`), aviso não lido e lista vazia */
@@ -201,6 +208,10 @@ export const defaultMessages: CountifyMessages = {
   selectPageRows: "Selecionar todas desta página",
   selectedCount: (n) => (n === 1 ? "1 selecionada" : `${n} selecionadas`),
   selectionActions: "Ações das linhas selecionadas",
+  sortBy: "Ordenar por",
+  sortOption: (coluna, direction) => `${coluna} (${direction === "ascending" ? "crescente" : "decrescente"})`,
+  filters: (n) => (n > 0 ? `Filtros (${n})` : "Filtros"),
+  unsavedChanges: "Alterações não salvas",
   emptyTable: "Nada para mostrar",
   yesterday: "ontem",
   unread: "não lido",

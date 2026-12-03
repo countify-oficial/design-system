@@ -34,7 +34,7 @@ export function FloatingWindow(props: FloatingWindowProps) {
   const base = useId(id);
   const [pos, setPos] = useControllableState({ value: position, defaultValue: defaultPosition ?? { x: space[8], y: space[8] }, onChange: onPositionChange });
   const [arraste, setArraste] = useState<{ dx: number; dy: number } | null>(null);
-  const limitar = (x: number, y: number) => ({ x: Math.max(0, Math.min(x, window.innerWidth - space[8])), y: Math.max(0, Math.min(y, window.innerHeight - space[8])) });
+  const limitar = (x: number, y: number) => ({ x: Math.max(0, Math.min(x, window.innerWidth - 2 * space[8])), y: Math.max(0, Math.min(y, window.innerHeight - 2 * space[8])) });
   const aoTeclar = (e: KeyboardEvent<HTMLButtonElement>) => {
     const passo = e.shiftKey ? space[8] : space[2];
     const d = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] }[e.key];
@@ -52,12 +52,15 @@ export function FloatingWindow(props: FloatingWindowProps) {
             <section role="dialog" aria-labelledby={`${base}-title`} {...rest} data-dragging={arraste ? true : undefined} {...raiz} style={{ ...raiz.style, ...s }}>
               <div
                 onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
-                  if ((e.target as HTMLElement).closest("button")) return;
+                  // o título também é botão (para o teclado), mas é por ele que se arrasta
+                  const botao = (e.target as HTMLElement).closest("button");
+                  if (botao && botao.id !== `${base}-title`) return;
                   e.currentTarget.setPointerCapture(e.pointerId);
                   setArraste({ dx: e.clientX - pos.x, dy: e.clientY - pos.y });
                 }}
                 onPointerMove={(e) => arraste && setPos(limitar(e.clientX - arraste.dx, e.clientY - arraste.dy))}
                 onPointerUp={() => setArraste(null)}
+                onPointerCancel={() => setArraste(null)}
                 {...getStyles("header")}
               >
                 {/* o título é o botão que move pelo teclado (setas; Shift move mais) */}

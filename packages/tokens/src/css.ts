@@ -4,7 +4,7 @@ import { colors, palette, type ColorScheme } from "./colors.js";
 import { iconGrid } from "./icons.js";
 import {
   appShell, avatarSize, calendar, chart, controlFontSize, spotlightTriggerWidth, spotlightWidth, controlHeight, controlPaddingX, duration, easing, focusRing, fontFamily, fontSize, fontWeight, gutter,
-  compactDensity, compactRowHeight, dialogWidth, headings, iconSize, lineHeight, listRowHeight, overlineTracking, loaderStroke, radius, raisedShadow, shadows, sheetHandle, sidePanelWidth, screenHeaderHeight, pageTitleTracking, helpIconSize, filterChipChevronSize, switchSize, space, spacing, state,
+  compactDensity, compactRowHeight, dialogWidth, headings, iconSize, lineHeight, listRowHeight, overlineTracking, loaderStroke, radius, raisedShadow, shadows, sheetHandle, sidePanelWidth, screenHeaderHeight, shortWindow, pageTitleTracking, helpIconSize, filterChipChevronSize, switchSize, space, spacing, state,
   borderWidth, touchTarget, transition, zIndex,
 } from "./scales.js";
 
@@ -12,6 +12,10 @@ const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
 const decl = (name: string, value: string | number) => `--cf-${kebab(name)}: ${value};`;
 const each = (prefix: string, obj: Record<string, string | number>, unit = "") =>
   Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, `${v}${unit}`));
+
+/** Letras em rem (16 px por rem): acompanham o tamanho de letra escolhido no navegador. */
+const rem = (px: number) => `${px / 16}rem`;
+const eachRem = (prefix: string, obj: Record<string, number>) => Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, rem(v)));
 
 const ring = "inset 0 0 0 1px var(--cf-color-divider)";
 const raised = `0 ${raisedShadow.offsetY}px ${raisedShadow.blur}px var(--cf-shadow-color), ${ring}`;
@@ -32,11 +36,11 @@ function schemeVars(scheme: ColorScheme): string[] {
 function compactas(): string[] {
   const c = compactDensity;
   return [
-    ...each("font-size", c.fontSize, "px"),
-    ...Object.entries(c.headings).map(([k, v]) => decl(`heading-${k}-size`, `${v}px`)),
+    ...eachRem("font-size", c.fontSize),
+    ...Object.entries(c.headings).map(([k, v]) => decl(`heading-${k}-size`, rem(v))),
     ...each("button-height", c.controlHeight.button, "px"),
     ...each("input-height", c.controlHeight.input, "px"),
-    ...each("control-font-size", c.controlFontSize, "px"),
+    ...eachRem("control-font-size", c.controlFontSize),
     ...each("control-padding-x", c.controlPaddingX, "px"),
     decl("touch-target", `${c.touchTarget}px`),
     decl("list-row-height", `${c.listRowHeight}px`),
@@ -51,10 +55,10 @@ export function createCssVariables(): string {
     decl("font-sans", fontFamily.sans),
     decl("font-mono", fontFamily.mono),
     ...each("font-weight", fontWeight),
-    ...each("font-size", fontSize, "px"),
+    ...eachRem("font-size", fontSize),
     decl("line-height", lineHeight),
     ...Object.entries(headings).flatMap(([k, h]) => [
-      decl(`heading-${k}-size`, `${h.fontSize}px`), decl(`heading-${k}-line-height`, h.lineHeight), decl(`heading-${k}-weight`, h.fontWeight),
+      decl(`heading-${k}-size`, rem(h.fontSize)), decl(`heading-${k}-line-height`, h.lineHeight), decl(`heading-${k}-weight`, h.fontWeight),
     ]),
     ...each("space", space, "px"),
     ...each("spacing", spacing, "px"),
@@ -63,7 +67,7 @@ export function createCssVariables(): string {
     decl("touch-target", `${touchTarget}px`),
     ...each("button-height", controlHeight.button, "px"),
     ...each("input-height", controlHeight.input, "px"),
-    ...each("control-font-size", controlFontSize, "px"),
+    ...eachRem("control-font-size", controlFontSize),
     ...each("control-padding-x", controlPaddingX, "px"),
     ...each("icon-size", iconSize, "px"),
     ...each("avatar-size", avatarSize, "px"),
@@ -108,5 +112,7 @@ export function createCssVariables(): string {
     `@media (prefers-reduced-motion: reduce) {\n${bloco(":root", Object.keys(duration).map((k) => decl(`duration-${k}`, "0ms")))}\n}`,
     // :where não soma peso: quem ajusta uma variável em :root continua valendo
     `@media ${compactDensity.media} {\n${bloco(':root:where(:not([data-cf-density="normal"]))', compactas())}\n}`,
+    // depois da compacta: na janela baixa, a margem menor vence
+    `@media ${shortWindow.media} {\n${bloco(":root", [decl("app-shell-header-height", `${shortWindow.headerHeight}px`), decl("gutter-desktop", `${shortWindow.gutterDesktop}px`)])}\n}`,
   ].join("\n\n") + "\n";
 }

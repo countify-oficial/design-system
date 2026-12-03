@@ -102,3 +102,11 @@
 .empty {
   height: var(--cf-calendar-day-size);
 }
+
+@media (pointer: coarse) {
+  .cell,
+  .empty {
+    align-items: center;
+    height: var(--cf-touch-target);
+  }
+}
