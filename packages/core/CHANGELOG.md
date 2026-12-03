@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.13.1
+
+### Patch Changes
+
+- 463e26b: SplitView: fresta entre cada tela e a alça.
+
 ## 0.13.0
 
 ### Minor Changes
