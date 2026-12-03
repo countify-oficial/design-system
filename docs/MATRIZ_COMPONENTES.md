@@ -191,6 +191,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 |---|---|---|---|---|
 | Combobox | ok | ok | adaptado | na web, o padrão WAI-ARIA 1.2 (o foco fica no campo; `aria-activedescendant`); no celular, as opções abrem numa folha |
 | Select | ok | ok | adaptado | no celular, o campo abre a folha com as opções (e a busca, com searchable) |
+| IconPicker | ok | ok | N/A | escolher ícone é tarefa de quem configura, no computador; no celular, use Select com os nomes |
 | MultiSelect | ok | ok | adaptado | igual ao Select; a folha marca e desmarca sem fechar |
 | Autocomplete | ok | ok | adaptado | no celular, as sugestões aparecem logo abaixo do campo (não flutuam) |
 | TagsInput | ok | ok | adaptado | no celular, o "OK" do teclado cria a etiqueta; as sugestões ficam só na web |
@@ -204,7 +205,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
-| Tree | ok | ok | adaptado | na web, `role="tree"` com setas, Home/End, direita abre, esquerda fecha ou volta ao pai; no celular, linhas de 44 que abrem e fecham ao toque (o React Native não tem papel de árvore: cada linha anuncia aberta/fechada e escolhida/marcada) |
+| Tree | ok | ok | adaptado | na web, `role="tree"` com setas, Home/End, direita abre, esquerda fecha ou volta ao pai; no celular, linhas de 44 que abrem e fecham ao toque (o React Native não tem papel de árvore: cada linha anuncia aberta/fechada e escolhida/marcada). Com `onMove`, reordena arrastando ou com Alt + setas; no celular ainda não reordena |
 | Tabs | ok | ok | adaptado | variantes da identidade: segmented (o "Segmentado"), pills (a pílula do menu) e chips (a fileira de `M-Instalacao`, que rola). No celular, sem teclado: tocar abre; os chips rolam num ScrollView; sem orientação vertical |
 | NavLink | ok | ok | ok | a "Lista: Linha de 64"; `size="sm"` é a linha compacta do menu lateral (no recolhido, só da web, vira o ícone e os filhos abrem ao lado); com filhos, abre um nível abaixo |
 | PageTabs | ok | ok | N/A | telas abertas em abas é coisa do computador; no celular, as abas embaixo (`AppShell.TabBar`) |

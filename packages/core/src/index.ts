@@ -108,6 +108,7 @@ export { SearchInput, type SearchInputProps } from "./SearchInput/SearchInput";
 export { Section, type SectionProps } from "./Section/Section";
 export { Scroller, type ScrollerProps } from "./Scroller/Scroller";
 export { SegmentedControl, type SegmentedControlItem, type SegmentedControlProps } from "./SegmentedControl/SegmentedControl";
+export { IconPicker, type IconPickerProps } from "./IconPicker/IconPicker";
 export { Select, type SelectProps } from "./Select/Select";
 export { SemiCircleProgress, type SemiCircleProgressProps } from "./SemiCircleProgress/SemiCircleProgress";
 export { SimpleGrid, type SimpleGridOwnProps, type SimpleGridProps } from "./SimpleGrid/SimpleGrid";
@@ -150,6 +151,6 @@ export type { IconName, Responsive, Spacing, Tone } from "@countify-oficial/toke
 // os ajudantes são os mesmos na web e no celular: vêm do provider
 export {
   allItems, applyMask, filterCombobox, findTreeNode, formatColor, formatNumber, highlighter, hsvToRgb, initials, mentionQuery, normalizeSearch, numberSeparators, pageLabel, paginationRange,
-  parseColor, parseComboboxData, parseNumber, phoneMask, rgbToHsv, selectAllState, treeCheckState, treeLeaves, treePath,
+  parseColor, parseComboboxData, parseNumber, phoneMask, rgbToHsv, selectAllState, treeCheckState, treeLeaves, treePath, moveTreeNode,
   type ColorFormat, type ComboboxData, type ComboboxGroup as ComboboxDataGroup, type ComboboxItem, type ComboboxParsed, type FormatNumberOptions, type HSVA, type TreeNode,
 } from "@countify-oficial/provider";
