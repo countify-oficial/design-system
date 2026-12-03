@@ -59,6 +59,43 @@
   padding-inline-start: calc(var(--cf-space-3) + env(safe-area-inset-left));
   background-color: var(--cf-color-nav);
   box-shadow: inset calc(-1 * var(--cf-border-thin)) 0 0 var(--cf-color-divider);
+  transition: width var(--cf-duration-slow) var(--cf-easing-in-out);
+}
+
+/* recolhendo ou abrindo: o que ainda não cabe fica cortado, sem quebrar linha, e o que surge aparece aos poucos */
+.sidebar[data-animating] {
+  overflow-x: clip;
+  white-space: nowrap;
+}
+
+/* o menu fica com a largura de aberto enquanto anda: um nome longo já quebra a linha onde vai ficar, sem pular no fim */
+.sidebar[data-animating]:not([data-collapsed]) .sidebarMenu {
+  white-space: normal;
+}
+
+.sidebar[data-animating]:not([data-collapsed]) .sidebarMenu > * {
+  width: calc(var(--cf-app-shell-sidebar-width) - 2 * var(--cf-space-3) - var(--sidebar-scrollbar, 0rem));
+}
+
+.sidebar[data-animating]:not([data-closing]) .sidebarLogo > *,
+.sidebar[data-animating]:not([data-collapsed], [data-closing]) .userText {
+  animation: aparecer var(--cf-duration-slow) var(--cf-easing-out);
+}
+
+/* fechando: encolhe com o conteúdo de aberto, e o nome some antes de ser cortado */
+.sidebar[data-closing] {
+  width: calc(var(--cf-app-shell-sidebar-collapsed-width) + env(safe-area-inset-left));
+}
+
+.sidebar[data-closing] .userText {
+  opacity: 0;
+  transition: opacity var(--cf-duration-fast) var(--cf-easing-out);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
 }
 
 .sidebarLogo {
@@ -70,10 +107,8 @@
 
 /* quando é o botão que recolhe */
 button.sidebarLogo {
-  justify-content: space-between;
   width: 100%;
   min-height: var(--cf-touch-target);
-  padding-inline-end: var(--cf-space-3);
   border-radius: var(--cf-radius-sm);
   color: var(--cf-color-text2);
 }
@@ -87,12 +122,14 @@ button.sidebarLogo {
 .sidebarMenu {
   flex: 1;
   min-height: 0;
+  /* só rola na vertical: abrindo e fechando, os nomes passam da largura e a barra de rolagem do lado apareceria */
+  overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
 }
 
+/* a mesma margem de aberto: os ícones não andam ao recolher */
 .sidebar[data-collapsed] {
-  align-items: center;
   width: calc(var(--cf-app-shell-sidebar-collapsed-width) + env(safe-area-inset-left));
 }
 
@@ -102,7 +139,8 @@ button.sidebarLogo {
   padding-inline: 0;
 }
 
-/* rola sem barra à vista: ela tomaria a largura dos ícones */
+/* rola sem barra à vista: recolhido, ela tomaria a largura dos ícones; enquanto anda, ela só aparece com o menu aberto */
+.sidebar[data-animating] .sidebarMenu,
 .sidebar[data-collapsed] .sidebarMenu {
   overflow-x: hidden;
   scrollbar-width: none;
@@ -119,6 +157,7 @@ button.sidebarLogo {
   }
 }
 
+.sidebar[data-animating] .sidebarMenu::-webkit-scrollbar,
 .sidebar[data-collapsed] .sidebarMenu::-webkit-scrollbar {
   display: none;
 }
@@ -292,11 +331,16 @@ button.sidebarLogo {
 
 .sidebar[data-collapsed] .user {
   justify-content: center;
+  gap: 0;
   padding-inline: 0;
 }
 
+/* recolhido, o nome sai da largura mas segura a altura: a linha da pessoa não encolhe */
 .sidebar[data-collapsed] .userText {
-  display: none;
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 /* a partir de 600; no toque, só com 480 de altura: o celular deitado é largo, mas fica com as abas embaixo */

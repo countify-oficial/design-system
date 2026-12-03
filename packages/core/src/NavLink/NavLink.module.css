@@ -95,20 +95,49 @@
   padding-inline-start: var(--cf-space-8);
 }
 
-/* no menu lateral recolhido: só o ícone, no quadrado do toque */
+/* no menu lateral recolhido: só o ícone, no mesmo lugar e na mesma altura de linha de aberto (a altura do nome que
+   saiu entra na conta), para o ícone não andar ao recolher */
 .root[data-collapsed] {
-  justify-content: center;
-  width: var(--cf-touch-target);
-  min-height: var(--cf-touch-target);
-  padding: 0;
+  width: fit-content;
+  min-width: var(--cf-touch-target);
+  /* o ícone no meio do destaque e no mesmo x de aberto: o destaque encolhe por fora */
+  margin-inline-start: calc(var(--cf-space-4) - var(--cf-space-3));
+  padding-inline: var(--cf-space-3);
+  min-height: max(var(--cf-list-row-height), calc(var(--cf-font-size-md) * var(--cf-line-height) + 2 * var(--cf-space-3)));
+}
+
+.root[data-size="sm"][data-collapsed] {
+  min-height: max(var(--cf-touch-target), calc(var(--cf-font-size-sm) * var(--cf-line-height) + 2 * var(--cf-space-2)));
 }
 
 .railLabel {
   display: none;
 }
 
+/* o menu lateral abrindo (AppShell.Sidebar): os nomes surgem junto com a largura */
+:global([data-animating]:not([data-closing])) .body,
+:global([data-animating]:not([data-closing])) .section[data-position="right"] {
+  animation: aparecer var(--cf-duration-slow) var(--cf-easing-out);
+}
+
+/* fechando: os nomes somem antes de a largura cortá-los */
+:global([data-closing]) .body,
+:global([data-closing]) .section[data-position="right"] {
+  opacity: 0;
+  transition: opacity var(--cf-duration-fast) var(--cf-easing-out);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (pointer: coarse) {
   .root[data-collapsed] {
+    justify-content: center;
+    margin-inline-start: 0;
+    padding-inline: 0;
     flex-direction: column;
     gap: var(--cf-space-1);
     width: 100%;
