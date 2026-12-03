@@ -20,6 +20,9 @@
   align-items: center;
   padding-inline: var(--cf-space-2) var(--cf-space-1);
   border-bottom: var(--cf-border-thick) solid transparent;
+  /* o botão direito (no Mac) e o arrasto não selecionam o nome */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .tab[draggable="true"] {
