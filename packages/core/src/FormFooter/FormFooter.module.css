@@ -1,0 +1,39 @@
+/* Dentro do AppShell.Main, vai de uma borda à outra e encosta no alto das abas do celular (--main-gutter e --main-tabs-top) */
+.root {
+  position: sticky;
+  z-index: var(--cf-z-sticky);
+  bottom: var(--main-tabs-top, 0);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cf-space-2);
+  margin-inline: calc(-1 * var(--main-gutter, var(--cf-space-4)));
+  padding: var(--cf-space-3) var(--main-gutter, var(--cf-space-4));
+  border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+  background-color: var(--cf-color-nav);
+  font-family: var(--cf-font-sans);
+  line-height: var(--cf-line-height);
+}
+
+.message {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-sm);
+}
+
+/* sem espaço ao lado do aviso, desce e continua à direita */
+.actions {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cf-space-2);
+}
+
+/* a altura da barra, para o foco não ficar atrás dela (o AppShell soma com as abas; sem ele, vale só a barra) */
+:global(html):has(.root) {
+  --_pad-footer: calc(var(--cf-touch-target) + var(--cf-space-3) * 2 + var(--cf-space-4));
+}
+
+:where(:global(html):has(.root)) {
+  scroll-padding-bottom: var(--_pad-footer);
+}

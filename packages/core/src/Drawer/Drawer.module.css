@@ -2,7 +2,7 @@
    A media query repete tokens.breakpoints.sm (768); o teste test/css.test.ts confere. */
 .inner {
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--keyboard-inset, 0);
   z-index: var(--cf-z-overlay);
   display: flex;
   flex-direction: column;
@@ -14,8 +14,8 @@
   flex-direction: column;
   gap: var(--cf-space-5);
   box-sizing: border-box;
-  max-height: calc(100dvh - var(--cf-touch-target));
-  overflow-y: auto;
+  max-height: calc(100% - var(--cf-touch-target));
+  overflow: hidden;
   padding: var(--cf-space-2) var(--cf-gutter-mobile) calc(var(--cf-space-5) + env(safe-area-inset-bottom));
   border-radius: var(--cf-radius-xl) var(--cf-radius-xl) 0 0;
   background-color: var(--cf-color-sheet);
@@ -52,7 +52,7 @@
   width: var(--drawer-size);
   max-width: 100%;
   max-height: none;
-  padding: var(--cf-space-6);
+  padding: max(var(--cf-space-6), env(safe-area-inset-top)) max(var(--cf-space-6), env(safe-area-inset-right)) max(var(--cf-space-6), env(safe-area-inset-bottom)) max(var(--cf-space-6), env(safe-area-inset-left));
   border-radius: 0;
   box-shadow: var(--cf-shadow-lg);
 }
@@ -78,7 +78,7 @@
     width: var(--drawer-size);
     max-width: 100%;
     max-height: none;
-    padding: var(--cf-space-6);
+    padding: max(var(--cf-space-6), env(safe-area-inset-top)) max(var(--cf-space-6), env(safe-area-inset-right)) max(var(--cf-space-6), env(safe-area-inset-bottom)) max(var(--cf-space-6), env(safe-area-inset-left));
     border-radius: 0;
   }
 
@@ -95,6 +95,7 @@
 
 .header {
   display: flex;
+  flex: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--cf-space-3);
@@ -116,4 +117,18 @@
   flex: 1;
   flex-direction: column;
   gap: var(--cf-space-4);
+  /* só o meio rola; o recuo de 4, descontado na margem, deixa o anel de foco aparecer */
+  min-height: 0;
+  margin: calc(-1 * var(--cf-space-1));
+  padding: var(--cf-space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cf-space-2);
 }

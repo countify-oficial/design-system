@@ -1,0 +1,18 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cf-space-2);
+}
+
+/* abaixo de 600, a busca ocupa a linha toda */
+.search {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+@media (min-width: 600px) {
+  .search {
+    flex: 1 1 var(--cf-app-shell-sidebar-width);
+  }
+}

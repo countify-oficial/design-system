@@ -1,0 +1,37 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--cf-spacing-md);
+}
+
+/* as medidas do login do Countify Label */
+.card {
+  width: min(100%, calc(var(--cf-dialog-width) - var(--cf-space-5)));
+}
+
+.card[data-wide] {
+  width: min(100%, var(--cf-content-width-md));
+}
+
+.logo {
+  padding-bottom: var(--cf-space-4);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cf-space-3);
+  min-height: var(--cf-touch-target);
+  padding: var(--cf-space-1) var(--cf-gutter-desktop);
+  background: var(--cf-color-nav);
+  box-shadow: inset 0 var(--cf-border-thin) 0 var(--cf-color-divider);
+}

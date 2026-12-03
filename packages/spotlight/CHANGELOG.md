@@ -1,5 +1,22 @@
 # @countify-oficial/spotlight
 
+## 0.10.0
+
+### Patch Changes
+
+- b68e44b: Peças que o ERP tinha por conta própria: `AuthLayout`, `AppShell.User`, `AppShell.More`, `ActionList`, `QrCode` e `OneTimeCodeInput`. `Container size` (560, 720, 1120, 1320, token `contentWidth`) e `align`; `Paper padding`, `Text breakWords`, `Grid align`. `FormFooter` encosta nas abas do celular e, com as abas, reserva o espaço do foco. Botão link sem recuo; título com foco do programa sem anel; cabeçalho do Modal e do Drawer sem papel de banner; `Spotlight` por cima de outra janela; busca do `FilterBar` cresce. `tokens/base.css` opcional e `appShellDesktopMedia`.
+- Updated dependencies [b68e44b]
+  - @countify-oficial/core@0.10.0
+  - @countify-oficial/provider@0.8.0
+
+## 0.9.0
+
+### Patch Changes
+
+- Updated dependencies [0852844]
+  - @countify-oficial/provider@0.7.0
+  - @countify-oficial/core@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes

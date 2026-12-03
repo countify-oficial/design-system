@@ -1,14 +1,14 @@
 /* "Alerta no centro" do mockup: 440, recuo de 24, canto de 16, sobre o véu */
 .inner {
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--keyboard-inset, 0);
   z-index: var(--cf-z-overlay);
   display: flex;
   align-items: var(--modal-align);
   justify-content: center;
   box-sizing: border-box;
-  padding: var(--cf-gutter-mobile);
-  overflow-y: auto;
+  padding: max(var(--cf-gutter-mobile), env(safe-area-inset-top)) max(var(--cf-gutter-mobile), env(safe-area-inset-right)) max(var(--cf-gutter-mobile), env(safe-area-inset-bottom)) max(var(--cf-gutter-mobile), env(safe-area-inset-left));
+  overflow: hidden;
 }
 
 .content {
@@ -18,6 +18,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: var(--modal-size);
+  max-height: 100%;
   padding: var(--cf-space-6);
   border-radius: var(--cf-radius-md);
   background-color: var(--cf-color-card);
@@ -34,12 +35,14 @@
 
 .inner[data-full-screen] .content {
   max-width: none;
-  min-height: 100%;
+  height: 100%;
+  padding: max(var(--cf-space-6), env(safe-area-inset-top)) max(var(--cf-space-6), env(safe-area-inset-right)) max(var(--cf-space-6), env(safe-area-inset-bottom)) max(var(--cf-space-6), env(safe-area-inset-left));
   border-radius: 0;
 }
 
 .header {
   display: flex;
+  flex: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--cf-space-3);
@@ -60,4 +63,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--cf-space-3);
+  /* só o meio rola; o recuo de 4, descontado na margem, deixa o anel de foco aparecer */
+  min-height: 0;
+  margin: calc(-1 * var(--cf-space-1));
+  padding: var(--cf-space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cf-space-2);
 }

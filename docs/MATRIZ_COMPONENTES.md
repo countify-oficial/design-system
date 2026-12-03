@@ -21,7 +21,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 |---|---|---|---|---|
 | Box | ok | ok | adaptado | no celular é uma `View` |
 | UnstyledButton | ok | ok | adaptado | no celular é um `Pressable`, com alvo de toque mínimo de 44 |
-| Text | ok | ok | adaptado | no celular, `truncate` e `lineClamp` viram `numberOfLines`; a cor padrão é `text` (o React Native não herda a cor da tela) |
+| Text | ok | ok | adaptado | no celular, `truncate` e `lineClamp` viram `numberOfLines`; a cor padrão é `text` (o React Native não herda a cor da tela); `breakWords` só na web |
 | Transition | ok | ok | adaptado | na web, `children` é uma função que recebe o estilo; no celular, os filhos vão numa `Animated.View` |
 | Portal | ok | ok | N/A | o React Native não tem portal; o que fica por cima de tudo usa o `Modal` nativo |
 | FocusTrap | ok | ok | N/A | no celular não há Tab; o `Modal` nativo já prende o leitor de tela |
@@ -38,12 +38,14 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Space | ok | ok | ok | |
 | AspectRatio | ok | ok | adaptado | na web, imagem, vídeo e iframe dentro preenchem a caixa; no celular, a `Image` precisa de largura e altura 100% |
 | SimpleGrid | ok | ok | adaptado | no celular, colunas pela largura da tela; células em porcentagem (o React Native não tem grid) |
-| Grid | ok | ok | adaptado | igual ao SimpleGrid; o `Grid.Col` lê colunas e espaço do `Grid` |
-| Container | ok | ok | adaptado | no celular, a margem segue a largura da tela (32 em tablet a partir de 768) |
+| Grid | ok | ok | adaptado | igual ao SimpleGrid; o `Grid.Col` lê colunas e espaço do `Grid`; `align` só na web |
+| Container | ok | ok | adaptado | no celular, a margem segue a largura da tela (32 em tablet a partir de 768); `size` e `align` só na web (no celular, a tela já é estreita) |
+| AuthLayout | ok | ok | N/A | no app do celular, a entrada é uma tela da navegação, sem cartão |
 | PageHeader | ok | ok | adaptado | no celular é sempre a linha de 60 com a seta redonda; `backLabel` é só o nome para o leitor de tela e não há `backHref` (o caminho é do navegador de telas) |
 | Section | ok | ok | adaptado | no celular o título é `header` (não há região nomeada) e `order` não muda nada; o `aside` em texto sai em 13 na cor de texto 2 |
 | FilterChip | ok | ok | adaptado | no celular `onPress`, borda no lugar do anel e `selected` no estado de acessibilidade quando há filtro aplicado |
-| AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 768; cabeçalho de 64 com o menu só com ícones de 768 a 1279 e com os nomes a partir de 1280, ou, só na web e a partir de 768, o menu lateral (`Sidebar`, que recolhe para os ícones) com `Body` e `Topbar` ao lado. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
+| AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 600 (na web; no app, 768); cabeçalho de 64 com o menu só com ícones até 1279 e com os nomes a partir de 1280, ou, só na web, o menu lateral (`Sidebar`, que recolhe para os ícones, com a pessoa embaixo em `User`) com `Body` e `Topbar` ao lado; `More` é a última aba, que abre o resto do menu numa gaveta. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
+| MasterDetail | ok | ok | N/A | no app do celular, a lista e o detalhe são telas da navegação |
 | Splitter | ok | ok | N/A | no celular a identidade mostra "a lista, depois o detalhe" (`X-DocNavegacao`); não há painéis lado a lado |
 | ScrollArea | ok | ok | adaptado | na web, barra fina na cor da borda forte e entra no Tab; no celular, o ScrollView com a barra do sistema |
 | Scroller | ok | ok | adaptado | na web, setas nas pontas quando há mais conteúdo; no celular, rola com o dedo |
@@ -53,7 +55,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
 | Icon | ok | ok | adaptado | os da Countify e, com outro nome, os do Tabler (`variant` outline ou filled), no traço do token; no celular, `react-native-svg` (`SvgXml`) com o mesmo desenho; a cor padrão vem do botão em volta (`ContentColor`), porque o React Native não herda cor; os do Tabler na web descem um a um, quando aparecem, e no celular vão no bundle |
-| Loader | ok | ok | adaptado | no celular, o girador do sistema (`ActivityIndicator`): pequeno até md, grande em lg e xl |
+| Loader | ok | ok | adaptado | na web, o círculo do logo com o arco dando a volta; no celular, o girador do sistema (`ActivityIndicator`): pequeno até md, grande em lg e xl |
 | Button | ok | ok | adaptado | no celular é um `Pressable`; ao tocar, opacidade 0,8 em vez do véu do hover; numa coluna ocupa a largura toda; `variant="link"` sem sublinhado (não há hover nem foco de teclado no toque) |
 | Button.Group | ok | ok | adaptado | na web, `role="group"` com `aria-label`; no celular, `View` com `role="group"` e o nome em `accessibilityLabel`; cantos e borda pelo lugar de cada botão no grupo |
 | ActionIcon | ok | ok | adaptado | no celular o nome vai em `accessibilityLabel` (na web, `aria-label`) |
@@ -67,7 +69,9 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
-| Paper | ok | ok | adaptado | no celular o anel vira borda fina (o React Native não tem sombra por dentro) |
+| Paper | ok | ok | adaptado | no celular o anel vira borda fina (o React Native não tem sombra por dentro); `padding` só na web |
+| ActionList | ok | ok | N/A | no app do celular, monte com `Stack`, `Divider` e as linhas |
+| QrCode | ok | ok | N/A | no app do celular, a câmera é do próprio aparelho: o QR é de quem lê |
 | Card | ok | ok | adaptado | igual ao Paper; o `Card.Section` sabe se é o primeiro ou o último pelo `Card` (não há `:first-child`) |
 | Divider | ok | ok | ok | |
 | Badge | ok | ok | ok | |
@@ -115,7 +119,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Table | ok | ok | N/A | a identidade troca a tabela por lista no celular (`X-DocNavegacao`: "Lista com mais de dois números → Tabela") |
 | DataGrid | ok | ok | N/A | planilha de edição em massa (teclado, colar do Excel, 10.000 linhas): a identidade não tem planilha no celular, onde a tabela já vira lista; ajuste de estoque e preço no celular é tela de item (lista + formulário) |
 | DataList | ok | ok | ok | |
-| DataTable | ok | ok | N/A | é a `Table` pronta, e a tabela é só do computador. No celular, as mesmas linhas viram lista (`M-Lojas`, `M-Usuarios`, `M-Indicadores`), não cartões com as colunas: cada linha junta os campos em texto ("Ribeirão Preto · SP", "38% · 31 peças"), escolhidos por tela, sem cabeçalho que ordena, sem caixa de marcar e com "Ver todos" no lugar da paginação. Monte com `NavLink` (a linha de 64) ou `DataList`, e `EmptyState` e `Skeleton` |
+| DataTable | ok | ok | N/A | é a `Table` pronta; na web estreita, `narrowLayout="list"` vira fichas. No app do celular, as mesmas linhas viram lista (`M-Lojas`, `M-Usuarios`, `M-Indicadores`), não cartões com as colunas: cada linha junta os campos em texto ("Ribeirão Preto · SP", "38% · 31 peças"), escolhidos por tela, sem cabeçalho que ordena, sem caixa de marcar e com "Ver todos" no lugar da paginação. Monte com `NavLink` (a linha de 64) ou `DataList`, e `EmptyState` e `Skeleton` |
 | Timeline | ok | ok | ok | |
 | NotificationList | ok | ok | adaptado | a lista dos Avisos (W-Avisos e M-Avisos), agrupada por dia (`groupByDay` do provider, nas duas plataformas). Na web, uma parada no Tab e setas, Home e End entre os avisos; o escolhido com `aria-current`. No celular, cada dia num cartão com linhas separadas pela divisória (M-Avisos), sem setas (não há teclado); o toque avisa o app, que abre o detalhe |
 | Spoiler | ok | ok | adaptado | no celular mede a altura pelo `onLayout` |
@@ -131,6 +135,8 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | TextInput | ok | ok | ok | |
 | Textarea | ok | ok | adaptado | no celular, sem autosize (o campo de várias linhas do sistema já cresce) |
 | PasswordInput | ok | ok | ok | |
+| FilterBar | ok | ok | N/A | no app do celular, monte com `SearchInput`, `FilterChip` e `Drawer` |
+| FormFooter | ok | ok | N/A | no app do celular, os botões ficam no fim da tela |
 | SearchInput | ok | ok | adaptado | no celular, sem atalho de teclado (`shortcut`) nem Esc (não há teclado físico); teclado do sistema com a tecla "buscar" |
 | NumberInput | ok | ok | adaptado | no celular, teclado numérico do sistema; sem setas do teclado |
 | NativeSelect | ok | ok | N/A | o React Native não tem `<select>`; no celular, use Select (passo da Combobox), que abre a folha |
@@ -138,6 +144,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | JsonInput | ok | ok | ok | |
 | MaskInput | ok | ok | ok | a máscara (`applyMask`) é a mesma nas duas plataformas |
 | PhoneInput | ok | ok | ok | Brasil, com DDD; fixo e celular |
+| OneTimeCodeInput | ok | ok | N/A | no app do celular, o `PinInput` já recebe o código do SMS |
 | PinInput | ok | ok | adaptado | em espaço estreito as caixas encolhem; no celular a primeira caixa recebe o código do SMS (`oneTimeCode`, `sms-otp`) |
 | Fieldset | ok | ok | adaptado | no celular `disabled` bloqueia o toque no grupo (não há `<fieldset>`) |
 
@@ -162,7 +169,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 |---|---|---|---|---|
 | Overlay | ok | ok | ok | o véu da identidade (scrim a 72%) |
 | LoadingOverlay | ok | ok | ok | |
-| Modal | ok | ok | adaptado | no celular, o `Modal` do sistema; o voltar do Android fecha; `accessibilityViewIsModal` |
+| Modal | ok | ok | adaptado | `footer` só na web; no celular, o `Modal` do sistema; o voltar do Android fecha; `accessibilityViewIsModal` |
 | Drawer | ok | ok | adaptado | folha que sobe no celular e painel de 380 a partir de 768 (identidade); no celular, o `Modal` do sistema |
 | Dialog | ok | ok | adaptado | no celular não há portal: ponha no topo da tela |
 | Affix | ok | ok | adaptado | igual ao Dialog |

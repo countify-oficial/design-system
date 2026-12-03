@@ -1,6 +1,7 @@
 .columns {
   display: flex;
   max-height: calc(6 * var(--cf-touch-target) + 2 * var(--cf-space-1));
+  overflow-x: auto;
 }
 
 .column {

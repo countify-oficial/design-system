@@ -29,3 +29,10 @@
   background-color: var(--cf-color-accent-tint);
   color: var(--cf-color-accent);
 }
+
+@media (pointer: coarse) {
+  .trigger {
+    min-width: var(--cf-touch-target);
+    min-height: var(--cf-touch-target);
+  }
+}

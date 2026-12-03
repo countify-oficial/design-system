@@ -337,9 +337,15 @@ export function DataGrid<R extends DataGridRow>(props: DataGridProps<R>) {
     return r === undefined || c === undefined || Number.isNaN(r) || Number.isNaN(c) ? undefined : { r, c };
   };
   const celulaDoClique = (e: MouseEvent) => celulaDe((e.target as HTMLElement).closest<HTMLElement>("[data-cell]"));
+  // no toque: o primeiro toque escolhe a célula, e o segundo na mesma célula edita
+  const tocouNaAtiva = useRef(false);
+  function aoTocar(e: MouseEvent) {
+    if ((e.nativeEvent as PointerEvent).pointerType === "touch" && tocouNaAtiva.current) aoClicarDuasVezes(e);
+  }
   // clique: Shift estende a seleção
   function aoApertar(e: MouseEvent) {
     const celula = celulaDoClique(e);
+    tocouNaAtiva.current = (e.target as HTMLElement).closest("[data-cell]") === document.activeElement;
     if (!celula || (edicao?.r === celula.r && edicao.c === celula.c)) return;
     setCursor((s) => ({ ativa: celula, ancora: e.shiftKey ? s.ancora : celula }));
   }
@@ -463,6 +469,7 @@ export function DataGrid<R extends DataGridRow>(props: DataGridProps<R>) {
           className={classes["grid"]}
           onKeyDown={aoTeclar}
           onMouseDown={aoApertar}
+          onClick={aoTocar}
           onFocus={aoFocar}
           onDoubleClick={aoClicarDuasVezes}
           onCopy={aoCopiar}

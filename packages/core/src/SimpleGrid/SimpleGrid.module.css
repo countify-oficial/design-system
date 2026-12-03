@@ -7,6 +7,11 @@
   column-gap: var(--sg-spacing);
 }
 
+/* minColWidth: quantas colunas couberem no espaço que a grade tem, e não na janela */
+.root[data-auto-fit] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sg-min)), 1fr));
+}
+
 @media (min-width: 768px) {
   .root {
     --_cols: var(--sg-cols-sm, var(--sg-cols));

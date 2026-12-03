@@ -176,4 +176,20 @@ describe("DataTable", () => {
     rerender(<DataTable columns={colunas} rows={[]} getRowId={id} emptyState="Nenhuma loja" />);
     expect(screen.getByRole("cell", { name: "Nenhuma loja" })).toBeTruthy();
   });
+
+  it("em lista: papéis de tabela, nome da coluna na célula, ordenar e selecionar todas em cima", async () => {
+    const { container } = render(
+      <DataTable columns={colunas.map((c) => ({ ...c, hideWhenNarrow: c.key === "cidade" }))} rows={lojas} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />,
+    );
+    expect(container.querySelector("tbody")?.getAttribute("role")).toBe("rowgroup");
+    const jardins = screen.getByRole("row", { name: /Lume Jardins/ });
+    expect(jardins.querySelector("[data-hide-narrow]")?.textContent).toContain("Fortaleza");
+    expect(jardins.lastElementChild?.textContent).toBe("Vendas1.520");
+    const ordenar = screen.getByRole("combobox", { name: "Ordenar por" });
+    fireEvent.change(ordenar, { target: { value: "descending:vendas" } });
+    expect(nomes()).toEqual(["Lume Jardins", "Lume Orla", "Ávila Centro", "Brisa"]);
+    fireEvent.click(screen.getAllByRole("checkbox", { name: "Selecionar todas desta página" })[0] as HTMLElement);
+    expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(6);
+    await semViolacoes(container);
+  });
 });

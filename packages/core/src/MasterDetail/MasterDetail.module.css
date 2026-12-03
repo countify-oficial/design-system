@@ -1,0 +1,25 @@
+.list,
+.detail {
+  min-width: 0;
+  outline: none;
+}
+
+/* abaixo de 600, um de cada vez */
+.root:not([data-opened]) > .detail,
+.root[data-opened] > .list {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--cf-space-4);
+  }
+
+  .root:not([data-opened]) > .detail,
+  .root[data-opened] > .list {
+    display: block;
+  }
+}

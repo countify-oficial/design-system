@@ -1,6 +1,9 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
-import { createContext, useContext, useEffect, useRef, type ComponentPropsWithRef, type ElementType, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentPropsWithRef, type ElementType, type MouseEvent, type ReactNode } from "react";
+import { Avatar } from "../Avatar/Avatar";
+import { Drawer } from "../Drawer/Drawer";
+import { Text } from "../Text/Text";
 import { Icon } from "../Icon/Icon";
 import { keepInView } from "../keepInView";
 import type { PolymorphicProps } from "../polymorphic";
@@ -30,7 +33,7 @@ export interface AppShellHeaderProps extends StylesApiProps<"header" | "logo" | 
   children?: ReactNode;
 }
 
-/** Cabeçalho de 64 do computador (a partir de 768): marca, menu e, à direita, conta e usuário. */
+/** Cabeçalho de 64 do computador (a partir de 600): marca, menu e, à direita, conta e usuário. */
 export function AppShellHeader(props: AppShellHeaderProps) {
   const messages = useMessages();
   const { logo, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellHeader", {}, props);
@@ -61,7 +64,7 @@ export interface AppShellSidebarProps extends StylesApiProps<"sidebar" | "sideba
   children?: ReactNode;
 }
 
-/** Menu lateral de 264 do computador (a partir de 768), no lugar do cabeçalho: marca, menu que rola e, embaixo, a pessoa. */
+/** Menu lateral de 264 do computador (a partir de 600), no lugar do cabeçalho: marca, menu que rola e, embaixo, a pessoa. */
 export function AppShellSidebar(props: AppShellSidebarProps) {
   const messages = useMessages();
   const { logo, collapsed = false, onCollapsedChange, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellSidebar", {}, props);
@@ -111,7 +114,7 @@ export interface AppShellTopbarProps extends StylesApiProps<"topbar" | "topbarRo
   children?: ReactNode;
 }
 
-/** Barra de 64 no alto do AppShell.Body, só no computador (a partir de 768). */
+/** Barra de 64 no alto do AppShell.Body, só no computador (a partir de 600). */
 export function AppShellTopbar(props: AppShellTopbarProps) {
   const { end, tabs, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellTopbar", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
@@ -140,7 +143,7 @@ export interface AppShellTabBarProps extends StylesApiProps<"tabBar" | "tabs">, 
   children?: ReactNode;
 }
 
-/** Abas embaixo, no celular (abaixo de 768). */
+/** Abas embaixo, no celular (abaixo de 600, ou deitado). */
 export function AppShellTabBar(props: AppShellTabBarProps) {
   const messages = useMessages();
   const { children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellTabBar", {}, props);
@@ -175,7 +178,7 @@ export function AppShellNavItem<C extends ElementType = "a">(props: AppShellNavI
     <li>
       <Componente aria-current={active ? "page" : undefined} data-place={lugar} {...rest} {...getStyles("item")}>
         <Icon name={icon} />
-        {/* o nome some da tela entre 768 e 1279 (só ícones), mas fica para o leitor de tela */}
+        {/* o nome some da tela entre 600 e 1279 (só ícones), mas fica para o leitor de tela */}
         <VisuallyHidden>{label}</VisuallyHidden>
         <span aria-hidden {...getStyles("label")}>{label}</span>
         {lugar === "header" && badge}
@@ -184,5 +187,73 @@ export function AppShellNavItem<C extends ElementType = "a">(props: AppShellNavI
   );
 }
 
-/** AppShell com Header, Sidebar, Body, Topbar, Main, TabBar e NavItem. */
-export const AppShell = Object.assign(AppShellRoot, { Header: AppShellHeader, Sidebar: AppShellSidebar, Body: AppShellBody, Topbar: AppShellTopbar, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem });
+export interface AppShellUserProps extends StylesApiProps<"user" | "userText">, Omit<ComponentPropsWithRef<"button">, "className" | "style" | "children"> {
+  /** O nome da pessoa. */
+  name: string;
+  /** Embaixo do nome, em texto 2: a empresa ou a loja. */
+  description?: ReactNode;
+  /** No lugar do Avatar com as iniciais do nome. */
+  avatar?: ReactNode;
+}
+
+/**
+ * A pessoa no pé do AppShell.Sidebar (no `end`): avatar, nome e empresa; recolhido, só o avatar. É um botão: ponha num
+ * Menu.Target para abrir a conta, e dê um aria-label ("Conta de Ana Lima"), porque recolhido o nome some.
+ */
+export function AppShellUser(props: AppShellUserProps) {
+  const { name, description, avatar, className, style, classNames, styles, ...rest } = useComponentProps("AppShellUser", {}, props);
+  const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  return (
+    <UnstyledButton {...rest} {...getStyles("user")}>
+      {avatar ?? <Avatar name={name} size="sm" aria-hidden />}
+      <span {...getStyles("userText")}>
+        <Text component="span" size="sm" weight="medium" truncate>{name}</Text>
+        {description !== undefined && <Text component="span" size="xs" color="text2" truncate>{description}</Text>}
+      </span>
+    </UnstyledButton>
+  );
+}
+
+export interface AppShellMoreProps {
+  /** O nome da aba e o título da gaveta. Padrão: "Mais" do provider. */
+  label?: string | undefined;
+  /** Padrão: menu. */
+  icon?: IconName | undefined;
+  /** Aberta (controlado). Sem ela, a aba guarda o estado. */
+  opened?: boolean | undefined;
+  onOpenedChange?: ((opened: boolean) => void) | undefined;
+  /** O que não coube nas abas: a busca, as telas abertas, o menu inteiro, a conta. */
+  children?: ReactNode;
+}
+
+/** A última aba do AppShell.TabBar: abre o resto do menu numa gaveta, que fecha sozinha ao escolher um link. */
+export function AppShellMore(props: AppShellMoreProps) {
+  const messages = useMessages();
+  const { label = messages.moreMenu, icon = "menu", opened, onOpenedChange, children } = useComponentProps("AppShellMore", {}, props);
+  const [interno, setInterno] = useState(false);
+  const aberta = opened ?? interno;
+  const mudar = (v: boolean) => {
+    if (opened === undefined) setInterno(v);
+    onOpenedChange?.(v);
+  };
+  // o clique num link da gaveta leva a outra tela: a gaveta sai da frente
+  const aoClicar = (e: MouseEvent) => {
+    if ((e.target as Element).closest("a[href]")) mudar(false);
+  };
+  return (
+    <>
+      <AppShellNavItem component="button" type="button" icon={icon} label={label} aria-haspopup="dialog" aria-expanded={aberta} onClick={() => mudar(true)} />
+      <Drawer opened={aberta} onClose={() => mudar(false)} title={label}>
+        {/* o clique vem dos links de dentro, que já são do teclado */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+        <div onClick={aoClicar}>{children}</div>
+      </Drawer>
+    </>
+  );
+}
+
+/** AppShell com Header, Sidebar, Body, Topbar, Main, TabBar, NavItem, User e More. */
+export const AppShell = Object.assign(AppShellRoot, {
+  Header: AppShellHeader, Sidebar: AppShellSidebar, Body: AppShellBody, Topbar: AppShellTopbar, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem,
+  User: AppShellUser, More: AppShellMore,
+});

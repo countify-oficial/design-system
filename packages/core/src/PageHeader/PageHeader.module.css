@@ -3,20 +3,15 @@
    seta de 16, alvo de 44) acima do título de 28 e as ações à direita, a 24 do título.
    A media query repete tokens.breakpoints.sm (768); o teste test/css.test.ts confere. */
 .root {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title actions";
+  /* no celular, as ações que não cabem ao lado do título descem para a linha de baixo */
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--cf-space-1);
+  gap: var(--cf-space-2) var(--cf-space-1);
   box-sizing: border-box;
   min-height: var(--cf-screen-header-height);
   font-family: var(--cf-font-sans);
   line-height: var(--cf-line-height);
-}
-
-.root[data-with-back] {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "back title actions";
 }
 
 .back {
@@ -40,22 +35,26 @@
 
 .title {
   grid-area: title;
+  flex: 1 1 min-content;
   min-width: 0;
 }
 
 .actions {
   grid-area: actions;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  max-width: 100%;
   gap: var(--cf-space-2);
 }
 
 @media (min-width: 768px) {
   .root,
   .root[data-with-back] {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "title actions";
-    column-gap: var(--cf-space-6);
+    gap: 0 var(--cf-space-6);
     min-height: var(--cf-touch-target);
   }
 
@@ -89,7 +88,6 @@
   }
 
   .actions {
-    flex-wrap: wrap;
     justify-content: flex-end;
   }
 }

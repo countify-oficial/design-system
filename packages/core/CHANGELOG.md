@@ -1,5 +1,35 @@
 # @countify-oficial/core
 
+## 0.10.0
+
+### Minor Changes
+
+- Girador (`Loader`) com o círculo do logo: anel grosso e um quarto de volta em outro tom dando a volta (no accent, as cores do logo; nas outras cores, anel translúcido e arco cheio). `loaderStroke` passa a ser fração do tamanho (0,22), não mais 2,5 px.
+
+- b68e44b: Peças que o ERP tinha por conta própria: `AuthLayout`, `AppShell.User`, `AppShell.More`, `ActionList`, `QrCode` e `OneTimeCodeInput`. `Container size` (560, 720, 1120, 1320, token `contentWidth`) e `align`; `Paper padding`, `Text breakWords`, `Grid align`. `FormFooter` encosta nas abas do celular e, com as abas, reserva o espaço do foco. Botão link sem recuo; título com foco do programa sem anel; cabeçalho do Modal e do Drawer sem papel de banner; `Spotlight` por cima de outra janela; busca do `FilterBar` cresce. `tokens/base.css` opcional e `appShellDesktopMedia`.
+
+### Patch Changes
+
+- Updated dependencies [b68e44b]
+  - @countify-oficial/tokens@0.8.0
+  - @countify-oficial/provider@0.8.0
+
+## 0.9.0
+
+### Minor Changes
+
+- 0852844: Adaptação a telas, toque e janela baixa. A densidade compacta só entra com mouse; no toque, os alvos têm 44. A moldura do computador (`AppShell`) começa em 600, e não em 768; celular deitado fica com as abas. Janela baixa: cabeçalho 48 e margem 16. Letras em rem. `Modal` e `Drawer` rolam só o meio e ganham `footer`; desviam do teclado virtual. `DataTable` ganha `narrowLayout="list"` e `hideWhenNarrow`; `SimpleGrid`, `minColWidth`. `HoverCard` abre no toque e o segundo toque edita a célula do `DataGrid`. `FloatingWindow` volta a se arrastar pelo título. Aviso com ação não some sozinho. Atalhos do período e "+N mais" não dependem mais da ordem dos estilos. Novos `breakpoints` (xs, md, xl) e `shortWindow`.
+  
+  Peças novas: `FilterBar` (busca e filtros), `FormFooter` (barra de salvar) e `MasterDetail` (lista e detalhe).
+  
+  Ao atualizar: confira as telas entre 600 e 767, e troque no app as media queries que repetem o corte da moldura (`max-width: 767px`).
+
+### Patch Changes
+
+- Updated dependencies [0852844]
+  - @countify-oficial/tokens@0.7.0
+  - @countify-oficial/provider@0.7.0
+
 ## 0.8.0
 
 ### Minor Changes

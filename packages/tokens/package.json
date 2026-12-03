@@ -1,6 +1,6 @@
 {
   "name": "@countify-oficial/tokens",
-  "version": "0.6.0",
+  "version": "0.8.0",
   "description": "Tokens da Countify (cores, letra, espaço, cantos, tamanhos, sombras, camadas, movimento): TS, variáveis CSS e objeto para React Native",
   "license": "UNLICENSED",
   "repository": {
@@ -28,6 +28,7 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
+    "./base.css": "./dist/base.css",
     "./package.json": "./package.json"
   },
   "files": [

@@ -1,6 +1,6 @@
 import { useComponentProps } from "@countify-oficial/provider";
 import type { Responsive, Spacing } from "@countify-oficial/tokens";
-import type { ElementType } from "react";
+import type { CSSProperties, ElementType } from "react";
 import type { PolymorphicProps } from "../polymorphic";
 import { responsiveVars, spacingVar, useStyles, type StylesApiProps } from "../styles";
 import classes from "./Grid.module.css";
@@ -10,6 +10,8 @@ export interface GridOwnProps extends StylesApiProps {
   columns?: number | undefined;
   /** Espaço entre colunas e linhas: xs–xl ou degrau da grade de 4 (3 = 12). Padrão: lg (24, como nas telas). */
   gap?: Spacing | undefined;
+  /** Alinhamento das colunas na linha (align-items): flex-end põe um botão na linha dos campos. Padrão: stretch. */
+  align?: CSSProperties["alignItems"];
 }
 
 export type GridProps<C extends ElementType = "div"> = PolymorphicProps<C, GridOwnProps>;
@@ -30,10 +32,10 @@ export function GridCol<C extends ElementType = "div">(props: GridColProps<C>) {
 }
 
 function GridRoot<C extends ElementType = "div">(props: GridProps<C>) {
-  const { component, columns = 12, gap = "lg", className, style, classNames, styles, ...rest } = useComponentProps("Grid", {}, props);
+  const { component, columns = 12, gap = "lg", align, className, style, classNames, styles, ...rest } = useComponentProps("Grid", {}, props);
   const getStyles = useStyles("Grid", classes, { className, style, classNames, styles });
   const Component: ElementType = component ?? "div";
-  return <Component {...rest} {...getStyles("root", { "--grid-columns": columns, "--grid-gap": spacingVar(gap) })} />;
+  return <Component {...rest} {...getStyles("root", { "--grid-columns": columns, "--grid-gap": spacingVar(gap), "--grid-align": align })} />;
 }
 
 /** Grade de colunas (12 por padrão). As colunas são Grid.Col, com span por ponto de quebra. */

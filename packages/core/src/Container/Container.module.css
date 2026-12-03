@@ -1,10 +1,21 @@
 /* A media query repete tokens.breakpoints.sm (768); o teste test/css.test.ts confere. */
+/* --container-gutter vem do AppShell.Main, que já tem a margem */
 .root {
-  padding-inline: var(--cf-gutter-mobile);
+  box-sizing: border-box;
+  padding-inline: var(--container-gutter, var(--cf-gutter-mobile));
+}
+
+.root[data-size] {
+  width: 100%;
+  max-width: var(--container-size);
+}
+
+.root[data-align="center"] {
+  margin-inline: auto;
 }
 
 @media (min-width: 768px) {
   .root {
-    padding-inline: var(--cf-gutter-desktop);
+    padding-inline: var(--container-gutter, var(--cf-gutter-desktop));
   }
 }

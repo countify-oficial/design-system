@@ -76,6 +76,11 @@
   color: var(--_c);
 }
 
+/* link: sem recuo dos lados, alinhado ao texto de cima */
+.root[data-variant="link"] {
+  padding-inline: 0;
+}
+
 /* link: o sublinhado do Anchor (mesma distância do texto), só no rótulo, no hover e no foco */
 .root[data-variant="link"] .label {
   text-underline-offset: 0.2em;

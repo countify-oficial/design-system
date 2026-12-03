@@ -1,4 +1,4 @@
-/* Mockup: abas embaixo no celular (M-Hoje); de 768, cabeçalho de 64 com o menu só com ícones; de 1280, com os nomes (W-Hoje) */
+/* Mockup: abas embaixo no celular (M-Hoje); de 600, cabeçalho de 64 com o menu só com ícones; de 1280, com os nomes (W-Hoje) */
 .root {
   display: flex;
   flex-direction: column;
@@ -18,7 +18,7 @@
   gap: var(--cf-space-8);
   box-sizing: border-box;
   height: var(--cf-app-shell-header-height);
-  padding-inline: var(--cf-gutter-desktop);
+  padding-inline: max(var(--cf-gutter-desktop), env(safe-area-inset-left)) max(var(--cf-gutter-desktop), env(safe-area-inset-right));
   background-color: var(--cf-color-nav);
   box-shadow: inset 0 calc(-1 * var(--cf-border-thin)) 0 var(--cf-color-divider);
 }
@@ -53,9 +53,10 @@
   flex-direction: column;
   gap: var(--cf-space-3);
   box-sizing: border-box;
-  width: var(--cf-app-shell-sidebar-width);
+  width: calc(var(--cf-app-shell-sidebar-width) + env(safe-area-inset-left));
   height: 100dvh;
   padding: var(--cf-space-4) var(--cf-space-3);
+  padding-inline-start: calc(var(--cf-space-3) + env(safe-area-inset-left));
   background-color: var(--cf-color-nav);
   box-shadow: inset calc(-1 * var(--cf-border-thin)) 0 0 var(--cf-color-divider);
 }
@@ -92,7 +93,7 @@ button.sidebarLogo {
 
 .sidebar[data-collapsed] {
   align-items: center;
-  width: var(--cf-app-shell-sidebar-collapsed-width);
+  width: calc(var(--cf-app-shell-sidebar-collapsed-width) + env(safe-area-inset-left));
 }
 
 .sidebar[data-collapsed] .sidebarLogo {
@@ -105,6 +106,17 @@ button.sidebarLogo {
 .sidebar[data-collapsed] .sidebarMenu {
   overflow-x: hidden;
   scrollbar-width: none;
+}
+
+/* no toque não há dica ao passar o mouse: o nome fica embaixo do ícone (NavLink), com a faixa quase toda para ele */
+@media (pointer: coarse) {
+  .sidebar[data-collapsed] {
+    padding-inline: env(safe-area-inset-left) 0;
+  }
+
+  .sidebar[data-collapsed] .sidebarMenu {
+    width: 100%;
+  }
 }
 
 .sidebar[data-collapsed] .sidebarMenu::-webkit-scrollbar {
@@ -144,19 +156,25 @@ button.sidebarLogo {
 }
 
 .main {
+  /* para o FormFooter: as bordas da tela, o espaço das abas e o alto delas; o Container não repete a margem */
+  --main-gutter: var(--cf-gutter-mobile);
+  --main-bottom: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
+  --main-tabs-top: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) + env(safe-area-inset-bottom));
+  --container-gutter: 0;
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
-  padding: calc(var(--cf-gutter-mobile) + env(safe-area-inset-top)) var(--cf-gutter-mobile)
-    calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
+  padding: calc(var(--cf-gutter-mobile) + env(safe-area-inset-top)) max(var(--cf-gutter-mobile), env(safe-area-inset-right))
+    var(--main-bottom)
+    max(var(--cf-gutter-mobile), env(safe-area-inset-left));
 }
 
 .tabBar {
   position: fixed;
   z-index: var(--cf-z-sticky);
-  right: var(--cf-space-4);
+  right: max(var(--cf-space-4), env(safe-area-inset-right));
   bottom: calc(var(--cf-space-4) + env(safe-area-inset-bottom));
-  left: var(--cf-space-4);
+  left: max(var(--cf-space-4), env(safe-area-inset-left));
   padding: var(--cf-space-1);
   border-radius: var(--cf-radius-lg);
   background-color: var(--cf-color-card);
@@ -239,12 +257,50 @@ button.sidebarLogo {
   white-space: nowrap;
 }
 
-/* de 768 a 1279, o menu do topo só mostra os ícones */
+/* de 600 a 1279, o menu do topo só mostra os ícones */
 .item[data-place="header"] .label {
   display: none;
 }
 
-@media (min-width: 768px) {
+/* O que fica preso embaixo (as abas e o FormFooter) não cobre o campo que recebe o foco. */
+:global(html):has(.root) {
+  scroll-padding-bottom: calc(var(--_pad-tabs, 0rem) + var(--_pad-footer, 0rem));
+}
+
+:global(html):has(.tabBar) {
+  --_pad-tabs: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
+}
+
+/* A pessoa no pé do menu lateral (AppShell.User) */
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-2);
+  width: 100%;
+  min-height: var(--cf-touch-target);
+  box-sizing: border-box;
+  padding: var(--cf-space-2) var(--cf-space-3);
+}
+
+.userText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+
+.sidebar[data-collapsed] .user {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.sidebar[data-collapsed] .userText {
+  display: none;
+}
+
+/* a partir de 600; no toque, só com 480 de altura: o celular deitado é largo, mas fica com as abas embaixo */
+@media (min-width: 600px) and (min-height: 480px), (min-width: 600px) and (pointer: fine) {
   .header {
     display: flex;
   }
@@ -265,8 +321,21 @@ button.sidebarLogo {
     display: none;
   }
 
+  :global(html):has(.tabBar) {
+    --_pad-tabs: 0rem;
+  }
+
   .main {
-    padding: var(--cf-gutter-desktop);
+    --main-gutter: var(--cf-gutter-desktop);
+    --main-bottom: 0;
+    --main-tabs-top: 0;
+    padding: var(--cf-gutter-desktop) max(var(--cf-gutter-desktop), env(safe-area-inset-right)) var(--cf-gutter-desktop)
+      max(var(--cf-gutter-desktop), env(safe-area-inset-left));
+  }
+
+  /* o menu lateral já desvia do recorte da tela */
+  .root:has(> .sidebar) .main {
+    padding-inline-start: var(--cf-gutter-desktop);
   }
 }
 

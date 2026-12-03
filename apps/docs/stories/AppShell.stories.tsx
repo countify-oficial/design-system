@@ -1,5 +1,6 @@
 import { ActionIcon, AppShell, Avatar, Badge, Button, Group, Icon, NavLink, PageTabs, Stack, Text, Title } from "@countify-oficial/core";
 import { Spotlight } from "@countify-oficial/spotlight";
+import { useMediaQuery } from "@countify-oficial/hooks";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -16,7 +17,7 @@ const secoes = [
 const Itens = () => secoes.map((s) => <AppShell.NavItem key={s.label} href={`#${s.label}`} icon={s.icon} label={s.label} active={"active" in s} badge={"badge" in s ? s.badge : undefined} />);
 
 export const Padrao: Story = {
-  name: "Mude a largura: abas embaixo (<768), só ícones (768–1279), com nomes (≥1280)",
+  name: "Mude a largura: abas embaixo (<600), só ícones (600–1279), com nomes (≥1280)",
   render: () => (
     <AppShell>
       <AppShell.Header
@@ -42,20 +43,12 @@ export const Padrao: Story = {
 };
 
 export const MenuLateral: Story = {
-  name: "Menu lateral (a partir de 768; abas embaixo no celular)",
+  name: "Menu lateral (a partir de 600; abas embaixo no celular)",
   render: () => (
     <AppShell>
       <AppShell.Sidebar
         logo={<Text weight="bold" color="accent">Marca do programa</Text>}
-        end={
-          <Group gap="sm">
-            <Avatar name="Ana Lima" size="sm" aria-hidden />
-            <div>
-              <Text size="sm" weight="medium">Ana Lima</Text>
-              <Text size="xs" color="text2">Lume</Text>
-            </div>
-          </Group>
-        }
+        end={<AppShell.User name="Ana Lima" description="Lume" aria-label="Conta de Ana Lima" />}
       >
         <Stack gap={1}>
           <NavLink size="sm" href="#compras" label="Compras" leftSection={<Icon name="store" />} />
@@ -82,7 +75,11 @@ const areas = [
 ] as const;
 
 function MolduraCompleta() {
-  const [recolhido, setRecolhido] = useState(false);
+  // abaixo de 1280 o menu começa só com ícones; a escolha da pessoa vale mais
+  const estreito = useMediaQuery("(max-width: 1279px)");
+  const [escolha, setRecolhido] = useState<boolean>();
+  const recolhido = escolha ?? estreito;
+  const [mais, setMais] = useState(false);
   const [abas, setAbas] = useState(["Lojas", "Usuários", "Contabilistas"]);
   const [favorita, setFavorita] = useState(true);
   return (
@@ -91,7 +88,7 @@ function MolduraCompleta() {
         logo={<Text component="span" weight="bold" color="accent">{recolhido ? "M" : "Marca do programa"}</Text>}
         collapsed={recolhido}
         onCollapsedChange={setRecolhido}
-        end={<Avatar name="Ana Lima" size="sm" />}
+        end={<AppShell.User name="Ana Lima" description="Grupo Exemplo" aria-label="Conta de Ana Lima" />}
       >
         <Stack gap={1}>
           <NavLink size="sm" href="#inicio" label="Início" leftSection={<Icon name="dashboard" />} />
@@ -127,7 +124,17 @@ function MolduraCompleta() {
         </AppShell.Main>
       </AppShell.Body>
       <AppShell.TabBar>
-        <Itens />
+        <AppShell.NavItem href="#inicio" icon="dashboard" label="Início" active />
+        <AppShell.NavItem href="#avisos" icon="bell" label="Avisos" />
+        <AppShell.More opened={mais} onOpenedChange={setMais}>
+          <Group><Spotlight.Trigger label="Buscar tela" shortcut={null} /></Group>
+          <Stack gap={1} component="nav" aria-label="Telas abertas e áreas">
+            <Text size="xs" color="text2">Telas abertas</Text>
+            {abas.map((a) => <NavLink key={a} size="sm" href={`#${a}`} label={a} />)}
+            <Text size="xs" color="text2">Áreas</Text>
+            {areas.map(([nome, icone]) => <NavLink key={nome} size="sm" href={`#${nome}`} label={nome} leftSection={<Icon name={icone} />} />)}
+          </Stack>
+        </AppShell.More>
       </AppShell.TabBar>
     </AppShell>
   );

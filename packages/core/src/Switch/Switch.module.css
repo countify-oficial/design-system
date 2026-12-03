@@ -81,3 +81,12 @@
   color: var(--cf-color-text2);
   font-size: var(--cf-font-size-sm);
 }
+
+/* no toque, a área passa do trilho até os 44 de altura */
+@media (pointer: coarse) {
+  .input {
+    inset: calc((var(--cf-switch-height) - var(--cf-touch-target)) / 2) 0;
+    width: 100%;
+    height: var(--cf-touch-target);
+  }
+}

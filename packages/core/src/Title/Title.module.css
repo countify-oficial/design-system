@@ -12,6 +12,11 @@
   text-align: var(--title-align);
 }
 
+/* o foco que o programa põe no título (tabIndex -1, na troca de tela) é para o leitor de tela: sem anel */
+.root[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 @media (min-width: 768px) {
   .root {
     --_fz: var(--title-fz-sm, var(--title-fz));

@@ -81,7 +81,7 @@ function SpotlightRoot(props: SpotlightProps) {
     </Combobox.Option>
   );
   return (
-    <Modal opened={aberto} onClose={fechar} withCloseButton={false} centered={false} size="var(--cf-spotlight-width)" aria-label={searchPlaceholder}>
+    <Modal opened={aberto} onClose={fechar} withCloseButton={false} centered={false} size="var(--cf-spotlight-width)" aria-label={searchPlaceholder} classNames={{ inner: classes["inner"] ?? "" }}>
       <Combobox
         inline
         onOptionSubmit={(id) => {

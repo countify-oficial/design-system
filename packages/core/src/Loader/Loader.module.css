@@ -1,15 +1,28 @@
-/* com "reduzir movimento", --cf-duration-spin vira 0 e o girador para */
+/* O círculo do logo: anel grosso parado na vista (ele gira, mas é redondo) e um quarto de volta em outro tom dando a volta.
+   No accent, as cores do logo; nas outras, o anel translúcido e o arco cheio, que aparece em qualquer fundo. Com "reduzir movimento", --cf-duration-spin vira 0 e fica o "o" do countify parado. */
 .root {
+  --_stroke: calc(var(--loader-size) * var(--cf-loader-stroke));
+  position: relative;
   display: inline-block;
   flex: none;
   box-sizing: border-box;
   width: var(--loader-size);
   height: var(--loader-size);
-  border: var(--cf-loader-stroke) solid currentColor;
-  border-right-color: transparent;
+  border: var(--_stroke) solid var(--loader-ring, color-mix(in srgb, currentColor 30%, transparent));
   border-radius: 50%;
   color: var(--loader-color);
   animation: girar var(--cf-duration-spin) linear infinite;
+}
+
+/* em cima do anel, só a borda de cima: num círculo ela é exatamente um quarto, com as pontas retas */
+.root::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--_stroke) * -1);
+  box-sizing: border-box;
+  border: var(--_stroke) solid transparent;
+  border-top-color: var(--loader-arc, currentColor);
+  border-radius: 50%;
 }
 
 @keyframes girar {

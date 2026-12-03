@@ -38,3 +38,102 @@
   font-size: var(--cf-font-size-sm);
   font-variant-numeric: tabular-nums;
 }
+
+/* com a caixa de marcar, a coluna do nome também fica: a caixa (o recuo de 16 dos dois lados e os 22 dela) e o nome */
+:where(.root[data-selectable]) [data-sticky-first-column] tr > :nth-child(2):not([data-empty]) {
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: calc(2 * var(--cf-space-4) + var(--cf-icon-size-md));
+  background-color: var(--cf-color-card);
+}
+
+:where(.root[data-selectable]) [data-sticky-first-column] tr > :first-child {
+  z-index: 1;
+}
+
+/* narrowLayout="list": a ficha de cada linha, pelo espaço da tabela (container), não pela janela */
+.cellLabel,
+.narrowBar {
+  display: none;
+}
+
+.root[data-narrow="list"] > :has(> table) {
+  container-type: inline-size;
+}
+
+@container (max-width: 599px) {
+  .narrowBar {
+    display: flex;
+    align-items: center;
+    gap: var(--cf-space-3);
+    padding: var(--cf-space-3) var(--cf-space-4);
+    border-bottom: var(--cf-border-thin) solid var(--cf-color-divider);
+  }
+
+  .narrowBar > :last-child:not(:first-child) {
+    flex: 1;
+  }
+
+  .root[data-narrow="list"] :is(table, tbody, tfoot, caption) {
+    display: block;
+  }
+
+  .root[data-narrow="list"] thead {
+    display: none;
+  }
+
+  .root[data-narrow="list"] tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--cf-space-2) var(--cf-space-4);
+    border: 0;
+  }
+
+  .root[data-narrow="list"][data-selectable] tr:not(:has(> [data-empty])) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--cf-space-3);
+  }
+
+  .root[data-narrow="list"] tbody tr + tr {
+    border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+  }
+
+  /* .root três vezes: pesa mais que as bordas e a coluna fixa da Table */
+  .root.root.root[data-narrow="list"] tr > :is(th, td) {
+    position: static;
+    display: flex;
+    grid-column: -2;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cf-space-3);
+    width: auto;
+    padding: var(--cf-space-1) 0;
+    border: 0;
+    text-align: end;
+    white-space: normal;
+  }
+
+  .root.root.root[data-narrow="list"] tr > th {
+    text-align: start;
+  }
+
+  /* a caixa de marcar ocupa a primeira coluna, ao lado do nome */
+  .root.root.root[data-narrow="list"] tr > [data-row-select] {
+    grid-column: 1;
+  }
+
+  .root.root.root[data-narrow="list"] tr > [data-empty] {
+    justify-content: center;
+  }
+
+  .root.root.root[data-narrow="list"] tr > :is([data-hide-narrow], [data-no-value]) {
+    display: none;
+  }
+
+  .cellLabel {
+    display: block;
+    flex: none;
+    color: var(--cf-color-text2);
+    font-weight: var(--cf-font-weight-regular);
+  }
+}

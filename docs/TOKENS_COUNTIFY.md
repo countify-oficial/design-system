@@ -106,8 +106,11 @@ Painel lateral no computador: 380 de largura (**mockup**, telas W- com folha abe
 ## Pontos de quebra
 
 Origem: **guia** ("Abaixo de 768 px"; "Celular primeiro; o computador ganha espaço, não telas novas") e **app** §1.1:
-- 768: a partir daqui, layout de computador (menu superior, folha vira painel lateral, lista vira tabela);
-- 1280: entre 768 e 1279 os itens do menu superior mostram só o ícone.
+- 600: a partir daqui, a moldura do computador (menu no topo ou do lado); no toque, só com 480 de altura (**aprovado em
+  03/12/2026**; antes, 768);
+- 768: a partir daqui, layout de computador (folha vira painel lateral, lista vira tabela);
+- 1280: entre 600 e 1279 os itens do menu superior mostram só o ícone;
+- 1024 e 1600 (**aprovados em 03/12/2026**): notebook a 125% e tablet deitado; fim da densidade compacta.
 
 ## Movimento
 
@@ -155,8 +158,9 @@ Valores que a identidade já usa, agora com nome nos tokens:
 11. **Estados** (`state`): apagado com opacidade 0,4; no hover, véu cinza a 10% (`rgb(127 127 127 / 0.1)`) por cima do
     fundo; no celular, opacidade 0,8 ao tocar. Origem: **0.1.0** (a `@countify/ui`), que segue o "Bloqueado aparece
     apagado" do mockup.
-12. **Girador** (`loaderStroke`): traço de 2,5 e uma volta em 800 ms (`duration.spin`); o tamanho é o do ícone.
-    Origem: **0.1.0**. Para carregar uma tela, a identidade usa blocos cinza (`X-DocEstados`, "Sem girador").
+12. **Girador** (`loaderStroke`): o círculo do logo, anel com traço de 0,22 do tamanho e um quarto de volta em
+    outro tom (no accent, `logo-tile` e `logo-arc`) dando uma volta em 800 ms (`duration.spin`); o tamanho é o do
+    ícone. Origem: **0.1.0**; o círculo do logo desde a **0.10.0** (pedido do dono, 03/12/2026). Para carregar uma tela, a identidade usa blocos cinza (`X-DocEstados`, "Sem girador").
 13. **Ícones** (`icons`, `iconGrid`): os da 0.1.0, traço de 1,8 numa caixa de 22, na cor do texto.
 14. **Letra** (`fonts.css`): a Roboto 400, 500 e 700 vem no pacote (licença OFL), como na 0.1.0, para funcionar sem
     internet e com CSP fechado.
@@ -200,7 +204,7 @@ Valores que a identidade já usa, agora com nome nos tokens:
     32 entre logo, menu e o lado direito); itens do menu de 44, recuo de 12, canto 12, ícone de 20, rótulo 15/500 na
     cor `label`, o atual em pílula (`accent` sobre `accentTint`). No celular, abas embaixo: barra com recuo de 4, canto
     20, fundo `card` e anel da divisória, a 16 das bordas; itens de 56, ícone de 24, rótulo 13/500 na cor `text2`, o
-    atual em pílula de canto 16. De 768 a 1279, o menu fica só com ícones (o nome continua para o leitor de tela).
+    atual em pílula de canto 16. De 600 a 1279 (antes, 768), o menu fica só com ícones (o nome continua para o leitor de tela).
     Origem: **mockup** (`M-Hoje`, `W-Hoje`, `X-DocNavegacao`).
 28. **Velocidade do Marquee** (`marqueeSpeed`, aprovado em 13/11/2026): 50 px por segundo; para com o mouse em cima,
     com o foco dentro e para quem pediu menos movimento.
@@ -311,3 +315,30 @@ Valores que a identidade já usa, agora com nome nos tokens:
     - Telas abertas (`PageTabs`): abas na altura do `touchTarget`, letra `sm`, traço `borderWidth.thick` na `accent` na atual.
     - Estrela cheia: o mesmo desenho, preenchido (`filledIcons`).
     - `density="normal"` no provider desliga a densidade compacta; o padrão continua automático.
+48. **Adaptação a telas, toque e janela baixa** (aprovada em 03/12/2026):
+    - A densidade compacta só entra com mouse (`pointer: fine`). No toque, controles e alvos ficam em 44 ou mais, com o
+      mesmo desenho: a área cresce em volta da caixa, do interruptor, da alça e da estrela.
+    - Janela baixa (`shortWindow`, altura até 700 e largura de 600 ou mais): cabeçalho 48 e margem 16, em qualquer densidade.
+    - Letras (`font-size`, `control-font-size` e títulos) em rem na web, com o mesmo tamanho de antes: 16 px por rem.
+    - Campo no toque: letra de 17 ou mais (abaixo de 16, o iPhone aproxima a tela).
+    - Menu recolhido no toque: o nome `xs` embaixo do ícone, na largura toda dos 72.
+    - Modal e Drawer: só o meio rola; botões em `footer`, à direita, a `space 2`.
+    - `DataTable narrowLayout="list"`: fichas com recuo `space 2` × `space 4` e a divisória entre elas.
+49. **FilterBar, FormFooter e MasterDetail** (aprovados em 03/12/2026, pelos desenhos), sem token novo:
+    - `FilterBar`: filtros a `space 2`; a busca tem pelo menos `sidebarWidth` (264) e cresce; abaixo de 600, a linha toda.
+    - `FormFooter`: fundo `nav`, divisória em cima, recuo `space 3`; aviso `sm` na `text2`; sem espaço, os botões descem.
+    - `MasterDetail`: 1/3 e 2/3, a `space 4`, a partir de 600.
+50. **Peças do ERP no design system** (pedido em 03/12/2026: "nada só no ERP"):
+    - `contentWidth` (`Container size`): sm 560 (bloco de campos), md 720 (ficha de uma coluna), lg 1120 (ficha com
+      coluna lateral), xl 1320 (página). Dentro do `AppShell.Main`, o `Container` não repete a margem.
+    - `AuthLayout`: cartão `dialogWidth − space 5` (420) ou `contentWidth.md` (`wide`), recuo `xl`, marca com `space 4`
+      embaixo; rodapé de 44 no fundo `nav`, com a divisória em cima e itens a `space 3`, à direita.
+    - `AppShell.User`: avatar `sm`, nome `sm` médio e empresa `xs` na `text2`, recuo `space 2` × `space 3`; recolhido, só o avatar.
+    - `AppShell.More`: aba "Mais" com o ícone `menu`, que abre a gaveta; um link de dentro a fecha.
+    - `ActionList`: linhas com recuo `space 3`, ícone e texto a `space 3`, divisória entre elas.
+    - `QrCode`: canto `md`; o preto vira a cor do texto (mistura de cor), e a cor fica a 90% para não vazar nos cantos.
+    - `FormFooter` encosta no alto das abas do celular; a página reserva a altura dela e a das abas no rolamento
+      (`scroll-padding`), para o foco não ficar atrás.
+    - `Button variant="link"` sem recuo dos lados; título com foco do programa (`tabIndex -1`) sem anel.
+    - `Spotlight` por cima de outra janela aberta; o cabeçalho do `Modal` e do `Drawer` não é mais `<header>`.
+    - `tokens/base.css` (opcional): `body` sem margem, no fundo `bg`.
