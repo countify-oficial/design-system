@@ -308,8 +308,12 @@ Valores que a identidade já usa, agora com nome nos tokens:
     - Linha de total da `DataTable`: negrito, com a linha de cima de `borderWidth.thick` na `divider`.
     - `PinInput`: em espaço estreito, as caixas encolhem na largura e mantêm a altura.
 47. **Moldura completa do computador** (aprovada em 03/12/2026):
-    - Menu lateral recolhido: `appShell.sidebarCollapsedWidth` 72, ícones em quadrados do `touchTarget`, rolagem sem barra
-      à vista. Os filhos abrem ao lado na caixa do `Popover`, com recuo de `space 2`.
+    - Menu lateral recolhido: `appShell.sidebarCollapsedWidth` 78 (era 72 até 03/12/2026), rolagem sem barra à vista. Cada
+      ícone fica no mesmo x e na mesma altura de aberto, no meio da faixa (margem 12 + recuo 16 dos dois lados), com o
+      destaque de `space 3` em volta. Os filhos abrem ao lado na caixa do `Popover`, com recuo de `space 2`.
+    - Recolher e abrir (03/12/2026): só a marca é o botão, sem ícone ao lado. A largura anda em `duration.slow`
+      (`easing.inOut`); abrindo, os nomes surgem junto; fechando, somem em `duration.fast` e o menu de ícones só entra no
+      fim. Com movimento reduzido no sistema, troca na hora.
     - Barra de cima (`AppShell.Topbar`): a altura do cabeçalho (64), fundo `nav` e linha da divisória embaixo. O botão de
       busca (`Spotlight.Trigger`) tem até `spotlightTriggerWidth` 440.
     - Telas abertas (`PageTabs`): abas na altura do `touchTarget`, letra `sm`, traço `borderWidth.thick` na `accent` na atual.
@@ -321,7 +325,7 @@ Valores que a identidade já usa, agora com nome nos tokens:
     - Janela baixa (`shortWindow`, altura até 700 e largura de 600 ou mais): cabeçalho 48 e margem 16, em qualquer densidade.
     - Letras (`font-size`, `control-font-size` e títulos) em rem na web, com o mesmo tamanho de antes: 16 px por rem.
     - Campo no toque: letra de 17 ou mais (abaixo de 16, o iPhone aproxima a tela).
-    - Menu recolhido no toque: o nome `xs` embaixo do ícone, na largura toda dos 72.
+    - Menu recolhido no toque: o nome `xs` embaixo do ícone, na largura toda dos 78.
     - Modal e Drawer: só o meio rola; botões em `footer`, à direita, a `space 2`.
     - `DataTable narrowLayout="list"`: fichas com recuo `space 2` × `space 4` e a divisória entre elas.
 49. **FilterBar, FormFooter e MasterDetail** (aprovados em 03/12/2026, pelos desenhos), sem token novo:

@@ -94,7 +94,8 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
   }
   if (temFilhos) {
     return (
-      <>
+      // um item só para a Stack de fora: fechado, o Collapse não ganha o espaço entre os itens
+      <div>
         <UnstyledButton
           aria-expanded={aberto}
           disabled={disabled}
@@ -110,7 +111,7 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
         <Collapse in={aberto}>
           <div data-size={size} {...getStyles("children")}>{children}</div>
         </Collapse>
-      </>
+      </div>
     );
   }
   const Componente: ElementType = component ?? "a";

@@ -133,7 +133,17 @@ describe("AppShell", () => {
     await user.click(screen.getByRole("button", { name: "Recolher menu", expanded: true }));
     expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
 
+    const aside = screen.getByRole("complementary");
+    expect(aside.hasAttribute("data-animating")).toBe(false);
     rerender(menu(true));
+    // fechando: encolhe ainda com os nomes; só no fim vira o menu de ícones, e a marca nova surge
+    expect(aside.hasAttribute("data-closing")).toBe(true);
+    expect(aside.hasAttribute("data-collapsed")).toBe(false);
+    fireEvent.transitionEnd(aside, { propertyName: "width" });
+    expect(aside.hasAttribute("data-collapsed")).toBe(true);
+    expect(aside.hasAttribute("data-animating")).toBe(true);
+    // o fim da animação da marca (no jsdom não há AnimationEvent): vale a folga de 1 s
+    await waitFor(() => expect(aside.hasAttribute("data-animating")).toBe(false), { timeout: 1500 });
     expect(screen.getByRole("link", { name: "Início" }).getAttribute("aria-current")).toBe("page");
     expect(screen.queryByRole("link", { name: "Lojas" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Ajustes" }));

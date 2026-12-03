@@ -54,9 +54,9 @@ export function AppShellHeader(props: AppShellHeaderProps) {
 export interface AppShellSidebarProps extends StylesApiProps<"sidebar" | "sidebarLogo" | "sidebarMenu">, Omit<ComponentPropsWithRef<"aside">, "className" | "style"> {
   /** A marca do programa, em cima. Recolhido, passe só o símbolo. */
   logo?: ReactNode;
-  /** Recolhido: uma faixa de 72 em que cada NavLink vira o ícone dele e abre os filhos ao lado. */
+  /** Recolhido: uma faixa de 78 em que cada NavLink vira o ícone dele e abre os filhos ao lado. */
   collapsed?: boolean | undefined;
-  /** Com ela, a marca vira o botão que recolhe e abre o menu. Quem guarda a escolha é o programa. */
+  /** Com ela, a marca vira o botão que recolhe e abre o menu (sem marca, um ícone). Quem guarda a escolha é o programa. */
   onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
   /** Embaixo, fixo: a pessoa e a conta. */
   end?: ReactNode;
@@ -74,22 +74,53 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
   // em tela baixa, a seção atual fica à vista quando ela muda; sem dependências, porque quem a marca são os filhos
   useEffect(() => {
     const item = menu.current?.querySelector<HTMLElement>("[aria-current]") ?? menu.current?.querySelector<HTMLElement>("[data-active]") ?? null;
-    if (menu.current && item && item !== atual.current) keepInView(menu.current, item);
+    if (menu.current && item && item !== atual.current) keepInView(menu.current, item, false); // o menu só rola na vertical: abrindo, os nomes ainda não cabem
     atual.current = item;
   });
+  // Abrindo: a largura cresce e os nomes surgem. Fechando: os nomes somem enquanto ela encolhe, e só no fim o menu
+  // vira o de ícones (com a marca de recolhido surgindo). A primeira vez não anima.
+  const [antes, setAntes] = useState(collapsed);
+  const [fase, setFase] = useState<"abrindo" | "fechando" | "fechou" | null>(null);
+  if (antes !== collapsed) {
+    setAntes(collapsed);
+    setFase(collapsed ? "fechando" : "abrindo");
+  }
+  const [logoAberto, setLogoAberto] = useState(logo);
+  if (!collapsed && logo !== logoAberto) setLogoAberto(logo);
+  const recolhido = collapsed && fase !== "fechando";
+  // sem movimento (prefers-reduced-motion) a transição dura 0 e o transitionend não vem
+  useEffect(() => {
+    if (fase === null) return;
+    const t = setTimeout(() => setFase(null), 1000);
+    return () => clearTimeout(t);
+  }, [fase]);
   const acao = collapsed ? messages.openMenu : messages.collapseMenu;
   return (
-    <aside data-collapsed={collapsed || undefined} {...rest} {...getStyles("sidebar")}>
+    <aside
+      data-collapsed={recolhido || undefined}
+      data-closing={fase === "fechando" || undefined}
+      data-animating={fase !== null || undefined}
+      {...rest}
+      onTransitionEnd={(e) => {
+        rest.onTransitionEnd?.(e);
+        if (e.target === e.currentTarget && e.propertyName === "width") setFase(fase === "fechando" ? "fechou" : null);
+      }}
+      onAnimationEnd={(e) => {
+        rest.onAnimationEnd?.(e);
+        if (fase === "fechou") setFase(null);
+      }}
+      {...getStyles("sidebar")}
+    >
       {onCollapsedChange ? (
         <UnstyledButton aria-label={acao} title={acao} aria-expanded={!collapsed} onClick={() => onCollapsedChange(!collapsed)} {...getStyles("sidebarLogo")}>
-          {logo}
-          <Icon name={collapsed ? "layout-sidebar-left-expand" : "layout-sidebar-left-collapse"} />
+          {/* sem marca, o ícone de recolher no lugar dela */}
+          {(recolhido ? logo : logoAberto) ?? <Icon name={collapsed ? "layout-sidebar-left-expand" : "layout-sidebar-left-collapse"} />}
         </UnstyledButton>
       ) : (
         logo !== undefined && <div {...getStyles("sidebarLogo")}>{logo}</div>
       )}
       <nav ref={menu} aria-label={messages.sections} {...getStyles("sidebarMenu")}>
-        <SidebarCollapsed value={collapsed}>{children}</SidebarCollapsed>
+        <SidebarCollapsed value={recolhido}>{children}</SidebarCollapsed>
       </nav>
       {end}
     </aside>
