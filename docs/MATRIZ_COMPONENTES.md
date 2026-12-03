@@ -47,7 +47,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 600 (na web; no app, 768); cabeçalho de 64 com o menu só com ícones até 1279 e com os nomes a partir de 1280, ou, só na web, o menu lateral (`Sidebar`, que recolhe para os ícones, com a pessoa embaixo em `User`) com `Body` e `Topbar` ao lado; `More` é a última aba, que abre o resto do menu numa gaveta. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
 | MasterDetail | ok | ok | N/A | no app do celular, a lista e o detalhe são telas da navegação |
 | Splitter | ok | ok | N/A | no celular a identidade mostra "a lista, depois o detalhe" (`X-DocNavegacao`); não há painéis lado a lado |
-| SplitView | ok | ok | N/A | área de trabalho do computador: duas telas lado a lado, a aba do PageTabs (`value`) arrastada se encaixa numa metade; os painéis sem lado ficam montados e escondidos |
+| SplitView | ok | ok | N/A | área de trabalho do computador: duas telas lado a lado, a aba do PageTabs (`value`) arrastada se encaixa numa metade; os painéis sem lado ficam montados e escondidos; `zoom` por painel |
 | ScrollArea | ok | ok | adaptado | na web, barra fina na cor da borda forte e entra no Tab; no celular, o ScrollView com a barra do sistema |
 | Scroller | ok | ok | adaptado | na web, setas nas pontas quando há mais conteúdo; no celular, rola com o dedo |
 

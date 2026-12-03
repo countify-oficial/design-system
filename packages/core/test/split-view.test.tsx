@@ -26,6 +26,17 @@ describe("SplitView", () => {
     expect(screen.queryByRole("separator")).toBeNull();
   });
 
+  it("zoom: só o painel que pediu muda; 100% não põe nada", () => {
+    render(
+      <SplitView>
+        <SplitView.Pane key="a" side="start" zoom={1.25}>Usuários</SplitView.Pane>
+        <SplitView.Pane key="b" side="end" zoom={1}>Empresas</SplitView.Pane>
+      </SplitView>,
+    );
+    expect(screen.getByText("Usuários").style.zoom).toBe("1.25");
+    expect(screen.getByText("Empresas").style.zoom).toBe("");
+  });
+
   it("duas telas: a alça muda a largura pelas setas, e clicar no outro lado o põe em foco", async () => {
     const user = userEvent.setup();
     const ativar = vi.fn();

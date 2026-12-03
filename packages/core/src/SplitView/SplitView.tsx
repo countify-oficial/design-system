@@ -14,6 +14,8 @@ export type SplitViewPaneProps = Omit<ComponentPropsWithRef<"div">, "className" 
   focused?: boolean | undefined;
   /** A pessoa clicou ou entrou com o Tab no painel. */
   onActivate?: (() => void) | undefined;
+  /** Zoom só deste painel (1 = 100%), como o zoom do navegador numa janela. */
+  zoom?: number | undefined;
 };
 
 /** Um painel; a SplitView dá o lugar. */
@@ -105,7 +107,7 @@ function SplitViewRoot(props: SplitViewProps) {
       {...getStyles("root", { "--split-size": `${largura}%` })}
     >
       {paineis.map((p, i) => {
-        const { side, focused, onActivate, className: cls, onPointerDownCapture, onFocusCapture, ...prp } = p.props;
+        const { side, focused, onActivate, zoom, className: cls, onPointerDownCapture, onFocusCapture, ...prp } = p.props;
         return (
           <div
             key={p.key ?? i}
@@ -122,7 +124,7 @@ function SplitViewRoot(props: SplitViewProps) {
               if (dividida && !focused) onActivate?.();
             }}
             className={cx(painel.className, cls)}
-            style={{ ...painel.style, ...prp.style }}
+            style={{ ...painel.style, ...(zoom !== undefined && zoom !== 1 && { zoom }), ...prp.style }}
           />
         );
       })}
