@@ -61,6 +61,21 @@ function SplitViewRoot(props: SplitViewProps) {
   // onde as metades aparecem: o começo da área à vista (sem rolar, onde ela começa; rolando, abaixo do cabeçalho fixo)
   const [caixa, setCaixa] = useState<{ top: number; left: number; width: number } | null>(null);
   const mostra = !!preview || alvo !== null;
+  // dividida, a área tem a altura da janela (do começo dela até a base) e cada tela rola sozinha, onde o mouse estiver
+  const [altura, setAltura] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = raiz.current;
+    if (!dividida || !el) {
+      setAltura(null);
+      return;
+    }
+    // o que vem depois da área (a margem de baixo da página) continua cabendo sem rolar a página
+    const abaixo = Math.max(0, document.documentElement.scrollHeight - (el.getBoundingClientRect().top + window.scrollY + el.offsetHeight));
+    const medir = () => setAltura(Math.max(200, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - abaixo));
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [dividida]);
   useLayoutEffect(() => {
     const r = raiz.current?.getBoundingClientRect();
     setCaixa(mostra && r ? { top: Math.min(r.top + window.scrollY, window.innerHeight), left: r.left, width: r.width } : null);
@@ -113,7 +128,7 @@ function SplitViewRoot(props: SplitViewProps) {
         setAlvo(null);
         onDrop?.(lado, e.dataTransfer.getData(dropType));
       }}
-      {...getStyles("root", { "--split-size": `${largura}%` })}
+      {...getStyles("root", { "--split-size": `${largura}%`, ...(altura !== null && { "--split-height": `${altura}px` }) })}
     >
       {paineis.map((p, i) => {
         const { side, focused, onActivate, zoom, className: cls, onPointerDownCapture, onFocusCapture, ...prp } = p.props;

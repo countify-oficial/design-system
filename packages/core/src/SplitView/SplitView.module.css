@@ -18,6 +18,15 @@
 .root[data-split] {
   grid-template-columns: minmax(0, var(--split-size)) var(--cf-space-2) minmax(0, 1fr);
   grid-template-areas: "start handle end";
+  /* a altura da janela: a página não rola, cada tela rola sozinha */
+  flex: none;
+  height: var(--split-height, auto);
+}
+
+.root[data-split] > .pane {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .pane {
