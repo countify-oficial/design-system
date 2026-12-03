@@ -28,6 +28,7 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
+    "./base.css": "./dist/base.css",
     "./package.json": "./package.json"
   },
   "files": [

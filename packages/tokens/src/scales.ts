@@ -99,6 +99,15 @@ export const compactDensity = {
  */
 export const shortWindow = { media: "(min-width: 600px) and (max-height: 700px)", headerHeight: 48, gutterDesktop: 16 } as const;
 
+/**
+ * Largura máxima do conteúdo (Container size), aprovada em 03/12/2026: sm 560 (bloco de campos), md 720 (ficha de uma
+ * coluna), lg 1120 (ficha com coluna lateral), xl 1320 (página inteira, como o Início).
+ */
+export const contentWidth = { sm: 560, md: 720, lg: 1120, xl: 1320 } as const;
+
+/** A moldura do computador do AppShell (menu no topo ou do lado); fora dela, abas embaixo. Para o useMediaQuery. */
+export const appShellDesktopMedia = "(min-width: 600px) and (min-height: 480px), (min-width: 600px) and (pointer: fine)";
+
 /** Alerta no centro (mockup W-Confirmar): 440 de largura. */
 export const dialogWidth = 440;
 /** Alça da folha que sobe (mockup, telas M- com folha): 36 × 4, na cor da borda forte. */

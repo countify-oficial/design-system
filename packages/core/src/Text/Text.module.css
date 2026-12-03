@@ -13,6 +13,10 @@
   font: inherit;
 }
 
+.root[data-break-words] {
+  overflow-wrap: anywhere;
+}
+
 .root[data-truncate] {
   overflow: hidden;
   text-overflow: ellipsis;

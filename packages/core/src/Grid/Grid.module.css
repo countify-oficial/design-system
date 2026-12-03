@@ -3,6 +3,7 @@
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   gap: var(--grid-gap);
+  align-items: var(--grid-align);
 }
 
 /* sem span, a coluna ocupa a linha toda */

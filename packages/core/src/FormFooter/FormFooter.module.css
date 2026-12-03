@@ -1,8 +1,8 @@
-/* Dentro do AppShell.Main, vai de uma borda à outra e fica acima das abas do celular (--main-gutter e --main-bottom) */
+/* Dentro do AppShell.Main, vai de uma borda à outra e encosta no alto das abas do celular (--main-gutter e --main-tabs-top) */
 .root {
   position: sticky;
   z-index: var(--cf-z-sticky);
-  bottom: var(--main-bottom, 0);
+  bottom: var(--main-tabs-top, 0);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -27,4 +27,13 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--cf-space-2);
+}
+
+/* a altura da barra, para o foco não ficar atrás dela (o AppShell soma com as abas; sem ele, vale só a barra) */
+:global(html):has(.root) {
+  --_pad-footer: calc(var(--cf-touch-target) + var(--cf-space-3) * 2 + var(--cf-space-4));
+}
+
+:where(:global(html):has(.root)) {
+  scroll-padding-bottom: var(--_pad-footer);
 }

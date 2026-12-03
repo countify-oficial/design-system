@@ -13,6 +13,6 @@
 
 @media (min-width: 600px) {
   .search {
-    flex: 0 1 var(--cf-app-shell-sidebar-width);
+    flex: 1 1 var(--cf-app-shell-sidebar-width);
   }
 }

@@ -92,10 +92,10 @@ export function Modal(props: ModalProps) {
                 style={{ ...getStyles("content").style, ...s }}
               >
                 {(title !== undefined || withCloseButton) && (
-                  <header {...getStyles("header")}>
+                  <div {...getStyles("header")}>
                     {title !== undefined && <h2 id={`${base}-title`} {...getStyles("title")}>{title}</h2>}
                     {withCloseButton && <CloseButton aria-label={closeButtonLabel} color="text2" onClick={onClose} {...getStyles("close")} />}
-                  </header>
+                  </div>
                 )}
                 <div {...getStyles("body")}>{children}</div>
                 {footer !== undefined && <footer {...getStyles("footer")}>{footer}</footer>}

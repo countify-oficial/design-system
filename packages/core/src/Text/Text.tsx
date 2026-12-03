@@ -22,6 +22,8 @@ export interface TextOwnProps extends StylesApiProps {
   lineClamp?: number | undefined;
   /** Herda a letra de fora (família, tamanho, peso e altura de linha); size e weight deixam de valer. */
   inherit?: boolean | undefined;
+  /** Quebra palavra longa (e-mail, link) em qualquer ponto, para não passar da borda. */
+  breakWords?: boolean | undefined;
 }
 
 export type TextProps<C extends ElementType = "p"> = PolymorphicProps<C, TextOwnProps>;
@@ -29,7 +31,7 @@ export type TextProps<C extends ElementType = "p"> = PolymorphicProps<C, TextOwn
 /** Texto com a letra da Countify. Um `<p>`, ou o elemento de `component` (span, label, h2…). */
 export function Text<C extends ElementType = "p">(props: TextProps<C>) {
   const {
-    component, size = "md", color, weight = "regular", align, truncate, lineClamp, inherit,
+    component, size = "md", color, weight = "regular", align, truncate, lineClamp, inherit, breakWords,
     className, style, classNames, styles, ...rest
   } = useComponentProps("Text", {}, props);
   const getStyles = useStyles("Text", classes, { className, style, classNames, styles });
@@ -40,6 +42,7 @@ export function Text<C extends ElementType = "p">(props: TextProps<C>) {
       data-size={size}
       data-inherit={inherit || undefined}
       data-truncate={truncate || undefined}
+      data-break-words={breakWords || undefined}
       data-line-clamp={lineClamp ?? undefined}
       {...getStyles("root", {
         "--text-size": `var(--cf-font-size-${size})`,

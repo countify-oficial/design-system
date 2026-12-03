@@ -3,6 +3,7 @@
   border-radius: var(--paper-radius);
   background-color: var(--cf-color-card);
   box-shadow: var(--paper-shadow);
+  padding: var(--paper-padding);
   color: var(--cf-color-text);
 }
 

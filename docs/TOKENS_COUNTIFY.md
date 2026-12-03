@@ -324,6 +324,20 @@ Valores que a identidade já usa, agora com nome nos tokens:
     - Modal e Drawer: só o meio rola; botões em `footer`, à direita, a `space 2`.
     - `DataTable narrowLayout="list"`: fichas com recuo `space 2` × `space 4` e a divisória entre elas.
 49. **FilterBar, FormFooter e MasterDetail** (aprovados em 03/12/2026, pelos desenhos), sem token novo:
-    - `FilterBar`: filtros a `space 2`; a busca tem até `sidebarWidth` (264) e, abaixo de 600, a linha toda.
+    - `FilterBar`: filtros a `space 2`; a busca tem pelo menos `sidebarWidth` (264) e cresce; abaixo de 600, a linha toda.
     - `FormFooter`: fundo `nav`, divisória em cima, recuo `space 3`; aviso `sm` na `text2`; sem espaço, os botões descem.
     - `MasterDetail`: 1/3 e 2/3, a `space 4`, a partir de 600.
+50. **Peças do ERP no design system** (pedido em 03/12/2026: "nada só no ERP"):
+    - `contentWidth` (`Container size`): sm 560 (bloco de campos), md 720 (ficha de uma coluna), lg 1120 (ficha com
+      coluna lateral), xl 1320 (página). Dentro do `AppShell.Main`, o `Container` não repete a margem.
+    - `AuthLayout`: cartão `dialogWidth − space 5` (420) ou `contentWidth.md` (`wide`), recuo `xl`, marca com `space 4`
+      embaixo; rodapé de 44 no fundo `nav`, com a divisória em cima e itens a `space 3`, à direita.
+    - `AppShell.User`: avatar `sm`, nome `sm` médio e empresa `xs` na `text2`, recuo `space 2` × `space 3`; recolhido, só o avatar.
+    - `AppShell.More`: aba "Mais" com o ícone `menu`, que abre a gaveta; um link de dentro a fecha.
+    - `ActionList`: linhas com recuo `space 3`, ícone e texto a `space 3`, divisória entre elas.
+    - `QrCode`: canto `md`; o preto vira a cor do texto (mistura de cor), e a cor fica a 90% para não vazar nos cantos.
+    - `FormFooter` encosta no alto das abas do celular; a página reserva a altura dela e a das abas no rolamento
+      (`scroll-padding`), para o foco não ficar atrás.
+    - `Button variant="link"` sem recuo dos lados; título com foco do programa (`tabIndex -1`) sem anel.
+    - `Spotlight` por cima de outra janela aberta; o cabeçalho do `Modal` e do `Drawer` não é mais `<header>`.
+    - `tokens/base.css` (opcional): `body` sem margem, no fundo `bg`.

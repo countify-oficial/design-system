@@ -4,7 +4,7 @@ import { colors, palette, type ColorScheme } from "./colors.js";
 import { iconGrid } from "./icons.js";
 import {
   appShell, avatarSize, calendar, chart, controlFontSize, spotlightTriggerWidth, spotlightWidth, controlHeight, controlPaddingX, duration, easing, focusRing, fontFamily, fontSize, fontWeight, gutter,
-  compactDensity, compactRowHeight, dialogWidth, headings, iconSize, lineHeight, listRowHeight, overlineTracking, loaderStroke, radius, raisedShadow, shadows, sheetHandle, sidePanelWidth, screenHeaderHeight, shortWindow, pageTitleTracking, helpIconSize, filterChipChevronSize, switchSize, space, spacing, state,
+  compactDensity, compactRowHeight, contentWidth, dialogWidth, headings, iconSize, lineHeight, listRowHeight, overlineTracking, loaderStroke, radius, raisedShadow, shadows, sheetHandle, sidePanelWidth, screenHeaderHeight, shortWindow, pageTitleTracking, helpIconSize, filterChipChevronSize, switchSize, space, spacing, state,
   borderWidth, touchTarget, transition, zIndex,
 } from "./scales.js";
 
@@ -85,6 +85,7 @@ export function createCssVariables(): string {
     decl("spotlight-width", `${String(spotlightWidth)}px`),
     decl("spotlight-trigger-width", `${spotlightTriggerWidth}px`),
     decl("dialog-width", `${dialogWidth}px`),
+    ...each("content-width", contentWidth, "px"),
     ...each("sheet-handle", sheetHandle, "px"),
     ...Object.entries(shadows).map(([k, kind]) => decl(`shadow-${k}`, kind === "ring" ? ring : raised)),
     ...each("z", zIndex),

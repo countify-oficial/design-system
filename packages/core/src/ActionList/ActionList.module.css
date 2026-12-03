@@ -1,0 +1,42 @@
+.root {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cf-space-3);
+  padding: var(--cf-space-3);
+}
+
+.item + .item {
+  border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+}
+
+/* ícone e texto ficam com pelo menos a largura do menu; sem espaço, as ações descem para a linha de baixo */
+.main {
+  display: flex;
+  flex: 1 1 var(--cf-app-shell-sidebar-width);
+  align-items: center;
+  gap: var(--cf-space-3);
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cf-space-2);
+  margin-inline-start: auto;
+}

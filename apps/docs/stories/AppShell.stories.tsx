@@ -1,4 +1,4 @@
-import { ActionIcon, AppShell, Avatar, Badge, Button, Drawer, Group, Icon, NavLink, PageTabs, Stack, Text, Title } from "@countify-oficial/core";
+import { ActionIcon, AppShell, Avatar, Badge, Button, Group, Icon, NavLink, PageTabs, Stack, Text, Title } from "@countify-oficial/core";
 import { Spotlight } from "@countify-oficial/spotlight";
 import { useMediaQuery } from "@countify-oficial/hooks";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -48,15 +48,7 @@ export const MenuLateral: Story = {
     <AppShell>
       <AppShell.Sidebar
         logo={<Text weight="bold" color="accent">Marca do programa</Text>}
-        end={
-          <Group gap="sm">
-            <Avatar name="Ana Lima" size="sm" aria-hidden />
-            <div>
-              <Text size="sm" weight="medium">Ana Lima</Text>
-              <Text size="xs" color="text2">Lume</Text>
-            </div>
-          </Group>
-        }
+        end={<AppShell.User name="Ana Lima" description="Lume" aria-label="Conta de Ana Lima" />}
       >
         <Stack gap={1}>
           <NavLink size="sm" href="#compras" label="Compras" leftSection={<Icon name="store" />} />
@@ -96,7 +88,7 @@ function MolduraCompleta() {
         logo={<Text component="span" weight="bold" color="accent">{recolhido ? "M" : "Marca do programa"}</Text>}
         collapsed={recolhido}
         onCollapsedChange={setRecolhido}
-        end={<Avatar name="Ana Lima" size="sm" />}
+        end={<AppShell.User name="Ana Lima" description="Grupo Exemplo" aria-label="Conta de Ana Lima" />}
       >
         <Stack gap={1}>
           <NavLink size="sm" href="#inicio" label="Início" leftSection={<Icon name="dashboard" />} />
@@ -134,17 +126,16 @@ function MolduraCompleta() {
       <AppShell.TabBar>
         <AppShell.NavItem href="#inicio" icon="dashboard" label="Início" active />
         <AppShell.NavItem href="#avisos" icon="bell" label="Avisos" />
-        <AppShell.NavItem component="button" icon="menu" label="Mais" aria-haspopup="dialog" onClick={() => setMais(true)} />
+        <AppShell.More opened={mais} onOpenedChange={setMais}>
+          <Group><Spotlight.Trigger label="Buscar tela" shortcut={null} /></Group>
+          <Stack gap={1} component="nav" aria-label="Telas abertas e áreas">
+            <Text size="xs" color="text2">Telas abertas</Text>
+            {abas.map((a) => <NavLink key={a} size="sm" href={`#${a}`} label={a} />)}
+            <Text size="xs" color="text2">Áreas</Text>
+            {areas.map(([nome, icone]) => <NavLink key={nome} size="sm" href={`#${nome}`} label={nome} leftSection={<Icon name={icone} />} />)}
+          </Stack>
+        </AppShell.More>
       </AppShell.TabBar>
-      <Drawer opened={mais} onClose={() => setMais(false)} title="Mais">
-        <Group><Spotlight.Trigger label="Buscar tela" shortcut={null} /></Group>
-        <Stack gap={1} component="nav" aria-label="Telas abertas e áreas">
-          <Text size="xs" color="text2">Telas abertas</Text>
-          {abas.map((a) => <NavLink key={a} size="sm" href={`#${a}`} label={a} onClick={() => setMais(false)} />)}
-          <Text size="xs" color="text2">Áreas</Text>
-          {areas.map(([nome, icone]) => <NavLink key={nome} size="sm" href={`#${nome}`} label={nome} leftSection={<Icon name={icone} />} onClick={() => setMais(false)} />)}
-        </Stack>
-      </Drawer>
     </AppShell>
   );
 }

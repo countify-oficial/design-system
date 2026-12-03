@@ -1,3 +1,9 @@
+/* Por cima de outra janela aberta (a gaveta do AppShell.More, um Modal): a busca abre dela também */
+/* div na frente: o CSS do core (Modal) pode carregar depois */
+div.inner {
+  z-index: calc(var(--cf-z-overlay) + 1);
+}
+
 /* Linha de resultado do W-Seletor: 56, recuo 8 12, canto 12, 12 entre o ícone e o texto */
 /* .list na frente: o CSS do core (ComboboxOption) pode carregar depois */
 .list .action {

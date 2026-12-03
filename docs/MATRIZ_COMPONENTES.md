@@ -21,7 +21,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 |---|---|---|---|---|
 | Box | ok | ok | adaptado | no celular é uma `View` |
 | UnstyledButton | ok | ok | adaptado | no celular é um `Pressable`, com alvo de toque mínimo de 44 |
-| Text | ok | ok | adaptado | no celular, `truncate` e `lineClamp` viram `numberOfLines`; a cor padrão é `text` (o React Native não herda a cor da tela) |
+| Text | ok | ok | adaptado | no celular, `truncate` e `lineClamp` viram `numberOfLines`; a cor padrão é `text` (o React Native não herda a cor da tela); `breakWords` só na web |
 | Transition | ok | ok | adaptado | na web, `children` é uma função que recebe o estilo; no celular, os filhos vão numa `Animated.View` |
 | Portal | ok | ok | N/A | o React Native não tem portal; o que fica por cima de tudo usa o `Modal` nativo |
 | FocusTrap | ok | ok | N/A | no celular não há Tab; o `Modal` nativo já prende o leitor de tela |
@@ -38,12 +38,13 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Space | ok | ok | ok | |
 | AspectRatio | ok | ok | adaptado | na web, imagem, vídeo e iframe dentro preenchem a caixa; no celular, a `Image` precisa de largura e altura 100% |
 | SimpleGrid | ok | ok | adaptado | no celular, colunas pela largura da tela; células em porcentagem (o React Native não tem grid) |
-| Grid | ok | ok | adaptado | igual ao SimpleGrid; o `Grid.Col` lê colunas e espaço do `Grid` |
-| Container | ok | ok | adaptado | no celular, a margem segue a largura da tela (32 em tablet a partir de 768) |
+| Grid | ok | ok | adaptado | igual ao SimpleGrid; o `Grid.Col` lê colunas e espaço do `Grid`; `align` só na web |
+| Container | ok | ok | adaptado | no celular, a margem segue a largura da tela (32 em tablet a partir de 768); `size` e `align` só na web (no celular, a tela já é estreita) |
+| AuthLayout | ok | ok | N/A | no app do celular, a entrada é uma tela da navegação, sem cartão |
 | PageHeader | ok | ok | adaptado | no celular é sempre a linha de 60 com a seta redonda; `backLabel` é só o nome para o leitor de tela e não há `backHref` (o caminho é do navegador de telas) |
 | Section | ok | ok | adaptado | no celular o título é `header` (não há região nomeada) e `order` não muda nada; o `aside` em texto sai em 13 na cor de texto 2 |
 | FilterChip | ok | ok | adaptado | no celular `onPress`, borda no lugar do anel e `selected` no estado de acessibilidade quando há filtro aplicado |
-| AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 600 (na web; no app, 768); cabeçalho de 64 com o menu só com ícones até 1279 e com os nomes a partir de 1280, ou, só na web, o menu lateral (`Sidebar`, que recolhe para os ícones) com `Body` e `Topbar` ao lado. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
+| AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 600 (na web; no app, 768); cabeçalho de 64 com o menu só com ícones até 1279 e com os nomes a partir de 1280, ou, só na web, o menu lateral (`Sidebar`, que recolhe para os ícones, com a pessoa embaixo em `User`) com `Body` e `Topbar` ao lado; `More` é a última aba, que abre o resto do menu numa gaveta. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
 | MasterDetail | ok | ok | N/A | no app do celular, a lista e o detalhe são telas da navegação |
 | Splitter | ok | ok | N/A | no celular a identidade mostra "a lista, depois o detalhe" (`X-DocNavegacao`); não há painéis lado a lado |
 | ScrollArea | ok | ok | adaptado | na web, barra fina na cor da borda forte e entra no Tab; no celular, o ScrollView com a barra do sistema |
@@ -68,7 +69,9 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
-| Paper | ok | ok | adaptado | no celular o anel vira borda fina (o React Native não tem sombra por dentro) |
+| Paper | ok | ok | adaptado | no celular o anel vira borda fina (o React Native não tem sombra por dentro); `padding` só na web |
+| ActionList | ok | ok | N/A | no app do celular, monte com `Stack`, `Divider` e as linhas |
+| QrCode | ok | ok | N/A | no app do celular, a câmera é do próprio aparelho: o QR é de quem lê |
 | Card | ok | ok | adaptado | igual ao Paper; o `Card.Section` sabe se é o primeiro ou o último pelo `Card` (não há `:first-child`) |
 | Divider | ok | ok | ok | |
 | Badge | ok | ok | ok | |
@@ -141,6 +144,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | JsonInput | ok | ok | ok | |
 | MaskInput | ok | ok | ok | a máscara (`applyMask`) é a mesma nas duas plataformas |
 | PhoneInput | ok | ok | ok | Brasil, com DDD; fixo e celular |
+| OneTimeCodeInput | ok | ok | N/A | no app do celular, o `PinInput` já recebe o código do SMS |
 | PinInput | ok | ok | adaptado | em espaço estreito as caixas encolhem; no celular a primeira caixa recebe o código do SMS (`oneTimeCode`, `sms-otp`) |
 | Fieldset | ok | ok | adaptado | no celular `disabled` bloqueia o toque no grupo (não há `<fieldset>`) |
 

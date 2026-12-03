@@ -1,6 +1,9 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
-import { createContext, useContext, useEffect, useRef, type ComponentPropsWithRef, type ElementType, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentPropsWithRef, type ElementType, type MouseEvent, type ReactNode } from "react";
+import { Avatar } from "../Avatar/Avatar";
+import { Drawer } from "../Drawer/Drawer";
+import { Text } from "../Text/Text";
 import { Icon } from "../Icon/Icon";
 import { keepInView } from "../keepInView";
 import type { PolymorphicProps } from "../polymorphic";
@@ -184,5 +187,73 @@ export function AppShellNavItem<C extends ElementType = "a">(props: AppShellNavI
   );
 }
 
-/** AppShell com Header, Sidebar, Body, Topbar, Main, TabBar e NavItem. */
-export const AppShell = Object.assign(AppShellRoot, { Header: AppShellHeader, Sidebar: AppShellSidebar, Body: AppShellBody, Topbar: AppShellTopbar, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem });
+export interface AppShellUserProps extends StylesApiProps<"user" | "userText">, Omit<ComponentPropsWithRef<"button">, "className" | "style" | "children"> {
+  /** O nome da pessoa. */
+  name: string;
+  /** Embaixo do nome, em texto 2: a empresa ou a loja. */
+  description?: ReactNode;
+  /** No lugar do Avatar com as iniciais do nome. */
+  avatar?: ReactNode;
+}
+
+/**
+ * A pessoa no pé do AppShell.Sidebar (no `end`): avatar, nome e empresa; recolhido, só o avatar. É um botão: ponha num
+ * Menu.Target para abrir a conta, e dê um aria-label ("Conta de Ana Lima"), porque recolhido o nome some.
+ */
+export function AppShellUser(props: AppShellUserProps) {
+  const { name, description, avatar, className, style, classNames, styles, ...rest } = useComponentProps("AppShellUser", {}, props);
+  const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  return (
+    <UnstyledButton {...rest} {...getStyles("user")}>
+      {avatar ?? <Avatar name={name} size="sm" aria-hidden />}
+      <span {...getStyles("userText")}>
+        <Text component="span" size="sm" weight="medium" truncate>{name}</Text>
+        {description !== undefined && <Text component="span" size="xs" color="text2" truncate>{description}</Text>}
+      </span>
+    </UnstyledButton>
+  );
+}
+
+export interface AppShellMoreProps {
+  /** O nome da aba e o título da gaveta. Padrão: "Mais" do provider. */
+  label?: string | undefined;
+  /** Padrão: menu. */
+  icon?: IconName | undefined;
+  /** Aberta (controlado). Sem ela, a aba guarda o estado. */
+  opened?: boolean | undefined;
+  onOpenedChange?: ((opened: boolean) => void) | undefined;
+  /** O que não coube nas abas: a busca, as telas abertas, o menu inteiro, a conta. */
+  children?: ReactNode;
+}
+
+/** A última aba do AppShell.TabBar: abre o resto do menu numa gaveta, que fecha sozinha ao escolher um link. */
+export function AppShellMore(props: AppShellMoreProps) {
+  const messages = useMessages();
+  const { label = messages.moreMenu, icon = "menu", opened, onOpenedChange, children } = useComponentProps("AppShellMore", {}, props);
+  const [interno, setInterno] = useState(false);
+  const aberta = opened ?? interno;
+  const mudar = (v: boolean) => {
+    if (opened === undefined) setInterno(v);
+    onOpenedChange?.(v);
+  };
+  // o clique num link da gaveta leva a outra tela: a gaveta sai da frente
+  const aoClicar = (e: MouseEvent) => {
+    if ((e.target as Element).closest("a[href]")) mudar(false);
+  };
+  return (
+    <>
+      <AppShellNavItem component="button" type="button" icon={icon} label={label} aria-haspopup="dialog" aria-expanded={aberta} onClick={() => mudar(true)} />
+      <Drawer opened={aberta} onClose={() => mudar(false)} title={label}>
+        {/* o clique vem dos links de dentro, que já são do teclado */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+        <div onClick={aoClicar}>{children}</div>
+      </Drawer>
+    </>
+  );
+}
+
+/** AppShell com Header, Sidebar, Body, Topbar, Main, TabBar, NavItem, User e More. */
+export const AppShell = Object.assign(AppShellRoot, {
+  Header: AppShellHeader, Sidebar: AppShellSidebar, Body: AppShellBody, Topbar: AppShellTopbar, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem,
+  User: AppShellUser, More: AppShellMore,
+});

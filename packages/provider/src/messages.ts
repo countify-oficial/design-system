@@ -61,6 +61,10 @@ export interface CountifyMessages {
   scrollForward: string;
   /** nome do menu do AppShell (cabeçalho e abas embaixo) */
   sections: string;
+  /** a última aba do celular, que abre o resto do menu (AppShell.More) */
+  moreMenu: string;
+  /** rótulo do OneTimeCodeInput */
+  oneTimeCode: string;
   /** alça do Splitter */
   resizePanels: string;
   /** botões da confirmação (modals.openConfirmModal) */
@@ -174,6 +178,8 @@ export const defaultMessages: CountifyMessages = {
   scrollBackward: "Rolar para trás",
   scrollForward: "Rolar para a frente",
   sections: "Seções",
+  moreMenu: "Mais",
+  oneTimeCode: "Código",
   resizePanels: "Redimensionar painéis",
   confirm: "Confirmar",
   cancel: "Cancelar",

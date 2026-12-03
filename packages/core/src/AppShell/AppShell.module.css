@@ -156,9 +156,11 @@ button.sidebarLogo {
 }
 
 .main {
-  /* para o FormFooter: as bordas da tela e o espaço das abas */
+  /* para o FormFooter: as bordas da tela, o espaço das abas e o alto delas; o Container não repete a margem */
   --main-gutter: var(--cf-gutter-mobile);
   --main-bottom: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
+  --main-tabs-top: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) + env(safe-area-inset-bottom));
+  --container-gutter: 0;
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
@@ -260,6 +262,43 @@ button.sidebarLogo {
   display: none;
 }
 
+/* O que fica preso embaixo (as abas e o FormFooter) não cobre o campo que recebe o foco. */
+:global(html):has(.root) {
+  scroll-padding-bottom: calc(var(--_pad-tabs, 0rem) + var(--_pad-footer, 0rem));
+}
+
+:global(html):has(.tabBar) {
+  --_pad-tabs: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
+}
+
+/* A pessoa no pé do menu lateral (AppShell.User) */
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-2);
+  width: 100%;
+  min-height: var(--cf-touch-target);
+  box-sizing: border-box;
+  padding: var(--cf-space-2) var(--cf-space-3);
+}
+
+.userText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+
+.sidebar[data-collapsed] .user {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.sidebar[data-collapsed] .userText {
+  display: none;
+}
+
 /* a partir de 600; no toque, só com 480 de altura: o celular deitado é largo, mas fica com as abas embaixo */
 @media (min-width: 600px) and (min-height: 480px), (min-width: 600px) and (pointer: fine) {
   .header {
@@ -282,9 +321,14 @@ button.sidebarLogo {
     display: none;
   }
 
+  :global(html):has(.tabBar) {
+    --_pad-tabs: 0rem;
+  }
+
   .main {
     --main-gutter: var(--cf-gutter-desktop);
     --main-bottom: 0;
+    --main-tabs-top: 0;
     padding: var(--cf-gutter-desktop) max(var(--cf-gutter-desktop), env(safe-area-inset-right)) var(--cf-gutter-desktop)
       max(var(--cf-gutter-desktop), env(safe-area-inset-left));
   }
