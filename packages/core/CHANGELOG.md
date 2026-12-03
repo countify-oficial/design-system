@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.14.0
+
+### Minor Changes
+
+- 6c95482: SplitView.Pane: `zoom`, o zoom só daquele painel (1 = 100%), como o zoom do navegador numa janela.
+
 ## 0.13.5
 
 ### Patch Changes
