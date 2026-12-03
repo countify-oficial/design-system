@@ -141,6 +141,8 @@ function SplitViewRoot(props: SplitViewProps) {
           onKeyDown={teclar}
           onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
             if (!raiz.current) return;
+            // arrastar a alça não seleciona o texto das telas
+            e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
             setArrastando({ inicio: e.clientX, base: largura, total: raiz.current.clientWidth });
           }}
