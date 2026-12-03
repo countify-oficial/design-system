@@ -8,7 +8,14 @@
   min-height: 0;
 }
 
+/* dividida, ocupa a altura que sobra no pai (o AppShell.Main): a alça pega de cima a baixo, mesmo com pouco conteúdo */
+:where(*:has(> .root[data-split])) {
+  display: flex;
+  flex-direction: column;
+}
+
 .root[data-split] {
+  flex: 1;
   grid-template-columns: minmax(0, var(--split-size)) var(--cf-space-2) minmax(0, 1fr);
   grid-template-areas: "start handle end";
 }
