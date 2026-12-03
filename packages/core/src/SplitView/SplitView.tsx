@@ -10,7 +10,7 @@ export type SplitViewPaneProps = Omit<ComponentPropsWithRef<"div">, "className" 
   className?: string | undefined;
   /** Onde o painel aparece. Sem lado, fica montado e escondido (guarda o que tem). */
   side?: SplitSide | undefined;
-  /** O painel em foco, com as duas telas à vista: ganha a borda de cima. */
+  /** O painel em foco, com as duas telas à vista (data-focused; sem desenho próprio). */
   focused?: boolean | undefined;
   /** A pessoa clicou ou entrou com o Tab no painel. */
   onActivate?: (() => void) | undefined;

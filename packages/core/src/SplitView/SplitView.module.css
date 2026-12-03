@@ -38,14 +38,6 @@
   grid-area: start;
 }
 
-.root[data-split] > .pane {
-  border-top: var(--cf-border-thick) solid transparent;
-}
-
-.root[data-split] > .pane[data-focused] {
-  border-top-color: var(--cf-color-accent);
-}
-
 /* uma fresta entre a tela e a alça, para os botões não encostarem na linha */
 .root[data-split] > .pane[data-side="start"] {
   padding-inline-end: var(--cf-space-4);
@@ -69,7 +61,9 @@
   inset-block: 0;
   inset-inline-start: 50%;
   width: var(--cf-border-thin);
-  background-color: var(--cf-color-divider);
+  /* a linha só aparece com o mouse em cima, ao arrastar ou no foco do teclado */
+  background-color: transparent;
+  transition: background-color var(--cf-duration-fast) ease-out;
 }
 
 .handle:focus-visible::after,
@@ -80,7 +74,7 @@
 
 @media (hover: hover) {
   .handle:hover::after {
-    background-color: var(--cf-color-border-strong);
+    background-color: var(--cf-color-accent);
   }
 }
 
