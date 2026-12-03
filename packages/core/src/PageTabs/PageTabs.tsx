@@ -49,6 +49,8 @@ function PageTabsRoot(props: PageTabsProps) {
   const [arrastado, setArrastado] = useState<number | null>(null);
   const [alvo, setAlvo] = useState<Alvo | null>(null);
   const [pareada, setPareada] = useState(false);
+  // logo depois de soltar, o navegador marca o que ficou sob o cursor (o X da aba nova) sem o mouse ter se mexido
+  const [solta, setSolta] = useState(false);
   const unindo = arrastado !== null && alvo?.onde === "join" ? alvo.indice : null;
   const previa = useEffectEvent((j: { from: number; to: number } | null) => onJoinPreview?.(j));
   useEffect(() => {
@@ -61,7 +63,20 @@ function PageTabsRoot(props: PageTabsProps) {
   };
   const abas = Children.toArray(children);
   return (
-    <nav aria-label={messages.openPages} {...rest} {...getStyles("root")}>
+    <nav
+      aria-label={messages.openPages}
+      data-just-dropped={solta || undefined}
+      {...rest}
+      onPointerMove={(e) => {
+        rest.onPointerMove?.(e);
+        if (solta) setSolta(false);
+      }}
+      onDrop={(e) => {
+        rest.onDrop?.(e);
+        setSolta(true);
+      }}
+      {...getStyles("root")}
+    >
       <ul {...getStyles("list")}>
         <ReordemContext value={onReorder ? { mover, arrastado, setArrastado, alvo, setAlvo, total: abas.length, unir: onJoin, pareada, setPareada } : null}>
           {abas.map((aba, i) => (

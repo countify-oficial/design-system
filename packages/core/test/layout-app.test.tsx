@@ -280,6 +280,11 @@ describe("AppShell", () => {
     sobre("Usuários", 0.5);
     fireEvent.drop(aba("Usuários"), { dataTransfer });
     expect(unir).toHaveBeenCalledWith(0, 1);
+    // o X sob o cursor só se acende depois que o mouse se mexer
+    const faixa = screen.getByRole("navigation");
+    expect(faixa.hasAttribute("data-just-dropped")).toBe(true);
+    fireEvent.pointerMove(faixa);
+    expect(faixa.hasAttribute("data-just-dropped")).toBe(false);
     expect(reordenar).not.toHaveBeenCalled();
     expect(previa).toHaveBeenLastCalledWith(null);
   });

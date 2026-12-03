@@ -85,6 +85,11 @@
   outline-offset: calc(-1 * var(--cf-focus-ring-width));
 }
 
+/* logo depois de soltar uma aba, o X sob o cursor não se acende até o mouse se mexer */
+.root[data-just-dropped] .tab .close {
+  background-image: none;
+}
+
 /* .tab na frente: o CSS do ActionIcon pode carregar depois */
 .tab .close {
   width: var(--cf-space-8);
