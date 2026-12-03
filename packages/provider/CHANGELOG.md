@@ -1,5 +1,11 @@
 # @countify-oficial/provider
 
+## 0.9.0
+
+### Minor Changes
+
+- c78f726: Tree reordena: com `onMove`, o nó muda de lugar arrastando ou com Alt + setas (no fim da lista, passa para o pai vizinho); `canDrop` recusa destinos. `moveTreeNode` aplica o movimento nos dados. Novo IconPicker: escolhe um ícone da Countify ou do Tabler pelo nome, com busca. Select ganha `renderOption`.
+
 ## 0.8.0
 
 ### Minor Changes
