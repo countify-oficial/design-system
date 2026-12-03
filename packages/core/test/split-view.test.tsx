@@ -43,8 +43,8 @@ describe("SplitView", () => {
         <SplitView.Pane key="a" side="start">Tela</SplitView.Pane>
       </SplitView>,
     );
-    expect(document.querySelector('[data-preview][data-side="start"]')?.textContent).toBe("Empresas");
-    expect(document.querySelector('[data-preview][data-side="end"]')?.textContent).toBe("Usuários");
+    expect(document.querySelector('[data-preview] [data-side="start"]')?.textContent).toBe("Empresas");
+    expect(document.querySelector('[data-preview] [data-side="end"]')?.textContent).toBe("Usuários");
   });
 
   it("duas telas: a alça muda a largura pelas setas, e clicar no outro lado o põe em foco", async () => {

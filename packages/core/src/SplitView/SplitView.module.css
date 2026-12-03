@@ -78,62 +78,37 @@
   }
 }
 
-/* onde a aba arrastada se encaixa: a metade inteira, e a de baixo do cursor marcada */
-.dropZone {
-  position: absolute;
-  /* acima das telas, abaixo do cabeçalho fixo (busca e abas), que continua à vista ao arrastar */
+/*
+ * As metades do encaixe e da prévia: presas na parte à vista da área (do começo dela até a base da janela, com a margem
+ * de baixo), mesmo que a tela seja mais comprida e esteja rolada. Acima das telas, abaixo do cabeçalho fixo (busca e abas).
+ */
+.zones {
+  position: fixed;
   z-index: 1;
-  inset-block: 0;
-  width: 50%;
-  border-radius: var(--cf-radius-md);
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cf-space-4);
+  box-sizing: border-box;
+  padding-block-end: var(--cf-space-4);
   pointer-events: none;
-  transition: background-color var(--cf-duration-fast) ease-out;
 }
 
-.dropZone[data-side="start"] {
-  inset-inline-start: 0;
-}
-
-.dropZone[data-side="end"] {
-  inset-inline-end: 0;
-}
-
-/* a prévia de unir: o que vai em cada metade, no meio dela */
-.dropZone[data-preview] {
-  /* opaca: a tela de baixo não aparece através da prévia */
-  background: linear-gradient(var(--cf-color-accent-tint), var(--cf-color-accent-tint)), var(--cf-color-bg);
-  padding-block-start: 35vh;
-  color: var(--cf-color-text);
-  font-family: var(--cf-font-sans);
-}
-
-/* a metade pode ter a altura da página inteira: o conteúdo fica no meio do que está à vista, mesmo rolando */
-.previewContent {
-  position: sticky;
-  top: 50vh;
-  display: flex;
-  justify-content: center;
-  transform: translateY(-50%);
-}
-
-/* na prévia, um fundo cobre a tela de baixo inteira, o vão entre as metades também */
-.root:has(> .dropZone[data-preview])::before {
-  content: "";
-  position: absolute;
-  /* acima das telas, abaixo do cabeçalho fixo (busca e abas), que continua à vista ao arrastar */
-  z-index: 1;
-  inset: 0;
+/* na prévia, a tela de baixo não aparece, nem no vão entre as metades */
+.zones[data-preview] {
   background-color: var(--cf-color-bg);
 }
 
-.dropZone[data-preview] {
-  width: calc(50% - var(--cf-space-2));
-}
-
-.dropZone[data-over]:not([data-preview]) {
-  background-color: var(--cf-color-accent-tint);
+.dropZone {
+  display: grid;
+  place-items: center;
+  border-radius: var(--cf-radius-md);
+  color: var(--cf-color-text);
+  font-family: var(--cf-font-sans);
+  transition: background-color var(--cf-duration-fast) ease-out;
 }
 
 .dropZone[data-over] {
+  background-color: var(--cf-color-accent-tint);
   box-shadow: inset 0 0 0 var(--cf-focus-ring-width) var(--cf-color-accent);
 }

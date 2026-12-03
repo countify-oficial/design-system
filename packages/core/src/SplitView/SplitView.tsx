@@ -1,6 +1,6 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
-import { Children, isValidElement, useEffect, useRef, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { cx, useStyles, type StylesApiProps } from "../styles";
 import classes from "./SplitView.module.css";
 
@@ -58,6 +58,13 @@ function SplitViewRoot(props: SplitViewProps) {
   // alvo do encaixe: null = nada sendo arrastado; "" = arrastando, fora das metades
   const [alvo, setAlvo] = useState<SplitSide | "" | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
+  // onde as metades aparecem: o começo da área à vista (sem rolar, onde ela começa; rolando, abaixo do cabeçalho fixo)
+  const [caixa, setCaixa] = useState<{ top: number; left: number; width: number } | null>(null);
+  const mostra = !!preview || alvo !== null;
+  useLayoutEffect(() => {
+    const r = raiz.current?.getBoundingClientRect();
+    setCaixa(mostra && r ? { top: Math.min(r.top + window.scrollY, window.innerHeight), left: r.left, width: r.width } : null);
+  }, [mostra]);
   useEffect(() => {
     if (alvo === null) return;
     // o arrasto acabou em qualquer lugar (Esc, solto fora): as metades somem
@@ -159,20 +166,14 @@ function SplitViewRoot(props: SplitViewProps) {
           {...getStyles("handle")}
         />
       )}
-      {preview ? (
-        <>
-          <div aria-hidden data-side="start" data-over data-preview {...getStyles("dropZone")}>
-            <div className={classes["previewContent"]}>{preview.start}</div>
-          </div>
-          <div aria-hidden data-side="end" data-over data-preview {...getStyles("dropZone")}>
-            <div className={classes["previewContent"]}>{preview.end}</div>
-          </div>
-        </>
-      ) : alvo !== null && (
-        <>
-          <div aria-hidden data-side="start" data-over={alvo === "start" || undefined} {...getStyles("dropZone")} />
-          <div aria-hidden data-side="end" data-over={alvo === "end" || undefined} {...getStyles("dropZone")} />
-        </>
+      {caixa && (preview || alvo !== null) && (
+        <div data-preview={preview ? true : undefined} className={classes["zones"]} style={{ top: caixa.top, left: caixa.left, width: caixa.width }}>
+          {(["start", "end"] as const).map((lado) => (
+            <div key={lado} aria-hidden data-side={lado} data-over={preview || alvo === lado || undefined} {...getStyles("dropZone")}>
+              {preview?.[lado]}
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

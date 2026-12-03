@@ -117,6 +117,10 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
             draggable: true,
             onDragStart: (e: DragEvent<HTMLLIElement>) => {
               e.dataTransfer.effectAllowed = "move";
+              // o que segue o cursor é a própria aba, não a etiqueta do link do navegador (nome e endereço)
+              const caixa = e.currentTarget.getBoundingClientRect();
+              // (o "in": o arrasto simulado dos testes não tem setDragImage)
+              if ("setDragImage" in e.dataTransfer) e.dataTransfer.setDragImage(e.currentTarget, e.clientX - caixa.left, e.clientY - caixa.top);
               e.dataTransfer.setData("text/plain", label);
               if (value !== undefined) e.dataTransfer.setData(PAGE_TAB_DRAG_TYPE, value);
               reordem?.setArrastado(indice);
@@ -162,6 +166,8 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
       <Componente
         aria-current={active ? "page" : undefined}
         aria-keyshortcuts={reordem ? "Alt+ArrowLeft Alt+ArrowRight" : undefined}
+        // quem arrasta é a aba inteira (o <li>), não o link
+        draggable={reordem || value !== undefined ? false : undefined}
         {...rest}
         onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
           (rest as { onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void }).onKeyDown?.(e);
