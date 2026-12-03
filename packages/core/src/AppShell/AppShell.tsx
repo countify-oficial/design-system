@@ -10,7 +10,7 @@ import type { PolymorphicProps } from "../polymorphic";
 import { useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
-import { SidebarCollapsed } from "./collapsed";
+import { SidebarCollapsed, SidebarMotion } from "./collapsed";
 import classes from "./AppShell.module.css";
 
 const Lugar = createContext<"header" | "tabs">("tabs");
@@ -120,7 +120,9 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
         logo !== undefined && <div {...getStyles("sidebarLogo")}>{logo}</div>
       )}
       <nav ref={menu} aria-label={messages.sections} {...getStyles("sidebarMenu")}>
-        <SidebarCollapsed value={recolhido}>{children}</SidebarCollapsed>
+        <SidebarMotion value={fase === "abrindo" ? "opening" : fase === "fechando" ? "closing" : null}>
+          <SidebarCollapsed value={recolhido}>{children}</SidebarCollapsed>
+        </SidebarMotion>
       </nav>
       {end}
     </aside>

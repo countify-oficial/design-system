@@ -1,7 +1,7 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps } from "@countify-oficial/provider";
-import { useContext, useState, type ElementType, type ReactNode } from "react";
-import { SidebarCollapsed } from "../AppShell/collapsed";
+import { useContext, useEffect, useState, type ElementType, type ReactNode } from "react";
+import { SidebarCollapsed, SidebarMotion } from "../AppShell/collapsed";
 import { Collapse } from "../Collapse/Collapse";
 import { Icon } from "../Icon/Icon";
 import { Popover } from "../Popover/Popover";
@@ -45,6 +45,19 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
   const getStyles = useStyles("NavLink", classes, { className, style, classNames, styles });
   const [aberto, setAberto] = useControllableState({ value: opened, defaultValue: defaultOpened ?? false, onChange });
   const recolhido = useContext(SidebarCollapsed);
+  const movimento = useContext(SidebarMotion);
+  // o menu lateral abrindo: o grupo aberto entra fechado e abre junto com a largura, no quadro seguinte
+  const [eraRecolhido, setEraRecolhido] = useState(recolhido);
+  const [segura, setSegura] = useState(false);
+  if (eraRecolhido !== recolhido) {
+    setEraRecolhido(recolhido);
+    setSegura(!recolhido && movimento === "opening");
+  }
+  useEffect(() => {
+    if (!segura) return;
+    let quadro = requestAnimationFrame(() => (quadro = requestAnimationFrame(() => setSegura(false))));
+    return () => cancelAnimationFrame(quadro);
+  }, [segura]);
   const [aoLado, setAoLado] = useState(false);
   const temFilhos = children !== undefined && children !== null && children !== false;
   const conteudo = recolhido ? (
@@ -108,7 +121,8 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
         >
           {conteudo}
         </UnstyledButton>
-        <Collapse in={aberto}>
+        {/* o menu lateral fechando: o grupo fecha junto com a largura (e volta aberto quando o menu abrir) */}
+        <Collapse in={aberto && !segura && movimento !== "closing"} duration={movimento ? "slow" : undefined}>
           <div data-size={size} {...getStyles("children")}>{children}</div>
         </Collapse>
       </div>

@@ -68,6 +68,15 @@
   white-space: nowrap;
 }
 
+/* o menu fica com a largura de aberto enquanto anda: um nome longo já quebra a linha onde vai ficar, sem pular no fim */
+.sidebar[data-animating]:not([data-collapsed]) .sidebarMenu {
+  white-space: normal;
+}
+
+.sidebar[data-animating]:not([data-collapsed]) .sidebarMenu > * {
+  width: calc(var(--cf-app-shell-sidebar-width) - 2 * var(--cf-space-3));
+}
+
 .sidebar[data-animating]:not([data-closing]) .sidebarLogo > *,
 .sidebar[data-animating]:not([data-collapsed], [data-closing]) .userText {
   animation: aparecer var(--cf-duration-slow) var(--cf-easing-out);

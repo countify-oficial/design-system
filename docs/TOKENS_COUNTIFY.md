@@ -312,8 +312,8 @@ Valores que a identidade já usa, agora com nome nos tokens:
       ícone fica no mesmo x e na mesma altura de aberto, no meio da faixa (margem 12 + recuo 16 dos dois lados), com o
       destaque de `space 3` em volta. Os filhos abrem ao lado na caixa do `Popover`, com recuo de `space 2`.
     - Recolher e abrir (03/12/2026): só a marca é o botão, sem ícone ao lado. A largura anda em `duration.slow`
-      (`easing.inOut`); abrindo, os nomes surgem junto; fechando, somem em `duration.fast` e o menu de ícones só entra no
-      fim. Com movimento reduzido no sistema, troca na hora.
+      (`easing.inOut`); abrindo, os nomes surgem junto; fechando, somem em `duration.fast`, um grupo aberto fecha (e abre) junto e o menu
+      de ícones só entra no fim. Enquanto anda, o menu fica na largura de aberto: o nome longo quebra a linha onde vai ficar. Com movimento reduzido no sistema, troca na hora.
     - Barra de cima (`AppShell.Topbar`): a altura do cabeçalho (64), fundo `nav` e linha da divisória embaixo. O botão de
       busca (`Spotlight.Trigger`) tem até `spotlightTriggerWidth` 440.
     - Telas abertas (`PageTabs`): abas na altura do `touchTarget`, letra `sm`, traço `borderWidth.thick` na `accent` na atual.
