@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.13.3
+
+### Patch Changes
+
+- 823b64b: SplitView: ocupa sempre a altura que sobra no pai; as metades do encaixe vão até a base da tela.
+
 ## 0.13.2
 
 ### Patch Changes
