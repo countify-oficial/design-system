@@ -43,6 +43,10 @@
   border-color: var(--cf-color-accent);
 }
 
+.tab[data-paired] {
+  border-color: var(--cf-color-accent-tint);
+}
+
 .link {
   display: flex;
   align-items: center;

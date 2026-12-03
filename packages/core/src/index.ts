@@ -86,7 +86,7 @@ export { OneTimeCodeInput, type OneTimeCodeInputProps } from "./OneTimeCodeInput
 export { OverflowList, type OverflowListProps } from "./OverflowList/OverflowList";
 export { Overlay, type OverlayOwnProps, type OverlayProps } from "./Overlay/Overlay";
 export { PageHeader, type PageHeaderProps } from "./PageHeader/PageHeader";
-export { PageTab, PageTabs, type PageTabOwnProps, type PageTabProps, type PageTabsProps } from "./PageTabs/PageTabs";
+export { PAGE_TAB_DRAG_TYPE, PageTab, PageTabs, type PageTabOwnProps, type PageTabProps, type PageTabsProps } from "./PageTabs/PageTabs";
 export { Pagination, type PaginationProps } from "./Pagination/Pagination";
 export { Paper, type PaperOwnProps, type PaperProps } from "./Paper/Paper";
 export { PasswordInput, type PasswordInputProps } from "./PasswordInput/PasswordInput";
@@ -118,6 +118,7 @@ export { SkeletonMask, type SkeletonMaskProps } from "./SkeletonMask/SkeletonMas
 export { AlphaSlider, HueSlider, RangeSlider, Slider, type AlphaSliderProps, type HueSliderProps, type RangeSliderProps, type SliderProps } from "./Slider/Slider";
 export type { SliderCommonProps, SliderMark, SliderPart } from "./Slider/SliderBase";
 export { Space, type SpaceProps } from "./Space/Space";
+export { SplitView, SplitViewPane, type SplitSide, type SplitViewPaneProps, type SplitViewProps } from "./SplitView/SplitView";
 export { Splitter, SplitterPanel, type SplitterPanelProps, type SplitterProps } from "./Splitter/Splitter";
 export { Spoiler, type SpoilerProps } from "./Spoiler/Spoiler";
 export { Stack, type StackOwnProps, type StackProps } from "./Stack/Stack";

@@ -15,6 +15,9 @@ export interface PageTabsProps extends StylesApiProps<"root" | "list">, Omit<Com
   onReorder?: ((from: number, to: number) => void) | undefined;
 }
 
+/** O tipo do que se arrasta de uma aba com `value`: a SplitView aceita com `dropType={PAGE_TAB_DRAG_TYPE}`. */
+export const PAGE_TAB_DRAG_TYPE = "application/x-countify-page-tab";
+
 type Alvo = { indice: number; onde: "before" | "after" };
 interface Reordem {
   mover: (de: number, para: number) => void;
@@ -61,6 +64,10 @@ export interface PageTabOwnProps extends StylesApiProps<"tab" | "link" | "close"
   active?: boolean | undefined;
   /** Com ela, a aba ganha o X. */
   onClose?: (() => void) | undefined;
+  /** Quem é a aba no arrasto (PAGE_TAB_DRAG_TYPE): com ele, a aba arrasta até a SplitView. */
+  value?: string | undefined;
+  /** A aba está à vista ao lado da ativa (SplitView): ganha o traço mais claro. */
+  paired?: boolean | undefined;
 }
 
 export type PageTabProps<C extends ElementType = "a"> = PolymorphicProps<C, PageTabOwnProps>;
@@ -68,7 +75,7 @@ export type PageTabProps<C extends ElementType = "a"> = PolymorphicProps<C, Page
 /** Uma tela aberta: o link (component={Link} do roteador) e o X. */
 export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
   const messages = useMessages();
-  const { component, label, icon, active, onClose, className, style, classNames, styles, ...rest } = useComponentProps("PageTab", {}, props);
+  const { component, label, icon, active, onClose, value, paired, className, style, classNames, styles, ...rest } = useComponentProps("PageTab", {}, props);
   const getStyles = useStyles("PageTab", classes, { className, style, classNames, styles }, "tab");
   const Componente: ElementType = component ?? "a";
   const aba = useRef<HTMLLIElement>(null);
@@ -83,20 +90,26 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
     <li
       ref={aba}
       data-active={active || undefined}
+      data-paired={paired || undefined}
       data-dragging={reordem?.arrastado === indice || undefined}
       data-drop={reordem?.alvo?.indice === indice ? reordem.alvo.onde : undefined}
-      {...(reordem
+      {...(reordem || value !== undefined
         ? {
             draggable: true,
             onDragStart: (e: DragEvent<HTMLLIElement>) => {
               e.dataTransfer.effectAllowed = "move";
               e.dataTransfer.setData("text/plain", label);
-              reordem.setArrastado(indice);
+              if (value !== undefined) e.dataTransfer.setData(PAGE_TAB_DRAG_TYPE, value);
+              reordem?.setArrastado(indice);
             },
             onDragEnd: () => {
-              reordem.setArrastado(null);
-              reordem.setAlvo(null);
+              reordem?.setArrastado(null);
+              reordem?.setAlvo(null);
             },
+          }
+        : {})}
+      {...(reordem
+        ? {
             onDragOver: (e: DragEvent<HTMLLIElement>) => {
               if (reordem.arrastado === null) return;
               e.preventDefault();

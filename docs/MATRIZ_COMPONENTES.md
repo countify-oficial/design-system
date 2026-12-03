@@ -47,6 +47,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 600 (na web; no app, 768); cabeçalho de 64 com o menu só com ícones até 1279 e com os nomes a partir de 1280, ou, só na web, o menu lateral (`Sidebar`, que recolhe para os ícones, com a pessoa embaixo em `User`) com `Body` e `Topbar` ao lado; `More` é a última aba, que abre o resto do menu numa gaveta. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
 | MasterDetail | ok | ok | N/A | no app do celular, a lista e o detalhe são telas da navegação |
 | Splitter | ok | ok | N/A | no celular a identidade mostra "a lista, depois o detalhe" (`X-DocNavegacao`); não há painéis lado a lado |
+| SplitView | ok | ok | N/A | área de trabalho do computador: duas telas lado a lado, a aba do PageTabs (`value`) arrastada se encaixa numa metade; os painéis sem lado ficam montados e escondidos |
 | ScrollArea | ok | ok | adaptado | na web, barra fina na cor da borda forte e entra no Tab; no celular, o ScrollView com a barra do sistema |
 | Scroller | ok | ok | adaptado | na web, setas nas pontas quando há mais conteúdo; no celular, rola com o dedo |
 
@@ -208,7 +209,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Tree | ok | ok | adaptado | na web, `role="tree"` com setas, Home/End, direita abre, esquerda fecha ou volta ao pai; no celular, linhas de 44 que abrem e fecham ao toque (o React Native não tem papel de árvore: cada linha anuncia aberta/fechada e escolhida/marcada). Com `onMove`, reordena arrastando ou com Alt + setas; no celular ainda não reordena |
 | Tabs | ok | ok | adaptado | variantes da identidade: segmented (o "Segmentado"), pills (a pílula do menu) e chips (a fileira de `M-Instalacao`, que rola). No celular, sem teclado: tocar abre; os chips rolam num ScrollView; sem orientação vertical |
 | NavLink | ok | ok | ok | a "Lista: Linha de 64"; `size="sm"` é a linha compacta do menu lateral (no recolhido, só da web, vira o ícone e os filhos abrem ao lado); com filhos, abre um nível abaixo |
-| PageTabs | ok | ok | N/A | telas abertas em abas é coisa do computador; no celular, as abas embaixo (`AppShell.TabBar`). `onReorder`: arrastar e Alt + seta para o lado |
+| PageTabs | ok | ok | N/A | telas abertas em abas é coisa do computador; no celular, as abas embaixo (`AppShell.TabBar`). `onReorder`: arrastar e Alt + seta para o lado; `value` leva a aba até a SplitView; `paired` marca a do lado |
 | Pagination | ok | ok | ok | não há paginação no mockup (ele usa "Ver todos" no fim da lista); botões de 44 com canto 12, como as setas de mês. `withPages={false}` é a forma compacta da 0.1.0 ("21–40 de 340") |
 | Stepper | ok | ok | ok | barras da 0.1.0 (o mockup não tem passos) e "2 de 4 · Nome"; com `onStepClick`, as barras viram botões de 44 |
 | Burger | ok | ok | ok | ícone `menu` aprovado em 13/11/2026; a identidade não esconde o menu (abas embaixo no celular, menu no topo no computador) |

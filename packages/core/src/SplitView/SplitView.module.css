@@ -1,0 +1,93 @@
+/* Uma tela, ou duas com a alça de 8 no meio; os painéis sem lado ficam escondidos no mesmo lugar da árvore */
+.root {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "start";
+  min-width: 0;
+  min-height: 0;
+}
+
+.root[data-split] {
+  grid-template-columns: minmax(0, var(--split-size)) var(--cf-space-2) minmax(0, 1fr);
+  grid-template-areas: "start handle end";
+}
+
+.pane {
+  min-width: 0;
+  min-height: 0;
+}
+
+.pane[data-side="start"] {
+  grid-area: start;
+}
+
+.pane[data-side="end"] {
+  grid-area: end;
+}
+
+/* uma tela só: qualquer lado ocupa tudo */
+.root:not([data-split]) > .pane {
+  grid-area: start;
+}
+
+.root[data-split] > .pane {
+  border-top: var(--cf-border-thick) solid transparent;
+}
+
+.root[data-split] > .pane[data-focused] {
+  border-top-color: var(--cf-color-accent);
+}
+
+.handle {
+  position: relative;
+  grid-area: handle;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: var(--cf-border-thin);
+  background-color: var(--cf-color-divider);
+}
+
+.handle:focus-visible::after,
+.handle[data-dragging]::after {
+  background-color: var(--cf-color-accent);
+  box-shadow: 0 0 0 var(--cf-border-thin) var(--cf-color-accent);
+}
+
+@media (hover: hover) {
+  .handle:hover::after {
+    background-color: var(--cf-color-border-strong);
+  }
+}
+
+/* onde a aba arrastada se encaixa: a metade inteira, e a de baixo do cursor marcada */
+.dropZone {
+  position: absolute;
+  z-index: var(--cf-z-overlay);
+  inset-block: 0;
+  width: 50%;
+  border-radius: var(--cf-radius-md);
+  pointer-events: none;
+  transition: background-color var(--cf-duration-fast) ease-out;
+}
+
+.dropZone[data-side="start"] {
+  inset-inline-start: 0;
+}
+
+.dropZone[data-side="end"] {
+  inset-inline-end: 0;
+}
+
+.dropZone[data-over] {
+  background-color: var(--cf-color-accent-tint);
+  box-shadow: inset 0 0 0 var(--cf-focus-ring-width) var(--cf-color-accent);
+}
