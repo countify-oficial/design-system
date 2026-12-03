@@ -1,5 +1,14 @@
 # @countify-oficial/modals
 
+## 0.9.0
+
+### Patch Changes
+
+- Updated dependencies [0852844]
+  - @countify-oficial/tokens@0.7.0
+  - @countify-oficial/provider@0.7.0
+  - @countify-oficial/core@0.9.0
+
 ## 0.8.0
 
 ### Patch Changes
