@@ -201,7 +201,8 @@ export const ringProgress = { size: 120, semicircleSize: 200, thicknessRatio: 0.
 export const borderWidth = { thin: 1, thick: 1.5 } as const;
 
 // ---------- girador (0.1.0): o traço; o tamanho é o do ícone (iconSize)
-export const loaderStroke = 2.5;
+/** Traço do girador, em fração do tamanho: a do círculo do logo (5,86 de traço para 26,96 de diâmetro). */
+export const loaderStroke = 0.22;
 
 // ---------- camadas
 export const zIndex = { base: 0, sticky: 10, app: 100, overlay: 200, dropdown: 300, notification: 400, tooltip: 500, max: 9999 } as const;

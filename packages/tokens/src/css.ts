@@ -99,7 +99,7 @@ export function createCssVariables(): string {
     decl("pulse-opacity", state.pulseOpacity),
     decl("scrim-opacity", state.scrimOpacity),
     ...each("border", borderWidth, "px"),
-    decl("loader-stroke", `${loaderStroke}px`),
+    decl("loader-stroke", `${loaderStroke}`),
     decl("icon-stroke", iconGrid.stroke),
     "scrollbar-width: thin;",
   ];

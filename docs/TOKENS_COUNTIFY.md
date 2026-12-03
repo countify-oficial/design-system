@@ -158,8 +158,9 @@ Valores que a identidade já usa, agora com nome nos tokens:
 11. **Estados** (`state`): apagado com opacidade 0,4; no hover, véu cinza a 10% (`rgb(127 127 127 / 0.1)`) por cima do
     fundo; no celular, opacidade 0,8 ao tocar. Origem: **0.1.0** (a `@countify/ui`), que segue o "Bloqueado aparece
     apagado" do mockup.
-12. **Girador** (`loaderStroke`): traço de 2,5 e uma volta em 800 ms (`duration.spin`); o tamanho é o do ícone.
-    Origem: **0.1.0**. Para carregar uma tela, a identidade usa blocos cinza (`X-DocEstados`, "Sem girador").
+12. **Girador** (`loaderStroke`): o círculo do logo, anel com traço de 0,22 do tamanho e um quarto de volta em
+    outro tom (no accent, `logo-tile` e `logo-arc`) dando uma volta em 800 ms (`duration.spin`); o tamanho é o do
+    ícone. Origem: **0.1.0**; o círculo do logo desde a **0.10.0** (pedido do dono, 03/12/2026). Para carregar uma tela, a identidade usa blocos cinza (`X-DocEstados`, "Sem girador").
 13. **Ícones** (`icons`, `iconGrid`): os da 0.1.0, traço de 1,8 numa caixa de 22, na cor do texto.
 14. **Letra** (`fonts.css`): a Roboto 400, 500 e 700 vem no pacote (licença OFL), como na 0.1.0, para funcionar sem
     internet e com CSP fechado.

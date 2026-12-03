@@ -7,13 +7,13 @@ import classes from "./Loader.module.css";
 export interface LoaderProps extends StylesApiProps, Omit<ComponentPropsWithRef<"span">, "className" | "style" | "children" | "color"> {
   /** Tamanho, o mesmo dos ícones: xs 16, sm 18, md 22, lg 28, xl 32. Padrão: md. */
   size?: Size | undefined;
-  /** Papel de cor, ou currentColor para a cor do texto de fora. Padrão: accent. */
+  /** Papel de cor do anel, ou currentColor para a cor do texto de fora; fora do accent, o anel fica translúcido e o arco cheio. Padrão: accent, com as cores do logo. */
   color?: ColorRole | "currentColor" | undefined;
   /** O que o leitor de tela anuncia. Padrão: o texto "Carregando" do provider. false: decorativo (dentro de um botão). */
   label?: string | false | undefined;
 }
 
-/** Girador. Para o carregamento de uma tela, a Countify usa Skeleton (blocos cinza), não girador. */
+/** Girador: o círculo do logo, com o arco dando a volta. Para o carregamento de uma tela, a Countify usa Skeleton (blocos cinza), não girador. */
 export function Loader(props: LoaderProps) {
   const messages = useMessages();
   const { size = "md", color = "accent", label = messages.loading, className, style, classNames, styles, ...rest } = useComponentProps("Loader", {}, props);
@@ -25,6 +25,9 @@ export function Loader(props: LoaderProps) {
       {...getStyles("root", {
         "--loader-size": `var(--cf-icon-size-${size})`,
         "--loader-color": color === "currentColor" ? "currentColor" : colorVar(color),
+        // accent é o azul do logo; o arco também, como no "o" do countify
+        "--loader-ring": color === "accent" ? "currentColor" : undefined,
+        "--loader-arc": color === "accent" ? "var(--cf-color-logo-arc)" : undefined,
       })}
     />
   );
