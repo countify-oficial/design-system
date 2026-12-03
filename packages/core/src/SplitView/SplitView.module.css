@@ -39,6 +39,15 @@
   border-top-color: var(--cf-color-accent);
 }
 
+/* uma fresta entre a tela e a alça, para os botões não encostarem na linha */
+.root[data-split] > .pane[data-side="start"] {
+  padding-inline-end: var(--cf-space-4);
+}
+
+.root[data-split] > .pane[data-side="end"] {
+  padding-inline-start: var(--cf-space-4);
+}
+
 .handle {
   position: relative;
   grid-area: handle;
