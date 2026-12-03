@@ -99,6 +99,16 @@
   background-color: var(--cf-color-bg);
 }
 
+/* e nem na faixa entre o cabeçalho fixo e a prévia, quando a tela está rolada (o cabeçalho fica por cima disto) */
+.zones[data-preview]::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline: 0;
+  height: 100vh;
+  background-color: var(--cf-color-bg);
+}
+
 .dropZone {
   display: grid;
   place-items: center;
