@@ -42,6 +42,13 @@
   box-shadow: inset calc(-1 * var(--cf-focus-ring-width)) 0 0 var(--cf-color-accent);
 }
 
+/* solta aqui, as duas viram telas lado a lado */
+.tab[data-drop="join"] {
+  background-color: var(--cf-color-accent-tint);
+  box-shadow: inset 0 0 0 var(--cf-focus-ring-width) var(--cf-color-accent);
+  border-radius: var(--cf-radius-sm);
+}
+
 .tab[data-active] {
   border-color: var(--cf-color-accent);
 }

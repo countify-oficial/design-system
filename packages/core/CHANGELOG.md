@@ -5,6 +5,7 @@
 ### Minor Changes
 
 - 6c95482: SplitView.Pane: `zoom`, o zoom só daquele painel (1 = 100%), como o zoom do navegador numa janela.
+- PageTabs: `onJoin` e `onJoinPreview` — a aba solta no meio de outra une as duas (as pontas continuam reordenando). SplitView: `preview`, o que iria em cada metade antes de soltar.
 - PageTabs: o nome da aba não fica selecionado com o botão direito nem ao arrastar.
 
 ## 0.13.5

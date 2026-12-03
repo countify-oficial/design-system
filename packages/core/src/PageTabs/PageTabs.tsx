@@ -1,6 +1,6 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
-import { Children, createContext, useContext, useEffect, useRef, useState, type ComponentPropsWithRef, type DragEvent, type ElementType, type KeyboardEvent } from "react";
+import { Children, createContext, useContext, useEffect, useEffectEvent, useRef, useState, type ComponentPropsWithRef, type DragEvent, type ElementType, type KeyboardEvent } from "react";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { Icon } from "../Icon/Icon";
 import { keepInView } from "../keepInView";
@@ -13,12 +13,19 @@ export interface PageTabsProps extends StylesApiProps<"root" | "list">, Omit<Com
   "aria-label"?: string | undefined;
   /** Com ela, a pessoa reordena as abas: arrastando, ou com Alt + seta para o lado na aba. Recebe as posições de antes e depois. */
   onReorder?: ((from: number, to: number) => void) | undefined;
+  /**
+   * Com ela, a aba solta no meio de outra une as duas (duas telas lado a lado); nas pontas, continua reordenando.
+   * Não vale para as abas com `paired`. Recebe a arrastada e a de baixo.
+   */
+  onJoin?: ((from: number, to: number) => void) | undefined;
+  /** Enquanto a aba está parada no meio de outra (para mostrar como ficaria); null quando sai. */
+  onJoinPreview?: ((join: { from: number; to: number } | null) => void) | undefined;
 }
 
 /** O tipo do que se arrasta de uma aba com `value`: a SplitView aceita com `dropType={PAGE_TAB_DRAG_TYPE}`. */
 export const PAGE_TAB_DRAG_TYPE = "application/x-countify-page-tab";
 
-type Alvo = { indice: number; onde: "before" | "after" };
+type Alvo = { indice: number; onde: "before" | "after" | "join" };
 interface Reordem {
   mover: (de: number, para: number) => void;
   arrastado: number | null;
@@ -26,6 +33,10 @@ interface Reordem {
   alvo: Alvo | null;
   setAlvo: (a: Alvo | null) => void;
   total: number;
+  unir: ((de: number, para: number) => void) | undefined;
+  /** A arrastada tem `paired`: não se une. */
+  pareada: boolean;
+  setPareada: (p: boolean) => void;
 }
 const ReordemContext = createContext<Reordem | null>(null);
 const IndiceContext = createContext(0);
@@ -33,10 +44,18 @@ const IndiceContext = createContext(0);
 /** As telas abertas do programa, uma aba por endereço, que a pessoa fecha. Para trocar painéis na mesma tela, use Tabs. */
 function PageTabsRoot(props: PageTabsProps) {
   const messages = useMessages();
-  const { children, onReorder, className, style, classNames, styles, ...rest } = useComponentProps("PageTabs", {}, props);
+  const { children, onReorder, onJoin, onJoinPreview, className, style, classNames, styles, ...rest } = useComponentProps("PageTabs", {}, props);
   const getStyles = useStyles("PageTabs", classes, { className, style, classNames, styles });
   const [arrastado, setArrastado] = useState<number | null>(null);
   const [alvo, setAlvo] = useState<Alvo | null>(null);
+  const [pareada, setPareada] = useState(false);
+  const unindo = arrastado !== null && alvo?.onde === "join" ? alvo.indice : null;
+  const previa = useEffectEvent((j: { from: number; to: number } | null) => onJoinPreview?.(j));
+  useEffect(() => {
+    if (arrastado === null || unindo === null) return;
+    previa({ from: arrastado, to: unindo });
+    return () => previa(null);
+  }, [arrastado, unindo]);
   const mover = (de: number, para: number) => {
     if (onReorder && de !== para) onReorder(de, para);
   };
@@ -44,7 +63,7 @@ function PageTabsRoot(props: PageTabsProps) {
   return (
     <nav aria-label={messages.openPages} {...rest} {...getStyles("root")}>
       <ul {...getStyles("list")}>
-        <ReordemContext value={onReorder ? { mover, arrastado, setArrastado, alvo, setAlvo, total: abas.length } : null}>
+        <ReordemContext value={onReorder ? { mover, arrastado, setArrastado, alvo, setAlvo, total: abas.length, unir: onJoin, pareada, setPareada } : null}>
           {abas.map((aba, i) => (
             // a chave já vem do toArray
             <IndiceContext key={(aba as { key?: string }).key ?? i} value={i}>
@@ -101,6 +120,7 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
               e.dataTransfer.setData("text/plain", label);
               if (value !== undefined) e.dataTransfer.setData(PAGE_TAB_DRAG_TYPE, value);
               reordem?.setArrastado(indice);
+              reordem?.setPareada(!!paired);
             },
             onDragEnd: () => {
               reordem?.setArrastado(null);
@@ -114,8 +134,15 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
               if (reordem.arrastado === null) return;
               e.preventDefault();
               const caixa = e.currentTarget.getBoundingClientRect();
-              const onde = e.clientX < caixa.left + caixa.width / 2 ? "before" : "after";
+              const x = (e.clientX - caixa.left) / (caixa.width || 1);
+              // com onJoin, o meio une; as pontas (um quarto de cada lado) reordenam
+              const une = !!reordem.unir && reordem.arrastado !== indice && !reordem.pareada && !paired;
+              const onde = une && x >= 0.25 && x <= 0.75 ? "join" : x < 0.5 ? "before" : "after";
               if (reordem.alvo?.indice !== indice || reordem.alvo.onde !== onde) reordem.setAlvo({ indice, onde });
+            },
+            onDragLeave: (e: DragEvent<HTMLLIElement>) => {
+              // saiu da aba (para a tela, para fora): a prévia de unir some
+              if (reordem.alvo?.indice === indice && !e.currentTarget.contains(e.relatedTarget as Node | null)) reordem.setAlvo(null);
             },
             onDrop: (e: DragEvent<HTMLLIElement>) => {
               e.preventDefault();
@@ -123,6 +150,7 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
               reordem.setArrastado(null);
               reordem.setAlvo(null);
               if (arrastado === null || !alvo) return;
+              if (alvo.onde === "join") return reordem.unir?.(arrastado, alvo.indice);
               // a posição final conta a aba que saiu da frente
               const para = alvo.indice + (alvo.onde === "after" ? 1 : 0);
               reordem.mover(arrastado, para > arrastado ? para - 1 : para);

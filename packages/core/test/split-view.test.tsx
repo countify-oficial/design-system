@@ -37,6 +37,16 @@ describe("SplitView", () => {
     expect(screen.getByText("Empresas").style.zoom).toBe("");
   });
 
+  it("preview: as duas metades mostram o que iria em cada lado", () => {
+    render(
+      <SplitView preview={{ start: "Empresas", end: "Usuários" }}>
+        <SplitView.Pane key="a" side="start">Tela</SplitView.Pane>
+      </SplitView>,
+    );
+    expect(document.querySelector('[data-preview][data-side="start"]')?.textContent).toBe("Empresas");
+    expect(document.querySelector('[data-preview][data-side="end"]')?.textContent).toBe("Usuários");
+  });
+
   it("duas telas: a alça muda a largura pelas setas, e clicar no outro lado o põe em foco", async () => {
     const user = userEvent.setup();
     const ativar = vi.fn();

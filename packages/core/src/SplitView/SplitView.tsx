@@ -1,6 +1,6 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
-import { Children, isValidElement, useEffect, useRef, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactElement } from "react";
+import { Children, isValidElement, useEffect, useRef, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { cx, useStyles, type StylesApiProps } from "../styles";
 import classes from "./SplitView.module.css";
 
@@ -34,6 +34,8 @@ export interface SplitViewProps extends StylesApiProps<"root" | "pane" | "handle
   dropType?: string | undefined;
   /** Soltou na metade: o lado e o que veio no arrasto. */
   onDrop?: ((side: SplitSide, data: string) => void) | undefined;
+  /** Como ficaria a divisão (a aba parada sobre outra, antes de soltar): o que mostrar em cada metade. */
+  preview?: Record<SplitSide, ReactNode> | undefined;
 }
 
 /**
@@ -42,7 +44,7 @@ export interface SplitViewProps extends StylesApiProps<"root" | "pane" | "handle
  */
 function SplitViewRoot(props: SplitViewProps) {
   const messages = useMessages();
-  const { size, defaultSize = 50, onSizeChange, minSize = 25, dropType, onDrop, children, className, style, classNames, styles, ...rest } = useComponentProps(
+  const { size, defaultSize = 50, onSizeChange, minSize = 25, dropType, onDrop, preview, children, className, style, classNames, styles, ...rest } = useComponentProps(
     "SplitView",
     {},
     props,
@@ -157,7 +159,16 @@ function SplitViewRoot(props: SplitViewProps) {
           {...getStyles("handle")}
         />
       )}
-      {alvo !== null && (
+      {preview ? (
+        <>
+          <div aria-hidden data-side="start" data-over data-preview {...getStyles("dropZone")}>
+            {preview.start}
+          </div>
+          <div aria-hidden data-side="end" data-over data-preview {...getStyles("dropZone")}>
+            {preview.end}
+          </div>
+        </>
+      ) : alvo !== null && (
         <>
           <div aria-hidden data-side="start" data-over={alvo === "start" || undefined} {...getStyles("dropZone")} />
           <div aria-hidden data-side="end" data-over={alvo === "end" || undefined} {...getStyles("dropZone")} />

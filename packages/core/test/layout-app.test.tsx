@@ -246,6 +246,44 @@ describe("AppShell", () => {
     await semViolacoes(container);
   });
 
+  it("PageTabs com onJoin: o meio de outra aba une (com prévia); as pontas reordenam; a com paired não une", () => {
+    const unir = vi.fn();
+    const previa = vi.fn();
+    const reordenar = vi.fn();
+    render(
+      <PageTabs onReorder={reordenar} onJoin={unir} onJoinPreview={previa}>
+        <PageTabs.Tab href="#a" label="Lojas" />
+        <PageTabs.Tab href="#b" label="Usuários" />
+        <PageTabs.Tab href="#c" label="Contabilistas" paired />
+      </PageTabs>,
+    );
+    const aba = (nome: string) => screen.getByRole("link", { name: nome }).closest("li") as HTMLLIElement;
+    const dataTransfer = { setData: vi.fn(), effectAllowed: "" };
+    // o jsdom mede tudo zero (largura vira 1): x = 0,5 é o meio, -1 a ponta de antes, 1 a de depois
+    const sobre = (nome: string, x: number) => {
+      const evento = createEvent.dragOver(aba(nome), { dataTransfer });
+      Object.defineProperty(evento, "clientX", { value: x });
+      fireEvent(aba(nome), evento);
+    };
+
+    fireEvent.dragStart(aba("Lojas"), { dataTransfer });
+    sobre("Usuários", 0.5);
+    expect(aba("Usuários").getAttribute("data-drop")).toBe("join");
+    expect(previa).toHaveBeenLastCalledWith({ from: 0, to: 1 });
+    // foi para a ponta: a prévia some e volta a ser reordenar
+    sobre("Usuários", 1);
+    expect(aba("Usuários").getAttribute("data-drop")).toBe("after");
+    expect(previa).toHaveBeenLastCalledWith(null);
+    // a aba com paired só reordena
+    sobre("Contabilistas", 0.5);
+    expect(aba("Contabilistas").getAttribute("data-drop")).toBe("after");
+    sobre("Usuários", 0.5);
+    fireEvent.drop(aba("Usuários"), { dataTransfer });
+    expect(unir).toHaveBeenCalledWith(0, 1);
+    expect(reordenar).not.toHaveBeenCalled();
+    expect(previa).toHaveBeenLastCalledWith(null);
+  });
+
   it("PageTabs sem onReorder: as abas não arrastam", () => {
     render(
       <PageTabs>
