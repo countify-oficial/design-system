@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ActionIcon, AppShell, Badge, Button, Icon, Marquee, ScrollArea, Scroller, Splitter, Toolbar } from "../src";
+import { ActionIcon, AppShell, Badge, Button, Icon, Marquee, NavLink, ScrollArea, Scroller, Splitter, Toolbar } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("ScrollArea, Scroller e Marquee", () => {
@@ -82,6 +82,26 @@ describe("AppShell", () => {
     expect(menus[1]?.textContent).not.toContain("3");
     expect(screen.getByRole("main")).toBeTruthy();
     expect(container).toBeTruthy();
+  });
+
+  it("Sidebar: marca, menu com nome e a pessoa embaixo", async () => {
+    const { container } = render(
+      <AppShell>
+        <AppShell.Sidebar logo={<span>Marca</span>} end={<Button>Conta de Ana</Button>}>
+          <NavLink size="sm" label="Ajustes" defaultOpened>
+            <NavLink size="sm" href="#lojas" label="Lojas" active />
+          </NavLink>
+        </AppShell.Sidebar>
+        <AppShell.Main><h1>Lojas</h1></AppShell.Main>
+      </AppShell>,
+    );
+    const menu = screen.getByRole("navigation", { name: "Seções" });
+    const atual = screen.getByRole("link", { name: "Lojas" });
+    expect(menu.contains(atual)).toBe(true);
+    expect(atual.getAttribute("aria-current")).toBe("page");
+    expect(atual.getAttribute("data-size")).toBe("sm");
+    expect(menu.contains(screen.getByRole("button", { name: "Conta de Ana" }))).toBe(false);
+    await semViolacoes(container);
   });
 
   // em cada largura só um dos dois menus aparece (CSS), o que o jsdom não aplica: confere cada forma sozinha

@@ -61,7 +61,7 @@ describe("navegação (React Native)", () => {
     await render(
       <>
         <NavLink label="Conta" description="Nome, e-mail e senha" active onPress={tocou} />
-        <NavLink label="Lojas">
+        <NavLink size="sm" label="Lojas">
           <NavLink label="Lume Jardins" />
         </NavLink>
       </>,
@@ -71,6 +71,7 @@ describe("navegação (React Native)", () => {
     await fireEvent.press(conta);
     expect(tocou).toHaveBeenCalled();
     const lojas = screen.getByRole("button", { name: "Lojas" });
+    expect(lojas).toHaveStyle({ minHeight: 44 });
     expect(lojas).toBeCollapsed();
     await fireEvent.press(lojas);
     expect(lojas).toBeExpanded();

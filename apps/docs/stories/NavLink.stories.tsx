@@ -17,6 +17,18 @@ export const Completo: Story = {
 };
 export const ComValor: Story = { name: "Com valor à direita", args: { label: "Lojas", rightSection: "88" } };
 export const Ativo: Story = { name: "A tela atual (active)", args: { active: true, leftSection: <Avatar name="Ana Lima" />, description: "Gerente, Lume Jardins" } };
+export const Compacto: Story = {
+  name: "Compacto (size sm, do menu lateral)",
+  render: () => (
+    <Stack gap={1}>
+      <NavLink size="sm" label="Ajustes" leftSection={<Icon name="settings" />} defaultOpened>
+        <NavLink size="sm" href="#lojas" label="Lojas" active />
+        <NavLink size="sm" href="#usuarios" label="Usuários" />
+      </NavLink>
+      <NavLink size="sm" href="#pessoas" label="Pessoas" leftSection={<Icon name="person" />} />
+    </Stack>
+  ),
+};
 export const Desativado: Story = { args: { disabled: true } };
 export const ComFilhos: Story = {
   name: "Com filhos (abre um nível)",

@@ -21,6 +21,15 @@
   cursor: pointer;
 }
 
+.root[data-size="sm"] {
+  min-height: var(--cf-touch-target);
+  padding-block: var(--cf-space-2);
+}
+
+.root[data-size="sm"] .label {
+  font-size: var(--cf-font-size-sm);
+}
+
 .root[data-active] {
   background-color: var(--cf-color-accent-tint);
 }
@@ -80,4 +89,8 @@
 
 .children {
   padding-inline-start: var(--cf-space-6);
+}
+
+.children[data-size="sm"] {
+  padding-inline-start: var(--cf-space-8);
 }

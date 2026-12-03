@@ -44,8 +44,38 @@
   margin-inline-start: auto;
 }
 
+/* menu lateral no lugar do cabeçalho; no celular ficam as abas */
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: none;
+  flex: none;
+  flex-direction: column;
+  gap: var(--cf-space-3);
+  box-sizing: border-box;
+  width: var(--cf-app-shell-sidebar-width);
+  height: 100dvh;
+  padding: var(--cf-space-4) var(--cf-space-3);
+  background-color: var(--cf-color-nav);
+  box-shadow: inset calc(-1 * var(--cf-border-thin)) 0 0 var(--cf-color-divider);
+}
+
+.sidebarLogo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline: var(--cf-space-4);
+}
+
+.sidebarMenu {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .main {
   flex: 1;
+  min-width: 0;
   box-sizing: border-box;
   padding: calc(var(--cf-gutter-mobile) + env(safe-area-inset-top)) var(--cf-gutter-mobile)
     calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
@@ -146,6 +176,14 @@
 
 @media (min-width: 768px) {
   .header {
+    display: flex;
+  }
+
+  .root:has(> .sidebar) {
+    flex-direction: row;
+  }
+
+  .sidebar {
     display: flex;
   }
 

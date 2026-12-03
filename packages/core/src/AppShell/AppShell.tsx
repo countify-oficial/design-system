@@ -11,7 +11,7 @@ const Lugar = createContext<"header" | "tabs">("tabs");
 
 export type AppShellProps = StylesApiProps & Omit<ComponentPropsWithRef<"div">, "className" | "style">;
 
-/** A moldura do app: AppShell.Header (computador), AppShell.Main e AppShell.TabBar (celular). */
+/** A moldura do app: AppShell.Header ou AppShell.Sidebar (computador), AppShell.Main e AppShell.TabBar (celular). */
 function AppShellRoot(props: AppShellProps) {
   const { className, style, classNames, styles, ...rest } = useComponentProps("AppShell", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
@@ -42,6 +42,29 @@ export function AppShellHeader(props: AppShellHeaderProps) {
       </nav>
       {end !== undefined && <div {...getStyles("end")}>{end}</div>}
     </header>
+  );
+}
+
+export interface AppShellSidebarProps extends StylesApiProps<"sidebar" | "sidebarLogo" | "sidebarMenu">, Omit<ComponentPropsWithRef<"aside">, "className" | "style"> {
+  /** A marca do programa, em cima. */
+  logo?: ReactNode;
+  /** Embaixo, fixo: a pessoa e a conta. */
+  end?: ReactNode;
+  /** Os NavLink `size="sm"`, numa Stack. */
+  children?: ReactNode;
+}
+
+/** Menu lateral de 264 do computador (a partir de 768), no lugar do cabeçalho: marca, menu que rola e, embaixo, a pessoa. */
+export function AppShellSidebar(props: AppShellSidebarProps) {
+  const messages = useMessages();
+  const { logo, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellSidebar", {}, props);
+  const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  return (
+    <aside {...rest} {...getStyles("sidebar")}>
+      {logo !== undefined && <div {...getStyles("sidebarLogo")}>{logo}</div>}
+      <nav aria-label={messages.sections} {...getStyles("sidebarMenu")}>{children}</nav>
+      {end}
+    </aside>
   );
 }
 
@@ -103,5 +126,5 @@ export function AppShellNavItem<C extends ElementType = "a">(props: AppShellNavI
   );
 }
 
-/** AppShell com Header, Main, TabBar e NavItem. */
-export const AppShell = Object.assign(AppShellRoot, { Header: AppShellHeader, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem });
+/** AppShell com Header, Sidebar, Main, TabBar e NavItem. */
+export const AppShell = Object.assign(AppShellRoot, { Header: AppShellHeader, Sidebar: AppShellSidebar, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem });

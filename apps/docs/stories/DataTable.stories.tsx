@@ -145,6 +145,22 @@ function Selecao() {
 }
 export const Selecionavel: Story = { name: "Seleção, barra de ações, paginação e linha clicável (W-Lojas)", render: () => <Selecao /> };
 
+export const ComTotal: Story = {
+  name: "Linha de total (total em cada coluna)",
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "nome", title: "Categoria", total: "Total" },
+        { key: "faturamento", title: "Faturamento", numeric: true, render: (c) => reais(c.faturamento), total: reais(categorias.reduce((s, c) => s + c.faturamento, 0)) },
+        { key: "pecas", title: "Peças", numeric: true, total: categorias.reduce((s, c) => s + (c.pecas ?? 0), 0) },
+      ]}
+      rows={categorias}
+      getRowId={(c) => c.nome}
+      aria-label="Por categoria, com total"
+    />
+  ),
+};
+
 export const CabecalhoFixo: Story = {
   name: "Cabeçalho fixo, listrada e legenda",
   render: () => <DataTable columns={colunasLoja} rows={lojas} getRowId={(l) => l.id} caption="88 estabelecimentos · 4 grupos" maxHeight={260} stickyHeader stickyFirstColumn striped />,

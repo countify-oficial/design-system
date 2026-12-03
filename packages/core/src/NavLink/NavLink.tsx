@@ -18,6 +18,8 @@ export interface NavLinkOwnProps extends StylesApiProps<"root" | "section" | "bo
   /** A tela atual (fundo da tinta e aria-current). */
   active?: boolean | undefined;
   disabled?: boolean | undefined;
+  /** md: a linha de 64 do mockup. sm: a linha compacta do menu lateral (a altura do toque e a letra sm). Padrão: md. */
+  size?: "sm" | "md" | undefined;
   /** Com filhos, a linha abre e fecha a lista de baixo (controlado). */
   opened?: boolean | undefined;
   defaultOpened?: boolean | undefined;
@@ -31,7 +33,7 @@ export type NavLinkProps<C extends ElementType = "a"> = PolymorphicProps<C, NavL
 /** Linha de navegação de 64: ícone, título, descrição e o que vai à direita. Com filhos, abre um nível abaixo. */
 export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
   const {
-    component, label, description, leftSection, rightSection, active, disabled, opened, defaultOpened, onChange, children, onClick,
+    component, label, description, leftSection, rightSection, active, disabled, size = "md", opened, defaultOpened, onChange, children, onClick,
     className, style, classNames, styles, ...rest
   } = useComponentProps("NavLink", {}, props);
   const getStyles = useStyles("NavLink", classes, { className, style, classNames, styles });
@@ -52,7 +54,7 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
       )}
     </>
   );
-  const estado = { "data-active": active || undefined, "data-disabled": disabled || undefined };
+  const estado = { "data-active": active || undefined, "data-disabled": disabled || undefined, "data-size": size };
   if (temFilhos) {
     return (
       <>
@@ -69,7 +71,7 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
           {conteudo}
         </UnstyledButton>
         <Collapse in={aberto}>
-          <div {...getStyles("children")}>{children}</div>
+          <div data-size={size} {...getStyles("children")}>{children}</div>
         </Collapse>
       </>
     );

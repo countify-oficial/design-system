@@ -35,6 +35,22 @@ describe("DataTable", () => {
     await semViolacoes(container);
   });
 
+  it("linha de total no pé, com o número no formato do idioma; sem linhas ou carregando, não aparece", async () => {
+    const comTotal = colunas.map((c) => ({ ...c, total: { nome: "Total", vendas: 3270 }[c.key] }));
+    const { container, rerender } = render(<DataTable columns={comTotal} rows={lojas} getRowId={id} selectable aria-label="Lojas" />);
+    const total = screen.getByRole("row", { name: /Total/ });
+    expect(total.closest("tfoot")).toBeTruthy();
+    expect(total.children).toHaveLength(4);
+    expect(within(total).getByRole("cell", { name: "3.270" }).hasAttribute("data-numeric")).toBe(true);
+    await semViolacoes(container);
+    rerender(<DataTable columns={comTotal} rows={[]} getRowId={id} aria-label="Lojas" />);
+    expect(container.querySelector("tfoot")).toBeNull();
+    rerender(<DataTable columns={comTotal} rows={lojas} getRowId={id} loading aria-label="Lojas" />);
+    expect(container.querySelector("tfoot")).toBeNull();
+    rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" />);
+    expect(container.querySelector("tfoot")).toBeNull();
+  });
+
   it("ordena ao clicar: texto em pt-BR (Á com o A), números de verdade, vazios no fim nos dois sentidos", () => {
     const onSortChange = vi.fn();
     render(<DataTable columns={colunas} rows={lojas} getRowId={id} onSortChange={onSortChange} />);

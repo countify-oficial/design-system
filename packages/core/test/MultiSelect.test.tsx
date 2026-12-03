@@ -18,6 +18,14 @@ describe("Pill e PillsInput", () => {
     render(<PillsInput label="Etiquetas"><Pill>A</Pill><PillsInput.Field /></PillsInput>);
     expect(screen.getByRole("textbox", { name: "Etiquetas" })).toBeTruthy();
   });
+
+  it("className e style vão para o conjunto com o rótulo; classNames.root, para a caixa", () => {
+    const { container } = render(<MultiSelect label="Lojas" data={["Orla"]} className="campo" style={{ maxWidth: 4 }} classNames={{ root: "caixa" }} />);
+    const conjunto = container.querySelector<HTMLElement>(".campo");
+    expect(conjunto?.querySelector("label")?.textContent).toBe("Lojas");
+    expect(conjunto?.style.maxWidth).toBe("4px");
+    expect(conjunto?.querySelector<HTMLElement>(".caixa")?.style.maxWidth).toBe("");
+  });
 });
 
 describe("MultiSelect", () => {

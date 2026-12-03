@@ -24,6 +24,8 @@ export interface DataTableColumn<T> {
   width?: CSSProperties["width"];
   /** Conteúdo da célula. Padrão: `row[key]`; vazio (null, undefined ou "") vira "—", como no mockup. */
   render?: ((row: T) => ReactNode) | undefined;
+  /** Célula da linha de total, no pé da tabela (na primeira coluna, o nome: "Total"). O app soma; a linha aparece quando alguma coluna tem total. */
+  total?: ReactNode;
   /** O cabeçalho ordena ao clicar: texto começa crescente (A a Z); coluna `numeric`, decrescente (do maior); o clique seguinte inverte. */
   sortable?: boolean | undefined;
   /**
@@ -40,7 +42,7 @@ export interface DataTableSort {
 }
 
 export interface DataTableProps<T>
-  extends StylesApiProps<"root" | "footer" | "check" | "empty">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
+  extends StylesApiProps<"root" | "footer" | "check" | "empty" | "total">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
   /** As colunas, na ordem. A primeira é o cabeçalho da linha (o nome que o leitor de tela anuncia em cada célula). */
   columns: DataTableColumn<T>[];
   /** As linhas: todas (paginação no cliente) ou só as da página (`manual`). */
@@ -265,6 +267,21 @@ export function DataTable<T>(props: DataTableProps<T>) {
               })
             )}
           </Table.Tbody>
+          {!loading && visiveis.length > 0 && columns.some((c) => c.total !== undefined) && (
+            <Table.Tfoot>
+              <Table.Tr>
+                {selectable && <Table.Td {...getStyles("total")} />}
+                {columns.map((c, i) => {
+                  const total = typeof c.total === "number" ? formatNumber(c.total, { locale }) : c.total;
+                  return i === 0 ? (
+                    <Table.Th key={c.key} scope="row" numeric={c.numeric} {...getStyles("total")}>{total}</Table.Th>
+                  ) : (
+                    <Table.Td key={c.key} numeric={c.numeric} {...getStyles("total")}>{total}</Table.Td>
+                  );
+                })}
+              </Table.Tr>
+            </Table.Tfoot>
+          )}
         </Table>
       </Table.ScrollContainer>
       {pageSize !== undefined && paginas > 1 && (

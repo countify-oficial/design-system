@@ -297,4 +297,9 @@ Valores que a identidade já usa, agora com nome nos tokens:
       entre etapas, as faixas na série a 18% (como a área) e o fluxo ativo da dica com mais uma camada a 36% (o 2º tom do
       mapa de calor); rótulos 15 com o número em 700, 8 depois da barra; altura padrão 300.
     - `Announcement`: o cartão do `Alert` com o `ThemeIcon` e o sino (`bell`) como ícone padrão.
-
+45. **Menu lateral** (aprovado em 03/12/2026): `appShell.sidebarWidth` 264, fundo `nav`, linha da divisória à direita. O
+    `NavLink` `sm` tem a altura do `touchTarget`, recuo vertical de `space 2`, letra `sm` e os filhos a `space 8`. A
+    marca não fica no design system: cada programa passa a sua em `logo`.
+46. **Total da DataTable e ajustes de campo** (aprovados em 03/12/2026), sem token novo:
+    - Linha de total da `DataTable`: negrito, com a linha de cima de `borderWidth.thick` na `divider`.
+    - `PinInput`: em espaço estreito, as caixas encolhem na largura e mantêm a altura.

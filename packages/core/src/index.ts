@@ -6,7 +6,7 @@ export { Alert, type AlertOwnProps, type AlertProps } from "./Alert/Alert";
 export { Announcement, type AnnouncementOwnProps, type AnnouncementProps } from "./Announcement/Announcement";
 export { Anchor, type AnchorProps } from "./Anchor/Anchor";
 export { AngleSlider, type AngleSliderProps } from "./AngleSlider/AngleSlider";
-export { AppShell, AppShellHeader, AppShellMain, AppShellNavItem, AppShellTabBar, type AppShellHeaderProps, type AppShellMainProps, type AppShellNavItemOwnProps, type AppShellNavItemProps, type AppShellProps, type AppShellTabBarProps } from "./AppShell/AppShell";
+export { AppShell, AppShellHeader, AppShellMain, AppShellNavItem, AppShellSidebar, AppShellTabBar, type AppShellHeaderProps, type AppShellMainProps, type AppShellNavItemOwnProps, type AppShellNavItemProps, type AppShellProps, type AppShellSidebarProps, type AppShellTabBarProps } from "./AppShell/AppShell";
 export { AspectRatio, type AspectRatioOwnProps, type AspectRatioProps } from "./AspectRatio/AspectRatio";
 export { Autocomplete, type AutocompleteProps } from "./Autocomplete/Autocomplete";
 export { Avatar, type AvatarOwnProps, type AvatarProps } from "./Avatar/Avatar";

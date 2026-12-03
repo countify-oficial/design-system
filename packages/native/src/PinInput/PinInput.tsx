@@ -84,7 +84,7 @@ export function PinInput(props: PinInputProps) {
             onBlur={() => setFoco(-1)}
             style={[
               {
-                width: lado, height: lado, padding: 0, borderRadius: radius.sm, backgroundColor: c.field, textAlign: "center", color: c.text,
+                width: lado, height: lado, flexShrink: 1, padding: 0, borderRadius: radius.sm, backgroundColor: c.field, textAlign: "center", color: c.text,
                 fontSize: fontSize.xl, fontFamily: nativeFontFamily700Mono(), borderWidth: borda,
                 borderColor: foco === i ? c.accent : error ? c.down : variant === "outline" ? c.controlBorder : "transparent",
               },

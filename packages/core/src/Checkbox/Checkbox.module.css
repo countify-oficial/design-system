@@ -1,4 +1,4 @@
-/* a caixa do mockup ("Lista com caixas"): a do sistema, 22, na cor de destaque */
+/* a caixa do mockup ("Lista com caixas"): 22, na cor de destaque. Desenhada aqui porque a nativa muda em cada navegador */
 .root {
   display: flex;
   align-items: flex-start;
@@ -21,11 +21,40 @@
   font-size: var(--cf-font-size-md);
   line-height: var(--cf-line-height);
   margin: calc((1lh - var(--check-size)) / 2) 0 0;
-  accent-color: var(--cf-color-accent);
+  appearance: none;
+  display: grid;
+  place-content: center;
+  border-radius: var(--cf-space-1);
+  background-color: var(--cf-color-field);
+  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-control-border);
   cursor: pointer;
 }
 
+.input:is(:checked, :indeterminate) {
+  background-color: var(--cf-color-accent);
+  box-shadow: none;
+}
+
+.input:is(:checked, :indeterminate)::before {
+  content: "";
+  width: calc(var(--check-size) * 0.6);
+  height: calc(var(--check-size) * 0.6);
+  background-color: var(--cf-color-card);
+  clip-path: polygon(14% 44%, 0 58%, 38% 94%, 100% 20%, 86% 7%, 37% 66%);
+}
+
+.input:indeterminate::before {
+  clip-path: inset(40% 0);
+}
+
+@media (forced-colors: active) {
+  .input {
+    appearance: auto;
+  }
+}
+
 .input:disabled {
+  opacity: var(--cf-disabled-opacity);
   cursor: not-allowed;
 }
 

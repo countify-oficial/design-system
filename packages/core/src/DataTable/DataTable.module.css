@@ -20,6 +20,12 @@
   cursor: pointer;
 }
 
+/* linha de total, no pé */
+.total {
+  border-top: var(--cf-border-thick) solid var(--cf-color-divider);
+  font-weight: var(--cf-font-weight-bold);
+}
+
 /* "21–40 de 340" à esquerda, as páginas à direita */
 .footer {
   display: flex;

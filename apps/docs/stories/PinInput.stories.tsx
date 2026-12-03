@@ -10,3 +10,4 @@ export const Padrao: Story = { name: "Código de 4 algarismos" };
 export const CodigoDaCamera: Story = { name: "Código da câmera (6, letras e números)", args: { length: 6, type: "alphanumeric", label: "Código da câmera" } };
 export const Oculto: Story = { name: "Oculto (senha)", args: { mask: true } };
 export const ComErro: Story = { args: { error: true, defaultValue: "1234" } };
+export const Estreito: Story = { name: "Espaço estreito (as caixas encolhem)", args: { length: 6 }, decorators: [(S) => <div style={{ maxWidth: "var(--cf-app-shell-sidebar-width)" }}><S /></div>] };

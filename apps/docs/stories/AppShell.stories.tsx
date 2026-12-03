@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Badge, Button, Icon, Text, Title } from "@countify-oficial/core";
+import { AppShell, Avatar, Badge, Button, Group, Icon, NavLink, Stack, Text, Title } from "@countify-oficial/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = { title: "Layout/AppShell", component: AppShell, parameters: { layout: "fullscreen" } } satisfies Meta<typeof AppShell>;
@@ -31,6 +31,41 @@ export const Padrao: Story = {
       <AppShell.Main>
         <Title order={1}>Painel</Title>
         <Text color="text2">Hoje, até agora.</Text>
+      </AppShell.Main>
+      <AppShell.TabBar>
+        <Itens />
+      </AppShell.TabBar>
+    </AppShell>
+  ),
+};
+
+export const MenuLateral: Story = {
+  name: "Menu lateral (a partir de 768; abas embaixo no celular)",
+  render: () => (
+    <AppShell>
+      <AppShell.Sidebar
+        logo={<Text weight="bold" color="accent">Marca do programa</Text>}
+        end={
+          <Group gap="sm">
+            <Avatar name="Ana Lima" size="sm" aria-hidden />
+            <div>
+              <Text size="sm" weight="medium">Ana Lima</Text>
+              <Text size="xs" color="text2">Lume</Text>
+            </div>
+          </Group>
+        }
+      >
+        <Stack gap={1}>
+          <NavLink size="sm" href="#compras" label="Compras" leftSection={<Icon name="store" />} />
+          <NavLink size="sm" label="Ajustes" leftSection={<Icon name="settings" />} defaultOpened>
+            <NavLink size="sm" href="#lojas" label="Lojas" active />
+            <NavLink size="sm" href="#usuarios" label="Usuários" />
+          </NavLink>
+        </Stack>
+      </AppShell.Sidebar>
+      <AppShell.Main>
+        <Title order={1}>Lojas</Title>
+        <Text color="text2">O conteúdo da tela.</Text>
       </AppShell.Main>
       <AppShell.TabBar>
         <Itens />
