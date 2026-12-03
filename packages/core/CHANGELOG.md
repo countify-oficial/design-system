@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.13.4
+
+### Patch Changes
+
+- 999f0df: SplitView: a linha do meio só aparece com o mouse em cima, ao arrastar ou no foco do teclado; sai a borda de cima do painel em foco.
+
 ## 0.13.3
 
 ### Patch Changes
