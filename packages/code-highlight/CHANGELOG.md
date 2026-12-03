@@ -1,5 +1,12 @@
 # @countify-oficial/code-highlight
 
+## 0.13.0
+
+### Patch Changes
+
+- Updated dependencies [d2ba145]
+  - @countify-oficial/core@0.13.0
+
 ## 0.12.0
 
 ### Patch Changes

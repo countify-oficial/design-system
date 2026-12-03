@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.13.0
+
+### Minor Changes
+
+- d2ba145: SplitView: uma tela, ou duas lado a lado, com a alça no meio; a aba do PageTabs (`value`) arrastada se encaixa numa metade, como no Windows. PageTab ganha `value` e `paired`.
+
 ## 0.12.0
 
 ### Minor Changes
