@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.13.5
+
+### Patch Changes
+
+- f4ae7b1: SplitView: arrastar a alça não seleciona o texto das telas.
+
 ## 0.13.4
 
 ### Patch Changes
