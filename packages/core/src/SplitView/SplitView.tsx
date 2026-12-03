@@ -162,10 +162,10 @@ function SplitViewRoot(props: SplitViewProps) {
       {preview ? (
         <>
           <div aria-hidden data-side="start" data-over data-preview {...getStyles("dropZone")}>
-            {preview.start}
+            <div className={classes["previewContent"]}>{preview.start}</div>
           </div>
           <div aria-hidden data-side="end" data-over data-preview {...getStyles("dropZone")}>
-            {preview.end}
+            <div className={classes["previewContent"]}>{preview.end}</div>
           </div>
         </>
       ) : alvo !== null && (
