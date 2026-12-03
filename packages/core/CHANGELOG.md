@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- be101dd: AppShell.Sidebar: o menu lateral desliza ao recolher e abrir, com os ícones parados no mesmo lugar (x e altura) e os nomes surgindo e sumindo aos poucos; ao fechar, o menu de ícones só entra no fim. A marca sozinha recolhe e abre, sem o ícone ao lado. O menu só rola na vertical. A faixa recolhida passou de 72 para 78, com o ícone no meio. Sem animação para quem pede menos movimento no sistema.
+- be101dd: AppShell.Sidebar: o menu lateral desliza ao recolher e abrir, com os ícones parados no mesmo lugar (x e altura) e os nomes surgindo e sumindo aos poucos; ao fechar, o menu de ícones só entra no fim. A marca sozinha recolhe e abre, sem o ícone ao lado. O menu só rola na vertical, e a barra de rolagem só aparece com ele parado e aberto. A faixa recolhida passou de 72 para 78, com o ícone no meio. Sem animação para quem pede menos movimento no sistema.
 - Updated dependencies [be101dd]
   - @countify-oficial/tokens@0.8.1
 

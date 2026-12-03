@@ -130,7 +130,8 @@ button.sidebarLogo {
   padding-inline: 0;
 }
 
-/* rola sem barra à vista: ela tomaria a largura dos ícones */
+/* rola sem barra à vista: recolhido, ela tomaria a largura dos ícones; enquanto anda, ela só aparece com o menu aberto */
+.sidebar[data-animating] .sidebarMenu,
 .sidebar[data-collapsed] .sidebarMenu {
   overflow-x: hidden;
   scrollbar-width: none;
@@ -147,6 +148,7 @@ button.sidebarLogo {
   }
 }
 
+.sidebar[data-animating] .sidebarMenu::-webkit-scrollbar,
 .sidebar[data-collapsed] .sidebarMenu::-webkit-scrollbar {
   display: none;
 }
