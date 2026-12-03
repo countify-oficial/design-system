@@ -22,6 +22,23 @@
   border-bottom: var(--cf-border-thick) solid transparent;
 }
 
+.tab[draggable="true"] {
+  cursor: grab;
+}
+
+.tab[data-dragging] {
+  opacity: var(--cf-disabled-opacity);
+}
+
+/* onde a aba arrastada cai: uma linha antes ou depois */
+.tab[data-drop="before"] {
+  box-shadow: inset var(--cf-focus-ring-width) 0 0 var(--cf-color-accent);
+}
+
+.tab[data-drop="after"] {
+  box-shadow: inset calc(-1 * var(--cf-focus-ring-width)) 0 0 var(--cf-color-accent);
+}
+
 .tab[data-active] {
   border-color: var(--cf-color-accent);
 }
