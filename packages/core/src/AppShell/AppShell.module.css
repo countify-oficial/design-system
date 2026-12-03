@@ -74,7 +74,7 @@
 }
 
 .sidebar[data-animating]:not([data-collapsed]) .sidebarMenu > * {
-  width: calc(var(--cf-app-shell-sidebar-width) - 2 * var(--cf-space-3));
+  width: calc(var(--cf-app-shell-sidebar-width) - 2 * var(--cf-space-3) - var(--sidebar-scrollbar, 0px));
 }
 
 .sidebar[data-animating]:not([data-closing]) .sidebarLogo > *,

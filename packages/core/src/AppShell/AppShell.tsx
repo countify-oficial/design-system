@@ -1,6 +1,6 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
-import { createContext, useContext, useEffect, useRef, useState, type ComponentPropsWithRef, type ElementType, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ElementType, type MouseEvent, type ReactNode } from "react";
 import { Avatar } from "../Avatar/Avatar";
 import { Drawer } from "../Drawer/Drawer";
 import { Text } from "../Text/Text";
@@ -88,6 +88,15 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
   const [logoAberto, setLogoAberto] = useState(logo);
   if (!collapsed && logo !== logoAberto) setLogoAberto(logo);
   const recolhido = collapsed && fase !== "fechando";
+  // a barra de rolagem some enquanto o menu anda; onde ela ocupa espaço (Windows, Safari com mouse), o texto fica na
+  // largura de antes, para o nome longo não quebrar a linha de outro jeito
+  const barra = useRef(0);
+  useEffect(() => {
+    if (fase === null && !collapsed && menu.current) barra.current = menu.current.offsetWidth - menu.current.clientWidth;
+  });
+  useLayoutEffect(() => {
+    menu.current?.style.setProperty("--sidebar-scrollbar", `${barra.current}px`);
+  }, [fase]);
   // sem movimento (prefers-reduced-motion) a transição dura 0 e o transitionend não vem
   useEffect(() => {
     if (fase === null) return;
