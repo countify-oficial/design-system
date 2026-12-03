@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.12.0
+
+### Minor Changes
+
+- ddc43af: PageTabs com `onReorder`: a pessoa reordena as abas arrastando, ou com Alt + seta para o lado na aba.
+
 ## 0.11.0
 
 ### Minor Changes
