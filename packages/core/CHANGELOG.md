@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.13.2
+
+### Patch Changes
+
+- 05c090a: SplitView: dividida, ocupa a altura que sobra no pai, e a alça pega de cima a baixo.
+
 ## 0.13.1
 
 ### Patch Changes
