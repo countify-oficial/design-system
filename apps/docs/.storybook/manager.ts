@@ -1,13 +1,12 @@
 import { addons } from "storybook/manager-api";
 import { create } from "storybook/theming";
 
-// a moldura do Storybook (barra lateral e topo) com a marca e as cores da Countify; valores de @countify-oficial/tokens
+// a moldura do Storybook (barra lateral e topo) com o nome e as cores da Countify; valores de @countify-oficial/tokens
 addons.setConfig({
   theme: create({
     base: "light",
     brandTitle: "Countify Design System",
     brandUrl: "./",
-    brandImage: "marca/countify-claro.svg",
     brandTarget: "_self",
     colorPrimary: "#225BA5",
     colorSecondary: "#225BA5",

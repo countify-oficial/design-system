@@ -127,7 +127,7 @@ export const Controles: Story = {
               <Badge variant="dot" color="up">Ligada</Badge>
               <Badge>parcial</Badge>
               <Badge variant="filled" color="down">3</Badge>
-              <Avatar name="Koji Yamamoto" />
+              <Avatar name="Ana Lima" />
               <Avatar />
             </Group>
             <Group gap="sm">

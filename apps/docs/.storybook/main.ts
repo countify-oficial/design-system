@@ -8,7 +8,6 @@ const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.tsx"],
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
-  staticDirs: [{ from: "./marca", to: "/marca" }],
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
   typescript: {
     // lê os tipos e os comentários das props direto do código do @countify-oficial/core, sem as props do HTML
