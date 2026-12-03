@@ -303,3 +303,11 @@ Valores que a identidade já usa, agora com nome nos tokens:
 46. **Total da DataTable e ajustes de campo** (aprovados em 03/12/2026), sem token novo:
     - Linha de total da `DataTable`: negrito, com a linha de cima de `borderWidth.thick` na `divider`.
     - `PinInput`: em espaço estreito, as caixas encolhem na largura e mantêm a altura.
+47. **Moldura completa do computador** (aprovada em 03/12/2026):
+    - Menu lateral recolhido: `appShell.sidebarCollapsedWidth` 72, ícones em quadrados do `touchTarget`, rolagem sem barra
+      à vista. Os filhos abrem ao lado na caixa do `Popover`, com recuo de `space 2`.
+    - Barra de cima (`AppShell.Topbar`): a altura do cabeçalho (64), fundo `nav` e linha da divisória embaixo. O botão de
+      busca (`Spotlight.Trigger`) tem até `spotlightTriggerWidth` 440.
+    - Telas abertas (`PageTabs`): abas na altura do `touchTarget`, letra `sm`, traço `borderWidth.thick` na `accent` na atual.
+    - Estrela cheia: o mesmo desenho, preenchido (`filledIcons`).
+    - `density="normal"` no provider desliga a densidade compacta; o padrão continua automático.

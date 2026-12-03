@@ -1,6 +1,6 @@
 import { filled as tablerFilled, outline as tablerOutline, type TablerIconName } from "@countify-oficial/icons-tabler";
 import { useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
-import { iconGrid, iconSize, icons, iconSvg, type ColorRole, type IconName, type Size } from "@countify-oficial/tokens";
+import { filledIcons, iconGrid, iconSize, icons, iconSvg, type ColorRole, type IconName, type Size } from "@countify-oficial/tokens";
 import type { StyleProp, ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { useContentColor } from "../contentColor";
@@ -8,7 +8,7 @@ import { useContentColor } from "../contentColor";
 export interface IconProps {
   /** Qual ícone: um da Countify (close, plus, search, chevron-down…) ou, com qualquer outro nome, um do Tabler (home, user, chart-pie…). */
   name: IconName | TablerIconName;
-  /** Desenho do Tabler: outline (traço, padrão) ou filled (cheio; sem versão cheia, fica o traço). Os da Countify têm um desenho só. */
+  /** outline (traço, padrão) ou filled (cheio). Vale nos do Tabler e, dos da Countify, na estrela; sem versão cheia, fica o traço. */
   variant?: "outline" | "filled" | undefined;
   /** Tamanho: xs 16, sm 18, md 22, lg 28, xl 32, ou um número vindo dos tokens (appShell.tabIconSize). Padrão: md. */
   size?: Size | number | undefined;
@@ -41,7 +41,7 @@ export function Icon(props: IconProps) {
   const cor = color ? colors[color] : (doBotao ?? colors.text);
   return (
     <SvgXml
-      xml={isCountify(name) ? iconSvg(name, cor, filled ? cor : "none") : tablerSvg(name, variant, cor)}
+      xml={isCountify(name) ? iconSvg(name, cor, filled || (variant === "filled" && filledIcons.includes(name)) ? cor : "none") : tablerSvg(name, variant, cor)}
       width={px}
       height={px}
       {...(style === undefined ? {} : { style })}

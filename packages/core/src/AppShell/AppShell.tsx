@@ -4,14 +4,16 @@ import { createContext, useContext, type ComponentPropsWithRef, type ElementType
 import { Icon } from "../Icon/Icon";
 import type { PolymorphicProps } from "../polymorphic";
 import { useStyles, type StylesApiProps } from "../styles";
+import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
+import { SidebarCollapsed } from "./collapsed";
 import classes from "./AppShell.module.css";
 
 const Lugar = createContext<"header" | "tabs">("tabs");
 
 export type AppShellProps = StylesApiProps & Omit<ComponentPropsWithRef<"div">, "className" | "style">;
 
-/** A moldura do app: AppShell.Header ou AppShell.Sidebar (computador), AppShell.Main e AppShell.TabBar (celular). */
+/** A moldura do app: AppShell.Header ou AppShell.Sidebar com AppShell.Body (computador), AppShell.Main e AppShell.TabBar (celular). */
 function AppShellRoot(props: AppShellProps) {
   const { className, style, classNames, styles, ...rest } = useComponentProps("AppShell", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
@@ -46,8 +48,12 @@ export function AppShellHeader(props: AppShellHeaderProps) {
 }
 
 export interface AppShellSidebarProps extends StylesApiProps<"sidebar" | "sidebarLogo" | "sidebarMenu">, Omit<ComponentPropsWithRef<"aside">, "className" | "style"> {
-  /** A marca do programa, em cima. */
+  /** A marca do programa, em cima. Recolhido, passe só o símbolo. */
   logo?: ReactNode;
+  /** Recolhido: uma faixa de 72 em que cada NavLink vira o ícone dele e abre os filhos ao lado. */
+  collapsed?: boolean | undefined;
+  /** Com ela, a marca vira o botão que recolhe e abre o menu. Quem guarda a escolha é o programa. */
+  onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
   /** Embaixo, fixo: a pessoa e a conta. */
   end?: ReactNode;
   /** Os NavLink `size="sm"`, numa Stack. */
@@ -57,14 +63,57 @@ export interface AppShellSidebarProps extends StylesApiProps<"sidebar" | "sideba
 /** Menu lateral de 264 do computador (a partir de 768), no lugar do cabeçalho: marca, menu que rola e, embaixo, a pessoa. */
 export function AppShellSidebar(props: AppShellSidebarProps) {
   const messages = useMessages();
-  const { logo, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellSidebar", {}, props);
+  const { logo, collapsed = false, onCollapsedChange, end, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellSidebar", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  const acao = collapsed ? messages.openMenu : messages.collapseMenu;
   return (
-    <aside {...rest} {...getStyles("sidebar")}>
-      {logo !== undefined && <div {...getStyles("sidebarLogo")}>{logo}</div>}
-      <nav aria-label={messages.sections} {...getStyles("sidebarMenu")}>{children}</nav>
+    <aside data-collapsed={collapsed || undefined} {...rest} {...getStyles("sidebar")}>
+      {onCollapsedChange ? (
+        <UnstyledButton aria-label={acao} title={acao} aria-expanded={!collapsed} onClick={() => onCollapsedChange(!collapsed)} {...getStyles("sidebarLogo")}>
+          {logo}
+          <Icon name={collapsed ? "layout-sidebar-left-expand" : "layout-sidebar-left-collapse"} />
+        </UnstyledButton>
+      ) : (
+        logo !== undefined && <div {...getStyles("sidebarLogo")}>{logo}</div>
+      )}
+      <nav aria-label={messages.sections} {...getStyles("sidebarMenu")}>
+        <SidebarCollapsed value={collapsed}>{children}</SidebarCollapsed>
+      </nav>
       {end}
     </aside>
+  );
+}
+
+export type AppShellBodyProps = StylesApiProps<"body"> & Omit<ComponentPropsWithRef<"div">, "className" | "style">;
+
+/** Ao lado do AppShell.Sidebar: o AppShell.Topbar e o AppShell.Main, um embaixo do outro. */
+export function AppShellBody(props: AppShellBodyProps) {
+  const { className, style, classNames, styles, ...rest } = useComponentProps("AppShellBody", {}, props);
+  const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  return <div {...rest} {...getStyles("body")} />;
+}
+
+export interface AppShellTopbarProps extends StylesApiProps<"topbar" | "topbarRow" | "topbarEnd">, Omit<ComponentPropsWithRef<"header">, "className" | "style"> {
+  /** À direita: os botões de ícone (favoritos, avisos). */
+  end?: ReactNode;
+  /** Embaixo da barra e presas com ela: as telas abertas (PageTabs). */
+  tabs?: ReactNode;
+  /** À esquerda: a busca (Spotlight.Trigger). */
+  children?: ReactNode;
+}
+
+/** Barra de 64 no alto do AppShell.Body, só no computador (a partir de 768). */
+export function AppShellTopbar(props: AppShellTopbarProps) {
+  const { end, tabs, children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellTopbar", {}, props);
+  const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  return (
+    <header {...rest} {...getStyles("topbar")}>
+      <div {...getStyles("topbarRow")}>
+        {children}
+        {end !== undefined && <div {...getStyles("topbarEnd")}>{end}</div>}
+      </div>
+      {tabs}
+    </header>
   );
 }
 
@@ -126,5 +175,5 @@ export function AppShellNavItem<C extends ElementType = "a">(props: AppShellNavI
   );
 }
 
-/** AppShell com Header, Sidebar, Main, TabBar e NavItem. */
-export const AppShell = Object.assign(AppShellRoot, { Header: AppShellHeader, Sidebar: AppShellSidebar, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem });
+/** AppShell com Header, Sidebar, Body, Topbar, Main, TabBar e NavItem. */
+export const AppShell = Object.assign(AppShellRoot, { Header: AppShellHeader, Sidebar: AppShellSidebar, Body: AppShellBody, Topbar: AppShellTopbar, Main: AppShellMain, TabBar: AppShellTabBar, NavItem: AppShellNavItem });

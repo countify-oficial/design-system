@@ -1,6 +1,6 @@
 import type { TablerIconName } from "@countify-oficial/icons-tabler";
 import { useComponentProps } from "@countify-oficial/provider";
-import { iconGrid, icons, type IconName, type Size } from "@countify-oficial/tokens";
+import { filledIcons, iconGrid, icons, type IconName, type Size } from "@countify-oficial/tokens";
 import { useEffect, useReducer, type ComponentPropsWithRef } from "react";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./Icon.module.css";
@@ -8,7 +8,7 @@ import classes from "./Icon.module.css";
 export interface IconProps extends StylesApiProps, Omit<ComponentPropsWithRef<"svg">, "className" | "style" | "children" | "dangerouslySetInnerHTML"> {
   /** Qual ícone: um da Countify (close, plus, search, chevron-down…) ou, com qualquer outro nome, um do Tabler (home, user, chart-pie…). */
   name: IconName | TablerIconName;
-  /** Desenho do Tabler: outline (traço, padrão) ou filled (cheio; sem versão cheia, fica o traço). Os da Countify têm um desenho só. */
+  /** outline (traço, padrão) ou filled (cheio). Vale nos do Tabler e, dos da Countify, na estrela; sem versão cheia, fica o traço. */
   variant?: "outline" | "filled" | undefined;
   /** Tamanho: xs 16, sm 18, md 22, lg 28, xl 32. Padrão: md. */
   size?: Size | undefined;
@@ -69,11 +69,13 @@ export function Icon(props: IconProps) {
   const countify = isCountify(name);
   const t = useTabler(countify ? undefined : name, variant);
   const filled = t?.filled === true;
+  // a da Countify mantém o traço em volta, para a cheia ter o tamanho da vazada
+  const cheia = countify && variant === "filled" && filledIcons.includes(name);
   return (
     <svg
       // 24: a grade dos desenhos do Tabler
       viewBox={countify ? `0 0 ${iconGrid.box} ${iconGrid.box}` : "0 0 24 24"}
-      fill={filled ? "currentColor" : "none"}
+      fill={filled || cheia ? "currentColor" : "none"}
       stroke={filled ? "none" : "currentColor"}
       strokeWidth={iconGrid.stroke}
       strokeLinecap="round"

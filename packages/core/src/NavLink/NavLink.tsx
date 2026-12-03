@@ -1,14 +1,17 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps } from "@countify-oficial/provider";
-import type { ElementType, ReactNode } from "react";
+import { useContext, useState, type ElementType, type ReactNode } from "react";
+import { SidebarCollapsed } from "../AppShell/collapsed";
 import { Collapse } from "../Collapse/Collapse";
 import { Icon } from "../Icon/Icon";
+import { Popover } from "../Popover/Popover";
 import type { PolymorphicProps } from "../polymorphic";
 import { useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
+import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./NavLink.module.css";
 
-export interface NavLinkOwnProps extends StylesApiProps<"root" | "section" | "body" | "label" | "description" | "chevron" | "children"> {
+export interface NavLinkOwnProps extends StylesApiProps<"root" | "section" | "body" | "label" | "description" | "chevron" | "children" | "flyout" | "flyoutTitle"> {
   label: ReactNode;
   description?: ReactNode;
   /** Antes do texto: um ThemeIcon (o quadro de 40 do mockup) ou um Avatar. */
@@ -30,7 +33,10 @@ export interface NavLinkOwnProps extends StylesApiProps<"root" | "section" | "bo
 
 export type NavLinkProps<C extends ElementType = "a"> = PolymorphicProps<C, NavLinkOwnProps>;
 
-/** Linha de navegação de 64: ícone, título, descrição e o que vai à direita. Com filhos, abre um nível abaixo. */
+/**
+ * Linha de navegação de 64: ícone, título, descrição e o que vai à direita. Com filhos, abre um nível abaixo.
+ * No AppShell.Sidebar recolhido fica só o ícone (o leftSection), e os filhos abrem ao lado.
+ */
 export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
   const {
     component, label, description, leftSection, rightSection, active, disabled, size = "md", opened, defaultOpened, onChange, children, onClick,
@@ -38,8 +44,15 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
   } = useComponentProps("NavLink", {}, props);
   const getStyles = useStyles("NavLink", classes, { className, style, classNames, styles });
   const [aberto, setAberto] = useControllableState({ value: opened, defaultValue: defaultOpened ?? false, onChange });
+  const recolhido = useContext(SidebarCollapsed);
+  const [aoLado, setAoLado] = useState(false);
   const temFilhos = children !== undefined && children !== null && children !== false;
-  const conteudo = (
+  const conteudo = recolhido ? (
+    <>
+      {leftSection}
+      <VisuallyHidden>{label}</VisuallyHidden>
+    </>
+  ) : (
     <>
       {leftSection !== undefined && <span {...getStyles("section")}>{leftSection}</span>}
       <span {...getStyles("body")}>
@@ -54,7 +67,29 @@ export function NavLink<C extends ElementType = "a">(props: NavLinkProps<C>) {
       )}
     </>
   );
-  const estado = { "data-active": active || undefined, "data-disabled": disabled || undefined, "data-size": size };
+  const estado = { "data-active": active || undefined, "data-disabled": disabled || undefined, "data-size": size, "data-collapsed": recolhido || undefined, title: recolhido && typeof label === "string" ? label : undefined };
+  if (temFilhos && recolhido) {
+    return (
+      <Popover opened={aoLado} onChange={setAoLado} position="right-start" disabled={disabled}>
+        <Popover.Target>
+          <UnstyledButton disabled={disabled} {...estado} {...getStyles("root")}>
+            {conteudo}
+          </UnstyledButton>
+        </Popover.Target>
+        <Popover.Dropdown
+          aria-label={typeof label === "string" ? label : undefined}
+          {...getStyles("flyout")}
+          onClick={(e) => {
+            // escolheu a tela: fecha
+            if ((e.target as Element).closest("a")) setAoLado(false);
+          }}
+        >
+          <span {...getStyles("flyoutTitle")}>{label}</span>
+          <SidebarCollapsed value={false}>{children}</SidebarCollapsed>
+        </Popover.Dropdown>
+      </Popover>
+    );
+  }
   if (temFilhos) {
     return (
       <>

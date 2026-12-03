@@ -43,7 +43,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | PageHeader | ok | ok | adaptado | no celular é sempre a linha de 60 com a seta redonda; `backLabel` é só o nome para o leitor de tela e não há `backHref` (o caminho é do navegador de telas) |
 | Section | ok | ok | adaptado | no celular o título é `header` (não há região nomeada) e `order` não muda nada; o `aside` em texto sai em 13 na cor de texto 2 |
 | FilterChip | ok | ok | adaptado | no celular `onPress`, borda no lugar do anel e `selected` no estado de acessibilidade quando há filtro aplicado |
-| AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 768; cabeçalho de 64 com o menu só com ícones de 768 a 1279 e com os nomes a partir de 1280, ou o menu lateral (`Sidebar`, só na web) a partir de 768. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
+| AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 768; cabeçalho de 64 com o menu só com ícones de 768 a 1279 e com os nomes a partir de 1280, ou, só na web e a partir de 768, o menu lateral (`Sidebar`, que recolhe para os ícones) com `Body` e `Topbar` ao lado. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
 | Splitter | ok | ok | N/A | no celular a identidade mostra "a lista, depois o detalhe" (`X-DocNavegacao`); não há painéis lado a lado |
 | ScrollArea | ok | ok | adaptado | na web, barra fina na cor da borda forte e entra no Tab; no celular, o ScrollView com a barra do sistema |
 | Scroller | ok | ok | adaptado | na web, setas nas pontas quando há mais conteúdo; no celular, rola com o dedo |
@@ -199,7 +199,8 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 |---|---|---|---|---|
 | Tree | ok | ok | adaptado | na web, `role="tree"` com setas, Home/End, direita abre, esquerda fecha ou volta ao pai; no celular, linhas de 44 que abrem e fecham ao toque (o React Native não tem papel de árvore: cada linha anuncia aberta/fechada e escolhida/marcada) |
 | Tabs | ok | ok | adaptado | variantes da identidade: segmented (o "Segmentado"), pills (a pílula do menu) e chips (a fileira de `M-Instalacao`, que rola). No celular, sem teclado: tocar abre; os chips rolam num ScrollView; sem orientação vertical |
-| NavLink | ok | ok | ok | a "Lista: Linha de 64"; `size="sm"` é a linha compacta do menu lateral; com filhos, abre um nível abaixo |
+| NavLink | ok | ok | ok | a "Lista: Linha de 64"; `size="sm"` é a linha compacta do menu lateral (no recolhido, só da web, vira o ícone e os filhos abrem ao lado); com filhos, abre um nível abaixo |
+| PageTabs | ok | ok | N/A | telas abertas em abas é coisa do computador; no celular, as abas embaixo (`AppShell.TabBar`) |
 | Pagination | ok | ok | ok | não há paginação no mockup (ele usa "Ver todos" no fim da lista); botões de 44 com canto 12, como as setas de mês. `withPages={false}` é a forma compacta da 0.1.0 ("21–40 de 340") |
 | Stepper | ok | ok | ok | barras da 0.1.0 (o mockup não tem passos) e "2 de 4 · Nome"; com `onStepClick`, as barras viram botões de 44 |
 | Burger | ok | ok | ok | ícone `menu` aprovado em 13/11/2026; a identidade não esconde o menu (abas embaixo no celular, menu no topo no computador) |

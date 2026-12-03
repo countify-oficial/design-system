@@ -1,6 +1,6 @@
-import { Combobox, Icon, Input, Modal } from "@countify-oficial/core";
+import { Combobox, Icon, Input, Kbd, Modal, UnstyledButton } from "@countify-oficial/core";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
-import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useState, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from "react";
 import { filterActions, spotlightStore, useSpotlightOpened, type SpotlightAction, type SpotlightStore } from "./store";
 import classes from "./Spotlight.module.css";
 
@@ -24,8 +24,31 @@ export function matchesShortcut(e: Pick<KeyboardEvent, "key" | "metaKey" | "ctrl
   return e.key.toLowerCase() === tecla && (!mod || e.metaKey || e.ctrlKey);
 }
 
+export interface SpotlightTriggerProps extends Omit<ComponentPropsWithRef<"button">, "children"> {
+  /** O texto do botão. Padrão: "Buscar" do provider. */
+  label?: string | undefined;
+  /** O atalho que aparece ao lado, no jeito do aparelho (⌘ K ou Ctrl K). O mesmo do Spotlight; null esconde. Padrão: "mod+K". */
+  shortcut?: string | null | undefined;
+  /** Padrão: o store do app. */
+  store?: SpotlightStore | undefined;
+}
+
+/** O botão com cara de campo que abre a busca, para o AppShell.Topbar. */
+function SpotlightTrigger(props: SpotlightTriggerProps) {
+  const messages = useMessages();
+  const { label = messages.search, shortcut = "mod+K", store = spotlightStore, className, ...rest } = useComponentProps("SpotlightTrigger", {}, props);
+  const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
+  return (
+    <UnstyledButton onClick={() => store.open()} {...rest} className={[classes["trigger"], className].filter(Boolean).join(" ")}>
+      <Icon name="search" size="sm" />
+      <span className={classes["triggerLabel"]}>{label}</span>
+      {shortcut && <Kbd>{shortcut.replace("mod", mac ? "⌘" : "Ctrl").replaceAll("+", " ")}</Kbd>}
+    </UnstyledButton>
+  );
+}
+
 /** Busca rápida (web e Electron): abre com Ctrl+K / ⌘K ou spotlight.open(); setas andam, Enter executa, Esc fecha. */
-export function Spotlight(props: SpotlightProps) {
+function SpotlightRoot(props: SpotlightProps) {
   const messages = useMessages();
   const { actions, shortcut = "mod+K", limit, searchPlaceholder = messages.search, nothingFound = messages.nothingFound, store = spotlightStore } = useComponentProps("Spotlight", {}, props);
   const aberto = useSpotlightOpened(store);
@@ -81,3 +104,6 @@ export function Spotlight(props: SpotlightProps) {
     </Modal>
   );
 }
+
+/** Spotlight com Spotlight.Trigger. */
+export const Spotlight = Object.assign(SpotlightRoot, { Trigger: SpotlightTrigger });

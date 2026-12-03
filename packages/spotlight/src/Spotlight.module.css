@@ -31,3 +31,25 @@
 .list {
   margin-top: var(--cf-space-2);
 }
+
+/* botão com as medidas de um campo: 44 de altura, canto 12, anel da borda */
+/* button na frente: o CSS do core (UnstyledButton) pode carregar depois */
+button.trigger {
+  display: flex;
+  flex: 0 1 var(--cf-spotlight-trigger-width);
+  align-items: center;
+  gap: var(--cf-space-2);
+  min-width: 0;
+  min-height: var(--cf-touch-target);
+  padding-inline: var(--cf-space-3);
+  border-radius: var(--cf-radius-sm);
+  background-color: var(--cf-color-field);
+  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-border);
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-sm);
+}
+
+.triggerLabel {
+  flex: 1;
+  text-align: start;
+}

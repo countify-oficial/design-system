@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ActionIcon, AppShell, Badge, Button, Icon, Marquee, NavLink, ScrollArea, Scroller, Splitter, Toolbar } from "../src";
+import { ActionIcon, AppShell, Badge, Button, Icon, Marquee, NavLink, PageTabs, ScrollArea, Scroller, Splitter, Toolbar } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("ScrollArea, Scroller e Marquee", () => {
@@ -101,6 +101,68 @@ describe("AppShell", () => {
     expect(atual.getAttribute("aria-current")).toBe("page");
     expect(atual.getAttribute("data-size")).toBe("sm");
     expect(menu.contains(screen.getByRole("button", { name: "Conta de Ana" }))).toBe(false);
+    await semViolacoes(container);
+  });
+
+  it("Sidebar recolhido: a marca recolhe, o item vira ícone com nome e os filhos abrem ao lado e fecham na escolha", async () => {
+    const user = userEvent.setup();
+    const onCollapsedChange = vi.fn();
+    const menu = (collapsed: boolean) => (
+      <AppShell>
+        <AppShell.Sidebar logo={<span>Marca</span>} collapsed={collapsed} onCollapsedChange={onCollapsedChange}>
+          <NavLink size="sm" href="#inicio" label="Início" leftSection={<Icon name="dashboard" />} active />
+          <NavLink size="sm" label="Ajustes" leftSection={<Icon name="settings" />}>
+            <NavLink size="sm" href="#lojas" label="Lojas" />
+          </NavLink>
+        </AppShell.Sidebar>
+      </AppShell>
+    );
+    const { rerender, baseElement } = render(menu(false));
+    await user.click(screen.getByRole("button", { name: "Recolher menu", expanded: true }));
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
+
+    rerender(menu(true));
+    expect(screen.getByRole("link", { name: "Início" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("link", { name: "Lojas" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Ajustes" }));
+    const ajustes = screen.getByRole("dialog", { name: "Ajustes" });
+    const lojas = screen.getByRole("link", { name: "Lojas" });
+    expect(ajustes.contains(lojas)).toBe(true);
+    expect(lojas.hasAttribute("data-collapsed")).toBe(false);
+    await semViolacoes(baseElement);
+    await user.click(lojas);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Abrir menu", expanded: false }));
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("Topbar com as telas abertas: a atual tem aria-current e o X avisa qual fecha", async () => {
+    const user = userEvent.setup();
+    const fechar = vi.fn();
+    const { container } = render(
+      <AppShell>
+        <AppShell.Body>
+          <AppShell.Topbar
+            end={<ActionIcon aria-label="Avisos"><Icon name="bell" /></ActionIcon>}
+            tabs={
+              <PageTabs>
+                <PageTabs.Tab href="#lojas" label="Lojas" icon="store" active onClose={fechar} />
+                <PageTabs.Tab href="#painel" label="Painel" />
+              </PageTabs>
+            }
+          >
+            <Button>Buscar</Button>
+          </AppShell.Topbar>
+          <AppShell.Main><h1>Lojas</h1></AppShell.Main>
+        </AppShell.Body>
+      </AppShell>,
+    );
+    const abas = screen.getByRole("navigation", { name: "Telas abertas" });
+    expect(screen.getByRole("banner").contains(abas)).toBe(true);
+    expect(screen.getByRole("link", { name: "Lojas" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("button", { name: "Fechar Painel" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Fechar Lojas" }));
+    expect(fechar).toHaveBeenCalledOnce();
     await semViolacoes(container);
   });
 

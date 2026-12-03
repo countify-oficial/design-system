@@ -27,6 +27,8 @@ export interface CountifyProviderProps {
   colorScheme?: ColorSchemeSetting | undefined;
   defaultColorScheme?: ColorSchemeSetting | undefined;
   onColorSchemeChange?: ((setting: ColorSchemeSetting) => void) | undefined;
+  /** Só na web. auto: a densidade compacta entra nas janelas pequenas de computador; normal: nunca entra. Padrão: auto. */
+  density?: "auto" | "normal" | undefined;
   /** troca os textos padrão (i18n) */
   messages?: Partial<CountifyMessages> | undefined;
   /** Idioma e região para números e datas (BCP 47). Padrão: pt-BR. */

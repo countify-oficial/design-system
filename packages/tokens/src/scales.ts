@@ -111,8 +111,8 @@ export const helpIconSize = 20;
 export const filterChipChevronSize = 14;
 
 // ---------- AppShell (mockup, telas W-* e M-*): cabeçalho de 64 no computador, com ícone de 20 no menu; no celular,
-// abas embaixo com itens de 56 e ícone de 24. O menu lateral de 264 foi aprovado em 03/12/2026
-export const appShell = { headerHeight: 64, tabItemHeight: 56, tabIconSize: 24, menuIconSize: 20, sidebarWidth: 264 } as const;
+// abas embaixo com itens de 56 e ícone de 24. O menu lateral de 264 e o recolhido de 72 foram aprovados em 03/12/2026
+export const appShell = { headerHeight: 64, tabItemHeight: 56, tabIconSize: 24, menuIconSize: 20, sidebarWidth: 264, sidebarCollapsedWidth: 72 } as const;
 
 // ---------- calendário (mockup M-Periodo): o dia é um círculo de 40
 export const calendar = { daySize: 40 } as const;
@@ -153,6 +153,8 @@ export const chart = {
 
 // ---------- busca rápida (Spotlight): a largura do seletor de estabelecimento (mockup W-Seletor)
 export const spotlightWidth = 460;
+/** O botão de busca da barra de cima (aprovado em 03/12/2026). */
+export const spotlightTriggerWidth = 440;
 
 // ---------- Marquee (aprovado em 13/11/2026): corre a 50 px por segundo
 export const marqueeSpeed = 50;

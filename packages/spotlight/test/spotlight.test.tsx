@@ -24,6 +24,16 @@ describe("Spotlight", () => {
     expect(store.getState()).toBe(false);
   });
 
+  it("Trigger: mostra o atalho e abre a busca", async () => {
+    const store = createSpotlightStore();
+    const { container } = render(<Spotlight.Trigger store={store} label="Buscar tela" />);
+    const botao = screen.getByRole("button", { name: /Buscar tela/ });
+    expect(botao.textContent).toMatch(/(Ctrl|⌘) K$/);
+    await semViolacoes(container);
+    await userEvent.click(botao);
+    expect(store.getState()).toBe(true);
+  });
+
   it("vazio mostra a mensagem; o atalho reconhece ⌘ e Ctrl", () => {
     const store = createSpotlightStore();
     render(<Spotlight store={store} actions={[]} />);

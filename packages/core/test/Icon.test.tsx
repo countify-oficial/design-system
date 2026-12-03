@@ -31,6 +31,10 @@ describe("Icon", () => {
     const svg = screen.getByTestId("i");
     expect(svg.getAttribute("viewBox")).toBe("0 0 22 22");
     expect(svg.querySelector("path")?.getAttribute("d")).toBe(icons.star.slice('<path d="'.length, -'"/>'.length));
+    // a estrela tem a forma cheia, com o traço em volta; a lupa não tem e fica no traço
+    expect([svg.getAttribute("fill"), svg.getAttribute("stroke")]).toEqual(["currentColor", "currentColor"]);
+    render(<Icon name="search" variant="filled" data-testid="lupa" />);
+    expect(screen.getByTestId("lupa").getAttribute("fill")).toBe("none");
   });
 
   it("outros nomes vêm do Tabler (outline): traço currentColor na espessura do token, caixa de 24", async () => {

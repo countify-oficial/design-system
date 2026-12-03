@@ -94,3 +94,24 @@
 .children[data-size="sm"] {
   padding-inline-start: var(--cf-space-8);
 }
+
+/* no menu lateral recolhido: só o ícone, no quadrado do toque */
+.root[data-collapsed] {
+  justify-content: center;
+  width: var(--cf-touch-target);
+  min-height: var(--cf-touch-target);
+  padding: 0;
+}
+
+.flyout {
+  min-width: calc(var(--cf-app-shell-sidebar-width) - var(--cf-app-shell-sidebar-collapsed-width));
+  padding: var(--cf-space-2);
+}
+
+.flyoutTitle {
+  display: block;
+  padding: var(--cf-space-2) var(--cf-space-4);
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-medium);
+}

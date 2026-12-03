@@ -61,6 +61,9 @@ export const icons = {
 
 export type IconName = keyof typeof icons;
 
+/** Os da Countify que também têm a forma cheia (`variant="filled"`): o mesmo desenho, preenchido. */
+export const filledIcons: readonly IconName[] = ["star"];
+
 /** O <svg> completo de um ícone, com a cor pedida (padrão: currentColor) e, se pedido, o preenchimento (a estrela cheia). */
 export const iconSvg = (name: IconName, color = "currentColor", fill = "none"): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${iconGrid.box} ${iconGrid.box}" fill="${fill}" stroke="${color}" stroke-width="${iconGrid.stroke}" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;

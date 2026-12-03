@@ -31,6 +31,16 @@ describe("CountifyProvider (web)", () => {
     expect(html()).toBeNull();
   });
 
+  it("density normal grava no <html> e sai ao desmontar; auto não grava", () => {
+    sistemaEscuro(false);
+    const densidade = () => document.documentElement.getAttribute("data-cf-density");
+    const { unmount } = renderHook(() => useCountifyTheme(), { wrapper: comProvider({ density: "normal" }) });
+    expect(densidade()).toBe("normal");
+    unmount();
+    renderHook(() => useCountifyTheme(), { wrapper: comProvider() });
+    expect(densidade()).toBeNull();
+  });
+
   it("não controlado: setColorScheme troca o modo e avisa", () => {
     sistemaEscuro(false);
     const onColorSchemeChange = vi.fn();

@@ -104,6 +104,7 @@ export const descricoes: Record<string, string> = {
   "Navegação/Breadcrumbs": "A trilha do caminho até a página.",
   "Navegação/Burger": "Botão de abrir e fechar o menu.",
   "Navegação/NavLink": "Item de menu lateral.",
+  "Navegação/PageTabs": "As telas abertas do programa, em abas que fecham.",
   "Navegação/Pagination": "Páginas de uma lista longa.",
   "Navegação/Stepper": "Etapas de um processo.",
   "Navegação/TableOfContents": "Índice das seções da página.",

@@ -49,6 +49,10 @@ export interface CountifyMessages {
   breadcrumbs: string;
   /** Burger fechado e aberto */
   openMenu: string;
+  /** o menu lateral do AppShell aberto (recolhido, vale openMenu) */
+  collapseMenu: string;
+  /** nome do PageTabs */
+  openPages: string;
   closeMenu: string;
   /** nome do TableOfContents */
   tableOfContents: string;
@@ -156,6 +160,8 @@ export const defaultMessages: CountifyMessages = {
   page: (n) => `Página ${n}`,
   breadcrumbs: "Caminho",
   openMenu: "Abrir menu",
+  collapseMenu: "Recolher menu",
+  openPages: "Telas abertas",
   closeMenu: "Fechar menu",
   tableOfContents: "Nesta página",
   scrollBackward: "Rolar para trás",

@@ -52,6 +52,11 @@ export const Tabler: Story = {
   ),
 };
 
+export const Cheia: Story = {
+  name: "Estrela vazada e cheia",
+  render: () => <Group><Icon name="star" label="Não marcada" /><Text component="span" color="accent"><Icon name="star" variant="filled" label="Marcada" /></Text></Group>,
+};
+
 export const Tamanhos: Story = {
   render: (args) => <Group>{tamanhos.map((s) => <Icon key={s} {...args} size={s} />)}</Group>,
 };

@@ -67,10 +67,79 @@
   padding-inline: var(--cf-space-4);
 }
 
+/* quando é o botão que recolhe */
+button.sidebarLogo {
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--cf-touch-target);
+  padding-inline-end: var(--cf-space-3);
+  border-radius: var(--cf-radius-sm);
+  color: var(--cf-color-text2);
+}
+
+@media (hover: hover) {
+  button.sidebarLogo:hover {
+    color: var(--cf-color-text);
+  }
+}
+
 .sidebarMenu {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+.sidebar[data-collapsed] {
+  align-items: center;
+  width: var(--cf-app-shell-sidebar-collapsed-width);
+}
+
+.sidebar[data-collapsed] .sidebarLogo {
+  flex-direction: column;
+  gap: var(--cf-space-3);
+  padding-inline: 0;
+}
+
+/* rola sem barra à vista: ela tomaria a largura dos ícones */
+.sidebar[data-collapsed] .sidebarMenu {
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.sidebar[data-collapsed] .sidebarMenu::-webkit-scrollbar {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  z-index: var(--cf-z-sticky);
+  top: 0;
+  display: none;
+  background-color: var(--cf-color-nav);
+}
+
+.topbarRow {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-4);
+  box-sizing: border-box;
+  height: var(--cf-app-shell-header-height);
+  padding-inline: var(--cf-gutter-desktop);
+  box-shadow: inset 0 calc(-1 * var(--cf-border-thin)) 0 var(--cf-color-divider);
+}
+
+.topbarEnd {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
 }
 
 .main {
@@ -185,6 +254,10 @@
 
   .sidebar {
     display: flex;
+  }
+
+  .topbar {
+    display: block;
   }
 
   .tabBar {

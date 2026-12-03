@@ -1,5 +1,7 @@
-import { AppShell, Avatar, Badge, Button, Group, Icon, NavLink, Stack, Text, Title } from "@countify-oficial/core";
+import { ActionIcon, AppShell, Avatar, Badge, Button, Group, Icon, NavLink, PageTabs, Stack, Text, Title } from "@countify-oficial/core";
+import { Spotlight } from "@countify-oficial/spotlight";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 
 const meta = { title: "Layout/AppShell", component: AppShell, parameters: { layout: "fullscreen" } } satisfies Meta<typeof AppShell>;
 export default meta;
@@ -73,3 +75,62 @@ export const MenuLateral: Story = {
     </AppShell>
   ),
 };
+
+const areas = [
+  ["Resultados", "analytics"], ["Vendas", "receipt"], ["Financeiro", "wallet"], ["Pessoas", "users"], ["Produtos", "package"], ["Compras", "basket"],
+  ["Fiscal", "file-invoice"], ["Contratos", "file-text"], ["Processos", "route"],
+] as const;
+
+function MolduraCompleta() {
+  const [recolhido, setRecolhido] = useState(false);
+  const [abas, setAbas] = useState(["Lojas", "Usuários", "Contabilistas"]);
+  const [favorita, setFavorita] = useState(true);
+  return (
+    <AppShell>
+      <AppShell.Sidebar
+        logo={<Text component="span" weight="bold" color="accent">{recolhido ? "M" : "Marca do programa"}</Text>}
+        collapsed={recolhido}
+        onCollapsedChange={setRecolhido}
+        end={<Avatar name="Ana Lima" size="sm" />}
+      >
+        <Stack gap={1}>
+          <NavLink size="sm" href="#inicio" label="Início" leftSection={<Icon name="dashboard" />} />
+          <NavLink size="sm" label="Ajustes" leftSection={<Icon name="settings" />} active={recolhido} defaultOpened>
+            <NavLink size="sm" href="#lojas" label="Lojas" active />
+            <NavLink size="sm" href="#usuarios" label="Usuários" />
+          </NavLink>
+          {areas.map(([nome, icone]) => <NavLink key={nome} size="sm" href={`#${nome}`} label={nome} leftSection={<Icon name={icone} />} />)}
+        </Stack>
+      </AppShell.Sidebar>
+      <AppShell.Body>
+        <AppShell.Topbar
+          end={
+            <>
+              <ActionIcon aria-label="Favorita" aria-pressed={favorita} color={favorita ? "accent" : "text"} onClick={() => setFavorita(!favorita)}>
+                <Icon name="star" variant={favorita ? "filled" : "outline"} />
+              </ActionIcon>
+              <ActionIcon aria-label="Avisos"><Icon name="bell" /></ActionIcon>
+            </>
+          }
+          tabs={
+            <PageTabs>
+              {abas.map((a, i) => <PageTabs.Tab key={a} href={`#${a}`} label={a} icon="store" active={i === 0} onClose={() => setAbas(abas.filter((x) => x !== a))} />)}
+            </PageTabs>
+          }
+        >
+          <Spotlight.Trigger label="Buscar tela" />
+          <Spotlight actions={[{ id: "lojas", label: "Lojas" }]} />
+        </AppShell.Topbar>
+        <AppShell.Main>
+          <Title order={1}>Lojas</Title>
+          <Text color="text2">O conteúdo da tela.</Text>
+        </AppShell.Main>
+      </AppShell.Body>
+      <AppShell.TabBar>
+        <Itens />
+      </AppShell.TabBar>
+    </AppShell>
+  );
+}
+
+export const Completa: Story = { name: "Menu que recolhe, barra de cima e telas abertas", render: () => <MolduraCompleta /> };

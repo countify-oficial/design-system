@@ -113,5 +113,7 @@ describe("densidade compacta", () => {
     expect(bloco).toContain("--cf-button-height-sm: 36px;");
     expect(bloco).toContain("--cf-heading-page-title-size: 24px;");
     expect(bloco).toContain("--cf-gutter-desktop: 24px;");
+    // density="normal" no provider desliga, sem dar mais peso ao bloco
+    expect(bloco).toContain(':root:where(:not([data-cf-density="normal"])) {');
   });
 });

@@ -3,7 +3,7 @@
 import { colors, palette, type ColorScheme } from "./colors.js";
 import { iconGrid } from "./icons.js";
 import {
-  appShell, avatarSize, calendar, chart, controlFontSize, spotlightWidth, controlHeight, controlPaddingX, duration, easing, focusRing, fontFamily, fontSize, fontWeight, gutter,
+  appShell, avatarSize, calendar, chart, controlFontSize, spotlightTriggerWidth, spotlightWidth, controlHeight, controlPaddingX, duration, easing, focusRing, fontFamily, fontSize, fontWeight, gutter,
   compactDensity, compactRowHeight, dialogWidth, headings, iconSize, lineHeight, listRowHeight, overlineTracking, loaderStroke, radius, raisedShadow, shadows, sheetHandle, sidePanelWidth, screenHeaderHeight, pageTitleTracking, helpIconSize, filterChipChevronSize, switchSize, space, spacing, state,
   borderWidth, touchTarget, transition, zIndex,
 } from "./scales.js";
@@ -79,6 +79,7 @@ export function createCssVariables(): string {
     ...each("app-shell", appShell, "px"),
     ...each("calendar", calendar, "px"),
     decl("spotlight-width", `${String(spotlightWidth)}px`),
+    decl("spotlight-trigger-width", `${spotlightTriggerWidth}px`),
     decl("dialog-width", `${dialogWidth}px`),
     ...each("sheet-handle", sheetHandle, "px"),
     ...Object.entries(shadows).map(([k, kind]) => decl(`shadow-${k}`, kind === "ring" ? ring : raised)),
@@ -105,6 +106,7 @@ export function createCssVariables(): string {
     bloco('[data-cf-color-scheme="dark"]', schemeVars("dark")),
     `@media (prefers-color-scheme: dark) {\n${bloco(':root:not([data-cf-color-scheme="light"])', schemeVars("dark"))}\n}`,
     `@media (prefers-reduced-motion: reduce) {\n${bloco(":root", Object.keys(duration).map((k) => decl(`duration-${k}`, "0ms")))}\n}`,
-    `@media ${compactDensity.media} {\n${bloco(":root", compactas())}\n}`,
+    // :where não soma peso: quem ajusta uma variável em :root continua valendo
+    `@media ${compactDensity.media} {\n${bloco(':root:where(:not([data-cf-density="normal"]))', compactas())}\n}`,
   ].join("\n\n") + "\n";
 }
