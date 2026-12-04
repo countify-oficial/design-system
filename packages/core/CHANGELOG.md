@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.14.1
+
+### Patch Changes
+
+- 99fbec3: SplitView: as metades do encaixe e da prévia têm embaixo o mesmo espaço que a área tem em cima.
+
 ## 0.14.0
 
 ### Minor Changes
