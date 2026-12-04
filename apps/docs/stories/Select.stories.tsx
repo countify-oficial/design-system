@@ -29,6 +29,17 @@ export const ComDescricao: Story = {
   args: { label: "CFOP", placeholder: "Escolha o CFOP", data: cfops, searchable: true, defaultValue: "5102" },
 };
 export const VariosComDescricao: Story = { name: "MultiSelect com descrição", render: () => <MultiSelect label="Perfis do usuário" placeholder="Escolha os perfis" data={perfis} defaultValue={["caixa"]} /> };
+const atividades = [
+  { value: "4619200", label: "4619200 · Representantes comerciais e agentes do comércio de mercadorias em geral não especializado" },
+  { value: "4649408", label: "4649408 · Comércio atacadista de produtos de higiene, limpeza e conservação domiciliar" },
+  { value: "4789005", label: "4789005 · Comércio varejista de produtos saneantes domissanitários" },
+  { value: "4763602", label: "4763602 · Comércio varejista de artigos esportivos" },
+];
+export const NomesCompridos: Story = {
+  name: "MultiSelect com nomes compridos",
+  parameters: { docs: { description: { story: "Nome que não cabe quebra a linha dentro da pílula, em vez de sumir nas reticências." } } },
+  render: () => <div style={{ maxWidth: 520 }}><MultiSelect label="Atividades secundárias (CNAE)" placeholder="Buscar e acrescentar" data={atividades} searchable defaultValue={["4619200", "4649408", "4789005"]} /></div>,
+};
 export const Varios: Story = { name: "MultiSelect", render: () => <MultiSelect label="Lojas" placeholder="Escolha as lojas" data={lojas} clearable defaultValue={["Lume Jardins"]} /> };
 export const Sugestoes: Story = { name: "Autocomplete", render: () => <Autocomplete label="Loja" placeholder="Comece a digitar" data={lojas} /> };
 export const Etiquetas: Story = { name: "TagsInput", render: () => <TagsInput label="Categorias" placeholder="Digite e aperte Enter" data={["Calçados", "Acessórios", "Bolsas"]} defaultValue={["Calçados"]} clearable /> };

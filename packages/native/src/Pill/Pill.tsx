@@ -23,7 +23,7 @@ export function PillItem(props: PillProps) {
   const folga = (touchTarget - space[6]) / 2;
   return (
     <View style={[{ flexDirection: "row", alignItems: "center", gap: space[1], minHeight: space[6] + space[1], paddingLeft: space[2], paddingRight: withRemoveButton && !disabled ? 0 : space[2], borderRadius: radius.xs, backgroundColor: c.chip }, style]}>
-      {typeof children === "string" ? <RNText numberOfLines={1} style={{ color: c.text, fontSize: fontSize.sm, fontFamily: nativeFontFamily[400] }}>{children}</RNText> : children}
+      {typeof children === "string" ? <RNText style={{ flexShrink: 1, color: c.text, fontSize: fontSize.sm, fontFamily: nativeFontFamily[400] }}>{children}</RNText> : children}
       {withRemoveButton && !disabled && (
         <ContentColor value={c.text2}>
           <UnstyledButton
