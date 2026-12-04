@@ -59,7 +59,7 @@ function SplitViewRoot(props: SplitViewProps) {
   const [alvo, setAlvo] = useState<SplitSide | "" | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   // onde as metades aparecem: o começo da área à vista (sem rolar, onde ela começa; rolando, abaixo do cabeçalho fixo)
-  const [caixa, setCaixa] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [caixa, setCaixa] = useState<{ top: number; left: number; width: number; bottom: number } | null>(null);
   const mostra = !!preview || alvo !== null;
   // dividida, a área tem a altura da janela (do começo dela até a base) e cada tela rola sozinha, onde o mouse estiver
   const [altura, setAltura] = useState<number | null>(null);
@@ -77,8 +77,11 @@ function SplitViewRoot(props: SplitViewProps) {
     return () => window.removeEventListener("resize", medir);
   }, [dividida]);
   useLayoutEffect(() => {
-    const r = raiz.current?.getBoundingClientRect();
-    setCaixa(mostra && r ? { top: Math.min(r.top + window.scrollY, window.innerHeight), left: r.left, width: r.width } : null);
+    const el = raiz.current;
+    const r = el?.getBoundingClientRect();
+    // embaixo, o mesmo espaço que a área tem em cima (o recuo do pai)
+    const bottom = el?.parentElement ? parseFloat(getComputedStyle(el.parentElement).paddingTop) || 0 : 0;
+    setCaixa(mostra && r ? { top: Math.min(r.top + window.scrollY, window.innerHeight), left: r.left, width: r.width, bottom } : null);
   }, [mostra]);
   useEffect(() => {
     if (alvo === null) return;
@@ -182,7 +185,7 @@ function SplitViewRoot(props: SplitViewProps) {
         />
       )}
       {caixa && (preview || alvo !== null) && (
-        <div data-preview={preview ? true : undefined} className={classes["zones"]} style={{ top: caixa.top, left: caixa.left, width: caixa.width }}>
+        <div data-preview={preview ? true : undefined} className={classes["zones"]} style={{ top: caixa.top, left: caixa.left, width: caixa.width, paddingBottom: caixa.bottom }}>
           {(["start", "end"] as const).map((lado) => (
             <div key={lado} aria-hidden data-side={lado} data-over={preview || alvo === lado || undefined} {...getStyles("dropZone")}>
               {preview?.[lado]}

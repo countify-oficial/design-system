@@ -88,8 +88,8 @@
 }
 
 /*
- * As metades do encaixe e da prévia: presas na parte à vista da área (do começo dela até a base da janela, com a margem
- * de baixo), mesmo que a tela seja mais comprida e esteja rolada. Acima das telas, abaixo do cabeçalho fixo (busca e abas).
+ * As metades do encaixe e da prévia: presas na parte à vista da área (do começo dela até a base da janela, com embaixo
+ * o mesmo espaço de cima), mesmo que a tela seja mais comprida e esteja rolada. Acima das telas, abaixo do cabeçalho fixo (busca e abas).
  */
 .zones {
   position: fixed;
@@ -99,7 +99,6 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--cf-space-4);
   box-sizing: border-box;
-  padding-block-end: var(--cf-space-4);
   pointer-events: none;
 }
 
