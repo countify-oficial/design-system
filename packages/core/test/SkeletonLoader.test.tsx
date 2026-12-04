@@ -37,4 +37,21 @@ describe("SkeletonLoader", () => {
     expect(s.querySelector("[data-animate]")).toBeNull();
     expect(blocos(s)).toHaveLength(4);
   });
+
+  it("table: cabeçalho e uma linha por count, com as colunas pedidas", async () => {
+    const { container } = render(<SkeletonLoader variant="table" count={2} columns={3} />);
+    const s = screen.getByRole("status");
+    expect(s.style.getPropertyValue("--sl-columns")).toBe("3");
+    expect(s.querySelectorAll("[data-head]")).toHaveLength(1);
+    expect(blocos(s)).toHaveLength(9);
+    expect(blocos(s).slice(0, 3).map((b) => b.style.getPropertyValue("--sk-height"))).toEqual(Array(3).fill("var(--cf-space-3)"));
+    await semViolacoes(container);
+  });
+
+  it("form: rótulo e caixa na altura do campo, em colunas", () => {
+    render(<SkeletonLoader variant="form" count={4} cols={2} />);
+    const s = screen.getByRole("status");
+    expect(s.style.getPropertyValue("--sg-cols")).toBe("2");
+    expect(blocos(s).filter((_, i) => i % 2).map((b) => b.style.getPropertyValue("--sk-height"))).toEqual(Array(4).fill("var(--cf-input-height-md)"));
+  });
 });

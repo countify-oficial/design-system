@@ -81,6 +81,19 @@ describe("Skeleton, SkeletonLoader e progresso (React Native)", () => {
     expect(blocos.map((b) => [estilo(b).width, estilo(b).height])).toEqual([[96, 16], [140, 32], [112, 16]]);
   });
 
+  it("SkeletonLoader: table tem o cabeçalho mais baixo e uma linha por count; form, rótulo e caixa de 48", async () => {
+    const estilo = (n: { props: { style?: unknown } }) => StyleSheet.flatten(n.props.style as ViewStyle | undefined) ?? {};
+    const blocosDe = (c: { queryAll: (f: (n: { type: unknown; props: { style?: unknown } }) => boolean) => { props: { style?: unknown } }[] }) =>
+      c.queryAll((n) => typeof n.type === "string" && estilo(n).backgroundColor === l.chip);
+    const tabela = await render(<SkeletonLoader variant="table" count={2} columns={3} animate={false} />);
+    const t = blocosDe(tabela.container);
+    expect(t).toHaveLength(9);
+    expect(t.slice(0, 3).map((b) => estilo(b).height)).toEqual([12, 12, 12]);
+    await tabela.unmount();
+    const ficha = await render(<SkeletonLoader variant="form" count={2} animate={false} />);
+    expect(blocosDe(ficha.container).map((b) => estilo(b).height)).toEqual([12, 48, 12, 48]);
+  });
+
   it("Progress: papel progressbar com valor limitado e meta", async () => {
     await render(<Progress value={130} marker={80} accessibilityLabel="Meta do mês" />);
     const p = screen.getByRole("progressbar", { name: "Meta do mês" });

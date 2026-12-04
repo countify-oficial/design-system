@@ -27,3 +27,24 @@
   gap: var(--cf-space-2);
   min-width: 0;
 }
+
+/* table: as colunas em grade; o cabeçalho com blocos mais baixos e a divisória entre as linhas, como na Table */
+.root[data-variant="table"] .row {
+  display: grid;
+  grid-template-columns: repeat(var(--sl-columns), minmax(0, 1fr));
+  gap: var(--cf-space-4);
+  margin: 0;
+  padding: var(--cf-space-3) var(--cf-space-4);
+}
+
+.root[data-variant="table"] .row + .row {
+  margin: 0;
+  padding-inline-start: var(--cf-space-4);
+}
+
+/* form: rótulo e caixa do campo, com o espaço da Input */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-space-2);
+}
