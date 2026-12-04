@@ -1,0 +1,145 @@
+/* o espaço da lista (container), não a janela, decide quando a tabela vira pares */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+  color: var(--cf-color-text);
+  font-family: var(--cf-font-sans);
+  line-height: var(--cf-line-height);
+}
+
+.entry {
+  padding: var(--cf-space-4);
+  border-radius: var(--cf-radius-md);
+  background-color: var(--cf-color-card);
+  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-divider);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cf-space-2) var(--cf-space-3);
+}
+
+/* com menos da metade para o texto, o botão desce para a linha de baixo (à direita) */
+.header > div {
+  flex: 1;
+  min-width: 50%;
+}
+
+.summary {
+  display: block;
+  font-size: var(--cf-font-size-md);
+  font-weight: var(--cf-font-weight-medium);
+}
+
+.meta {
+  display: block;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-sm);
+}
+
+.toggle {
+  margin-inline-start: auto;
+}
+
+.toggle svg {
+  transition: rotate var(--cf-duration-base) var(--cf-easing-out);
+}
+
+.toggle[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+/* o estilo da Table: divisórias entre as linhas, cabeçalho menor em text2 */
+.table {
+  width: 100%;
+  margin-top: var(--cf-space-3);
+  border-collapse: collapse;
+  font-size: var(--cf-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--cf-space-2) var(--cf-space-3);
+  border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+  text-align: start;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+
+.table thead th {
+  border-top: 0;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-bold);
+}
+
+.table tbody th {
+  font-weight: var(--cf-font-weight-medium);
+}
+
+/* antes riscado, depois em destaque; a queda não tem tinta na identidade: o fundo é o do chip (como o tom down) */
+.table del,
+.table ins {
+  padding: 0 var(--cf-space-1);
+  border-radius: var(--cf-radius-xs);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.table del {
+  background-color: var(--cf-color-chip);
+  color: var(--cf-color-text2);
+}
+
+.table ins {
+  background-color: var(--cf-color-up-tint);
+  font-weight: var(--cf-font-weight-medium);
+  text-decoration: none;
+}
+
+/* estreito: cada campo vira um par, o nome em cima e antes → depois embaixo, sem rolar para o lado */
+@container (max-width: 599px) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--cf-space-1) var(--cf-space-2);
+    padding: var(--cf-space-2) 0;
+    border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+  }
+
+  .table tr > * {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .table tbody th {
+    flex-basis: 100%;
+  }
+
+  .table td + td::before {
+    /* "/ ''": a seta não vai para o leitor de tela (o antes e o depois já são <del> e <ins>) */
+    content: "→";
+    content: "→" / "";
+    margin-inline-end: var(--cf-space-2);
+    color: var(--cf-color-text2);
+  }
+}

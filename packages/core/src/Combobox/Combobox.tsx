@@ -195,7 +195,7 @@ export function ComboboxDropdown(props: ComboboxDropdownProps) {
 
 export interface ComboboxOptionProps
   extends
-    StylesApiProps<"option" | "optionLabel" | "check">,
+    StylesApiProps<"option" | "optionLabel" | "optionDescription" | "check">,
     Omit<ComponentPropsWithRef<"div">, "className" | "style"> {
   value: string;
   /** Escolhida: marca com o check e anuncia selecionada. */
@@ -203,6 +203,8 @@ export interface ComboboxOptionProps
   disabled?: boolean | undefined;
   /** Mostra o check na escolhida. Padrão: true. */
   withCheckIcon?: boolean | undefined;
+  /** Texto menor embaixo do rótulo, que quebra linha; o leitor de tela o lê como descrição da opção. */
+  description?: ReactNode;
   children?: ReactNode;
 }
 
@@ -214,6 +216,7 @@ export function ComboboxOption(props: ComboboxOptionProps) {
     selected,
     disabled,
     withCheckIcon = true,
+    description,
     children,
     onClick,
     className,
@@ -227,6 +230,7 @@ export function ComboboxOption(props: ComboboxOptionProps) {
     {
       option: classes["option"] ?? "",
       optionLabel: classes["optionLabel"] ?? "",
+      optionDescription: classes["optionDescription"] ?? "",
       check: classes["check"] ?? "",
     },
     { className, style, classNames, styles },
@@ -234,11 +238,16 @@ export function ComboboxOption(props: ComboboxOptionProps) {
   );
   const { ref, index } = useListItem();
   const ativo = c.ativo === index;
+  const id = `${c.id}-op-${index}`;
+  const comDescricao = description !== undefined && description !== null;
   return (
     <div
       ref={ref}
       role="option"
-      id={`${c.id}-op-${index}`}
+      id={id}
+      // com descrição, o nome é só o rótulo e a descrição vem depois, como no aria-describedby de um campo
+      aria-labelledby={comDescricao ? `${id}-rotulo` : undefined}
+      aria-describedby={comDescricao ? `${id}-descricao` : undefined}
       data-value={value}
       aria-selected={!!selected}
       aria-disabled={disabled || undefined}
@@ -261,7 +270,16 @@ export function ComboboxOption(props: ComboboxOptionProps) {
           {selected && <Icon name="check" size="sm" />}
         </span>
       )}
-      <span {...getStyles("optionLabel")}>{children}</span>
+      <span {...getStyles("optionLabel")}>
+        {comDescricao ? (
+          <>
+            <span id={`${id}-rotulo`}>{children}</span>
+            <span id={`${id}-descricao`} {...getStyles("optionDescription")}>{description}</span>
+          </>
+        ) : (
+          children
+        )}
+      </span>
     </div>
   );
 }

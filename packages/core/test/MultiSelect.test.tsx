@@ -4,6 +4,23 @@ import { describe, expect, it, vi } from "vitest";
 import { MultiSelect, Pill, PillsInput, TagsInput } from "../src";
 import { semViolacoes } from "./setup";
 
+describe("MultiSelect com descrição", () => {
+  it("mostra a descrição embaixo e filtra por ela", async () => {
+    const user = userEvent.setup();
+    const perfis = [
+      { value: "caixa", label: "Caixa", description: "Vende e recebe no PDV." },
+      { value: "gerente", label: "Gerente", description: "Aprova descontos e sangrias da loja." },
+    ];
+    const { baseElement } = render(<MultiSelect label="Perfis" data={perfis} />);
+    const campo = screen.getByRole("combobox");
+    await user.click(campo);
+    expect(screen.getByRole("option", { name: "Gerente", description: "Aprova descontos e sangrias da loja." })).toBeTruthy();
+    await semViolacoes(baseElement);
+    await user.type(campo, "sangria");
+    expect(screen.getAllByRole("option").map((o) => o.getAttribute("data-value"))).toEqual(["gerente"]);
+  });
+});
+
 describe("Pill e PillsInput", () => {
   it("Pill com botão de tirar", async () => {
     const user = userEvent.setup();

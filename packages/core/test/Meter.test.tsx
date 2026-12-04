@@ -49,4 +49,43 @@ describe("Meter", () => {
     rerender(<Meter value={25} max={180} valueLabel={null} aria-label="Conversão" />);
     expect(screen.queryByText("13,9%")).toBeNull();
   });
+
+  it("sections: uma barra só (role meter) com as partes proporcionais, o texto lido de todas, eixo e legenda", async () => {
+    const { container } = render(
+      <Meter
+        label="Estoque da Loja Centro"
+        valueLabel="1.240 peças"
+        axis
+        sections={[
+          { label: "Disponível", value: 860 },
+          { label: "Reservado", value: 190, color: "warn" },
+          { label: "Em trânsito", value: 150, striped: true },
+          { label: "Avariado", value: 40, color: "down" },
+        ]}
+      />,
+    );
+    const m = screen.getByRole("meter", { name: "Estoque da Loja Centro" });
+    expect(screen.getAllByRole("meter")).toHaveLength(1);
+    expect([m.getAttribute("aria-valuemin"), m.getAttribute("aria-valuemax"), m.getAttribute("aria-valuenow")]).toEqual(["0", "1240", "1240"]);
+    expect(m.getAttribute("aria-valuetext")).toBe("Disponível 860, Reservado 190, Em trânsito 150, Avariado 40");
+    const partes = [...m.children] as HTMLElement[];
+    expect(partes.map((p) => p.style.getPropertyValue("--meter-part").slice(0, 5))).toEqual(["69.35", "15.32", "12.09", "3.225"]);
+    expect(partes[1]?.style.getPropertyValue("--meter-part-c")).toBe("var(--cf-color-warn)");
+    expect(partes[2]?.hasAttribute("data-striped")).toBe(true);
+    expect(screen.getByText("620")).toBeTruthy();
+    expect(screen.getByText("1.240")).toBeTruthy();
+    const itens = screen.getAllByRole("listitem");
+    expect(itens.map((li) => li.textContent)).toEqual(["Disponível860", "Reservado190", "Em trânsito150", "Avariado40"]);
+    await semViolacoes(container);
+  });
+
+  it("sections com max: o resto fica como trilho; o padrão do destaque é a soma; parte de 0 não entra na barra", () => {
+    render(<Meter aria-label="Orçamento" max={1000} sections={[{ label: "Gasto", value: 400 }, { label: "Comprometido", value: 0 }]} />);
+    const m = screen.getByRole("meter", { name: "Orçamento" });
+    expect(m.getAttribute("aria-valuemax")).toBe("1000");
+    expect(m.children).toHaveLength(1);
+    expect((m.firstElementChild as HTMLElement).style.getPropertyValue("--meter-part")).toBe("40%");
+    expect(screen.getAllByText("400")).toHaveLength(2);
+    expect(screen.getByText("Comprometido")).toBeTruthy();
+  });
 });

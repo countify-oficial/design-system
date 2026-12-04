@@ -46,14 +46,5 @@ export function splitFiles(files: File[], { accept, maxSize, maxFiles, multiple 
   return { accepted, rejected };
 }
 
-/** "2,5 MB". */
-export const formatBytes = (bytes: number, locale = "pt-BR"): string => {
-  const unidades = ["B", "KB", "MB", "GB"];
-  let v = bytes;
-  let i = 0;
-  while (v >= 1024 && i < unidades.length - 1) {
-    v /= 1024;
-    i += 1;
-  }
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)} ${unidades[i] ?? "B"}`;
-};
+/** "2,5 MB". Mora no provider, para o Attachment do core e do celular usar o mesmo. */
+export { formatBytes } from "@countify-oficial/provider";

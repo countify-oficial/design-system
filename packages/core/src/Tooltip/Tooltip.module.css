@@ -13,3 +13,11 @@
   line-height: var(--cf-line-height);
   pointer-events: none;
 }
+
+/* o Kbd tem fundo próprio: fica legível no fundo invertido da dica nos dois modos */
+.shortcut {
+  display: inline-flex;
+  gap: var(--cf-space-1);
+  margin-inline-start: var(--cf-space-2);
+  vertical-align: middle;
+}

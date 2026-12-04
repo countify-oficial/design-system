@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Calendar } from "./Calendar.native";
 import { toRange, type CalendarBaseProps, type CalendarValueProps } from "./useCalendar";
+import type { CalendarLevelProps } from "./useCalendarLevel";
 import { useDateInputState, useDatePickerState, useDateTimePickerState, useTimeInputState } from "./usePickers";
 import { formatRange, sameRange, type DatesRange, type DateValue } from "./utils";
 
@@ -101,6 +102,7 @@ function Atalhos({ presets, rascunho, escolher }: { presets: DatePreset[]; rascu
 
 export type DatePickerProps = DateFieldProps &
   CalendarBaseProps &
+  CalendarLevelProps &
   CalendarValueProps & {
     presets?: DatePreset[] | undefined;
     valueFormat?: ((value: DatesRange) => string) | undefined;
@@ -110,9 +112,9 @@ export type DatePickerProps = DateFieldProps &
 export function DatePicker(props: DatePickerProps) {
   const p = useComponentProps("DatePicker", {}, props);
   const { locale } = useCountifyTheme();
-  const { minDate, maxDate, excludeDate, firstDayOfWeek, presets, valueFormat } = p;
+  const { minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, presets, valueFormat } = p;
   const { periodo, valor, aberto, abrir, rascunho, setRascunho, mes, setMes, comRodape, podeAplicar, aplicar, escolherAtalho } = useDatePickerState(p);
-  const limites = { minDate, maxDate, excludeDate, firstDayOfWeek, month: mes, onMonthChange: setMes };
+  const limites = { minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, month: mes, onMonthChange: setMes };
   return (
     <>
       <Gatilho campo={p} texto={valueFormat ? valueFormat(valor) : formatRange(valor, locale)} aberto={aberto} onPress={() => abrir(true)} />
@@ -129,7 +131,8 @@ export function DatePicker(props: DatePickerProps) {
 }
 
 export type DateTimePickerProps = DateFieldProps &
-  CalendarBaseProps & {
+  CalendarBaseProps &
+  CalendarLevelProps & {
     value?: DateValue | undefined;
     defaultValue?: DateValue | undefined;
     onChange?: ((value: DateValue) => void) | undefined;
@@ -139,13 +142,13 @@ export type DateTimePickerProps = DateFieldProps &
 export function DateTimePicker(props: DateTimePickerProps) {
   const messages = useMessages();
   const p = useComponentProps("DateTimePicker", {}, props);
-  const { minDate, maxDate, excludeDate, firstDayOfWeek } = p;
+  const { minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel } = p;
   const { texto, aberto, abrir, dia, setDia, hora, setHora, mes, setMes, podeAplicar, aplicar } = useDateTimePickerState(p);
   return (
     <>
       <Gatilho campo={p} texto={texto} aberto={aberto} onPress={() => abrir(true)} />
       <Folha titulo={p.label} aberto={aberto} fechar={() => abrir(false)} podeAplicar={podeAplicar} aplicar={aplicar}>
-        <Calendar {...{ minDate, maxDate, excludeDate, firstDayOfWeek }} month={mes} onMonthChange={setMes} value={dia} onChange={setDia} />
+        <Calendar {...{ minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel }} month={mes} onMonthChange={setMes} value={dia} onChange={setDia} />
         {/* o texto como está no campo (não o TimeInput, que guarda a última hora válida): "14:3" deixa o Aplicar apagado */}
         <MaskInput label={messages.time} mask="99:99" keyboardType="number-pad" value={hora} onChange={setHora} />
       </Folha>
@@ -154,7 +157,8 @@ export function DateTimePicker(props: DateTimePickerProps) {
 }
 
 export type DateInputProps = Omit<MaskInputProps, "mask" | "value" | "defaultValue" | "onChange"> &
-  CalendarBaseProps & {
+  CalendarBaseProps &
+  CalendarLevelProps & {
     value?: DateValue | undefined;
     defaultValue?: DateValue | undefined;
     onChange?: ((value: DateValue) => void) | undefined;
@@ -163,7 +167,7 @@ export type DateInputProps = Omit<MaskInputProps, "mask" | "value" | "defaultVal
 /** Data digitada ("15/09/2026", 48), com o calendário numa folha pelo ícone. Texto inválido volta ao último dia válido. */
 export function DateInput(props: DateInputProps) {
   const messages = useMessages();
-  const { value, defaultValue, onChange, month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, disabled, onBlur, ...rest } = useComponentProps("DateInput", {}, props);
+  const { value, defaultValue, onChange, month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, disabled, onBlur, ...rest } = useComponentProps("DateInput", {}, props);
   const { valor, setValor, texto, digitar, sair } = useDateInputState({ value, defaultValue, onChange, minDate, maxDate, excludeDate });
   const [aberto, setAberto] = useState(false);
   return (
@@ -187,7 +191,7 @@ export function DateInput(props: DateInputProps) {
       />
       <Folha titulo={rest.label} aberto={aberto} fechar={() => setAberto(false)}>
         <Calendar
-          {...{ month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek }}
+          {...{ month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel }}
           value={valor}
           onChange={(d) => {
             setValor(d);

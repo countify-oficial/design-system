@@ -30,7 +30,9 @@
 }
 
 .item:focus-visible,
-.item[data-active] {
+.item[data-active],
+/* o item do submenu aberto continua marcado enquanto o mouse está no submenu */
+.item[aria-expanded="true"] {
   outline: none;
   background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
 }
@@ -62,4 +64,9 @@
   height: 0;
   margin: var(--cf-space-1) 0;
   border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+}
+
+/* item marcável desmarcado: o check fica invisível e guarda o lugar (os textos ficam alinhados) */
+.vazio {
+  visibility: hidden;
 }

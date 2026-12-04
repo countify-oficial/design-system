@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { semViolacoes } from "@countify-oficial/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -47,6 +47,83 @@ describe("Calendar", () => {
   });
 });
 
+describe("Calendar: pular para o mês e o ano", () => {
+  it("título → meses → anos; escolher desce; limites apagam meses e anos", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Calendar minDate={new Date(2019, 4, 10)} maxDate={new Date()} defaultValue={new Date(2026, 10, 3)} />);
+    await user.click(screen.getByRole("button", { name: "Novembro de 2026, Escolher o mês" }));
+    expect(screen.getByRole("grid", { name: "2026" })).toBeTruthy();
+    const nov = screen.getByRole("gridcell", { name: "novembro de 2026" });
+    expect(nov.textContent).toBe("nov");
+    expect(nov.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(nov);
+    expect(screen.getByRole("gridcell", { name: "dezembro de 2026" }).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("button", { name: "Próximo ano" })).toHaveProperty("disabled", true);
+    await semViolacoes(container);
+    await user.click(screen.getByRole("button", { name: "2026, Escolher o ano" }));
+    expect(screen.getByRole("grid", { name: "2016 – 2027" })).toBeTruthy();
+    expect(screen.getByRole("gridcell", { name: "2018" }).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("gridcell", { name: "2027" }).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("button", { name: "Anos anteriores" })).toHaveProperty("disabled", true);
+    // o ano não sobe mais: o título deixa de ser botão
+    expect(screen.queryByRole("button", { name: /Escolher/ })).toBeNull();
+    await semViolacoes(container);
+    await user.click(screen.getByRole("gridcell", { name: "2019" }));
+    expect(screen.getByRole("gridcell", { name: "abril de 2019" }).getAttribute("aria-disabled")).toBe("true");
+    // novembro de 2019 está dentro dos limites: fica o mês à vista
+    expect(screen.getByRole("gridcell", { name: "novembro de 2019" }).getAttribute("aria-selected")).toBe("true");
+    await user.click(screen.getByRole("gridcell", { name: "junho de 2019" }));
+    expect(screen.getByRole("grid", { name: "Junho de 2019" })).toBeTruthy();
+    expect(document.activeElement?.getAttribute("aria-label")).toContain("de junho de 2019");
+  });
+
+  it("teclado: setas, Home/End, PageUp, Enter e Esc", async () => {
+    const user = userEvent.setup();
+    const aoMudarMes = vi.fn();
+    render(<Calendar onMonthChange={aoMudarMes} />);
+    screen.getByRole("button", { name: /Escolher o mês/ }).focus();
+    await user.keyboard("{Enter}");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("novembro de 2026");
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    // passou de dezembro: o ano à vista acompanha
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("janeiro de 2027");
+    expect(screen.getByRole("grid", { name: "2027" })).toBeTruthy();
+    await user.keyboard("{End}{ArrowUp}");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("setembro de 2027");
+    await user.keyboard("{Home}{PageUp}");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("janeiro de 2026");
+    await user.keyboard("{Escape}");
+    // Esc volta aos dias sem escolher
+    expect(screen.getByRole("grid", { name: "Novembro de 2026" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Escolher o mês/ }));
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByRole("grid", { name: "Fevereiro de 2027" })).toBeTruthy();
+    expect(aoMudarMes).toHaveBeenLastCalledWith(new Date(2027, 1, 1));
+  });
+
+  it("defaultLevel, maxLevel e excludeDate", () => {
+    const { unmount } = render(<Calendar defaultLevel="decade" excludeDate={(d) => d.getFullYear() === 2020} />);
+    expect(screen.getByRole("grid", { name: "2016 – 2027" })).toBeTruthy();
+    expect(screen.getByRole("gridcell", { name: "2020" }).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("gridcell", { name: "2021" }).getAttribute("aria-disabled")).toBeNull();
+    unmount();
+    render(<Calendar maxLevel="month" defaultLevel="year" />);
+    expect(screen.getByRole("grid", { name: "Novembro de 2026" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Escolher/ })).toBeNull();
+  });
+
+  it("período: trocar de mês pela grade não perde o começo", async () => {
+    const user = userEvent.setup();
+    const aoMudar = vi.fn();
+    render(<Calendar type="range" onChange={aoMudar} />);
+    await user.click(dia(28));
+    await user.click(screen.getByRole("button", { name: /Escolher o mês/ }));
+    await user.click(screen.getByRole("gridcell", { name: "dezembro de 2026" }));
+    await user.click(screen.getByRole("gridcell", { name: /, 5 de dezembro de 2026/ }));
+    expect(aoMudar).toHaveBeenLastCalledWith([new Date(2026, 10, 28), new Date(2026, 11, 5)]);
+  });
+});
+
 describe("DatePicker", () => {
   it("um dia: escolher fecha e mostra 01/11/2026", async () => {
     const user = userEvent.setup();
@@ -78,6 +155,20 @@ describe("DatePicker", () => {
     expect(screen.getByRole("button", { name: "Ontem" }).getAttribute("aria-pressed")).toBe("true");
     await user.click(screen.getByRole("button", { name: "Aplicar" }));
     expect(campo.value).toBe("10/11/2026");
+  });
+
+  it("Esc nos meses volta aos dias sem fechar; nos dias, fecha", async () => {
+    const user = userEvent.setup();
+    render(<DatePicker label="Nascimento" defaultLevel="decade" />);
+    await user.click(screen.getByRole("combobox", { name: "Nascimento" }));
+    await user.click(screen.getByRole("button", { name: "Anos anteriores" }));
+    await user.click(screen.getByRole("gridcell", { name: "2010" }));
+    expect(screen.getByRole("grid", { name: "2010" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("grid", { name: "Novembro de 2010" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Nascimento", hidden: true }).getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
   });
 
   it("um maxDate no futuro não puxa o mês: abre no mês de hoje", async () => {

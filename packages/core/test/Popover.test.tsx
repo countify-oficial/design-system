@@ -32,6 +32,18 @@ describe("Popover, Tooltip, HoverCard, Menu e ColorInput", () => {
     expect(screen.getByRole("button", { name: "Exportar" }).getAttribute("aria-describedby")).toBe(dica.id);
   });
 
+  it("Tooltip com atalho: uma tecla por Kbd, à direita do texto; no Mac, Ctrl vira ⌘", async () => {
+    const { baseElement, rerender } = render(<Tooltip label="Salvar o cadastro" shortcut="Ctrl+S" opened><Button>Salvar</Button></Tooltip>);
+    const dica = await screen.findByRole("tooltip");
+    expect([...dica.querySelectorAll("kbd")].map((k) => k.textContent)).toEqual(["Ctrl", "S"]);
+    expect(screen.getByRole("button", { name: "Salvar" }).getAttribute("aria-describedby")).toBe(dica.id);
+    await semViolacoes(baseElement);
+    const agente = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)");
+    rerender(<Tooltip label="Salvar o cadastro" shortcut="Ctrl+Shift+S" opened><Button>Salvar</Button></Tooltip>);
+    expect([...screen.getByRole("tooltip").querySelectorAll("kbd")].map((k) => k.textContent)).toEqual(["⌘", "Shift", "S"]);
+    agente.mockRestore();
+  });
+
   it("HoverCard abre no hover", async () => {
     const user = userEvent.setup();
     render(<HoverCard><HoverCard.Target><Button>Lume Jardins</Button></HoverCard.Target><HoverCard.Dropdown>1.102 entradas hoje</HoverCard.Dropdown></HoverCard>);

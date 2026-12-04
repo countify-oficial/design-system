@@ -31,7 +31,7 @@ export type SearchInputProps = PolymorphicProps<
 >;
 
 // shortcut: lê o sistema no navegador; com renderização no servidor, o texto do Kbd pode mudar na hidratação
-const noMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
+export const noMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 /** O atalho bate com a tecla? "mod" é Ctrl ou ⌘; sem ele, nenhum dos dois pode estar apertado. */
 function bate(e: KeyboardEvent, atalho: string) {

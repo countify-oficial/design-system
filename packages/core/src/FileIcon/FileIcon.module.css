@@ -1,0 +1,31 @@
+/* A folha do protótipo aprovado em 04/12/2026 (34 × 40 no md): fundo e contorno na cor do tipo, o canto de cima à
+   direita mais redondo e a extensão embaixo. As medidas acompanham a altura (a do Avatar do mesmo tamanho); a letra é
+   parte do desenho (decorativa), por isso fica abaixo do mínimo de 13 do texto. */
+.root {
+  --_h: var(--cf-avatar-size-md);
+  display: inline-grid;
+  flex: none;
+  place-items: end center;
+  box-sizing: border-box;
+  width: calc(var(--_h) * 0.85);
+  height: var(--_h);
+  padding-block-end: calc(var(--_h) * 0.125);
+  border-radius: calc(var(--_h) * 0.1) calc(var(--_h) * 0.25) calc(var(--_h) * 0.1) calc(var(--_h) * 0.1);
+  background-color: color-mix(in srgb, var(--file-icon-c) 14%, var(--cf-color-card));
+  box-shadow: inset 0 0 0 var(--cf-border-thin) color-mix(in srgb, var(--file-icon-c) 45%, transparent);
+  color: var(--file-icon-c);
+  font-family: var(--cf-font-sans);
+  font-size: calc(var(--_h) * 0.225);
+  font-weight: var(--cf-font-weight-bold);
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.root[data-size="sm"] {
+  --_h: var(--cf-avatar-size-sm);
+}
+
+.root[data-size="lg"] {
+  --_h: var(--cf-avatar-size-lg);
+}

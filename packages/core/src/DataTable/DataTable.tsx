@@ -1,12 +1,15 @@
 import { useControllableState } from "@countify-oficial/hooks";
-import { formatNumber, pageLabel, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
+import { formatNumber, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
-import { useMemo, type ChangeEvent, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useId, useMemo, type ChangeEvent, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ActionBar } from "../ActionBar/ActionBar";
+import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { CheckboxItem as Checkbox } from "../Checkbox/Checkbox";
 import { EmptyState } from "../EmptyState/EmptyState";
+import { Icon } from "../Icon/Icon";
 import { NativeSelect } from "../NativeSelect/NativeSelect";
 import { Pagination } from "../Pagination/Pagination";
+import { Select } from "../Select/Select";
 import { Skeleton } from "../Skeleton/Skeleton";
 import { useStyles, type StylesApiProps } from "../styles";
 import { Table } from "../Table/Table";
@@ -45,7 +48,7 @@ export interface DataTableSort {
 }
 
 export interface DataTableProps<T>
-  extends StylesApiProps<"root" | "footer" | "check" | "empty" | "total" | "cellLabel" | "narrowBar">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
+  extends StylesApiProps<"root" | "footer" | "check" | "empty" | "total" | "cellLabel" | "narrowBar" | "expand" | "detail" | "pageSize">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
   /** As colunas, na ordem. A primeira é o cabeçalho da linha (o nome que o leitor de tela anuncia em cada célula). */
   columns: DataTableColumn<T>[];
   /** As linhas: todas (paginação no cliente) ou só as da página (`manual`). */
@@ -66,8 +69,17 @@ export interface DataTableProps<T>
   /** Clique num cabeçalho ordenável. */
   onSortChange?: ((sort: DataTableSort | null) => void) | undefined;
 
-  /** Linhas por página: liga a paginação. Sem ela, todas as linhas aparecem. */
+  /** Linhas por página: liga a paginação (controlado, com `onPageSizeChange`). Sem ela nem `defaultPageSize`/`pageSizeOptions`, todas as linhas aparecem. */
   pageSize?: number | undefined;
+  /** Linhas por página no começo (não controlado). Padrão: a primeira de `pageSizeOptions`. */
+  defaultPageSize?: number | undefined;
+  /** Opções do seletor "Linhas por página" no rodapé ([25, 50, 100]); com elas, o rodapé aparece mesmo com uma página só. */
+  pageSizeOptions?: number[] | undefined;
+  /**
+   * Troca no seletor de linhas por página. A página vai junto (`onPageChange`) para a que contém a primeira linha que
+   * estava à vista: da 3 de 25 (linhas 51–75) para 50 por página, vai para a 2 (51–100). Em `manual`, busque de novo aqui.
+   */
+  onPageSizeChange?: ((pageSize: number) => void) | undefined;
   /** Página atual, a partir de 1 (controlado). Volta para 1 quando a ordenação muda. */
   page?: number | undefined;
   /** Página inicial (não controlado). Padrão: 1. */
@@ -95,6 +107,19 @@ export interface DataTableProps<T>
   loading?: boolean | undefined;
   /** O que aparece sem linhas. Padrão: EmptyState com `messages.emptyTable` ("Nada para mostrar"). */
   emptyState?: ReactNode;
+  /**
+   * O que aparece embaixo da linha aberta (os itens da nota, as parcelas do título): liga a coluna da seta no começo.
+   * O detalhe ocupa a largura toda da tabela; em lista (`narrowLayout="list"`), fica embaixo da ficha.
+   */
+  expandedRowContent?: ((row: T) => ReactNode) | undefined;
+  /** Ids das linhas abertas (controlado). A chave é o id: ordenar ou trocar de página não abre outra linha. */
+  expandedRowIds?: string[] | undefined;
+  /** Ids das linhas abertas no começo (não controlado). */
+  defaultExpandedRowIds?: string[] | undefined;
+  /** Clique na seta de uma linha: os ids abertos depois dele. */
+  onExpandedRowIdsChange?: ((ids: string[]) => void) | undefined;
+  /** Nome do botão da seta para o leitor de tela ("Itens da NF 48.392"). Padrão: `messages.expandRow` com o nome da linha ("Detalhes de NF 48.392"). */
+  getExpandLabel?: ((row: T) => string) | undefined;
   /** Abre o detalhe da linha: clique em qualquer lugar da linha, menos na caixa de marcar e nos botões e links dela; no teclado, o nome da linha vira botão. */
   onRowClick?: ((row: T) => void) | undefined;
 
@@ -126,8 +151,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const {
     columns, rows, getRowId, getRowLabel, caption, "aria-label": ariaLabel,
     sort, defaultSort, onSortChange,
-    pageSize, page, defaultPage, onPageChange, total, manual,
+    pageSize, defaultPageSize, pageSizeOptions, onPageSizeChange, page, defaultPage, onPageChange, total, manual,
     selectable, selectedIds, defaultSelectedIds, onSelectedIdsChange, actions,
+    expandedRowContent, expandedRowIds, defaultExpandedRowIds, onExpandedRowIdsChange, getExpandLabel,
     loading, emptyState, onRowClick,
     stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, maxHeight, narrowLayout = "scroll",
     className, style, classNames, styles, ...rest
@@ -150,18 +176,29 @@ export function DataTable<T>(props: DataTableProps<T>) {
     });
   }, [rows, columns, ordem, manual, locale]);
 
-  const paginas = pageSize ? Math.max(1, Math.ceil((total ?? rows.length) / pageSize)) : 1;
+  const [porPagina, setPorPagina] = useControllableState<number | undefined>({
+    value: pageSize, defaultValue: defaultPageSize ?? pageSizeOptions?.[0], onChange: (n) => n && onPageSizeChange?.(n),
+  });
+  const linhas = total ?? rows.length;
+  const paginas = porPagina ? Math.max(1, Math.ceil(linhas / porPagina)) : 1;
   const [paginaPedida, setPagina] = useControllableState({ value: page, defaultValue: defaultPage ?? 1, onChange: onPageChange });
   // a lista pode encolher (filtro, exclusão) e deixar a página pedida além da última
   const pagina = Math.min(paginaPedida, paginas);
-  const visiveis = pageSize && !manual ? ordenadas.slice((pagina - 1) * pageSize, pagina * pageSize) : ordenadas;
+  const visiveis = porPagina && !manual ? ordenadas.slice((pagina - 1) * porPagina, pagina * porPagina) : ordenadas;
+  const trocarPorPagina = (v: string | null) => {
+    const n = Number(v);
+    if (!porPagina || !n) return;
+    setPorPagina(n);
+    // a primeira linha que estava à vista continua na página
+    setPagina(Math.floor(((pagina - 1) * porPagina) / n) + 1);
+  };
 
   // coluna de números começa do maior para o menor (como o Faturamento do W-Indicadores); texto, de A a Z
   const ordenar = (key: string) => {
     const primeira = columns.find((c) => c.key === key)?.numeric ? "descending" : "ascending";
     const outra = primeira === "ascending" ? "descending" : "ascending";
     setOrdem({ key, direction: ordem?.key === key && ordem.direction === primeira ? outra : primeira });
-    if (pageSize) setPagina(1);
+    if (porPagina) setPagina(1);
   };
 
   const [escolhidas, setEscolhidas] = useControllableState<string[]>({ value: selectedIds, defaultValue: defaultSelectedIds ?? [], onChange: onSelectedIdsChange });
@@ -171,6 +208,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const alternar = (id: string) => setEscolhidas((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const alternarPagina = () =>
     setEscolhidas((s) => (todasDaPagina ? s.filter((id) => !idsDaPagina.includes(id)) : [...s, ...idsDaPagina.filter((id) => !s.includes(id))]));
+
+  const [abertas, setAbertas] = useControllableState<string[]>({ value: expandedRowIds, defaultValue: defaultExpandedRowIds ?? [], onChange: onExpandedRowIdsChange });
+  const alternarAberta = (id: string) => setAbertas((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const baseId = useId();
 
   const [primeira] = columns;
   const rotulo = (row: T) => {
@@ -186,7 +227,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const abrir = onRowClick
     ? (row: T) => (e: MouseEvent<HTMLTableRowElement>) => {
         // a caixa de marcar e os botões e links da linha fazem só o que é deles; no teclado, o nome da linha é o botão que abre
-        if (!(e.target as Element).closest("button, a, input, label, select, textarea, [data-row-select]")) onRowClick(row);
+        if (!(e.target as Element).closest("button, a, input, label, select, textarea, [data-row-select], [data-row-expand]")) onRowClick(row);
       }
     : undefined;
   const emLista = narrowLayout === "list";
@@ -204,10 +245,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
       onChange={alternarPagina}
     />
   );
-  const colunasNoTotal = columns.length + (selectable ? 1 : 0);
+  const colunasNoTotal = columns.length + (selectable ? 1 : 0) + (expandedRowContent ? 1 : 0);
 
   return (
-    <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} {...getStyles("root")}>
+    <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} data-expandable={expandedRowContent ? true : undefined} {...getStyles("root")}>
       <Table.ScrollContainer maxHeight={maxHeight}>
         {emLista && (selectable || ordenaveis.length > 0) && (
           <div {...getStyles("narrowBar")}>
@@ -221,7 +262,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 onChange={(e: ChangeEvent<HTMLSelectElement>) => {
                   const [direction, ...key] = e.currentTarget.value.split(":");
                   setOrdem({ key: key.join(":"), direction: direction as DataTableSort["direction"] });
-                  if (pageSize) setPagina(1);
+                  if (porPagina) setPagina(1);
                 }}
                 data={ordenaveis.flatMap((c) =>
                   (["ascending", "descending"] as const).map((d) => ({ value: `${d}:${c.key}`, label: messages.sortOption(typeof c.title === "string" ? c.title : c.key, d) })),
@@ -248,6 +289,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   {todas()}
                 </Table.Th>
               )}
+              {expandedRowContent && (
+                <Table.Th {...papel("columnheader")} data-row-expand {...getStyles("expand")}>
+                  <VisuallyHidden>{messages.rowDetails}</VisuallyHidden>
+                </Table.Th>
+              )}
               {columns.map((c) => (
                 <Table.Th
                   key={c.key}
@@ -264,9 +310,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
           </Table.Thead>
           <Table.Tbody {...papel("rowgroup")}>
             {loading ? (
-              Array.from({ length: pageSize ?? 5 }, (_, i) => (
+              Array.from({ length: porPagina ?? 5 }, (_, i) => (
                 <Table.Tr key={i} {...papel("row")}>
                   {selectable && <Table.Td {...papel("cell")} data-row-select {...getStyles("check")} />}
+                  {expandedRowContent && <Table.Td {...papel("cell")} data-row-expand {...getStyles("expand")} />}
                   {columns.map((c) => (
                     <Table.Td key={c.key} {...papel("cell")} {...estreita(c)}>
                       <Skeleton />
@@ -281,29 +328,53 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 </Table.Td>
               </Table.Tr>
             ) : (
-              visiveis.map((row) => {
+              visiveis.map((row, indice) => {
                 const id = getRowId(row);
                 const nome = rotulo(row);
+                const aberta = !!expandedRowContent && abertas.includes(id);
+                const detalheId = `${baseId}-${String(indice)}`;
                 return (
-                  <Table.Tr key={id} {...papel("row")} data-clickable={onRowClick ? true : undefined} onClick={abrir?.(row)}>
-                    {selectable && (
-                      <Table.Td {...papel("cell")} data-row-select {...getStyles("check")}>
-                        <Checkbox aria-label={messages.selectRow(nome)} checked={escolhidas.includes(id)} onChange={() => alternar(id)} />
-                      </Table.Td>
-                    )}
-                    {columns.map((c, i) =>
-                      i === 0 ? (
-                        <Table.Th key={c.key} scope="row" {...papel("rowheader")} numeric={c.numeric}>
-                          {onRowClick ? <UnstyledButton onClick={() => onRowClick(row)}>{conteudo(c, row)}</UnstyledButton> : conteudo(c, row)}
-                        </Table.Th>
-                      ) : (
-                        <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} numeric={c.numeric}>
-                          {dica(c)}
-                          {conteudo(c, row)}
+                  <Fragment key={id}>
+                    <Table.Tr {...papel("row")} data-clickable={onRowClick ? true : undefined} data-expanded={aberta || undefined} onClick={abrir?.(row)}>
+                      {selectable && (
+                        <Table.Td {...papel("cell")} data-row-select {...getStyles("check")}>
+                          <Checkbox aria-label={messages.selectRow(nome)} checked={escolhidas.includes(id)} onChange={() => alternar(id)} />
                         </Table.Td>
-                      ),
+                      )}
+                      {expandedRowContent && (
+                        <Table.Td {...papel("cell")} data-row-expand {...getStyles("expand")}>
+                          <ActionIcon
+                            aria-label={getExpandLabel?.(row) ?? messages.expandRow(nome)}
+                            aria-expanded={aberta}
+                            aria-controls={detalheId}
+                            color="text2"
+                            onClick={() => alternarAberta(id)}
+                          >
+                            <Icon name="chevron-right" size="sm" />
+                          </ActionIcon>
+                        </Table.Td>
+                      )}
+                      {columns.map((c, i) =>
+                        i === 0 ? (
+                          <Table.Th key={c.key} scope="row" {...papel("rowheader")} numeric={c.numeric}>
+                            {onRowClick ? <UnstyledButton onClick={() => onRowClick(row)}>{conteudo(c, row)}</UnstyledButton> : conteudo(c, row)}
+                          </Table.Th>
+                        ) : (
+                          <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} numeric={c.numeric}>
+                            {dica(c)}
+                            {conteudo(c, row)}
+                          </Table.Td>
+                        ),
+                      )}
+                    </Table.Tr>
+                    {aberta && (
+                      <Table.Tr {...papel("row")} data-detail>
+                        <Table.Td id={detalheId} colSpan={colunasNoTotal} {...papel("cell")} {...getStyles("detail")}>
+                          {expandedRowContent(row)}
+                        </Table.Td>
+                      </Table.Tr>
                     )}
-                  </Table.Tr>
+                  </Fragment>
                 );
               })
             )}
@@ -312,6 +383,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             <Table.Tfoot {...papel("rowgroup")}>
               <Table.Tr {...papel("row")}>
                 {selectable && <Table.Td {...papel("cell")} data-row-select {...getStyles("total")} />}
+                {expandedRowContent && <Table.Td {...papel("cell")} data-row-expand {...getStyles("total")} />}
                 {columns.map((c, i) => {
                   const total = typeof c.total === "number" ? formatNumber(c.total, { locale }) : c.total;
                   return i === 0 ? (
@@ -325,9 +397,26 @@ export function DataTable<T>(props: DataTableProps<T>) {
           )}
         </Table>
       </Table.ScrollContainer>
-      {pageSize !== undefined && paginas > 1 && (
+      {porPagina !== undefined && (paginas > 1 || (pageSizeOptions !== undefined && linhas > 0)) && (
         <div {...getStyles("footer")}>
-          <span>{pageLabel(pagina, pageSize, total ?? rows.length)}</span>
+          {pageSizeOptions && (
+            <Select
+              label={messages.rowsPerPage}
+              size="sm"
+              allowDeselect={false}
+              data={pageSizeOptions.map(String)}
+              value={String(porPagina)}
+              onChange={trocarPorPagina}
+              {...getStyles("pageSize")}
+            />
+          )}
+          <span>
+            {messages.pageRange(
+              formatNumber((pagina - 1) * porPagina + 1, { locale }),
+              formatNumber(Math.min(pagina * porPagina, linhas), { locale }),
+              formatNumber(linhas, { locale }),
+            )}
+          </span>
           <Pagination total={paginas} value={pagina} onChange={setPagina} />
         </div>
       )}

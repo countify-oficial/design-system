@@ -54,13 +54,21 @@ export interface ComboboxOptionProps {
   selected?: boolean | undefined;
   disabled?: boolean | undefined;
   withCheckIcon?: boolean | undefined;
+  /** Texto menor embaixo do rótulo, que quebra linha; o leitor de tela o lê junto com a opção. */
+  description?: string | undefined;
   children?: ReactNode;
 }
 
 /** Uma opção: linha de 44 com o check na escolhida. */
-export function ComboboxOption({ value, selected, disabled, withCheckIcon = true, children }: ComboboxOptionProps) {
+export function ComboboxOption({ value, selected, disabled, withCheckIcon = true, description, children }: ComboboxOptionProps) {
   const c = useComboboxContext();
   const { colors: cor } = useCountifyTheme();
+  const rotulo =
+    typeof children === "string" ? (
+      <RNText style={{ flex: 1, color: selected ? cor.accent : cor.text, fontSize: fontSize.md, fontFamily: nativeFontFamily[selected ? 500 : 400] }}>{children}</RNText>
+    ) : (
+      children
+    );
   return (
     <ContentColor value={selected ? cor.accent : cor.text}>
       <UnstyledButton
@@ -68,13 +76,16 @@ export function ComboboxOption({ value, selected, disabled, withCheckIcon = true
         accessibilityState={{ selected: !!selected, disabled: !!disabled }}
         disabled={disabled}
         onPress={() => c.enviar(value)}
-        style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: touchTarget }, pressed && { opacity: state.pressedOpacity }, disabled && { opacity: state.disabledOpacity }]}
+        style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: touchTarget, paddingVertical: space[1] }, pressed && { opacity: state.pressedOpacity }, disabled && { opacity: state.disabledOpacity }]}
       >
         {withCheckIcon && <View style={{ width: space[6] }}>{selected && <Icon name="check" size="sm" />}</View>}
-        {typeof children === "string" ? (
-          <RNText style={{ flex: 1, color: selected ? cor.accent : cor.text, fontSize: fontSize.md, fontFamily: nativeFontFamily[selected ? 500 : 400] }}>{children}</RNText>
+        {description === undefined ? (
+          rotulo
         ) : (
-          children
+          <View style={{ flex: 1 }}>
+            {rotulo}
+            <RNText style={{ color: cor.text2, fontSize: fontSize.sm, fontFamily: nativeFontFamily[400] }}>{description}</RNText>
+          </View>
         )}
       </UnstyledButton>
     </ContentColor>
@@ -103,7 +114,7 @@ export function ComboboxOptions({ grupos, escolhidos, vazio, withCheckIcon }: { 
   if (grupos.length === 0) return vazio === undefined || vazio === null ? null : <ComboboxEmpty>{vazio}</ComboboxEmpty>;
   return grupos.map((g) => {
     const opcoes = g.items.map((i) => (
-      <ComboboxOption key={i.value} value={i.value} selected={escolhidos.includes(i.value)} disabled={i.disabled} withCheckIcon={withCheckIcon}>{i.label}</ComboboxOption>
+      <ComboboxOption key={i.value} value={i.value} selected={escolhidos.includes(i.value)} disabled={i.disabled} withCheckIcon={withCheckIcon} description={i.description}>{i.label}</ComboboxOption>
     ));
     return g.group === null ? <View key="__">{opcoes}</View> : <ComboboxGroup key={g.group} label={g.group}>{opcoes}</ComboboxGroup>;
   });

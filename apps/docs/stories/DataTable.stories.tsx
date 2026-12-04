@@ -209,16 +209,17 @@ export const VaziaDoApp: Story = {
 function NoServidor() {
   const [sort, setSort] = useState<DataTableSort | null>({ key: "nome", direction: "ascending" });
   const [page, setPage] = useState(1);
-  const pedido = JSON.stringify([sort, page]);
+  const [pageSize, setPageSize] = useState(4);
+  const pedido = JSON.stringify([sort, page, pageSize]);
   const [resposta, setResposta] = useState<{ pedido: string; rows: Loja[]; total: number } | null>(null);
   useEffect(() => {
     const t = setTimeout(() => {
       const sinal = sort?.direction === "descending" ? -1 : 1;
       const todas = sort ? [...lojas].sort((a, b) => sinal * a[sort.key as "nome"].localeCompare(b[sort.key as "nome"], "pt-BR")) : lojas;
-      setResposta({ pedido, rows: todas.slice((page - 1) * 4, page * 4), total: todas.length });
+      setResposta({ pedido, rows: todas.slice((page - 1) * pageSize, page * pageSize), total: todas.length });
     }, 600);
     return () => clearTimeout(t);
-  }, [pedido, sort, page]);
+  }, [pedido, sort, page, pageSize]);
   const pronta = resposta?.pedido === pedido ? resposta : null;
   return (
     <DataTable
@@ -229,7 +230,9 @@ function NoServidor() {
       getRowId={(l) => l.id}
       aria-label="Estabelecimentos"
       manual
-      pageSize={4}
+      pageSize={pageSize}
+      pageSizeOptions={[4, 8]}
+      onPageSizeChange={setPageSize}
       page={page}
       onPageChange={setPage}
       sort={sort}
@@ -237,4 +240,127 @@ function NoServidor() {
     />
   );
 }
-export const Servidor: Story = { name: "Paginação e ordenação no servidor (manual)", render: () => <NoServidor /> };
+export const Servidor: Story = { name: "Paginação, linhas por página e ordenação no servidor (manual)", render: () => <NoServidor /> };
+
+// notas fiscais de entrada e os itens de cada uma
+interface Item {
+  codigoBarras: string;
+  produto: string;
+  descricao: string;
+  quantidade: number;
+  valor: number;
+}
+interface Nota {
+  id: string;
+  numero: string;
+  fornecedor: string;
+  emissao: string;
+  valor: number;
+  itens: Item[];
+}
+const notas: Nota[] = [
+  { id: "48211", numero: "NF 48.211", fornecedor: "Distribuidora Sol", emissao: "28/11/2026", valor: 3480, itens: [
+    { codigoBarras: "7891000315507", produto: "Garrafa térmica 1 L", descricao: "Inox, tampa de rosca", quantidade: 40, valor: 3480 },
+  ] },
+  { id: "48392", numero: "NF 48.392", fornecedor: "Atacado Norte", emissao: "01/12/2026", valor: 12915.4, itens: [
+    { codigoBarras: "7891000100103", produto: "Caneca de porcelana", descricao: "350 ml, branca", quantidade: 24, valor: 431.76 },
+    { codigoBarras: "7896004000107", produto: "Jogo de copos 6 peças", descricao: "Vidro temperado, 300 ml", quantidade: 60, valor: 7194 },
+    { codigoBarras: "7891234567895", produto: "Pote hermético 1 L", descricao: "Tampa com trava", quantidade: 120, valor: 5289.64 },
+  ] },
+  { id: "1204", numero: "NF 1.204", fornecedor: "Papelaria Central", emissao: "02/12/2026", valor: 640, itens: [
+    { codigoBarras: "7897254100012", produto: "Caderno universitário", descricao: "10 matérias, 200 folhas", quantidade: 32, valor: 640 },
+  ] },
+  { id: "50017", numero: "NF 50.017", fornecedor: "Utilidades Lima", emissao: "03/12/2026", valor: 2210.5, itens: [
+    { codigoBarras: "7898357410015", produto: "Tábua de corte", descricao: "Bambu, 30 × 20 cm", quantidade: 50, valor: 1250 },
+    { codigoBarras: "7898357410022", produto: "Escorredor de louça", descricao: "Aço com bandeja", quantidade: 15, valor: 960.5 },
+  ] },
+];
+const colunasNota: DataTableColumn<Nota>[] = [
+  { key: "numero", title: "Nota", sortable: true, compare: (a, b) => Number(a.id) - Number(b.id), total: "Total" },
+  { key: "fornecedor", title: "Fornecedor", sortable: true },
+  { key: "emissao", title: "Emissão", hideWhenNarrow: true },
+  { key: "valor", title: "Valor", numeric: true, sortable: true, render: (n) => reais(n.valor, 2), total: reais(notas.reduce((s, n) => s + n.valor, 0), 2) },
+];
+const itensDa = (n: Nota) => (
+  <DataTable
+    columns={[
+      { key: "codigoBarras", title: "Código de barras" },
+      { key: "produto", title: "Produto" },
+      { key: "descricao", title: "Descrição", hideWhenNarrow: true },
+      { key: "quantidade", title: "Qtd.", numeric: true },
+      { key: "valor", title: "Valor", numeric: true, render: (i) => reais(i.valor, 2) },
+    ]}
+    rows={n.itens}
+    getRowId={(i) => i.codigoBarras}
+    getRowLabel={(i) => i.produto}
+    aria-label={`Itens da ${n.numero}`}
+    narrowLayout="list"
+    verticalSpacing={2}
+  />
+);
+
+export const LinhaQueAbre: Story = {
+  name: "Linha que abre: itens da nota (com seleção, ordenação, paginação e total)",
+  render: () => (
+    <DataTable
+      columns={colunasNota}
+      rows={notas}
+      getRowId={(n) => n.id}
+      aria-label="Notas de entrada"
+      expandedRowContent={itensDa}
+      getExpandLabel={(n) => `Itens da ${n.numero}`}
+      defaultExpandedRowIds={["48392"]}
+      selectable
+      pageSize={3}
+    />
+  ),
+};
+
+export const LinhaQueAbreEmLista: Story = {
+  name: "Linha que abre em lista (narrowLayout): o detalhe embaixo da ficha",
+  render: () => (
+    <div style={{ maxWidth: 420 }}>
+      <DataTable
+        columns={colunasNota}
+        rows={notas}
+        getRowId={(n) => n.id}
+        aria-label="Notas de entrada"
+        narrowLayout="list"
+        expandedRowContent={itensDa}
+        getExpandLabel={(n) => `Itens da ${n.numero}`}
+        defaultExpandedRowIds={["48392"]}
+        selectable
+      />
+    </div>
+  ),
+};
+
+// 412 produtos do cadastro: código de barras primeiro, depois produto e descrição
+const nomesProduto = ["Caneca de porcelana", "Jogo de copos 6 peças", "Pote hermético 1 L", "Tábua de corte", "Garrafa térmica 1 L", "Caderno universitário"];
+const produtos = Array.from({ length: 412 }, (_, i) => ({
+  codigoBarras: String(7891000000000 + i * 137),
+  produto: `${nomesProduto[i % nomesProduto.length] ?? ""} ${String(Math.floor(i / nomesProduto.length) + 1)}`,
+  descricao: i % 3 === 0 ? "Linha casa" : "Linha escritório",
+  estoque: (i * 37) % 250,
+}));
+export const LinhasPorPagina: Story = {
+  name: "Linhas por página (25, 50 ou 100)",
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "codigoBarras", title: "Código de barras" },
+        { key: "produto", title: "Produto", sortable: true },
+        { key: "descricao", title: "Descrição", hideWhenNarrow: true },
+        { key: "estoque", title: "Estoque", numeric: true, sortable: true },
+      ]}
+      rows={produtos}
+      getRowId={(p) => p.codigoBarras}
+      getRowLabel={(p) => p.produto}
+      aria-label="Produtos"
+      narrowLayout="list"
+      pageSizeOptions={[25, 50, 100]}
+      maxHeight={420}
+      stickyHeader
+    />
+  ),
+};

@@ -1,0 +1,62 @@
+/* a linha da conversa (protótipo do item 11): avatar ao lado, conteúdo em coluna; a pessoa (end) fica à direita */
+.root {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cf-space-2);
+  min-width: 0;
+  color: var(--cf-color-text);
+  font-family: var(--cf-font-sans);
+  line-height: var(--cf-line-height);
+}
+
+.root[data-side="end"] {
+  flex-direction: row-reverse;
+}
+
+/* a do mesmo autor logo abaixo fica mais perto */
+.root[data-grouped] {
+  margin-top: calc(-1 * var(--cf-space-2));
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+}
+
+.root[data-grouped] .avatar {
+  visibility: hidden;
+}
+
+.body,
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cf-space-2);
+  min-width: 0;
+}
+
+.body {
+  flex: 1;
+}
+
+/* a largura toda da linha: a bolha mede a sua parte (88%) dela */
+.content {
+  align-self: stretch;
+}
+
+.root[data-side="end"] .body,
+.root[data-side="end"] .content {
+  align-items: flex-end;
+}
+
+.header {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-medium);
+}
+
+.footer {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+}

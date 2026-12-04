@@ -54,3 +54,35 @@ export const Conversao: Story = {
   },
 };
 export const Passou: Story = { name: "Passou da meta (preso em 100%)", args: { value: 194700, color: "up", valueLabel: "108%", valueText: "Meta batida: 108%." } };
+export const EmPartes: Story = {
+  name: "Barra em partes (sections)",
+  render: () => (
+    <Meter
+      label="Estoque da Loja Centro"
+      valueLabel="1.240 peças"
+      axis
+      sections={[
+        { label: "Disponível", value: 860 },
+        { label: "Reservado", value: 190, color: "warn" },
+        { label: "Em trânsito", value: 150, striped: true },
+        { label: "Avariado", value: 40, color: "down" },
+      ]}
+    />
+  ),
+};
+export const EmPartesComTotal: Story = {
+  name: "Em partes com total (max): o resto fica vazio",
+  render: () => (
+    <Meter
+      label="Limite de crédito · Lume Jardins"
+      valueLabel="R$ 50.000"
+      max={50000}
+      axis
+      footer="R$ 13.500 livres"
+      sections={[
+        { label: "Usado", value: 28000, color: "accent" },
+        { label: "Pedidos a faturar", value: 8500, color: "accent", striped: true },
+      ]}
+    />
+  ),
+};

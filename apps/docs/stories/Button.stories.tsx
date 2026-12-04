@@ -1,4 +1,4 @@
-import { Button, Group, Icon, Stack, Text, type ButtonColor, type ButtonVariant } from "@countify-oficial/core";
+import { Button, Group, Icon, Kbd, Menu, Stack, Text, type ButtonColor, type ButtonVariant } from "@countify-oficial/core";
 import type { Size } from "@countify-oficial/tokens";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
@@ -95,6 +95,32 @@ export const Grupo: Story = {
         <Button {...args} aria-label="Mais opções de salvar"><Icon name="chevron-down" size="sm" /></Button>
       </Button.Group>
     </Stack>
+  ),
+};
+
+export const Dividido: Story = {
+  name: "Botão dividido (Button.Group + Menu)",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Use quando há uma ação principal e variações dela que se repetem (cadastro em sequência: “Salvar e novo”); o botão faz a principal e a seta abre o Menu com as variações, nunca com ações de outro assunto.",
+      },
+    },
+  },
+  render: (args) => (
+    <Button.Group aria-label="Salvar">
+      <Button {...args}>Salvar</Button>
+      <Menu position="bottom-end">
+        <Menu.Target>
+          <Button {...args} aria-label="Mais opções de salvar"><Icon name="chevron-down" size="sm" /></Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item rightSection={<Group component="span" gap={1}><Kbd>Ctrl</Kbd><Kbd>Enter</Kbd></Group>}>Salvar e novo</Menu.Item>
+          <Menu.Item>Salvar e fechar</Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </Button.Group>
   ),
 };
 

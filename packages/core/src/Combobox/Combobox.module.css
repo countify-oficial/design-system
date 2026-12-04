@@ -25,7 +25,7 @@
   gap: var(--cf-space-3);
   box-sizing: border-box;
   min-height: var(--cf-touch-target);
-  padding-inline: var(--cf-space-3);
+  padding: var(--cf-space-1) var(--cf-space-3);
   border-radius: var(--cf-radius-xs);
   color: var(--cf-color-text);
   font-size: var(--cf-font-size-md);
@@ -48,6 +48,13 @@
 
 .optionLabel {
   flex: 1;
+}
+
+.optionDescription {
+  display: block;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-sm);
+  font-weight: var(--cf-font-weight-regular);
 }
 
 .check {

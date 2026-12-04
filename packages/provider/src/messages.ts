@@ -78,6 +78,13 @@ export interface CountifyMessages {
   shortcuts: string;
   time: string;
   chooseDate: string;
+  /** Calendar: o título que sobe de nível (dias → meses → anos) e as setas das grades de mês e de ano */
+  chooseMonth: string;
+  chooseYear: string;
+  previousYear: string;
+  nextYear: string;
+  previousYears: string;
+  nextYears: string;
   /** gráficos: a hora atual, a legenda do mapa de calor e a tabela de dados escondida */
   now: string;
   less: string;
@@ -99,6 +106,10 @@ export interface CountifyMessages {
   copied: string;
   /** texto padrão do Dropzone */
   dropFiles: string;
+  /** Attachment: o envio em andamento ("enviando, 60%") e os nomes dos botões, com o nome do arquivo (o de tirar é `remove`) */
+  uploading: (percent: string) => string;
+  downloadFile: (nome: string) => string;
+  cancelUpload: (nome: string) => string;
   /** Carousel: o tipo da região e de cada item, para o leitor de tela */
   carousel: string;
   slide: string;
@@ -114,6 +125,12 @@ export interface CountifyMessages {
   /** DataTable em lista (narrowLayout): o campo de ordenar e cada opção dele */
   sortBy: string;
   sortOption: (coluna: string, direction: "ascending" | "descending") => string;
+  /** DataTable: o botão da seta que abre a linha ("Detalhes de NF 48.392") e o nome da coluna dela */
+  expandRow: (rotulo: string) => string;
+  rowDetails: string;
+  /** DataTable: o seletor de linhas por página e a contagem ("1–25 de 412", com os números já formatados) */
+  rowsPerPage: string;
+  pageRange: (primeira: string, ultima: string, total: string) => string;
   /** FilterBar: o botão e o título da folha (0: sem a contagem) */
   filters: (n: number) => string;
   /** FormFooter */
@@ -137,6 +154,30 @@ export interface CountifyMessages {
   eventCount: (n: number) => string;
   moreEvents: (n: number, dia: string) => string;
   noEvents: string;
+  /** ChangeList: cabeçalhos da tabela, valor vazio, botão de abrir e recolher e o resumo ("Ana Lima alterou 3 campos") */
+  changeField: string;
+  changeBefore: string;
+  changeAfter: string;
+  emptyValue: string;
+  showChanges: string;
+  hideChanges: string;
+  changedFields: (autor: string, n: number) => string;
+  /** conversa com o assistente: a caixa de perguntar (ChatComposer), os botões dela e a mensagem que não foi (Bubble) */
+  chatPlaceholder: string;
+  send: string;
+  attach: string;
+  stop: string;
+  notSent: string;
+  retry: string;
+  /** MessageScroller: o botão que aparece quando a pessoa rolou para cima */
+  scrollToLatest: string;
+  /** Trace: o resumo ("Feito em 3 passos", "Pensando…", "Parou com um erro") e o estado de cada passo, para o leitor de tela */
+  traceDone: (n: number) => string;
+  thinking: string;
+  traceError: string;
+  stepDone: string;
+  stepRunning: string;
+  stepError: string;
 }
 
 export const defaultMessages: CountifyMessages = {
@@ -190,6 +231,12 @@ export const defaultMessages: CountifyMessages = {
   shortcuts: "Atalhos",
   time: "Horário",
   chooseDate: "Escolher data",
+  chooseMonth: "Escolher o mês",
+  chooseYear: "Escolher o ano",
+  previousYear: "Ano anterior",
+  nextYear: "Próximo ano",
+  previousYears: "Anos anteriores",
+  nextYears: "Próximos anos",
   now: "agora",
   less: "menos",
   more: "mais",
@@ -205,6 +252,9 @@ export const defaultMessages: CountifyMessages = {
   copy: "Copiar",
   copied: "Copiado",
   dropFiles: "Arraste os arquivos ou clique para escolher",
+  uploading: (percent) => `enviando, ${percent}`,
+  downloadFile: (nome) => `Baixar ${nome}`,
+  cancelUpload: (nome) => `Cancelar o envio de ${nome}`,
   carousel: "carrossel",
   slide: "item",
   increase: (valor) => `alta de ${valor}`,
@@ -216,6 +266,10 @@ export const defaultMessages: CountifyMessages = {
   selectionActions: "Ações das linhas selecionadas",
   sortBy: "Ordenar por",
   sortOption: (coluna, direction) => `${coluna} (${direction === "ascending" ? "crescente" : "decrescente"})`,
+  expandRow: (rotulo) => `Detalhes de ${rotulo}`,
+  rowDetails: "Detalhes",
+  rowsPerPage: "Linhas por página",
+  pageRange: (primeira, ultima, total) => `${primeira}–${ultima} de ${total}`,
   filters: (n) => (n > 0 ? `Filtros (${n})` : "Filtros"),
   unsavedChanges: "Alterações não salvas",
   emptyTable: "Nada para mostrar",
@@ -232,4 +286,24 @@ export const defaultMessages: CountifyMessages = {
   eventCount: (n) => (n === 1 ? "1 evento" : `${n} eventos`),
   moreEvents: (n, dia) => (n === 1 ? `mais 1 evento em ${dia}` : `mais ${n} eventos em ${dia}`),
   noEvents: "Nenhum evento",
+  changeField: "Campo",
+  changeBefore: "Antes",
+  changeAfter: "Depois",
+  emptyValue: "—",
+  showChanges: "Ver campos",
+  hideChanges: "Ocultar campos",
+  changedFields: (autor, n) => (n === 1 ? `${autor} alterou 1 campo` : `${autor} alterou ${n} campos`),
+  chatPlaceholder: "Pergunte sobre vendas, estoque ou notas…",
+  send: "Enviar",
+  attach: "Anexar",
+  stop: "Parar",
+  notSent: "Não enviada",
+  retry: "Tentar de novo",
+  scrollToLatest: "Ir para a mensagem mais nova",
+  traceDone: (n) => (n === 1 ? "Feito em 1 passo" : `Feito em ${n} passos`),
+  thinking: "Pensando…",
+  traceError: "Parou com um erro",
+  stepDone: "feito",
+  stepRunning: "em andamento",
+  stepError: "erro",
 };

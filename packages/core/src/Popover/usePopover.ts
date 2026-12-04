@@ -23,9 +23,11 @@ export interface PopoverBase extends UseFloatingReturn {
 }
 
 /** Posição (Floating UI), estado aberto e animação com as durações dos tokens. */
-export function usePopoverBase({ opened, defaultOpened, onChange, position = "bottom", offset: distancia = "sm", width }: FloatingOptions): PopoverBase {
+// nodeId: o nó na árvore do Floating UI (Menu e Menu.Sub), para o submenu não fechar o menu de fora
+export function usePopoverBase({ opened, defaultOpened, onChange, position = "bottom", offset: distancia = "sm", width, nodeId }: FloatingOptions & { nodeId?: string | undefined }): PopoverBase {
   const [aberto, setAberto] = useControllableState({ value: opened, defaultValue: defaultOpened ?? false, onChange });
   const flutuante = useFloating({
+    nodeId,
     open: aberto,
     onOpenChange: setAberto,
     placement: position,

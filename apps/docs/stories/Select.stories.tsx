@@ -12,6 +12,23 @@ type Story = StoryObj<typeof meta>;
 export const Padrao: Story = {};
 export const ComBusca: Story = { name: "Com busca (searchable) e limpar", args: { searchable: true, clearable: true, defaultValue: "Sobral" } };
 export const ComErro: Story = { args: { error: "Escolha uma cidade" } };
+const cfops = [
+  { value: "5102", label: "5.102 · Venda de mercadoria", description: "Dentro do estado; mercadoria comprada de terceiros." },
+  { value: "5405", label: "5.405 · Venda com ST já retida", description: "Dentro do estado; o ICMS já foi pago antes, por substituição tributária." },
+  { value: "6102", label: "6.102 · Venda para outro estado", description: "Fora do estado; para consumidor final não contribuinte, há DIFAL." },
+  { value: "5910", label: "5.910 · Bonificação ou brinde", description: "Saída sem cobrança; o ICMS é calculado normalmente." },
+];
+const perfis = [
+  { value: "caixa", label: "Caixa", description: "Vende e recebe no PDV; não dá desconto acima do limite." },
+  { value: "gerente", label: "Gerente de loja", description: "Aprova descontos, sangrias e trocas da própria loja." },
+  { value: "estoquista", label: "Estoquista", description: "Recebe notas de entrada e faz inventário." },
+  { value: "financeiro", label: "Financeiro", description: "Contas a pagar e a receber de todas as lojas.", disabled: true },
+];
+export const ComDescricao: Story = {
+  name: "Com descrição embaixo de cada opção (a busca também procura nela)",
+  args: { label: "CFOP", placeholder: "Escolha o CFOP", data: cfops, searchable: true, defaultValue: "5102" },
+};
+export const VariosComDescricao: Story = { name: "MultiSelect com descrição", render: () => <MultiSelect label="Perfis do usuário" placeholder="Escolha os perfis" data={perfis} defaultValue={["caixa"]} /> };
 export const Varios: Story = { name: "MultiSelect", render: () => <MultiSelect label="Lojas" placeholder="Escolha as lojas" data={lojas} clearable defaultValue={["Lume Jardins"]} /> };
 export const Sugestoes: Story = { name: "Autocomplete", render: () => <Autocomplete label="Loja" placeholder="Comece a digitar" data={lojas} /> };
 export const Etiquetas: Story = { name: "TagsInput", render: () => <TagsInput label="Categorias" placeholder="Digite e aperte Enter" data={["Calçados", "Acessórios", "Bolsas"]} defaultValue={["Calçados"]} clearable /> };

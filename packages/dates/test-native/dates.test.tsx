@@ -22,6 +22,35 @@ describe("datas (React Native)", () => {
     expect(dia(5)).toBeSelected();
   });
 
+  it("Calendar: o título mostra os meses e os anos; escolher desce", async () => {
+    await render(<Calendar minDate={new Date(2019, 4, 10)} maxDate={new Date()} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Novembro de 2026, Escolher o mês" }));
+    expect(screen.getByRole("button", { name: "novembro de 2026" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "dezembro de 2026" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Próximo ano" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "2026, Escolher o ano" }));
+    expect(screen.getByText("2016 – 2027")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "2018" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "2019" }));
+    expect(screen.getByRole("button", { name: "abril de 2019" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "junho de 2019" }));
+    expect(screen.getByText("Junho de 2019")).toBeOnTheScreen();
+  });
+
+  it("DatePicker: defaultLevel abre nos anos", async () => {
+    await render(<DatePicker label="Nascimento" defaultLevel="decade" />);
+    await fireEvent.press(screen.getByRole("button", { name: "Nascimento" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Anos anteriores" }));
+    await fireEvent.press(screen.getByRole("button", { name: "2010" }));
+    await fireEvent.press(screen.getByRole("button", { name: "março de 2010" }));
+    expect(screen.getByText("Março de 2010")).toBeOnTheScreen();
+  });
+
+  it("Calendar: maxLevel=\"month\" desliga a troca", async () => {
+    await render(<Calendar maxLevel="month" />);
+    expect(screen.queryByRole("button", { name: /Escolher/ })).toBeNull();
+  });
+
   it("DatePicker: o campo abre a folha; escolher fecha e mostra a data", async () => {
     const aoMudar = jest.fn();
     await render(<DatePicker label="Vale a partir de" onChange={aoMudar} />);

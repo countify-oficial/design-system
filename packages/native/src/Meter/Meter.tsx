@@ -1,27 +1,47 @@
 import { formatNumber, hasContent, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
-import { fontSize, headings, lineHeightPx, nativeFontFamily, space, type Tone } from "@countify-oficial/tokens";
-import type { ReactNode } from "react";
-import { Text as RNText, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { borderWidth, fontSize, headings, lineHeightPx, nativeFontFamily, space, type ColorRole, type Tone } from "@countify-oficial/tokens";
+import { useId, type ReactNode } from "react";
+import { Text as RNText, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import Svg, { Defs, Pattern, Rect } from "react-native-svg";
 import { Progress } from "../Progress/Progress";
 import { StatDiff, type StatDiffProps } from "../StatCard/StatDiff";
 import { useThemeStyle } from "../styles";
 
-export interface MeterProps extends StatDiffProps {
-  /** O valor medido, na mesma unidade de min e max (71400 de 180000, 25 de 180). */
+/** Uma parte da barra em partes (`sections`). */
+export interface MeterSection {
+  /** Quanto vale a parte, na unidade do total (860 peças). */
   value: number;
-  /** O começo da escala. Padrão: 0. */
+  /** O nome da parte, na legenda e no que o leitor de tela diz ("Disponível"). */
+  label: string;
+  /** Papel de cor da parte (accent, warn, down, up, text2…). Padrão: accent. */
+  color?: ColorRole | undefined;
+  /** Listrada: o que ainda está em andamento ("Em trânsito"). */
+  striped?: boolean | undefined;
+}
+
+export interface MeterProps extends StatDiffProps {
+  /** O começo da escala. Padrão: 0. Com `sections`, a escala começa sempre em 0. */
   min?: number | undefined;
-  /** O fim da escala (a meta, o total). Padrão: 100. */
+  /** O fim da escala (a meta, o total). Padrão: 100; com `sections`, a soma das partes (o que passar da soma fica como trilho vazio). */
   max?: number | undefined;
+  /** O valor medido, na mesma unidade de min e max (71400 de 180000, 25 de 180). Obrigatório sem `sections`. */
+  value?: number | undefined;
+  /**
+   * Barra em partes: uma parte por valor, proporcional ao total, com a legenda (cor, rótulo e número) embaixo. O leitor de
+   * tela lê todas as partes no valor da barra ("Disponível 860, Reservado 190…"). Com ela, `value` e `marker` não valem.
+   */
+  sections?: MeterSection[] | undefined;
+  /** Com `sections`: o eixo embaixo da barra (0, o meio e o total). */
+  axis?: boolean | undefined;
   /** O nome do medidor, à esquerda do valor ("Faturamento"). Quando é texto, também é o nome da barra para o leitor de tela. */
   label?: ReactNode;
   /** O valor em destaque. Padrão: a porcentagem da escala com uma casa ("39,7%"); `null` esconde. */
   valueLabel?: ReactNode;
   /** O que o leitor de tela diz do valor. Padrão: a porcentagem ("39,7%"). */
   valueText?: string | undefined;
-  /** O esperado até agora, na unidade de value: um traço sobre a barra. */
+  /** O esperado até agora, na unidade de value: um traço sobre a barra. Só sem `sections`. */
   marker?: number | undefined;
-  /** Tom da parte cheia. Padrão: accent. */
+  /** Tom da parte cheia. Padrão: accent. Com `sections`, vale a cor de cada parte. */
   color?: Tone | undefined;
   /** md: o bloco da meta (barra de 8, número de 28). lg: a barra de conversão (barra de 16, número maior). Padrão: md. */
   size?: "md" | "lg" | undefined;
@@ -39,24 +59,49 @@ export interface MeterProps extends StatDiffProps {
   testID?: string | undefined;
 }
 
+
 const porcento = (n: number, min: number, max: number) => (max > min ? Math.min(100, Math.max(0, ((n - min) / (max - min)) * 100)) : 0);
+// em andamento: listras de 4 a 45° sobre a mesma cor mais clara, como as do CSS da web
+function Listras({ cor }: { cor: string }) {
+  const id = `listras${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  return (
+    <>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: cor, opacity: 0.35 }]} />
+      <Svg style={StyleSheet.absoluteFill}>
+        <Defs>
+          <Pattern id={id} width={space[2]} height={space[2]} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <Rect width={space[1]} height={space[2]} fill={cor} />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </>
+  );
+}
+
 const comoTexto = (no: ReactNode, estilo: StyleProp<TextStyle>) => (typeof no === "string" || typeof no === "number" ? <RNText style={estilo}>{no}</RNText> : no);
 
 /**
  * Medidor de meta (mockup M-Hoje, "Meta de novembro"; W-Indicadores, "Conversão"): rótulo e valor em destaque, a barra
- * com o traço do esperado, a legenda dos dois lados e a linha de baixo. Vai dentro de um Card.
+ * com o traço do esperado, a legenda dos dois lados e a linha de baixo. Com `sections`, a barra em partes (estoque:
+ * disponível, reservado, em trânsito, avariado), com o eixo e a legenda de cada parte. Vai dentro de um Card.
  */
 export function Meter(props: MeterProps) {
   const {
-    value, min = 0, max = 100, label, valueLabel, valueText, marker, color = "accent", size = "md", startLabel, endLabel, footer,
-    diff, diffLabel, diffFormat, invertDiff, accessibilityLabel, style, testID,
+    value = 0, sections, min: minimo = 0, max: maximo, axis, label, valueLabel, valueText, marker, color = "accent", size = "md", startLabel,
+    endLabel, footer, diff, diffLabel, diffFormat, invertDiff, accessibilityLabel, style, testID,
   } = useComponentProps("Meter", {}, props);
   const { colors: c, locale } = useCountifyTheme();
   const tema = useThemeStyle("Meter");
   const lg = size === "lg";
+  const numero = (n: number) => formatNumber(n, { locale });
+  const soma = sections?.reduce((t, s) => t + Math.max(0, s.value), 0) ?? 0;
+  const min = sections ? 0 : minimo;
+  const max = maximo ?? (sections ? soma : 100);
   const p = porcento(value, min, max);
-  const texto = `${formatNumber(p, { locale, decimalScale: 1 })}%`;
-  const destaque = valueLabel === undefined ? texto : valueLabel;
+  const texto = sections ? sections.map((s) => `${s.label} ${numero(s.value)}`).join(", ") : `${formatNumber(p, { locale, decimalScale: 1 })}%`;
+  const destaque = valueLabel === undefined ? (sections ? numero(soma) : texto) : valueLabel;
+  const nome = accessibilityLabel ?? (typeof label === "string" ? label : undefined);
   // aprovado em 18/11/2026: o mockup pede o número do lg em 40; o maior título dos tokens é o tabTitle, de 32
   const h = lg ? headings.tabTitle : headings.number;
   const legenda = { fontSize: fontSize.sm, lineHeight: lineHeightPx(fontSize.sm), fontFamily: nativeFontFamily[400], fontVariant: ["tabular-nums"] } as const;
@@ -72,14 +117,55 @@ export function Meter(props: MeterProps) {
           </View>
         </View>
       )}
-      <Progress
-        value={p}
-        marker={marker === undefined ? undefined : porcento(marker, min, max)}
-        color={color}
-        accessibilityLabel={accessibilityLabel ?? (typeof label === "string" ? label : undefined)}
-        accessibilityValue={{ min, max, now: Math.min(max, Math.max(min, value)), text: valueText ?? texto }}
-        style={lg ? { height: space[4], borderRadius: space[2], backgroundColor: c.divider } : undefined}
-      />
+      {sections ? (
+        <>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={nome}
+            accessibilityValue={{ min: 0, max, now: Math.min(max, soma), text: valueText ?? texto }}
+            style={[
+              { flexDirection: "row", gap: borderWidth.thin, height: space[2], borderRadius: space[1], overflow: "hidden", backgroundColor: c.borderStrong },
+              lg && { height: space[4], borderRadius: space[2], backgroundColor: c.divider },
+            ]}
+          >
+            {sections.map((s, i) => s.value > 0 && (
+              <View key={i} style={{ width: `${porcento(s.value, 0, max)}%`, flexShrink: 1, backgroundColor: s.striped ? undefined : c[s.color ?? "accent"] }}>
+                {s.striped && <Listras cor={c[s.color ?? "accent"]} />}
+              </View>
+            ))}
+          </View>
+          {axis && (
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", justifyContent: "space-between", marginTop: -space[2] }}>
+              {[0, max / 2, max].map((n, i) => (
+                <RNText key={i} style={{ color: c.text2, fontSize: fontSize.xs, lineHeight: lineHeightPx(fontSize.xs), fontFamily: nativeFontFamily[400], fontVariant: ["tabular-nums"] }}>
+                  {numero(n)}
+                </RNText>
+              ))}
+            </View>
+          )}
+          <View style={{ gap: space[1] }}>
+            {sections.map((s, i) => (
+              <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+                <View style={{ width: space[3], height: space[3], borderRadius: space[1] - borderWidth.thin, overflow: "hidden", backgroundColor: s.striped ? undefined : c[s.color ?? "accent"] }}>
+                  {s.striped && <Listras cor={c[s.color ?? "accent"]} />}
+                </View>
+                <RNText style={[legenda, { color: c.text, flexShrink: 1 }]}>{s.label}</RNText>
+                <RNText style={[legenda, { color: c.text, marginLeft: "auto", fontFamily: nativeFontFamily[500] }]}>{numero(s.value)}</RNText>
+              </View>
+            ))}
+          </View>
+        </>
+      ) : (
+        <Progress
+          value={p}
+          marker={marker === undefined ? undefined : porcento(marker, min, max)}
+          color={color}
+          accessibilityLabel={nome}
+          accessibilityValue={{ min, max, now: Math.min(max, Math.max(min, value)), text: valueText ?? texto }}
+          style={lg ? { height: space[4], borderRadius: space[2], backgroundColor: c.divider } : undefined}
+        />
+      )}
       {(hasContent(startLabel) || hasContent(endLabel) || hasContent(footer)) && (
         <View>
           {(hasContent(startLabel) || hasContent(endLabel)) && (

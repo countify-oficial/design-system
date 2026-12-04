@@ -23,6 +23,24 @@ describe("escolha em folha (React Native)", () => {
     expect(screen.getAllByRole("menuitem")).toHaveLength(1);
   });
 
+  it("descrição embaixo da opção, lida junto com ela; a busca procura nela", async () => {
+    const cfops = [
+      { value: "5102", label: "5.102 · Venda de mercadoria", description: "Dentro do estado." },
+      { value: "5405", label: "5.405 · Venda com ST", description: "ICMS pago antes, por substituição tributária." },
+    ];
+    await render(<Select label="CFOP" data={cfops} searchable />);
+    await fireEvent.press(screen.getByRole("combobox"));
+    expect(screen.getByRole("menuitem", { name: "5.102 · Venda de mercadoria Dentro do estado." })).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText("Buscar"), "substituicao");
+    expect(screen.getAllByRole("menuitem")).toHaveLength(1);
+  });
+
+  it("MultiSelect: descrição embaixo da opção", async () => {
+    await render(<MultiSelect label="Perfis" data={[{ value: "gerente", label: "Gerente", description: "Aprova descontos." }]} />);
+    await fireEvent.press(screen.getByRole("combobox", { name: "Perfis" }));
+    expect(screen.getByText("Aprova descontos.")).toBeOnTheScreen();
+  });
+
   it("MultiSelect: marca vários sem fechar; etiquetas no campo", async () => {
     const aoMudar = jest.fn();
     await render(<MultiSelect label="Lojas" data={["Jardins", "Orla"]} onChange={aoMudar} />);

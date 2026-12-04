@@ -10,6 +10,34 @@
   width: 0;
 }
 
+/* coluna da seta que abre a linha: só a largura do botão de 44, sem somar o recuo de cima e de baixo à linha */
+.root .expand {
+  width: 0;
+  padding-block: 0;
+  padding-inline: var(--cf-space-1);
+}
+
+.expand svg {
+  transition: rotate var(--cf-duration-base) var(--cf-easing-out);
+}
+
+.expand [aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+
+/* a linha aberta e o detalhe dela num fundo só, sem a divisória entre os dois (.root três vezes: pesa mais que a Table) */
+.root.root.root tr[data-expanded] > *,
+.root.root.root .detail {
+  background-color: var(--cf-color-chip);
+}
+
+.root.root.root .detail {
+  padding-block: 0 var(--cf-space-3);
+  padding-inline: var(--cf-touch-target) var(--cf-space-4);
+  border-top: 0;
+  white-space: normal;
+}
+
 /* o EmptyState tem o próprio recuo e quebra a linha */
 .empty {
   padding: 0;
@@ -26,17 +54,42 @@
   font-weight: var(--cf-font-weight-bold);
 }
 
-/* "21–40 de 340" à esquerda, as páginas à direita */
+/* "Linhas por página" e "21–40 de 340" à esquerda, as páginas à direita; o rótulo do seletor fica em cima, e o resto
+   se alinha à caixa dele */
 .footer {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-end;
   gap: var(--cf-space-3);
   color: var(--cf-color-text2);
   font-family: var(--cf-font-sans);
   font-size: var(--cf-font-size-sm);
   font-variant-numeric: tabular-nums;
+}
+
+.footer > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cf-touch-target);
+}
+
+.footer > nav {
+  margin-inline-start: auto;
+}
+
+.pageSize {
+  flex: none;
+}
+
+/* no celular, a contagem e as setas numa linha só (a contagem já diz a página, os números saem); o seletor vai para o fim */
+@media (max-width: 767px) {
+  .pageSize {
+    order: 1;
+  }
+
+  .footer > nav > :not(:first-child, :last-child) {
+    display: none;
+  }
 }
 
 /* com a caixa de marcar, a coluna do nome também fica: a caixa (o recuo de 16 dos dois lados e os 22 dela) e o nome */
@@ -49,6 +102,19 @@
 
 :where(.root[data-selectable]) [data-sticky-first-column] tr > :first-child {
   z-index: 1;
+}
+
+/* com a seta, o nome também fica, depois dela (a seta: o botão de 44 e o recuo de 4 dos dois lados) */
+:where(.root[data-expandable]) [data-sticky-first-column] tr > [data-row-expand] + * {
+  --dt-before-name: calc(var(--cf-touch-target) + 2 * var(--cf-space-1));
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: var(--dt-before-name);
+  background-color: var(--cf-color-card);
+}
+
+:where(.root[data-expandable][data-selectable]) [data-sticky-first-column] tr > [data-row-expand] + * {
+  inset-inline-start: calc(var(--dt-before-name) + 2 * var(--cf-space-4) + var(--cf-icon-size-md));
 }
 
 /* narrowLayout="list": a ficha de cada linha, pelo espaço da tabela (container), não pela janela */
@@ -98,6 +164,24 @@
     border-top: var(--cf-border-thin) solid var(--cf-color-divider);
   }
 
+  /* a seta fica antes do nome (depois da caixa de marcar), e o detalhe embaixo da ficha, no mesmo fundo */
+  .root[data-narrow="list"][data-expandable] tr:not(:has(> [data-empty])) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--cf-space-3);
+  }
+
+  .root[data-narrow="list"][data-expandable][data-selectable] tr:not(:has(> [data-empty])) {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .root[data-narrow="list"] tr:is([data-expanded], [data-detail]) {
+    background-color: var(--cf-color-chip);
+  }
+
+  .root[data-narrow="list"] tbody tr[data-detail] {
+    border-top: 0;
+  }
+
   /* .root três vezes: pesa mais que as bordas e a coluna fixa da Table */
   .root.root.root[data-narrow="list"] tr > :is(th, td) {
     position: static;
@@ -120,6 +204,17 @@
   /* a caixa de marcar ocupa a primeira coluna, ao lado do nome */
   .root.root.root[data-narrow="list"] tr > [data-row-select] {
     grid-column: 1;
+  }
+
+  .root.root.root[data-narrow="list"] tr > [data-row-expand] {
+    grid-column: -3;
+  }
+
+  .root.root.root[data-narrow="list"] tr > .detail {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 0 0 var(--cf-space-2);
+    text-align: start;
   }
 
   .root.root.root[data-narrow="list"] tr > [data-empty] {

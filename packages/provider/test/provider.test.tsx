@@ -152,6 +152,12 @@ describe("dados das opções (Combobox)", () => {
     expect(filterCombobox(g, "SAO").flatMap((x) => x.items.map((i) => i.value))).toEqual(["São Paulo"]);
     expect(filterCombobox(g, "", 2).flatMap((x) => x.items)).toHaveLength(2);
   });
+
+  it("a busca também procura na descrição", async () => {
+    const { filterCombobox, parseComboboxData } = await import("../src/index");
+    const g = parseComboboxData([{ value: "5405", label: "5.405", description: "Venda com substituição tributária" }, { value: "5102", label: "5.102", description: "Venda de mercadoria" }]);
+    expect(filterCombobox(g, "substituicao").flatMap((x) => x.items.map((i) => i.value))).toEqual(["5405"]);
+  });
 });
 
 describe("ajudantes da web e do celular", () => {

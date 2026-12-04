@@ -16,6 +16,23 @@ describe("dados do Combobox", () => {
 });
 
 describe("Select", () => {
+  it("descrição embaixo da opção: o nome é o rótulo, a descrição vai junto e a busca procura nela", async () => {
+    const user = userEvent.setup();
+    const cfops = [
+      { value: "5102", label: "5.102 · Venda de mercadoria", description: "Dentro do estado; mercadoria comprada de terceiros." },
+      { value: "5405", label: "5.405 · Venda com ST já retida", description: "O ICMS já foi pago antes, por substituição tributária." },
+      "5.910 · Bonificação",
+    ];
+    const { baseElement } = render(<Select label="CFOP" data={cfops} searchable />);
+    const campo = screen.getByRole("combobox", { name: "CFOP" });
+    await user.click(campo);
+    expect(screen.getByRole("option", { name: "5.102 · Venda de mercadoria", description: "Dentro do estado; mercadoria comprada de terceiros." })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "5.910 · Bonificação" }).getAttribute("aria-describedby")).toBeNull();
+    await semViolacoes(baseElement);
+    await user.type(campo, "substituicao");
+    expect(screen.getAllByRole("option").map((o) => o.getAttribute("data-value"))).toEqual(["5405"]);
+  });
+
   it("abre, anda com setas, escolhe com Enter; o campo mostra o rótulo", async () => {
     const user = userEvent.setup();
     const aoMudar = vi.fn();

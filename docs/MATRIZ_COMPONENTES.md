@@ -57,7 +57,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Icon | ok | ok | adaptado | os da Countify e, com outro nome, os do Tabler (`variant` outline ou filled), no traço do token; no celular, `react-native-svg` (`SvgXml`) com o mesmo desenho; a cor padrão vem do botão em volta (`ContentColor`), porque o React Native não herda cor; os do Tabler na web descem um a um, quando aparecem, e no celular vão no bundle |
 | Loader | ok | ok | adaptado | na web, o círculo do logo com o arco dando a volta; no celular, o girador do sistema (`ActivityIndicator`): pequeno até md, grande em lg e xl |
 | Button | ok | ok | adaptado | no celular é um `Pressable`; ao tocar, opacidade 0,8 em vez do véu do hover; numa coluna ocupa a largura toda; `variant="link"` sem sublinhado (não há hover nem foco de teclado no toque) |
-| Button.Group | ok | ok | adaptado | na web, `role="group"` com `aria-label`; no celular, `View` com `role="group"` e o nome em `accessibilityLabel`; cantos e borda pelo lugar de cada botão no grupo |
+| Button.Group | ok | ok | adaptado | na web, `role="group"` com `aria-label`; no celular, `View` com `role="group"` e o nome em `accessibilityLabel`; cantos e borda pelo lugar de cada botão no grupo. Botão dividido: o último botão (a seta, com `aria-label`) dentro de um Menu.Target, sem componente próprio; serve nas duas plataformas |
 | ActionIcon | ok | ok | adaptado | no celular o nome vai em `accessibilityLabel` (na web, `aria-label`) |
 | CloseButton | ok | ok | adaptado | igual ao ActionIcon |
 | CopyButton | ok | ok | adaptado | no celular copia pelo `expo-clipboard` |
@@ -114,14 +114,22 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | NumberFormatter | ok | ok | ok | o mesmo `formatNumber` (no provider) nas duas plataformas |
 | RollingNumber | ok | ok | adaptado | no celular rola com `Animated` |
 | StatCard | ok | ok | ok | não existe no Mantine: o cartão de número do mockup (W-Hoje, W-Indicadores). A variação é lida com o sentido ("alta de 12%"), na web por texto escondido e no celular pelo `accessibilityLabel` |
-| Meter | ok | ok | adaptado | não existe no Mantine: o bloco da meta (W-Hoje) e da conversão (W-Indicadores, `size="lg"`) sobre o Progress. Na web a barra é `role="meter"` com `aria-valuetext`; o React Native não tem esse papel: no celular é `progressbar` com `accessibilityValue` (min, max, now e text) |
+| Meter | ok | ok | adaptado | não existe no Mantine: o bloco da meta (W-Hoje) e da conversão (W-Indicadores, `size="lg"`) sobre o Progress; com `sections`, a barra em partes (Usage Bar, protótipo de 04/12/2026), uma barra só com a legenda em texto e todas as partes no `aria-valuetext`. Na web a barra é `role="meter"` com `aria-valuetext`; o React Native não tem esse papel: no celular é `progressbar` com `accessibilityValue` (min, max, now e text); as listras da parte em andamento são `react-native-svg` |
+| Attachment | ok | ok | adaptado | não existe no Mantine (protótipo de 04/12/2026): fica no core, não no dropzone, porque serve a qualquer lista de documentos e ao celular (o dropzone não existe lá). Botões com o nome do arquivo no rótulo; o erro é `role="alert"`. No celular, o nome abre por `Pressable` (onOpen ou `Linking` com href) e a lista é `accessibilityRole="list"` |
+| FileIcon | ok | ok | ok | não existe no Mantine (protótipo de 04/12/2026): o tipo sai da extensão ou do MIME (`fileKind` no provider, o mesmo nas duas plataformas); decorativo sem `label` |
 | OverflowList | ok | ok | ok | conta pelos itens (`maxVisible`), não mede a largura |
 | Table | ok | ok | N/A | a identidade troca a tabela por lista no celular (`X-DocNavegacao`: "Lista com mais de dois números → Tabela") |
 | DataGrid | ok | ok | N/A | planilha de edição em massa (teclado, colar do Excel, 10.000 linhas): a identidade não tem planilha no celular, onde a tabela já vira lista; ajuste de estoque e preço no celular é tela de item (lista + formulário) |
 | DataList | ok | ok | ok | |
-| DataTable | ok | ok | N/A | é a `Table` pronta; na web estreita, `narrowLayout="list"` vira fichas. No app do celular, as mesmas linhas viram lista (`M-Lojas`, `M-Usuarios`, `M-Indicadores`), não cartões com as colunas: cada linha junta os campos em texto ("Ribeirão Preto · SP", "38% · 31 peças"), escolhidos por tela, sem cabeçalho que ordena, sem caixa de marcar e com "Ver todos" no lugar da paginação. Monte com `NavLink` (a linha de 64) ou `DataList`, e `EmptyState` e `Skeleton` |
+| DataTable | ok | ok | N/A | é a `Table` pronta; na web estreita, `narrowLayout="list"` vira fichas. No app do celular, as mesmas linhas viram lista (`M-Lojas`, `M-Usuarios`, `M-Indicadores`), não cartões com as colunas: cada linha junta os campos em texto ("Ribeirão Preto · SP", "38% · 31 peças"), escolhidos por tela, sem cabeçalho que ordena, sem caixa de marcar e com "Ver todos" no lugar da paginação. Monte com `NavLink` (a linha de 64) ou `DataList`, e `EmptyState` e `Skeleton`. Linha que abre (`expandedRowContent`, seta com `aria-expanded` e detalhe na largura toda; em lista, embaixo da ficha) e linhas por página (`pageSizeOptions`, "1–25 de 412"; no celular da web, contagem e setas numa linha e o seletor no fim): só na web, porque no app do celular a lista abre a tela do item e termina em "Ver todos", sem páginas |
 | Timeline | ok | ok | ok | |
+| ChangeList | ok | ok | adaptado | não existe no Mantine: o "o que mudou no cadastro" (histórico, auditoria), uma `ol` com quem, quando e os campos. Na web, tabela Campo \| Antes \| Depois com `<del>`/`<ins>`; em espaço estreito (container < 600) cada campo vira um par, o nome em cima e antes → depois embaixo. No celular, sempre os pares; o leitor de tela lê cada par como "Campo, Antes: …, Depois: …" (quando os valores são texto), porque não anuncia o risco |
 | NotificationList | ok | ok | adaptado | a lista dos Avisos (W-Avisos e M-Avisos), agrupada por dia (`groupByDay` do provider, nas duas plataformas). Na web, uma parada no Tab e setas, Home e End entre os avisos; o escolhido com `aria-current`. No celular, cada dia num cartão com linhas separadas pela divisória (M-Avisos), sem setas (não há teclado); o toque avisa o app, que abre o detalhe |
+| Bubble | ok | ok | adaptado | a bolha do protótipo (item 11): a pessoa (`end`) na cor do botão principal, o assistente no fundo da tela; erro com "Não enviada" e "Tentar de novo". No celular a conversa fica no fundo da tela, então a bolha do assistente é o cartão; com texto simples, a bolha é um elemento só para o leitor de tela ("Assistente, 14:32, texto"); com conteúdo rico, ele lê o texto sem quem falou |
+| Message | ok | ok | adaptado | na web, um `article` com o nome "quem falou, hora"; `grouped` some com o avatar (guarda o lugar) e o cabeçalho. O React Native não tem article: quem falou e a hora vão no nome da bolha de texto (Bubble) |
+| Trace | ok | ok | adaptado | os passos do assistente numa lista; o resumo ("Feito em 3 passos", "Pensando…") abre e fecha (`aria-expanded`; no celular, `accessibilityState.expanded`); o estado de cada passo vai em texto (web: escondido depois do título; celular: o nome do ícone) |
+| ChatComposer | ok | ok | adaptado | cresce com o texto até `maxRows` e rola (web: `field-sizing`, como o Textarea com autosize; navegador sem ele fica numa linha que rola). Na web, Enter envia, Shift+Enter quebra e a composição de texto (IME) não envia; no celular, a tecla de quebra de linha quebra a linha e envia pelo botão |
+| MessageScroller | ok | ok | adaptado | `role="log"` com `aria-live="polite"` e `aria-busy` enquanto a resposta chega; segura a leitura ao entrar mensagem em cima (a âncora do navegador fica desligada). No celular, `ScrollView` com `maintainVisibleContentPosition` (no lugar da FlatList invertida, para ter a mesma API de filhos) e `accessibilityLiveRegion` (só Android) |
 | Spoiler | ok | ok | adaptado | no celular mede a altura pelo `onLayout` |
 | Collapse | ok | ok | adaptado | na web anima pela grade (CSS); no celular, a altura medida com `Animated` |
 | Accordion | ok | ok | adaptado | no celular, `accessibilityState.expanded`; sem navegação por setas (não há teclado) |
@@ -176,9 +184,10 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | ActionBar | ok | ok | adaptado | igual ao Dialog |
 | Popover | ok | ok | adaptado | no celular abre numa folha que sobe (a identidade troca popover por folha) |
 | Menu | ok | ok | adaptado | no celular, uma folha com as ações em linhas de 56 |
+| Submenu e itens marcáveis (`Menu.Sub`, `Menu.CheckboxItem`, `Menu.RadioGroup` + `Menu.RadioItem`) | ok | ok | adaptado | no celular não há "ao lado" nem mouse: o `Menu.Sub` troca a folha pelos itens dele, com "Voltar" em cima (como o Cascader); os itens marcáveis são os mesmos, com papel checkbox/radio e o estado marcado para o leitor de tela. Na web, setas não invertem em RTL porque o Menu ainda não trata direção |
 | Menu de contexto (`Menu trigger="context"`) | ok | ok | adaptado | no celular não há clique direito nem teclado: o toque longo no alvo abre a mesma folha do Menu (o gesto de "mais opções" do Android e do iOS), e o toque comum continua do alvo |
 | HoverCard | ok | ok | adaptado | no celular não há hover: abre numa folha com o toque longo |
-| Tooltip | ok | ok | adaptado | no celular aparece enquanto o dedo segura o alvo e vira a dica do leitor de tela |
+| Tooltip | ok | ok | adaptado | no celular aparece enquanto o dedo segura o alvo e vira a dica do leitor de tela; `shortcut` (o atalho em Kbd à direita do texto, Ctrl vira ⌘ no Mac) só na web e no Electron: no toque não há teclado nem hover para descobrir atalhos |
 | ColorInput | ok | ok | adaptado | no celular o seletor abre numa folha |
 | FloatingIndicator | ok | ok | N/A | depende do tamanho medido no DOM; no celular, Tabs e SegmentedControl já desenham o escolhido |
 | FloatingWindow | ok | ok | N/A | janela que se arrasta é do computador; no celular, use Drawer |
@@ -189,9 +198,9 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
-| Combobox | ok | ok | adaptado | na web, o padrão WAI-ARIA 1.2 (o foco fica no campo; `aria-activedescendant`); no celular, as opções abrem numa folha |
-| Select | ok | ok | adaptado | no celular, o campo abre a folha com as opções (e a busca, com searchable) |
-| MultiSelect | ok | ok | adaptado | igual ao Select; a folha marca e desmarca sem fechar |
+| Combobox | ok | ok | adaptado | na web, o padrão WAI-ARIA 1.2 (o foco fica no campo; `aria-activedescendant`); no celular, as opções abrem numa folha. `description` na opção: texto menor embaixo do rótulo; na web vai no `aria-describedby` da opção, no celular entra no nome lido da linha |
+| Select | ok | ok | adaptado | no celular, o campo abre a folha com as opções (e a busca, com searchable); `description` em cada item de `data` aparece embaixo do rótulo e entra na busca, nas duas plataformas |
+| MultiSelect | ok | ok | adaptado | igual ao Select (inclusive a `description` dos itens); a folha marca e desmarca sem fechar |
 | Autocomplete | ok | ok | adaptado | no celular, as sugestões aparecem logo abaixo do campo (não flutuam) |
 | TagsInput | ok | ok | adaptado | no celular, o "OK" do teclado cria a etiqueta; as sugestões ficam só na web |
 | Pill, PillsInput | ok | ok | ok | |
@@ -208,7 +217,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Tabs | ok | ok | adaptado | variantes da identidade: segmented (o "Segmentado"), pills (a pílula do menu) e chips (a fileira de `M-Instalacao`, que rola). No celular, sem teclado: tocar abre; os chips rolam num ScrollView; sem orientação vertical |
 | NavLink | ok | ok | ok | a "Lista: Linha de 64"; `size="sm"` é a linha compacta do menu lateral (no recolhido, só da web, vira o ícone e os filhos abrem ao lado); com filhos, abre um nível abaixo |
 | PageTabs | ok | ok | N/A | telas abertas em abas é coisa do computador; no celular, as abas embaixo (`AppShell.TabBar`) |
-| Pagination | ok | ok | ok | não há paginação no mockup (ele usa "Ver todos" no fim da lista); botões de 44 com canto 12, como as setas de mês. `withPages={false}` é a forma compacta da 0.1.0 ("21–40 de 340") |
+| Pagination | ok | ok | ok | não há paginação no mockup (ele usa "Ver todos" no fim da lista); botões de 44 com canto 12, como as setas de mês. `withPages={false}` é a forma compacta da 0.1.0 ("21–40 de 340"). O seletor "Linhas por página" fica no rodapé da `DataTable` (`pageSizeOptions`), não na `Pagination` isolada, nem no celular (lá não há páginas) |
 | Stepper | ok | ok | ok | barras da 0.1.0 (o mockup não tem passos) e "2 de 4 · Nome"; com `onStepClick`, as barras viram botões de 44 |
 | Burger | ok | ok | ok | ícone `menu` aprovado em 13/11/2026; a identidade não esconde o menu (abas embaixo no celular, menu no topo no computador) |
 | Breadcrumbs | ok | ok | N/A | no celular, a identidade usa o cabeçalho com Voltar ("Voltar leva à tela de origem", `X-DocNavegacao`) |
@@ -220,7 +229,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 |---|---|---|---|---|
 | notifications | ok | ok | adaptado | `notifications.show()` de qualquer lugar; um aviso por vez, some em 4 s (0.1.0). Na web, para com o mouse ou o foco; no celular, fica acima das abas e recebe `bottomInset` (área dos gestos) |
 | modals | ok | ok | ok | `modals.open()`, `openConfirmModal()` (o "Alerta no centro" do W-Confirmar e do M-Confirmar) e `openContextModal()` com janelas registradas no `ModalsProvider` |
-| dates: Calendar | ok | ok | ok | o calendário do M-Periodo nas duas plataformas (escolha de 13/11/2026); na web, `role="grid"` com setas, PageUp/PageDown e Home/End |
+| dates: Calendar | ok | ok | ok | o calendário do M-Periodo nas duas plataformas (escolha de 13/11/2026); na web, `role="grid"` com setas, PageUp/PageDown e Home/End. O título sobe de nível (protótipo de 04/12/2026, item 4): os 12 meses do ano (3 × 4, "jan"…"dez") e, no ano, 12 anos (de 12 em 12, a grade cheia: 2016 a 2027); escolher desce, Esc volta um nível sem fechar o seletor, meses e anos fora de minDate/maxDate/excludeDate ficam apagados; grades de mês e de ano também `role="grid"` com setas, Home/End, PageUp/PageDown e Enter; casas de 44. `defaultLevel` abre nos meses ou nos anos (data de nascimento) e `maxLevel="month"` desliga a troca. Vale também no DatePicker, DateInput e DateTimePicker. No celular, tocar no título faz o mesmo (sem Esc: escolher desce) |
 | dates: DatePicker | ok | ok | adaptado | campo de 56 (M-Espaco) que abre o calendário: popover na web, folha no celular (painel de 380 no tablet). Período e atalhos usam "Aplicar"; atalhos em chips no celular e em lista ao lado a partir de 768 (W-Periodo) |
 | dates: DateInput | ok | ok | adaptado | data digitada com máscara (48, OutraData); o ícone abre o calendário (popover na web, folha no celular) |
 | dates: DateTimePicker | ok | ok | adaptado | dia e hora na mesma janela; o mockup não tem seletor de hora, então a hora é o campo de 24 h |

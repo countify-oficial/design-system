@@ -50,4 +50,29 @@ describe("StatCard e Meter (React Native)", () => {
     expect(screen.getByLabelText("alta de 1,0 pt")).toHaveStyle({ fontSize: 17 });
     expect(screen.getByText("25 compraram")).toBeOnTheScreen();
   });
+
+  it("Meter com sections: uma barra só com todas as partes no texto lido, partes proporcionais, eixo e legenda", async () => {
+    await render(
+      <Meter
+        label="Estoque da Loja Centro"
+        axis
+        sections={[
+          { label: "Disponível", value: 860 },
+          { label: "Reservado", value: 190, color: "warn" },
+          { label: "Em trânsito", value: 150, striped: true },
+          { label: "Avariado", value: 40, color: "down" },
+        ]}
+      />,
+    );
+    const barra = screen.getByRole("progressbar", { name: "Estoque da Loja Centro" });
+    expect(screen.getAllByRole("progressbar")).toHaveLength(1);
+    expect(barra.props).toMatchObject({ accessibilityValue: { min: 0, max: 1240, now: 1240, text: "Disponível 860, Reservado 190, Em trânsito 150, Avariado 40" } });
+    expect((barra.props as { children: unknown[] }).children.filter(Boolean)).toHaveLength(4);
+    // o eixo é só visual: o leitor de tela já tem o total no valor da barra
+    expect(screen.getAllByText("1.240")).toHaveLength(1);
+    expect(screen.getAllByText("1.240", { includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.getByText("620", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByText("Em trânsito")).toBeOnTheScreen();
+    expect(screen.getByText("190")).toHaveStyle({ fontFamily: "Roboto_500Medium" });
+  });
 });
