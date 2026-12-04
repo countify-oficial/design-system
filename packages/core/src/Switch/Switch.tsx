@@ -3,12 +3,17 @@ import { hasContent, useComponentProps } from "@countify-oficial/provider";
 import { createContext, useContext, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from "react";
 import { ChoiceGroup, type ChoiceGroupOwnProps } from "../ChoiceGroup/ChoiceGroup";
 import { useStyles, type StylesApiProps } from "../styles";
+import { LabelWithHelp } from "../HelpTip/HelpTip";
 import classes from "./Switch.module.css";
 
 export interface SwitchProps
   extends StylesApiProps<"root" | "track" | "thumb" | "input" | "body" | "label" | "description">, Omit<ComponentPropsWithRef<"input">, "className" | "style" | "size" | "type"> {
   label?: ReactNode;
   description?: ReactNode;
+  /** Para que serve: fica no "i" ao lado do rótulo, e não na tela. */
+  help?: ReactNode;
+  /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o rótulo, quando o rótulo é texto. */
+  helpLabel?: string | undefined;
   /** Rótulo à esquerda e o interruptor no fim da linha (o do mockup), ou à direita. Padrão: left. */
   labelPosition?: "left" | "right" | undefined;
 }
@@ -18,7 +23,7 @@ const GrupoDeInterruptores = createContext<{ valor: string[]; alternar: (v: stri
 /** Interruptor: aplica na hora, sem salvar (identidade). É um checkbox com papel switch. */
 export function SwitchItem(props: SwitchProps) {
   const grupo = useContext(GrupoDeInterruptores);
-  const { label, description, labelPosition = "left", id, checked, onChange, value, disabled, className, style, classNames, styles, ...rest } = useComponentProps("Switch", {}, props);
+  const { label, description, help, helpLabel, labelPosition = "left", id, checked, onChange, value, disabled, className, style, classNames, styles, ...rest } = useComponentProps("Switch", {}, props);
   const getStyles = useStyles("Switch", classes, { className, style, classNames, styles });
   const campo = useId(id);
   const doGrupo = grupo && value !== undefined
@@ -32,7 +37,11 @@ export function SwitchItem(props: SwitchProps) {
       </span>
       {(hasContent(label) || hasContent(description)) && (
         <div {...getStyles("body")}>
-          {hasContent(label) && <label htmlFor={campo} {...getStyles("label")}>{label}</label>}
+          {hasContent(label) && (
+            <LabelWithHelp help={help} helpLabel={helpLabel} label={label}>
+              <label htmlFor={campo} {...getStyles("label")}>{label}</label>
+            </LabelWithHelp>
+          )}
           {hasContent(description) && <span id={`${campo}-description`} {...getStyles("description")}>{description}</span>}
         </div>
       )}

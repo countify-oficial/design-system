@@ -1,5 +1,6 @@
-import { useComponentProps, useMessages } from "@countify-oficial/provider";
+import { hasContent, useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { ComponentPropsWithRef, ElementType, MouseEventHandler, ReactNode } from "react";
+import { HelpTip, useHelpLabel } from "../HelpTip/HelpTip";
 import { Icon } from "../Icon/Icon";
 import { useStyles, type StylesApiProps } from "../styles";
 import { Title } from "../Title/Title";
@@ -7,9 +8,13 @@ import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./PageHeader.module.css";
 
 export interface PageHeaderProps
-  extends StylesApiProps<"root" | "back" | "backLabel" | "title" | "actions">, Omit<ComponentPropsWithRef<"header">, "className" | "style" | "title"> {
+  extends StylesApiProps<"root" | "back" | "backLabel" | "heading" | "title" | "actions">, Omit<ComponentPropsWithRef<"header">, "className" | "style" | "title"> {
   /** O título da página (h1): 22 no celular e 28 a partir de 768. */
   title: ReactNode;
+  /** Para que serve a página: fica no "i" ao lado do título, e não na tela. */
+  help?: ReactNode;
+  /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o título, quando o título é texto. */
+  helpLabel?: string | undefined;
   /** Nome da tela de origem, no link de voltar do computador ("Ajustes"). No celular aparece só a seta. Padrão: "Voltar" do provider. */
   backLabel?: string | undefined;
   /** Destino do voltar, quando ele é um link. */
@@ -26,9 +31,10 @@ export interface PageHeaderProps
  */
 export function PageHeader(props: PageHeaderProps) {
   const messages = useMessages();
-  const { title, backLabel, backHref, onBack, children, className, style, classNames, styles, ...rest } = useComponentProps("PageHeader", {}, props);
+  const { title, help, helpLabel, backLabel, backHref, onBack, children, className, style, classNames, styles, ...rest } = useComponentProps("PageHeader", {}, props);
   const getStyles = useStyles("PageHeader", classes, { className, style, classNames, styles });
   const comVoltar = backHref !== undefined || onBack !== undefined;
+  const nomeDaAjuda = useHelpLabel(helpLabel, title);
   const nomeDoVoltar = backLabel ?? messages.back;
   return (
     <header data-with-back={comVoltar || undefined} {...rest} {...getStyles("root")}>
@@ -38,9 +44,18 @@ export function PageHeader(props: PageHeaderProps) {
           <span {...getStyles("backLabel")}>{nomeDoVoltar}</span>
         </UnstyledButton>
       )}
-      <Title order={1} {...getStyles("title")}>
-        {title}
-      </Title>
+      {hasContent(help) ? (
+        <div {...getStyles("heading")}>
+          <Title order={1} {...getStyles("title")}>
+            {title}
+          </Title>
+          <HelpTip label={nomeDaAjuda}>{help}</HelpTip>
+        </div>
+      ) : (
+        <Title order={1} {...getStyles("title")}>
+          {title}
+        </Title>
+      )}
       {children !== undefined && children !== null && children !== false && <div {...getStyles("actions")}>{children}</div>}
     </header>
   );
