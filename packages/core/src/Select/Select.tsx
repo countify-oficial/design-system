@@ -27,6 +27,8 @@ export type SelectProps = PolymorphicProps<
     limit?: number | undefined;
     maxDropdownHeight?: number | string | undefined;
     withCheckIcon?: boolean | undefined;
+    /** Como desenhar cada opção na lista (o campo mostra o rótulo). Padrão: o rótulo. */
+    renderOption?: ((item: ComboboxItem) => ReactNode) | undefined;
   }
 >;
 
@@ -34,7 +36,7 @@ export type SelectProps = PolymorphicProps<
 export function Select(props: SelectProps) {
   const messages = useMessages();
   const {
-    data, value, defaultValue, onChange, searchable, clearable, allowDeselect = true, nothingFoundMessage = messages.nothingFound, limit, maxDropdownHeight, withCheckIcon,
+    data, value, defaultValue, onChange, searchable, clearable, allowDeselect = true, nothingFoundMessage = messages.nothingFound, limit, maxDropdownHeight, withCheckIcon, renderOption,
     disabled, onBlur, onClick, onFocus, ...rest
   } = useComponentProps("Select", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
@@ -91,7 +93,7 @@ export function Select(props: SelectProps) {
         />
       </Combobox.Target>
       <Combobox.Dropdown>
-        <ComboboxOptions grupos={visiveis} escolhidos={valor === null ? [] : [valor]} vazio={nothingFoundMessage} withCheckIcon={withCheckIcon} />
+        <ComboboxOptions grupos={visiveis} escolhidos={valor === null ? [] : [valor]} vazio={nothingFoundMessage} withCheckIcon={withCheckIcon} renderOption={renderOption} />
       </Combobox.Dropdown>
     </Combobox>
   );

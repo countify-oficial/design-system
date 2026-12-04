@@ -128,7 +128,8 @@
   text-overflow: ellipsis;
 }
 
-/* Button.Group: encostados, cantos só nas pontas; o seguinte entra uma borda fina no anterior (a borda é uma só) */
+/* Button.Group: encostados, cantos só nas pontas; o seguinte entra uma borda fina no anterior (a borda é uma só).
+   As pontas contam só o que aparece: o Menu aberto põe um <span aria-hidden> do Floating UI depois do botão. */
 .group {
   display: inline-flex;
 }
@@ -137,24 +138,24 @@
   flex-direction: column;
 }
 
-.group[data-orientation="horizontal"] > :not(:first-child) {
+.group[data-orientation="horizontal"] > :not(:nth-child(1 of :not([aria-hidden="true"]))) {
   margin-inline-start: calc(-1 * var(--cf-border-thin));
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
 
-.group[data-orientation="horizontal"] > :not(:last-child) {
+.group[data-orientation="horizontal"] > :not(:nth-last-child(1 of :not([aria-hidden="true"]))) {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
 
-.group[data-orientation="vertical"] > :not(:first-child) {
+.group[data-orientation="vertical"] > :not(:nth-child(1 of :not([aria-hidden="true"]))) {
   margin-block-start: calc(-1 * var(--cf-border-thin));
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
 
-.group[data-orientation="vertical"] > :not(:last-child) {
+.group[data-orientation="vertical"] > :not(:nth-last-child(1 of :not([aria-hidden="true"]))) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }

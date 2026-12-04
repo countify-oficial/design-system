@@ -1,0 +1,30 @@
+/* a área das mensagens do protótipo (item 11): coluna com 12 entre as mensagens e recuo de 16; o botão de ir para a
+   mais nova flutua no pé, no meio. A âncora de rolagem do navegador fica desligada: quem segura a leitura é o componente */
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-anchor: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-space-3);
+  padding: var(--cf-space-4);
+}
+
+/* com o [data-variant], passa a sombra do ActionIcon (o anel) e põe a elevada, que já traz o anel */
+.root > .latest[data-variant] {
+  position: absolute;
+  bottom: var(--cf-space-3);
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: var(--cf-shadow-lg);
+}

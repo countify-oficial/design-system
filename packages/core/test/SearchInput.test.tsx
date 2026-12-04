@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SearchInput, TextInput } from "../src";
+import { SearchInput, SplitView, TextInput } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("SearchInput", () => {
@@ -99,6 +100,30 @@ describe("SearchInput", () => {
     await user.click(screen.getByLabelText("Nome"));
     await user.keyboard("{Control>}k{/Control}");
     expect(document.activeElement).toBe(busca);
+  });
+
+  it("duas telas lado a lado: o atalho vai para a busca da tela em foco, nunca para uma escondida", async () => {
+    const user = userEvent.setup();
+    function Telas() {
+      const [foco, setFoco] = useState("b");
+      return (
+        <SplitView>
+          {["a", "b", "c"].map((t) => (
+            <SplitView.Pane key={t} side={t === "a" ? "start" : t === "b" ? "end" : undefined} focused={foco === t} onActivate={() => setFoco(t)}>
+              <SearchInput shortcut="mod+K" aria-label={`Buscar ${t}`} />
+              <button type="button">Botão {t}</button>
+            </SplitView.Pane>
+          ))}
+        </SplitView>
+      );
+    }
+    render(<Telas />);
+    await user.keyboard("{Control>}k{/Control}");
+    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Buscar b" }));
+    // a pessoa mexeu na outra tela: o atalho vai para lá
+    await user.click(screen.getByRole("button", { name: "Botão a" }));
+    await user.keyboard("{Control>}k{/Control}");
+    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Buscar a" }));
   });
 
   it("desligado: sem atalho, sem Kbd e o × não age", async () => {

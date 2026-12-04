@@ -9,6 +9,7 @@ export { Anchor, type AnchorProps } from "./Anchor/Anchor";
 export { AngleSlider, type AngleSliderProps } from "./AngleSlider/AngleSlider";
 export { AppShell, AppShellBody, AppShellHeader, AppShellMain, AppShellMore, AppShellNavItem, AppShellSidebar, AppShellTabBar, AppShellTopbar, AppShellUser, type AppShellBodyProps, type AppShellHeaderProps, type AppShellMainProps, type AppShellMoreProps, type AppShellNavItemOwnProps, type AppShellNavItemProps, type AppShellProps, type AppShellSidebarProps, type AppShellTabBarProps, type AppShellTopbarProps, type AppShellUserProps } from "./AppShell/AppShell";
 export { AspectRatio, type AspectRatioOwnProps, type AspectRatioProps } from "./AspectRatio/AspectRatio";
+export { Attachment, type AttachmentGroupProps, type AttachmentProps } from "./Attachment/Attachment";
 export { AuthLayout, type AuthLayoutProps } from "./AuthLayout/AuthLayout";
 export { Autocomplete, type AutocompleteProps } from "./Autocomplete/Autocomplete";
 export { Avatar, type AvatarOwnProps, type AvatarProps } from "./Avatar/Avatar";
@@ -17,11 +18,14 @@ export { Badge, type BadgeOwnProps, type BadgeProps, type BadgeVariant } from ".
 export { Blockquote, type BlockquoteProps } from "./Blockquote/Blockquote";
 export { Box, type BoxProps } from "./Box/Box";
 export { Breadcrumbs, type BreadcrumbsProps } from "./Breadcrumbs/Breadcrumbs";
+export { Bubble, type BubbleProps } from "./Bubble/Bubble";
 export { Burger, type BurgerProps } from "./Burger/Burger";
 export { Button, type ButtonColor, type ButtonGroupProps, type ButtonOwnProps, type ButtonProps, type ButtonVariant } from "./Button/Button";
 export { Card, CardSection, type CardOwnProps, type CardProps, type CardSectionOwnProps, type CardSectionProps } from "./Card/Card";
 export { Cascader, type CascaderProps } from "./Cascader/Cascader";
 export { Center, type CenterOwnProps, type CenterProps } from "./Center/Center";
+export { ChatComposer, type ChatComposerProps } from "./ChatComposer/ChatComposer";
+export { ChangeList, ChangeListEntry, type ChangeListChange, type ChangeListEntryProps, type ChangeListProps } from "./ChangeList/ChangeList";
 export { Checkbox, CheckboxGroup, CheckboxItem, type CheckboxGroupProps, type CheckboxProps } from "./Checkbox/Checkbox";
 export { Chip, ChipGroup, ChipItem, type ChipGroupProps, type ChipProps } from "./Chip/Chip";
 export type { ChoiceGroupOwnProps } from "./ChoiceGroup/ChoiceGroup";
@@ -46,6 +50,7 @@ export { Fieldset, type FieldsetProps } from "./Fieldset/Fieldset";
 export { FilterBar, type FilterBarProps } from "./FilterBar/FilterBar";
 export { FilterChip, type FilterChipOwnProps, type FilterChipProps } from "./FilterChip/FilterChip";
 export { FileButton, type FileButtonProps } from "./FileButton/FileButton";
+export { FileIcon, type FileIconProps } from "./FileIcon/FileIcon";
 export { FileInput, type FileInputProps } from "./FileInput/FileInput";
 export { Flex, type FlexOwnProps, type FlexProps } from "./Flex/Flex";
 export { FloatingIndicator, type FloatingIndicatorProps } from "./FloatingIndicator/FloatingIndicator";
@@ -71,9 +76,11 @@ export { Marquee, type MarqueeProps } from "./Marquee/Marquee";
 export { MaskInput, type MaskInputProps } from "./MaskInput/MaskInput";
 export { MasterDetail, type MasterDetailProps } from "./MasterDetail/MasterDetail";
 export { Mentions, type MentionsProps } from "./Mentions/Mentions";
-export { Menu, MenuDivider, MenuDropdown, MenuItem, MenuLabel, MenuTarget, type MenuItemProps, type MenuProps } from "./Menu/Menu";
+export { Menu, MenuCheckboxItem, MenuDivider, MenuDropdown, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSub, MenuTarget, type MenuCheckboxItemProps, type MenuItemProps, type MenuProps, type MenuRadioGroupProps, type MenuRadioItemProps, type MenuSubProps } from "./Menu/Menu";
 export { Menubar, MenubarMenu, type MenubarMenuProps, type MenubarProps } from "./Menubar/Menubar";
-export { Meter, type MeterProps } from "./Meter/Meter";
+export { Message, type MessageProps, type MessageSide } from "./Message/Message";
+export { MessageScroller, type MessageScrollerProps } from "./MessageScroller/MessageScroller";
+export { Meter, type MeterProps, type MeterSection } from "./Meter/Meter";
 export { Modal, type ModalBaseProps, type ModalProps } from "./Modal/Modal";
 export { MultiSelect, type MultiSelectProps } from "./MultiSelect/MultiSelect";
 export { NativeSelect, type NativeSelectItem, type NativeSelectProps } from "./NativeSelect/NativeSelect";
@@ -86,7 +93,7 @@ export { OneTimeCodeInput, type OneTimeCodeInputProps } from "./OneTimeCodeInput
 export { OverflowList, type OverflowListProps } from "./OverflowList/OverflowList";
 export { Overlay, type OverlayOwnProps, type OverlayProps } from "./Overlay/Overlay";
 export { PageHeader, type PageHeaderProps } from "./PageHeader/PageHeader";
-export { PageTab, PageTabs, type PageTabOwnProps, type PageTabProps, type PageTabsProps } from "./PageTabs/PageTabs";
+export { PAGE_TAB_DRAG_TYPE, PageTab, PageTabs, type PageTabOwnProps, type PageTabProps, type PageTabsProps } from "./PageTabs/PageTabs";
 export { Pagination, type PaginationProps } from "./Pagination/Pagination";
 export { Paper, type PaperOwnProps, type PaperProps } from "./Paper/Paper";
 export { PasswordInput, type PasswordInputProps } from "./PasswordInput/PasswordInput";
@@ -108,6 +115,7 @@ export { SearchInput, type SearchInputProps } from "./SearchInput/SearchInput";
 export { Section, type SectionProps } from "./Section/Section";
 export { Scroller, type ScrollerProps } from "./Scroller/Scroller";
 export { SegmentedControl, type SegmentedControlItem, type SegmentedControlProps } from "./SegmentedControl/SegmentedControl";
+export { IconPicker, type IconPickerProps } from "./IconPicker/IconPicker";
 export { Select, type SelectProps } from "./Select/Select";
 export { SemiCircleProgress, type SemiCircleProgressProps } from "./SemiCircleProgress/SemiCircleProgress";
 export { SimpleGrid, type SimpleGridOwnProps, type SimpleGridProps } from "./SimpleGrid/SimpleGrid";
@@ -117,6 +125,7 @@ export { SkeletonMask, type SkeletonMaskProps } from "./SkeletonMask/SkeletonMas
 export { AlphaSlider, HueSlider, RangeSlider, Slider, type AlphaSliderProps, type HueSliderProps, type RangeSliderProps, type SliderProps } from "./Slider/Slider";
 export type { SliderCommonProps, SliderMark, SliderPart } from "./Slider/SliderBase";
 export { Space, type SpaceProps } from "./Space/Space";
+export { SplitView, SplitViewPane, type SplitSide, type SplitViewPaneProps, type SplitViewProps } from "./SplitView/SplitView";
 export { Splitter, SplitterPanel, type SplitterPanelProps, type SplitterProps } from "./Splitter/Splitter";
 export { Spoiler, type SpoilerProps } from "./Spoiler/Spoiler";
 export { Stack, type StackOwnProps, type StackProps } from "./Stack/Stack";
@@ -138,6 +147,7 @@ export { Toggle, type ToggleOwnProps, type ToggleProps } from "./Toggle/Toggle";
 export { Toolbar, type ToolbarProps } from "./Toolbar/Toolbar";
 export { Tooltip, type TooltipProps } from "./Tooltip/Tooltip";
 export { Tour, type TourProps, type TourStep } from "./Tour/Tour";
+export { Trace, type TraceProps, type TraceStep, type TraceStepStatus } from "./Trace/Trace";
 export { Transition, type TransitionDuration, type TransitionName, type TransitionProps } from "./Transition/Transition";
 export { Tree, type TreeProps } from "./Tree/Tree";
 export { TreeSelect, type TreeSelectProps } from "./TreeSelect/TreeSelect";
@@ -150,6 +160,6 @@ export type { IconName, Responsive, Spacing, Tone } from "@countify-oficial/toke
 // os ajudantes são os mesmos na web e no celular: vêm do provider
 export {
   allItems, applyMask, filterCombobox, findTreeNode, formatColor, formatNumber, highlighter, hsvToRgb, initials, mentionQuery, normalizeSearch, numberSeparators, pageLabel, paginationRange,
-  parseColor, parseComboboxData, parseNumber, phoneMask, rgbToHsv, selectAllState, treeCheckState, treeLeaves, treePath,
+  parseColor, parseComboboxData, parseNumber, phoneMask, rgbToHsv, selectAllState, treeCheckState, treeLeaves, treePath, moveTreeNode,
   type ColorFormat, type ComboboxData, type ComboboxGroup as ComboboxDataGroup, type ComboboxItem, type ComboboxParsed, type FormatNumberOptions, type HSVA, type TreeNode,
 } from "@countify-oficial/provider";

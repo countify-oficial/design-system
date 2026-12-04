@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { ActionIcon, AppShell, Badge, Button, Icon, Marquee, NavLink, PageTabs, ScrollArea, Scroller, Splitter, Toolbar } from "../src";
 import { keepInView } from "../src/keepInView";
 import { semViolacoes } from "./setup";
@@ -186,6 +187,117 @@ describe("AppShell", () => {
     await user.click(screen.getByRole("button", { name: "Fechar Lojas" }));
     expect(fechar).toHaveBeenCalledOnce();
     await semViolacoes(container);
+  });
+
+  it("PageTabs com onReorder: arrastar e Alt + seta reordenam; sem ele, nada arrasta", async () => {
+    const user = userEvent.setup();
+    function Abas() {
+      const [abas, setAbas] = useState(["Lojas", "Usuários", "Contabilistas"]);
+      return (
+        <PageTabs
+          onReorder={(de, para) => {
+            const novas = [...abas];
+            novas.splice(para, 0, ...novas.splice(de, 1));
+            setAbas(novas);
+          }}
+        >
+          {abas.map((a) => (
+            <PageTabs.Tab key={a} href={`#${a}`} label={a} />
+          ))}
+        </PageTabs>
+      );
+    }
+    const { container } = render(<Abas />);
+    const nomes = () => screen.getAllByRole("link").map((l) => l.textContent);
+    const aba = (nome: string) => screen.getByRole("link", { name: nome }).closest("li") as HTMLLIElement;
+    const dataTransfer = { setData: vi.fn(), effectAllowed: "" };
+    // o jsdom não põe clientX no evento de arrastar e mede tudo zero: depois é x = 1, antes é x = -1
+    const sobre = (nome: string, x: number) => {
+      const evento = createEvent.dragOver(aba(nome), { dataTransfer });
+      Object.defineProperty(evento, "clientX", { value: x });
+      fireEvent(aba(nome), evento);
+    };
+
+    // Lojas solta depois de Contabilistas
+    fireEvent.dragStart(aba("Lojas"), { dataTransfer });
+    expect(aba("Lojas").hasAttribute("data-dragging")).toBe(true);
+    sobre("Contabilistas", 1);
+    expect(aba("Contabilistas").getAttribute("data-drop")).toBe("after");
+    fireEvent.drop(aba("Contabilistas"), { dataTransfer });
+    expect(nomes()).toEqual(["Usuários", "Contabilistas", "Lojas"]);
+    expect(aba("Lojas").hasAttribute("data-dragging")).toBe(false);
+
+    // Contabilistas solta antes de Usuários
+    fireEvent.dragStart(aba("Contabilistas"), { dataTransfer });
+    sobre("Usuários", -1);
+    expect(aba("Usuários").getAttribute("data-drop")).toBe("before");
+    fireEvent.drop(aba("Usuários"), { dataTransfer });
+    expect(nomes()).toEqual(["Contabilistas", "Usuários", "Lojas"]);
+
+    // teclado: o foco fica na aba que andou; na ponta, não anda
+    const lojas = screen.getByRole("link", { name: "Lojas" });
+    expect(lojas.getAttribute("aria-keyshortcuts")).toBe("Alt+ArrowLeft Alt+ArrowRight");
+    lojas.focus();
+    await user.keyboard("{Alt>}{ArrowLeft}{/Alt}");
+    expect(nomes()).toEqual(["Contabilistas", "Lojas", "Usuários"]);
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Lojas" }));
+    await user.keyboard("{Alt>}{ArrowLeft}{ArrowLeft}{/Alt}");
+    expect(nomes()).toEqual(["Lojas", "Contabilistas", "Usuários"]);
+    await semViolacoes(container);
+  });
+
+  it("PageTabs com onJoin: o meio de outra aba une (com prévia); as pontas reordenam; a com paired não une", () => {
+    const unir = vi.fn();
+    const previa = vi.fn();
+    const reordenar = vi.fn();
+    render(
+      <PageTabs onReorder={reordenar} onJoin={unir} onJoinPreview={previa}>
+        <PageTabs.Tab href="#a" label="Lojas" />
+        <PageTabs.Tab href="#b" label="Usuários" />
+        <PageTabs.Tab href="#c" label="Contabilistas" paired />
+      </PageTabs>,
+    );
+    const aba = (nome: string) => screen.getByRole("link", { name: nome }).closest("li") as HTMLLIElement;
+    const dataTransfer = { setData: vi.fn(), effectAllowed: "" };
+    // o jsdom mede tudo zero (largura vira 1): x = 0,5 é o meio, -1 a ponta de antes, 1 a de depois
+    const sobre = (nome: string, x: number) => {
+      const evento = createEvent.dragOver(aba(nome), { dataTransfer });
+      Object.defineProperty(evento, "clientX", { value: x });
+      fireEvent(aba(nome), evento);
+    };
+
+    fireEvent.dragStart(aba("Lojas"), { dataTransfer });
+    sobre("Usuários", 0.5);
+    expect(aba("Usuários").getAttribute("data-drop")).toBe("join");
+    expect(previa).toHaveBeenLastCalledWith({ from: 0, to: 1 });
+    // foi para a ponta: a prévia some e volta a ser reordenar
+    sobre("Usuários", 1);
+    expect(aba("Usuários").getAttribute("data-drop")).toBe("after");
+    expect(previa).toHaveBeenLastCalledWith(null);
+    // a aba com paired só reordena
+    sobre("Contabilistas", 0.5);
+    expect(aba("Contabilistas").getAttribute("data-drop")).toBe("after");
+    sobre("Usuários", 0.5);
+    fireEvent.drop(aba("Usuários"), { dataTransfer });
+    expect(unir).toHaveBeenCalledWith(0, 1);
+    // o X sob o cursor só se acende depois que o mouse se mexer
+    const faixa = screen.getByRole("navigation");
+    expect(faixa.hasAttribute("data-just-dropped")).toBe(true);
+    fireEvent.pointerMove(faixa);
+    expect(faixa.hasAttribute("data-just-dropped")).toBe(false);
+    expect(reordenar).not.toHaveBeenCalled();
+    expect(previa).toHaveBeenLastCalledWith(null);
+  });
+
+  it("PageTabs sem onReorder: as abas não arrastam", () => {
+    render(
+      <PageTabs>
+        <PageTabs.Tab href="#a" label="Lojas" />
+      </PageTabs>,
+    );
+    const li = screen.getByRole("link", { name: "Lojas" }).closest("li") as HTMLLIElement;
+    expect(li.hasAttribute("draggable")).toBe(false);
+    expect(screen.getByRole("link", { name: "Lojas" }).hasAttribute("aria-keyshortcuts")).toBe(false);
   });
 
   // em cada largura só um dos dois menus aparece (CSS), o que o jsdom não aplica: confere cada forma sozinha

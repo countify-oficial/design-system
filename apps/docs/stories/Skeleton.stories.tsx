@@ -17,6 +17,8 @@ export const SemPulsar: Story = { name: "Sem pulsar", args: { animate: false, wi
 export const LoaderTexto: Story = { name: "SkeletonLoader: texto", render: () => <SkeletonLoader /> };
 export const LoaderNumeros: Story = { name: "SkeletonLoader: cartões de número", render: () => <SkeletonLoader variant="stat" count={2} cols={2} /> };
 export const LoaderLista: Story = { name: "SkeletonLoader: lista", render: () => <SkeletonLoader variant="list" /> };
+export const LoaderFicha: Story = { name: "SkeletonLoader: ficha", render: () => <SkeletonLoader variant="form" count={6} cols={{ base: 1, sm: 2 }} /> };
+export const LoaderTabela: Story = { name: "SkeletonLoader: tabela", render: () => <SkeletonLoader variant="table" count={5} columns={4} /> };
 export const LoaderCartao: Story = { name: "SkeletonLoader: cartão", render: () => <SkeletonLoader variant="card" count={3} cols={{ base: 1, sm: 3 }} /> };
 
 function Chegando() {

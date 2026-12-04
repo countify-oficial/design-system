@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Autocomplete, Button, ComboboxPopover, MultiSelect, Pill, Select, TagsInput } from "../src";
+import { fontSize, lineHeightPx, space } from "@countify-oficial/tokens";
 
 const cidades = ["Fortaleza", "São Paulo", "Sobral"];
 
@@ -21,6 +22,28 @@ describe("escolha em folha (React Native)", () => {
     await fireEvent.press(screen.getByRole("combobox"));
     await fireEvent.changeText(screen.getByLabelText("Buscar"), "sao");
     expect(screen.getAllByRole("menuitem")).toHaveLength(1);
+  });
+
+  it("descrição embaixo da opção, lida junto com ela; a busca procura nela", async () => {
+    const cfops = [
+      { value: "5102", label: "5.102 · Venda de mercadoria", description: "Dentro do estado." },
+      { value: "5405", label: "5.405 · Venda com ST", description: "ICMS pago antes, por substituição tributária." },
+    ];
+    await render(<Select label="CFOP" data={cfops} searchable />);
+    await fireEvent.press(screen.getByRole("combobox"));
+    const opcao = screen.getByRole("menuitem", { name: "5.102 · Venda de mercadoria Dentro do estado." });
+    expect(opcao).toBeOnTheScreen();
+    // mais ar entre as opções com descrição; o check fica na altura da linha do rótulo, não no meio do bloco
+    expect(opcao).toHaveStyle({ alignItems: "flex-start", paddingVertical: space[2] });
+    expect(opcao.children[0]).toHaveStyle({ height: lineHeightPx(fontSize.md), justifyContent: "center" });
+    await fireEvent.changeText(screen.getByLabelText("Buscar"), "substituicao");
+    expect(screen.getAllByRole("menuitem")).toHaveLength(1);
+  });
+
+  it("MultiSelect: descrição embaixo da opção", async () => {
+    await render(<MultiSelect label="Perfis" data={[{ value: "gerente", label: "Gerente", description: "Aprova descontos." }]} />);
+    await fireEvent.press(screen.getByRole("combobox", { name: "Perfis" }));
+    expect(screen.getByText("Aprova descontos.")).toBeOnTheScreen();
   });
 
   it("MultiSelect: marca vários sem fechar; etiquetas no campo", async () => {

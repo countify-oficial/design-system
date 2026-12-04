@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { ActionIcon, Button, ColorInput, HoverCard, Icon, Menu, Popover, Tooltip } from "../src";
 import { semViolacoes } from "./setup";
@@ -30,6 +32,32 @@ describe("Popover, Tooltip, HoverCard, Menu e ColorInput", () => {
     const dica = await screen.findByRole("tooltip");
     expect(dica.textContent).toBe("Exportar CSV");
     expect(screen.getByRole("button", { name: "Exportar" }).getAttribute("aria-describedby")).toBe(dica.id);
+  });
+
+  it("Tooltip com atalho: uma tecla por Kbd; fora do Mac, palavras (mod vira Ctrl); no Mac, ⌘ ⇧ ⌥", async () => {
+    const agente = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+    const teclas = () => [...screen.getByRole("tooltip").querySelectorAll("kbd")].map((k) => k.textContent);
+    const { baseElement, rerender } = render(<Tooltip label="Nova nota de entrada" shortcut="Ctrl+Shift+N" opened><Button>Nova</Button></Tooltip>);
+    const dica = await screen.findByRole("tooltip");
+    expect(teclas()).toEqual(["Ctrl", "Shift", "N"]);
+    // a descrição separa o texto do atalho, em vez de "Nova nota de entradaCtrlShiftN"
+    expect(screen.getByRole("button", { name: "Nova", description: "Nova nota de entrada, Ctrl+Shift+N" }).getAttribute("aria-describedby")).toBe(dica.id);
+    // a tecla da dica é só contorno (variante própria), não o chip do Kbd solto
+    expect(dica.querySelector("kbd")?.className).toContain("key");
+    await semViolacoes(baseElement);
+    rerender(<Tooltip label="Abrir busca" shortcut="mod+K" opened><Button>Nova</Button></Tooltip>);
+    expect(teclas()).toEqual(["Ctrl", "K"]);
+    // o "+" do fim é a tecla
+    rerender(<Tooltip label="Aumentar zoom" shortcut="Ctrl++" opened><Button>Nova</Button></Tooltip>);
+    expect(teclas()).toEqual(["Ctrl", "+"]);
+    expect(screen.getByRole("button", { description: "Aumentar zoom, Ctrl++" })).toBeTruthy();
+    agente.mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)");
+    rerender(<Tooltip label="Nova nota de entrada" shortcut="Ctrl+Shift+N" opened><Button>Nova</Button></Tooltip>);
+    expect(teclas()).toEqual(["⌘", "⇧", "N"]);
+    expect(screen.getByRole("button", { description: "Nova nota de entrada, Command+Shift+N" })).toBeTruthy();
+    rerender(<Tooltip label="Reabrir" shortcut="mod+Alt+T" opened><Button>Nova</Button></Tooltip>);
+    expect(teclas()).toEqual(["⌘", "⌥", "T"]);
+    agente.mockRestore();
   });
 
   it("HoverCard abre no hover", async () => {
@@ -70,6 +98,37 @@ describe("Popover, Tooltip, HoverCard, Menu e ColorInput", () => {
     await user.keyboard("{ArrowDown}{Enter}");
     expect(duplicar).toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
+  it("Menu no Button.Group (botão dividido): aberto, a seta continua a ponta do grupo; sem guardas de foco", async () => {
+    const user = userEvent.setup();
+    // o jsdom não tem inert; sem ele o Floating UI desenha as guardas de qualquer jeito. Os navegadores têm.
+    Object.defineProperty(HTMLElement.prototype, "inert", { configurable: true, writable: true, value: false });
+    const { baseElement } = render(
+      <Button.Group aria-label="Salvar">
+        <Button>Salvar</Button>
+        <Menu position="bottom-end">
+          <Menu.Target><Button aria-label="Mais opções de salvar">▾</Button></Menu.Target>
+          <Menu.Dropdown><Menu.Item>Salvar e novo</Menu.Item></Menu.Dropdown>
+        </Menu>
+      </Button.Group>,
+    );
+    await user.click(screen.getByRole("button", { name: "Mais opções de salvar" }));
+    expect(screen.getByRole("menu")).toBeTruthy();
+    // o Floating UI põe um <span aria-hidden> depois da seta (para onde o foco volta se ela sumir): as regras dos cantos
+    // do Button.module.css contam só os botões; a seta continua a ponta e mantém os cantos da direita
+    const css = readFileSync(join(import.meta.dirname, "../src/Button/Button.module.css"), "utf8");
+    const regra = (fim: boolean) => {
+      const r = new RegExp(String.raw`\.group\[data-orientation="horizontal"\] > (:not\(:nth${fim ? "-last" : ""}-child[^{]*?)\s*\{`);
+      const seletor = r.exec(css)?.[1] ?? "nenhum";
+      return [...screen.getByRole("group", { name: "Salvar" }).querySelectorAll(`:scope > ${seletor}`)].filter((e) => e.tagName === "BUTTON").map((e) => e.textContent);
+    };
+    expect(regra(false)).toEqual(["▾"]);
+    expect(regra(true)).toEqual(["Salvar"]);
+    // sem guardas de foco escondidas (aria-hidden com tabindex) em volta da lista
+    expect(baseElement.querySelectorAll("[data-floating-ui-focus-guard]")).toHaveLength(0);
+    await semViolacoes(baseElement);
+    delete (HTMLElement.prototype as Partial<HTMLElement>).inert;
   });
 
   it("Menu comprido: a lista não passa da tela e a seta rola o item ativo para a vista", async () => {
@@ -176,6 +235,22 @@ describe("Popover, Tooltip, HoverCard, Menu e ColorInput", () => {
     await user.keyboard("{Enter}");
     expect(abrir).toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
+  it("Menu de contexto aberto no fundo da área (nada focado): Esc devolve o foco à área, não ao body", async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu trigger="context">
+        <Menu.Target><div data-testid="area"><button type="button">Lume Jardins</button></div></Menu.Target>
+        <Menu.Dropdown><Menu.Item>Abrir</Menu.Item></Menu.Dropdown>
+      </Menu>,
+    );
+    await user.pointer({ keys: "[MouseRight]", target: screen.getByTestId("area") });
+    expect(screen.getByRole("menu")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    // a área não é focável: o foco vai ao primeiro focável dela
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Lume Jardins" })));
   });
 
   it("Menu de contexto: clique fora fecha; desativado deixa o menu do navegador", async () => {

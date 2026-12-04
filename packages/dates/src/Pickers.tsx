@@ -3,6 +3,7 @@ import { useComponentProps, useCountifyTheme, useMessages } from "@countify-ofic
 import { useState, type ChangeEvent, type ReactNode } from "react";
 import { Calendar } from "./Calendar";
 import { toRange, type CalendarBaseProps, type CalendarValueProps } from "./useCalendar";
+import type { CalendarLevelProps } from "./useCalendarLevel";
 import { useDateInputState, useDatePickerState, useDateTimePickerState, useTimeInputState } from "./usePickers";
 import { formatRange, sameRange, type DatesRange, type DateValue } from "./utils";
 import classes from "./Pickers.module.css";
@@ -27,7 +28,7 @@ function semChaves<T extends object, K extends keyof T>(o: T, chaves: readonly K
   const fora: readonly PropertyKey[] = chaves;
   return Object.fromEntries(Object.entries(o).filter(([k]) => !fora.includes(k))) as Omit<T, K>;
 }
-const DO_CALENDARIO = ["value", "defaultValue", "onChange", "month", "defaultMonth", "onMonthChange", "minDate", "maxDate", "excludeDate", "firstDayOfWeek"] as const;
+const DO_CALENDARIO = ["value", "defaultValue", "onChange", "month", "defaultMonth", "onMonthChange", "minDate", "maxDate", "excludeDate", "firstDayOfWeek", "defaultLevel", "maxLevel"] as const;
 const nomeDe = (label: ReactNode, aria: string | undefined) => aria ?? (typeof label === "string" ? label : undefined);
 
 /** O campo de 56 que abre o seletor; dentro, o conteúdo e o rodapé (Cancelar e Aplicar). */
@@ -69,6 +70,7 @@ function CampoDoSeletor({
 
 export type DatePickerProps = DateFieldProps &
   CalendarBaseProps &
+  CalendarLevelProps &
   CalendarValueProps & {
     /** Atalhos ("Hoje", "Últimos 7 dias"…): chips no celular, lista ao lado do calendário a partir de 768. */
     presets?: DatePreset[] | undefined;
@@ -83,10 +85,10 @@ export type DatePickerProps = DateFieldProps &
 export function DatePicker(props: DatePickerProps) {
   const p = useComponentProps("DatePicker", {}, props);
   const { locale } = useCountifyTheme();
-  const { minDate, maxDate, excludeDate, firstDayOfWeek, presets, valueFormat } = p;
+  const { minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, presets, valueFormat } = p;
   const campo = semChaves(p, [...DO_CALENDARIO, "type", "presets", "valueFormat"]);
   const { periodo, valor, aberto, abrir, rascunho, setRascunho, mes, setMes, comRodape, podeAplicar, aplicar, escolherAtalho } = useDatePickerState(p);
-  const limites = { minDate, maxDate, excludeDate, firstDayOfWeek, month: mes, onMonthChange: setMes };
+  const limites = { minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, month: mes, onMonthChange: setMes };
   return (
     <CampoDoSeletor
       campo={campo}
@@ -123,7 +125,8 @@ export function DatePicker(props: DatePickerProps) {
 }
 
 export type DateTimePickerProps = DateFieldProps &
-  CalendarBaseProps & {
+  CalendarBaseProps &
+  CalendarLevelProps & {
     /** O dia e a hora. */
     value?: DateValue | undefined;
     defaultValue?: DateValue | undefined;
@@ -134,7 +137,7 @@ export type DateTimePickerProps = DateFieldProps &
 export function DateTimePicker(props: DateTimePickerProps) {
   const messages = useMessages();
   const p = useComponentProps("DateTimePicker", {}, props);
-  const { minDate, maxDate, excludeDate, firstDayOfWeek } = p;
+  const { minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel } = p;
   const campo = semChaves(p, DO_CALENDARIO);
   const { texto, aberto, abrir, dia, setDia, hora, setHora, mes, setMes, podeAplicar, aplicar } = useDateTimePickerState(p);
   return (
@@ -147,7 +150,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
       aplicar={aplicar}
       conteudo={
         <div>
-          <Calendar className={classes["calendar"]} {...{ minDate, maxDate, excludeDate, firstDayOfWeek }} month={mes} onMonthChange={setMes} value={dia} onChange={setDia} />
+          <Calendar className={classes["calendar"]} {...{ minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel }} month={mes} onMonthChange={setMes} value={dia} onChange={setDia} />
           {/* o texto como está no campo (não o TimeInput, que guarda a última hora válida): "14:3" deixa o Aplicar apagado */}
           <MaskInput className={classes["time"]} label={messages.time} mask="99:99" inputMode="numeric" value={hora} onChange={setHora} />
         </div>
@@ -157,7 +160,8 @@ export function DateTimePicker(props: DateTimePickerProps) {
 }
 
 export type DateInputProps = DateFieldProps &
-  CalendarBaseProps & {
+  CalendarBaseProps &
+  CalendarLevelProps & {
     value?: DateValue | undefined;
     defaultValue?: DateValue | undefined;
     onChange?: ((value: DateValue) => void) | undefined;
@@ -167,7 +171,7 @@ export type DateInputProps = DateFieldProps &
 export function DateInput(props: DateInputProps) {
   const messages = useMessages();
   const p = useComponentProps("DateInput", {}, props);
-  const { month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, disabled } = p;
+  const { month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, disabled } = p;
   const campo = semChaves(p, [...DO_CALENDARIO, "disabled"]);
   const { valor, setValor, texto, digitar, sair } = useDateInputState(p);
   const [aberto, setAberto] = useState(false);
@@ -191,7 +195,7 @@ export function DateInput(props: DateInputProps) {
           <Popover.Dropdown aria-label={messages.chooseDate}>
             <Calendar
               className={classes["calendar"]}
-              {...{ month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek }}
+              {...{ month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel }}
               value={valor}
               onChange={(d) => {
                 setValor(d);

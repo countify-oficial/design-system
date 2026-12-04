@@ -2,6 +2,8 @@
 export interface ComboboxItem {
   value: string;
   label: string;
+  /** Texto menor embaixo do rótulo (o que o código quer dizer); a busca também procura nele. */
+  description?: string | undefined;
   disabled?: boolean | undefined;
 }
 
@@ -10,7 +12,7 @@ export interface ComboboxGroup {
   items: (string | ComboboxItem)[];
 }
 
-/** Opções: textos, { value, label, disabled } ou grupos { group, items }. */
+/** Opções: textos, { value, label, description, disabled } ou grupos { group, items }. */
 export type ComboboxData = (string | ComboboxItem | ComboboxGroup)[];
 
 export interface ComboboxParsed {
@@ -34,13 +36,13 @@ export function parseComboboxData(data: ComboboxData): ComboboxParsed[] {
 /** Sem acento e em minúsculas: "São Paulo" e "sao paulo" batem. */
 export const normalizeSearch = (t: string): string => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
-/** Filtra pelo texto do rótulo (sem diferenciar acento e maiúsculas). */
+/** Filtra pelo rótulo e pela descrição (sem diferenciar acento e maiúsculas). */
 export function filterCombobox(grupos: ComboboxParsed[], busca: string, limite = Infinity): ComboboxParsed[] {
   const termo = normalizeSearch(busca);
   let resto = limite;
   return grupos
     .map((g) => {
-      const itens = (termo ? g.items.filter((i) => normalizeSearch(i.label).includes(termo)) : g.items).slice(0, Math.max(0, resto));
+      const itens = (termo ? g.items.filter((i) => normalizeSearch(`${i.label} ${i.description ?? ""}`).includes(termo)) : g.items).slice(0, Math.max(0, resto));
       resto -= itens.length;
       return { group: g.group, items: itens };
     })

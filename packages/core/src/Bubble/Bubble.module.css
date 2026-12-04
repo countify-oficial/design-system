@@ -1,0 +1,65 @@
+/* a bolha do protótipo (item 11): o assistente no fundo da tela, a pessoa na cor do botão principal; o canto do lado
+   de quem falou fica menor, como a ponta do balão, só na primeira de mensagens seguidas da mesma pessoa */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cf-space-1);
+  max-width: 88%;
+  font-family: var(--cf-font-sans);
+  line-height: var(--cf-line-height);
+}
+
+.root[data-side="end"] {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.bubble {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--cf-space-2) var(--cf-space-3);
+  border-radius: var(--cf-radius-md) var(--cf-radius-md) var(--cf-radius-md) var(--cf-radius-xs);
+  background-color: var(--cf-color-bg);
+  color: var(--cf-color-text);
+  font-size: var(--cf-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.root[data-side="end"] .bubble {
+  border-radius: var(--cf-radius-md) var(--cf-radius-md) var(--cf-radius-xs) var(--cf-radius-md);
+  background-color: var(--cf-color-button);
+  color: var(--cf-color-on-button);
+}
+
+/* Message agrupada (continua a de cima): sem ponta, nos dois lados */
+.root[data-grouped] .bubble {
+  border-radius: var(--cf-radius-md);
+}
+
+/* links dentro da bolha da pessoa seguem a cor do texto dela */
+.root[data-side="end"] .bubble a {
+  color: inherit;
+}
+
+/* a hora é secundária: 13 em peso regular, mesmo dentro de um negrito ou na bolha da pessoa (que não tem um branco mais fraco) */
+.time {
+  display: block;
+  margin-top: var(--cf-space-1);
+  text-align: end;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-regular);
+}
+
+.root[data-side="end"] .time {
+  color: inherit;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-2);
+  color: var(--cf-color-down);
+  font-size: var(--cf-font-size-xs);
+}

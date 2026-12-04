@@ -1,5 +1,107 @@
 # @countify-oficial/core
 
+## 0.15.0
+
+### Minor Changes
+
+- 0e2f354: Melhorias do protótipo de 04/12/2026:
+  
+  - Select, MultiSelect e Combobox: `description` embaixo de cada opção, e a busca procura nela.
+  - Menu: `Menu.Sub` (submenu), `Menu.CheckboxItem` e `Menu.RadioGroup`/`Menu.RadioItem`, que não fecham o menu ao marcar; no celular o submenu abre dentro da folha com Voltar. O Tab fecha o menu; Esc no menu de contexto devolve o foco.
+  - DataTable: linha que abre (`expandedRowContent`) e linhas por página (`pageSizeOptions`, "1–25 de 412"); a Table não deixa as regras de linha vazarem para tabela aninhada.
+  - Calendar, DatePicker, DateInput e DateTimePicker: o título leva aos meses e aos anos (`defaultLevel`, `maxLevel`).
+  - Tooltip: `shortcut` com as teclas em Kbd (⌘ ⇧ ⌥ no Mac).
+  - Meter: barra em partes (`sections`, `axis`).
+  - Novos: `Attachment` e `FileIcon`, `ChangeList`, e a conversa (`Bubble`, `Message`, `Trace`, `ChatComposer`, `MessageScroller`).
+  - SkeletonLoader: formas de ficha (`form`) e de tabela (`table`).
+  - Pill: nome comprido quebra a linha; PillsInput com o mesmo respiro nos quatro lados.
+  - Provider: textos novos, `formatBytes` e `fileKind`.
+
+### Patch Changes
+
+- Updated dependencies [0e2f354]
+  - @countify-oficial/provider@0.10.0
+
+## 0.14.2
+
+### Patch Changes
+
+- 09999e5: Correções da revisão das telas lado a lado:
+  
+  - PageTabs: Alt + seta muda a aba de lugar sem perder o foco; a aba da frente mantém o traço dela mesmo marcada com `paired`.
+  - SplitView: a altura das duas telas se ajusta quando o que está acima muda de tamanho (a barra de rolagem das abas, um aviso); os `onDragEnter`, `onDragOver` e `onDragLeave` de quem usa voltam a ser chamados; sem a regra global com `:has`, e o solto vale até a base da janela mesmo com pouco conteúdo.
+  - Splitter: arrastar a alça não seleciona mais o texto dos painéis.
+  - SearchInput: com várias buscas montadas, o atalho vai para a que está à vista e, com duas telas lado a lado, para a da tela em foco.
+  - AppShell.Sidebar: a marca escrita direto no JSX não faz o menu desenhar duas vezes.
+  - Pede React 19.2 ou mais novo (usa `useEffectEvent`).
+
+## 0.14.1
+
+### Patch Changes
+
+- 99fbec3: SplitView: as metades do encaixe e da prévia têm embaixo o mesmo espaço que a área tem em cima.
+
+## 0.14.0
+
+### Minor Changes
+
+- 6c95482: SplitView.Pane: `zoom`, o zoom só daquele painel (1 = 100%), como o zoom do navegador numa janela.
+- PageTabs: `onJoin` e `onJoinPreview` — a aba solta no meio de outra une as duas (as pontas continuam reordenando). SplitView: `preview`, o que iria em cada metade antes de soltar.
+- PageTabs: o nome da aba não fica selecionado com o botão direito nem ao arrastar.
+
+## 0.13.5
+
+### Patch Changes
+
+- f4ae7b1: SplitView: arrastar a alça não seleciona o texto das telas.
+
+## 0.13.4
+
+### Patch Changes
+
+- 999f0df: SplitView: a linha do meio só aparece com o mouse em cima, ao arrastar ou no foco do teclado; sai a borda de cima do painel em foco.
+
+## 0.13.3
+
+### Patch Changes
+
+- 823b64b: SplitView: ocupa sempre a altura que sobra no pai; as metades do encaixe vão até a base da tela.
+
+## 0.13.2
+
+### Patch Changes
+
+- 05c090a: SplitView: dividida, ocupa a altura que sobra no pai, e a alça pega de cima a baixo.
+
+## 0.13.1
+
+### Patch Changes
+
+- 463e26b: SplitView: fresta entre cada tela e a alça.
+
+## 0.13.0
+
+### Minor Changes
+
+- d2ba145: SplitView: uma tela, ou duas lado a lado, com a alça no meio; a aba do PageTabs (`value`) arrastada se encaixa numa metade, como no Windows. PageTab ganha `value` e `paired`.
+
+## 0.12.0
+
+### Minor Changes
+
+- ddc43af: PageTabs com `onReorder`: a pessoa reordena as abas arrastando, ou com Alt + seta para o lado na aba.
+
+## 0.11.0
+
+### Minor Changes
+
+- c78f726: Tree reordena: com `onMove`, o nó muda de lugar arrastando ou com Alt + setas (no fim da lista, passa para o pai vizinho); `canDrop` recusa destinos. `moveTreeNode` aplica o movimento nos dados. Novo IconPicker: escolhe um ícone da Countify ou do Tabler pelo nome, com busca. Select ganha `renderOption`.
+
+### Patch Changes
+
+- Updated dependencies [c78f726]
+  - @countify-oficial/provider@0.9.0
+
 ## 0.10.1
 
 ### Patch Changes

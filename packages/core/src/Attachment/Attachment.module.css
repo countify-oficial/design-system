@@ -1,0 +1,86 @@
+/* Linha de anexo do protótipo aprovado em 04/12/2026: cartão com o anel da divisória, canto sm, 12 entre o ícone, o
+   texto e os botões; nome em médio que quebra entre palavras (no meio só se não couber); o tamanho e, embaixo, a
+   situação em 13 texto 2; erro em 13 down. */
+.root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-3);
+  min-width: 0;
+  padding: var(--cf-space-2) var(--cf-space-3);
+  border-radius: var(--cf-radius-sm);
+  background-color: var(--cf-color-card);
+  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-divider);
+  color: var(--cf-color-text);
+  font-family: var(--cf-font-sans);
+  font-size: var(--cf-font-size-sm);
+  line-height: var(--cf-line-height);
+}
+
+/* coluna que pode encolher: com o break-word, o nome comprido sem espaço quebra em vez de alargar a linha */
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cf-space-1);
+  min-width: 0;
+}
+
+.name {
+  color: inherit;
+  font-weight: var(--cf-font-weight-medium);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+/* link ou botão: a linha toda abre o arquivo (alvo grande); os botões da direita ficam por cima */
+a.name::after,
+button.name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+a.name:hover,
+button.name:hover {
+  color: var(--cf-color-accent);
+  text-decoration: underline;
+}
+
+a.name:focus-visible,
+button.name:focus-visible {
+  border-radius: var(--cf-space-1);
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: var(--cf-focus-ring-offset);
+}
+
+.meta {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* a situação do app em linha própria: o texto ou o nó herdam o 13 texto 2 */
+.description {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+}
+
+.error {
+  color: var(--cf-color-down);
+  font-size: var(--cf-font-size-xs);
+}
+
+.actions {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.group {
+  display: grid;
+  gap: var(--cf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

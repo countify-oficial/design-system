@@ -6,9 +6,16 @@ import type { ColorRole } from "@countify-oficial/tokens";
 import {
   FloatingFocusManager,
   FloatingList,
+  FloatingNode,
   FloatingPortal,
+  FloatingTree,
+  safePolygon,
   useClick,
   useDismiss,
+  useFloatingNodeId,
+  useFloatingParentNodeId,
+  useFloatingTree,
+  useHover,
   useInteractions,
   useListItem,
   useListNavigation,
@@ -22,6 +29,7 @@ import {
   createContext,
   type KeyboardEvent,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -31,6 +39,7 @@ import {
   type Ref,
 } from "react";
 import { flushSync } from "react-dom";
+import { Icon } from "../Icon/Icon";
 import { usePopoverBase, type FloatingOptions } from "../Popover/usePopover";
 import { colorVar, useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
@@ -59,6 +68,11 @@ type Valor = ReturnType<typeof usePopoverBase> & {
   elementos: React.RefObject<(HTMLElement | null)[]>;
   rotulos: React.RefObject<(string | null)[]>;
   fecharAoEscolher: boolean;
+  /** Fecha o menu de fora (e com ele os submenus): o que um item final faz ao ser escolhido. */
+  fecharTudo: () => void;
+  /** Esta é a lista de um Menu.Sub. */
+  sub: boolean;
+  nodeId: string | undefined;
   id: string;
   contexto: boolean;
   desligado: boolean;
@@ -66,6 +80,9 @@ type Valor = ReturnType<typeof usePopoverBase> & {
     referencia: Element | VirtualElement,
     porTeclado: boolean,
   ) => void;
+  /** Menu de contexto: a área (o Menu.Target) e para onde o foco volta ao fechar. */
+  area: React.RefObject<HTMLElement | null>;
+  retorno: React.RefObject<HTMLElement | null>;
 };
 
 const MenuContext = createContext<Valor | null>(null);
@@ -88,7 +105,7 @@ type Alvo = ReactElement<
 /** O botão que abre o menu (um só filho); com trigger="context", a área onde o clique direito abre o menu. */
 export function MenuTarget({ children }: { children: Alvo }) {
   const c = useMenuContext();
-  const ref = useMergeRefs([c.contexto ? null : c.refs.setReference, children.props.ref]);
+  const ref = useMergeRefs([c.contexto ? c.area : c.refs.setReference, children.props.ref]);
   // Shift+F10 abre pelo keydown; o navegador ainda pode mandar o contextmenu dele depois, que não deve mover o menu
   const abertoPorTecla = useRef(false);
   if (!c.contexto)
@@ -141,18 +158,28 @@ export function MenuDropdown(
   if (!c.animacao.isMounted) return null;
   const { className: classe, style: estilo } = getStyles("dropdown");
   return (
-    <FloatingPortal>
+    // sem guardas de Tab: no menu, o Tab fecha tudo (onKeyDown abaixo), então a ordem do Tab não importa; as guardas
+    // ficariam no lugar do Menu na página (dentro de um Button.Group, por exemplo) e o axe as acusa (aria-hidden-focus)
+    <FloatingPortal preserveTabOrder={false}>
       <FloatingFocusManager
         context={c.context}
         modal={false}
-        initialFocus={0}
-        returnFocus
+        guards={false}
+        // o submenu aberto pelo mouse não puxa o foco; pelo teclado, a navegação da lista leva ao primeiro item
+        initialFocus={c.sub ? -1 : 0}
+        returnFocus={c.contexto ? c.retorno : true}
       >
         <div
           ref={c.refs.setFloating}
           {...c.getFloatingProps({
             ...rest,
             id: c.id,
+            // Tab e Shift+Tab fecham o menu e os submenus; o foco volta ao botão (APG: o menu não fica na ordem do Tab)
+            onKeyDown: (e: KeyboardEvent) => {
+              if (e.key !== "Tab") return;
+              e.preventDefault();
+              c.fecharTudo();
+            },
             // no menu de contexto o useRole fica desligado (não há botão que o nomeie); o papel vem daqui
             ...(c.contexto && {
               role: "menu",
@@ -196,6 +223,7 @@ export interface MenuItemProps
 export function MenuItem(props: MenuItemProps) {
   const c = useMenuContext();
   const {
+    ref: refExterno,
     leftSection,
     rightSection,
     color,
@@ -219,9 +247,11 @@ export function MenuItem(props: MenuItemProps) {
     { className, style, classNames, styles },
     "item",
   );
-  const { ref, index } = useListItem({
+  const item = useListItem({
     label: disabled ? null : typeof children === "string" ? children : null,
   });
+  const ref = useMergeRefs([item.ref, refExterno]);
+  const index = item.index;
   const ativo = c.ativo === index;
   return (
     <UnstyledButton
@@ -234,7 +264,7 @@ export function MenuItem(props: MenuItemProps) {
         ...rest,
         onClick: (e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
-          if (closeMenuOnClick ?? c.fecharAoEscolher) c.setAberto(false);
+          if (closeMenuOnClick ?? c.fecharAoEscolher) c.fecharTudo();
         },
       })}
       {...getStyles(
@@ -267,29 +297,45 @@ export function MenuDivider() {
   return <div role="separator" className={classes["divider"]} />;
 }
 
-/** Menu de ações que abre num botão (Editar, Duplicar, Excluir). */
-function MenuRoot(props: MenuProps) {
-  const {
+/** Estado, posição e teclado de uma lista: a do Menu ou, com pai, a de um Menu.Sub. */
+function useMenu(
+  {
     closeOnItemClick = true,
     disabled,
     id,
-    children,
-    position = "bottom-start",
+    position,
     trigger = "click",
     ...opcoes
-  } = useComponentProps("Menu", {}, props);
+  }: Omit<MenuProps, "children">,
+  pai?: Valor,
+): Valor {
   const contexto = trigger === "context";
+  const sub = !!pai;
   const base = useId(id);
-  // o menu de contexto nasce colado no ponto do clique (sem a distância do botão)
-  const p = usePopoverBase({ ...opcoes, offset: opcoes.offset ?? (contexto ? 0 : undefined), position });
+  const nodeId = useFloatingNodeId();
+  const paiId = useFloatingParentNodeId();
+  const arvore = useFloatingTree();
+  // o menu de contexto nasce colado no ponto do clique (sem a distância do botão); o submenu, ao lado do item
+  const p = usePopoverBase({
+    ...opcoes,
+    nodeId,
+    offset: opcoes.offset ?? (contexto ? 0 : sub ? "xs" : undefined),
+    position: position ?? (sub ? "right-start" : "bottom-start"),
+    // na tela estreita não cabe ao lado de nenhum dos dois: abre embaixo (ou em cima) do item, por cima do menu de fora
+    fallbackPlacements: sub ? ["left-start", "bottom-start", "top-start"] : undefined,
+  });
   const elementos = useRef<(HTMLElement | null)[]>([]);
   const rotulos = useRef<(string | null)[]>([]);
   const [ativo, setAtivo] = useState<number | null>(null);
   // aberto pelo teclado, o foco vai ao primeiro item; pelo mouse, à lista (como no Menu de botão)
   const [porTeclado, setPorTeclado] = useState(false);
+  const area = useRef<HTMLElement | null>(null);
+  const retorno = useRef<HTMLElement | null>(null);
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
     [
-      useClick(p.context, { enabled: !disabled && !contexto }),
+      // o submenu abre ao passar o mouse; o safePolygon o deixa aberto enquanto o mouse atravessa até ele
+      useHover(p.context, { enabled: sub && !disabled, handleClose: safePolygon() }),
+      useClick(p.context, { enabled: !disabled && !contexto, toggle: !sub }),
       useDismiss(p.context),
       useRole(p.context, { role: "menu", enabled: !contexto }),
       useListNavigation(p.context, {
@@ -297,6 +343,8 @@ function MenuRoot(props: MenuProps) {
         activeIndex: ativo,
         onNavigate: setAtivo,
         loop: true,
+        // no submenu, seta para a direita abre e seta para a esquerda fecha e volta ao item
+        nested: sub,
         focusItemOnOpen: contexto ? porTeclado : "auto",
       }),
       useTypeahead(p.context, {
@@ -306,38 +354,187 @@ function MenuRoot(props: MenuProps) {
       }),
     ],
   );
+  // abrir um submenu fecha o vizinho (aberto pelo clique, ele não fecha quando o mouse sai)
+  const { aberto, setAberto } = p;
+  useEffect(() => {
+    if (!sub || !arvore) return;
+    const fechar = (e: { nodeId: string; paiId: string | null }) => {
+      if (e.nodeId !== nodeId && e.paiId === paiId) setAberto(false);
+    };
+    arvore.events.on("menuopen", fechar);
+    return () => arvore.events.off("menuopen", fechar);
+  }, [sub, arvore, nodeId, paiId, setAberto]);
+  useEffect(() => {
+    if (sub && aberto) arvore?.events.emit("menuopen", { nodeId, paiId });
+  }, [sub, aberto, arvore, nodeId, paiId]);
+  return {
+    ...p,
+    getReferenceProps,
+    getFloatingProps,
+    getItemProps,
+    ativo,
+    elementos,
+    rotulos,
+    fecharAoEscolher: pai ? pai.fecharAoEscolher : closeOnItemClick,
+    fecharTudo: pai ? pai.fecharTudo : () => setAberto(false),
+    sub,
+    nodeId,
+    id: base,
+    contexto,
+    desligado: !!disabled,
+    area,
+    retorno,
+    abrirNoContexto: (referencia, teclado) => {
+      // o menu de contexto não tem botão: o foco volta ao que estava focado antes de abrir ou, se nada (clique direito
+      // no fundo da área), à área (ou ao primeiro focável dela). Com o menu aberto, o foco já está nele: não troca.
+      const ativo = document.activeElement;
+      if (!aberto) retorno.current = ativo instanceof HTMLElement && ativo !== document.body ? ativo : area.current;
+      // o useListNavigation lê focusItemOnOpen enquanto o menu está fechado: grava antes de abrir
+      flushSync(() => setPorTeclado(teclado));
+      p.refs.setPositionReference(referencia);
+      setAberto(true);
+    },
+  };
+}
+
+export interface MenuSubProps
+  extends Omit<MenuItemProps, "rightSection" | "closeMenuOnClick" | "children"> {
+  /** O texto do item que abre o submenu ("Exportar"). */
+  label: ReactNode;
+  /** Os itens do submenu: Menu.Item, Menu.CheckboxItem, outro Menu.Sub… */
+  children?: ReactNode;
+}
+
+/**
+ * Item com seta que abre outro menu ao lado: com o mouse em cima, clique, Enter, Espaço ou seta para a direita.
+ * Seta para a esquerda e Esc fecham o submenu e voltam ao item. Escolher um item final fecha tudo.
+ */
+export function MenuSub({ label, children, ref, ...item }: MenuSubProps) {
+  const pai = useMenuContext();
+  const menu = useMenu({ disabled: item.disabled }, pai);
+  const refAlvo = useMergeRefs([menu.refs.setReference, ref]);
   return (
-    <MenuContext
-      value={{
-        ...p,
-        getReferenceProps,
-        getFloatingProps,
-        getItemProps,
-        ativo,
-        elementos,
-        rotulos,
-        fecharAoEscolher: closeOnItemClick,
-        id: base,
-        contexto,
-        desligado: !!disabled,
-        abrirNoContexto: (referencia, teclado) => {
-          // o useListNavigation lê focusItemOnOpen enquanto o menu está fechado: grava antes de abrir
-          flushSync(() => setPorTeclado(teclado));
-          p.refs.setPositionReference(referencia);
-          p.setAberto(true);
-        },
-      }}
-    >
-      {children}
-    </MenuContext>
+    <FloatingNode id={menu.nodeId}>
+      <MenuItem
+        {...menu.getReferenceProps({ ...item, ref: refAlvo })}
+        rightSection={<Icon name="chevron-right" size="sm" />}
+        closeMenuOnClick={false}
+      >
+        {label}
+      </MenuItem>
+      <MenuContext value={menu}>
+        <MenuDropdown>{children}</MenuDropdown>
+      </MenuContext>
+    </FloatingNode>
   );
 }
 
-/** Menu: Menu.Target, Menu.Dropdown, Menu.Item, Menu.Label e Menu.Divider. */
+/** O check (ou, no rádio, o ponto) na coluna do ícone; desmarcado, um espaço do mesmo tamanho (os textos ficam alinhados). */
+function Marca({ ligado, radio = false }: { ligado: boolean; radio?: boolean }) {
+  return <Icon name={radio ? "point" : "check"} variant={radio ? "filled" : "outline"} size="sm" className={ligado ? undefined : classes["vazio"]} />;
+}
+
+export interface MenuCheckboxItemProps
+  extends Omit<MenuItemProps, "leftSection" | "closeMenuOnClick" | "onChange"> {
+  /** Marcado: mostra o check. Padrão: false. */
+  checked?: boolean | undefined;
+  /** Chamado ao marcar ou desmarcar, com o valor novo. O menu continua aberto. */
+  onChange?: ((checked: boolean) => void) | undefined;
+}
+
+/** Item que liga e desliga (as colunas visíveis de uma lista). Marcar não fecha o menu. */
+export function MenuCheckboxItem({ checked = false, onChange, onClick, ...props }: MenuCheckboxItemProps) {
+  return (
+    <MenuItem
+      {...props}
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      closeMenuOnClick={false}
+      leftSection={<Marca ligado={checked} />}
+      onClick={(e) => {
+        onClick?.(e);
+        onChange?.(!checked);
+      }}
+    />
+  );
+}
+
+export interface MenuRadioGroupProps
+  extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue"> {
+  /** O valor do Menu.RadioItem marcado. */
+  value?: string | null | undefined;
+  /** Chamado com o valor do item escolhido. O menu continua aberto. */
+  onChange?: ((value: string) => void) | undefined;
+}
+
+const RadioContext = createContext<Pick<MenuRadioGroupProps, "value" | "onChange">>({});
+
+/** Grupo de Menu.RadioItem: só um marcado por vez (ordenar por, densidade). */
+export function MenuRadioGroup({ value, onChange, ...rest }: MenuRadioGroupProps) {
+  return (
+    <RadioContext value={{ value, onChange }}>
+      <div role="group" {...rest} />
+    </RadioContext>
+  );
+}
+
+export interface MenuRadioItemProps
+  extends Omit<MenuItemProps, "leftSection" | "closeMenuOnClick" | "value"> {
+  /** O valor deste item no Menu.RadioGroup. */
+  value: string;
+}
+
+/** Uma opção de um Menu.RadioGroup. Escolher não fecha o menu. */
+export function MenuRadioItem({ value, onClick, ...props }: MenuRadioItemProps) {
+  const grupo = useContext(RadioContext);
+  const ligado = grupo.value === value;
+  return (
+    <MenuItem
+      {...props}
+      role="menuitemradio"
+      aria-checked={ligado}
+      closeMenuOnClick={false}
+      leftSection={<Marca ligado={ligado} radio />}
+      onClick={(e) => {
+        onClick?.(e);
+        grupo.onChange?.(value);
+      }}
+    />
+  );
+}
+
+function MenuArvore(props: MenuProps) {
+  const { children, ...opcoes } = useComponentProps("Menu", {}, props);
+  const menu = useMenu(opcoes);
+  return (
+    <FloatingNode id={menu.nodeId}>
+      <MenuContext value={menu}>{children}</MenuContext>
+    </FloatingNode>
+  );
+}
+
+/** Menu de ações que abre num botão (Editar, Duplicar, Excluir). */
+function MenuRoot(props: MenuProps) {
+  // a árvore liga o menu aos submenus: o clique e o foco dentro de um submenu não contam como "fora" do menu
+  return (
+    <FloatingTree>
+      <MenuArvore {...props} />
+    </FloatingTree>
+  );
+}
+
+/**
+ * Menu: Menu.Target, Menu.Dropdown, Menu.Item, Menu.Label, Menu.Divider, Menu.Sub (submenu), Menu.CheckboxItem e
+ * Menu.RadioGroup com Menu.RadioItem (itens marcáveis).
+ */
 export const Menu = Object.assign(MenuRoot, {
   Target: MenuTarget,
   Dropdown: MenuDropdown,
   Item: MenuItem,
   Label: MenuLabel,
   Divider: MenuDivider,
+  Sub: MenuSub,
+  CheckboxItem: MenuCheckboxItem,
+  RadioGroup: MenuRadioGroup,
+  RadioItem: MenuRadioItem,
 });

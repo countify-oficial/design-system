@@ -8,22 +8,29 @@ import { Skeleton } from "../Skeleton/Skeleton";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./SkeletonLoader.module.css";
 
-/** text: linhas de texto; stat: cartões de número; list: linhas de lista com avatar; card: cartão com título e texto. */
-export type SkeletonLoaderVariant = "text" | "stat" | "list" | "card";
+/** text: linhas de texto; stat: cartões de número; list: linhas de lista com avatar; card: cartão com título e texto;
+ * form: campos de ficha (rótulo e caixa); table: tabela com cabeçalho e linhas. */
+export type SkeletonLoaderVariant = "text" | "stat" | "list" | "card" | "form" | "table";
 
 export interface SkeletonLoaderProps
-  extends StylesApiProps<"root" | "row" | "lines">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children"> {
+  extends StylesApiProps<"root" | "row" | "lines" | "field">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children"> {
   /** A forma do conteúdo que vai chegar. Padrão: text. */
   variant?: SkeletonLoaderVariant | undefined;
-  /** Quantas linhas (text, list) ou cartões (stat, card). Padrão: 3 em text e list, 1 em stat e card. */
+  /** Quantas linhas (text, list, table), cartões (stat, card) ou campos (form). Padrão: 3 em text e list, 5 em table, 4 em form, 1 em stat e card. */
   count?: number | undefined;
-  /** Colunas dos cartões (stat, card), por ponto de quebra. Padrão: 1. */
+  /** Colunas dos cartões (stat, card) ou dos campos (form), por ponto de quebra. Padrão: 1. */
   cols?: Responsive<number> | undefined;
+  /** Colunas da tabela (table). Padrão: 4. */
+  columns?: number | undefined;
   /** Pulsa. Padrão: true (para com "reduzir movimento"). */
   animate?: boolean | undefined;
   /** O que o leitor de tela anuncia. Padrão: "Carregando" do provider. */
   label?: string | undefined;
 }
+
+// larguras das células da tabela, por coluna: variam para não parecer uma grade de tijolos
+const CELULAS = ["70%", "90%", "50%", "60%", "80%"];
+const PADRAO = { text: 3, list: 3, table: 5, form: 4, stat: 1, card: 1 } as const;
 
 const linhas = (n: number, animate: boolean) =>
   Array.from({ length: n }, (_, i) => <Skeleton key={i} animate={animate} width={i === n - 1 && n > 1 ? "60%" : "100%"} />);
@@ -34,10 +41,10 @@ const linhas = (n: number, animate: boolean) =>
  */
 export function SkeletonLoader(props: SkeletonLoaderProps) {
   const messages = useMessages();
-  const { variant = "text", count, cols = 1, animate = true, label = messages.loading, className, style, classNames, styles, ...rest } =
+  const { variant = "text", count, cols = 1, columns = 4, animate = true, label = messages.loading, className, style, classNames, styles, ...rest } =
     useComponentProps("SkeletonLoader", {}, props);
   const getStyles = useStyles("SkeletonLoader", classes, { className, style, classNames, styles });
-  const n = count ?? (variant === "text" || variant === "list" ? 3 : 1);
+  const n = count ?? PADRAO[variant];
   const vezes = Array.from({ length: n }, (_, i) => i);
   const status = { role: "status", "aria-busy": true, "aria-label": label, ...rest, "data-variant": variant } as const;
 
@@ -56,6 +63,34 @@ export function SkeletonLoader(props: SkeletonLoaderProps) {
           </div>
         ))}
       </Paper>
+    );
+  }
+
+  if (variant === "table") {
+    const colunas = Array.from({ length: columns }, (_, j) => j);
+    return (
+      <Paper {...status} withBorder {...getStyles("root", { "--sl-columns": columns })}>
+        {[-1, ...vezes].map((i) => (
+          <div key={i} data-head={i < 0 || undefined} {...getStyles("row")}>
+            {colunas.map((j) => (
+              <Skeleton key={j} animate={animate} height={i < 0 ? "var(--cf-space-3)" : undefined} width={i < 0 ? "50%" : CELULAS[(i + j) % CELULAS.length]} />
+            ))}
+          </div>
+        ))}
+      </Paper>
+    );
+  }
+
+  if (variant === "form") {
+    return (
+      <SimpleGrid {...status} cols={cols} spacing={4} {...getStyles("root")}>
+        {vezes.map((i) => (
+          <div key={i} {...getStyles("field")}>
+            <Skeleton width={i % 2 ? "45%" : "30%"} height="var(--cf-space-3)" animate={animate} />
+            <Skeleton height="var(--cf-input-height-md)" radius="sm" animate={animate} />
+          </div>
+        ))}
+      </SimpleGrid>
     );
   }
 

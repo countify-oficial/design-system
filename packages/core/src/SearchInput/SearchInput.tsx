@@ -31,7 +31,7 @@ export type SearchInputProps = PolymorphicProps<
 >;
 
 // shortcut: lê o sistema no navegador; com renderização no servidor, o texto do Kbd pode mudar na hidratação
-const noMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
+export const noMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 /** O atalho bate com a tecla? "mod" é Ctrl ou ⌘; sem ele, nenhum dos dois pode estar apertado. */
 function bate(e: KeyboardEvent, atalho: string) {
@@ -67,8 +67,14 @@ export function SearchInput(props: SearchInputProps) {
       const alvo = e.target instanceof HTMLElement ? e.target : null;
       // sem modificador a tecla é texto: dentro de outro campo, fica com ele
       if (!mod && alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+      // com várias buscas montadas, vale a que está à vista e, com duas telas lado a lado (SplitView), a da tela em foco
+      const el = document.getElementById(campo);
+      // (o <Activity> do React esconde com display: none no style)
+      if (!el || el.closest('[hidden], [inert], [style*="display: none"]')) return;
+      const painel = el.closest("[data-split] > *");
+      if (painel && !painel.hasAttribute("data-focused") && painel.parentElement?.querySelector(":scope > [data-focused]")) return;
       e.preventDefault();
-      document.getElementById(campo)?.focus();
+      el.focus();
     };
     window.addEventListener("keydown", ouvir);
     return () => window.removeEventListener("keydown", ouvir);

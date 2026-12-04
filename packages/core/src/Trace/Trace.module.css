@@ -1,0 +1,72 @@
+/* os passos do protótipo (item 11): resumo em 13 na cor de texto 2 que abre e fecha; lista com a linha da divisória à
+   esquerda; cada passo com o ícone do estado, o título e o detalhe à direita */
+/* dentro da Message (coluna que alinha ao começo), ocupa a largura toda: o detalhe vai para a direita */
+.root {
+  align-self: stretch;
+  color: var(--cf-color-text2);
+  font-family: var(--cf-font-sans);
+  font-size: var(--cf-font-size-xs);
+  line-height: var(--cf-line-height);
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cf-space-1);
+  min-height: var(--cf-touch-target);
+  font-weight: var(--cf-font-weight-medium);
+}
+
+.chevron {
+  transition: rotate var(--cf-duration-base) var(--cf-easing-out);
+}
+
+.control[aria-expanded="true"] .chevron {
+  rotate: 180deg;
+}
+
+.list {
+  display: grid;
+  gap: var(--cf-space-1);
+  margin: 0;
+  padding: 0;
+  padding-inline-start: var(--cf-space-1);
+  border-inline-start: var(--cf-border-thick) solid var(--cf-color-divider);
+  list-style: none;
+}
+
+/* sem espaço, o detalhe desce inteiro para a linha de baixo (à direita), em vez de título e detalhe quebrarem em dois */
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--cf-space-2);
+  padding-inline-start: var(--cf-space-2);
+  color: var(--cf-color-text);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--cf-color-text2);
+}
+
+.step[data-status="done"] .icon {
+  color: var(--cf-color-up);
+}
+
+.step[data-status="error"] .icon {
+  color: var(--cf-color-down);
+}
+
+/* o título comprido quebra ao lado do ícone, sem descer para baixo dele (o máximo descontando ícone e espaço) */
+.title {
+  min-width: 0;
+  max-width: calc(100% - var(--cf-icon-size-sm) - var(--cf-space-2));
+}
+
+.detail {
+  margin-inline-start: auto;
+  color: var(--cf-color-text2);
+  text-align: end;
+}

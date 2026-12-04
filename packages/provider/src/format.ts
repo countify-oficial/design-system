@@ -30,6 +30,18 @@ export function formatNumber(value: number, { locale = "pt-BR", decimalScale, fi
   }).format(value);
 }
 
+/** Tamanho de arquivo no formato do idioma: 2621440 → "2,5 MB" (base 1024, uma casa). Dropzone e Attachment. */
+export function formatBytes(bytes: number, locale = "pt-BR"): string {
+  const unidades = ["B", "KB", "MB", "GB"];
+  let v = bytes;
+  let i = 0;
+  while (v >= 1024 && i < unidades.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${formatador(locale, { maximumFractionDigits: 1 }).format(v)} ${unidades[i] ?? "B"}`;
+}
+
 /**
  * Prende o número entre min e max e o arredonda a decimalScale casas como o Intl arredonda ao mostrar (10,555 → 10,56):
  * o valor guardado é o que o campo mostra. A regra do NumberInput da web e do celular.

@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Autocomplete, Button, ComboboxPopover, filterCombobox, Mentions, parseComboboxData, Select, TextInput } from "../src";
+import { configureAxe } from "jest-axe";
 import { semViolacoes } from "./setup";
 
 const cidades = ["Fortaleza", "São Paulo", "Sobral", { value: "crato", label: "Crato", disabled: true }];
@@ -16,6 +17,34 @@ describe("dados do Combobox", () => {
 });
 
 describe("Select", () => {
+  it("descrição embaixo da opção: o nome é o texto visível (rótulo e descrição, uma vez só) e a busca procura nela", async () => {
+    const user = userEvent.setup();
+    const cfops = [
+      { value: "5102", label: "5.102 · Venda de mercadoria", description: "Dentro do estado; mercadoria comprada de terceiros." },
+      { value: "5405", label: "5.405 · Venda com ST já retida", description: "O ICMS já foi pago antes, por substituição tributária." },
+      "5.910 · Bonificação",
+    ];
+    const { baseElement } = render(<Select label="CFOP" data={cfops} searchable />);
+    const campo = screen.getByRole("combobox", { name: "CFOP" });
+    await user.click(campo);
+    const opcao = screen.getByRole("option", { name: "5.102 · Venda de mercadoria Dentro do estado; mercadoria comprada de terceiros." });
+    // sem aria-labelledby/aria-describedby: nem nome diferente do visível, nem a descrição lida duas vezes
+    expect(opcao.getAttribute("aria-labelledby")).toBeNull();
+    expect(opcao.getAttribute("aria-describedby")).toBeNull();
+    expect(opcao.hasAttribute("data-description")).toBe(true);
+    expect(screen.getByRole("option", { name: "5.910 · Bonificação" }).hasAttribute("data-description")).toBe(false);
+    // a altura padrão vem do CSS (10 linhas com descrição, 6 sem): o componente não fixa a de 6
+    expect(screen.getByRole("listbox").style.getPropertyValue("--combobox-max-height")).toBe("var(--_default-height)");
+    await semViolacoes(baseElement);
+    // regra experimental (fora do semViolacoes); no jsdom o axe não vê o que aparece: com o aria-labelledby antigo ela
+    // ficava "incomplete", agora nem se aplica
+    const regra = "label-content-name-mismatch";
+    const r = (await configureAxe({ rules: { region: { enabled: false }, [regra]: { enabled: true } } })(baseElement)) as { violations: { id: string }[]; incomplete?: { id: string }[] };
+    expect([...r.violations, ...(r.incomplete ?? [])].filter((v) => v.id === regra)).toEqual([]);
+    await user.type(campo, "substituicao");
+    expect(screen.getAllByRole("option").map((o) => o.getAttribute("data-value"))).toEqual(["5405"]);
+  });
+
   it("abre, anda com setas, escolhe com Enter; o campo mostra o rótulo", async () => {
     const user = userEvent.setup();
     const aoMudar = vi.fn();
@@ -121,11 +150,11 @@ describe("Autocomplete e ComboboxPopover", () => {
     render(<ComboboxPopover data={cidades} onChange={aoMudar}><Button variant="outline">Cidade</Button></ComboboxPopover>);
     await user.click(screen.getByRole("button", { name: "Cidade" }));
     const busca = await screen.findByRole("combobox", { name: "Buscar" });
-    // a lista solta tem o mesmo limite das que flutuam (6 linhas) e rola por dentro
+    // a lista solta tem o mesmo limite das que flutuam (a altura padrão do CSS) e rola por dentro
     const lista = screen.getByRole("listbox");
     expect([lista.style.maxHeight, lista.style.getPropertyValue("--combobox-max-height")]).toEqual([
       "var(--combobox-max-height)",
-      "calc(6 * var(--cf-touch-target) + 2 * var(--cf-space-1))",
+      "var(--_default-height)",
     ]);
     await user.type(busca, "sob");
     await user.keyboard("{ArrowDown}{Enter}");

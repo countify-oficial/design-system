@@ -23,9 +23,12 @@ export interface PopoverBase extends UseFloatingReturn {
 }
 
 /** Posição (Floating UI), estado aberto e animação com as durações dos tokens. */
-export function usePopoverBase({ opened, defaultOpened, onChange, position = "bottom", offset: distancia = "sm", width }: FloatingOptions): PopoverBase {
+// nodeId: o nó na árvore do Floating UI (Menu e Menu.Sub), para o submenu não fechar o menu de fora.
+// fallbackPlacements: os lados que o flip tenta depois do pedido (o Menu.Sub: na tela estreita, embaixo do item)
+export function usePopoverBase({ opened, defaultOpened, onChange, position = "bottom", offset: distancia = "sm", width, nodeId, fallbackPlacements }: FloatingOptions & { nodeId?: string | undefined; fallbackPlacements?: Placement[] | undefined }): PopoverBase {
   const [aberto, setAberto] = useControllableState({ value: opened, defaultValue: defaultOpened ?? false, onChange });
   const flutuante = useFloating({
+    nodeId,
     open: aberto,
     onOpenChange: setAberto,
     placement: position,
@@ -34,7 +37,8 @@ export function usePopoverBase({ opened, defaultOpened, onChange, position = "bo
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(resolveSpacing(distancia)),
-      flip(),
+      // "alignment": só passa para o outro eixo (embaixo/em cima) quando nenhum lado do eixo pedido cabe
+      flip(fallbackPlacements && { fallbackPlacements, crossAxis: "alignment" }),
       shift({ padding: resolveSpacing("sm") }),
       size({
         padding: resolveSpacing("sm"),
