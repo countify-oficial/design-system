@@ -74,7 +74,7 @@ describe("reduceImage", () => {
 
   it("o maior lado em maxSide e a miniatura em thumbSide; sem WebP no navegador, JPEG com fundo branco", async () => {
     const fechar = vi.fn();
-    vi.stubGlobal("createImageBitmap", vi.fn(async () => ({ width: 4000, height: 3000, close: fechar })));
+    vi.stubGlobal("createImageBitmap", vi.fn(() => Promise.resolve({ width: 4000, height: 3000, close: fechar })));
     const pintado: string[] = [];
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function () {
       return { set fillStyle(v: string) { pintado.push(v); }, fillRect: () => undefined, drawImage: () => undefined } as never;
