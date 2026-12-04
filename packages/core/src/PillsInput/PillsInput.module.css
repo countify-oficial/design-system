@@ -16,7 +16,14 @@
 }
 
 .root[data-variant="outline"] {
-  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-control-border);
+  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-field-border);
+}
+
+/* repouso discreto; ao passar o mouse, o contorno forte mostra onde clicar */
+@media (hover: hover) {
+  .root[data-variant="outline"]:hover:not(:focus-within):not([data-error]):not([data-disabled]):not([data-readonly]) {
+    box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-control-border);
+  }
 }
 
 .root:focus-within {

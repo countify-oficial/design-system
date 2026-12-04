@@ -23,7 +23,7 @@
 
 /* vazio: o tracejado do "adicionar" */
 .group[data-empty] > .box {
-  border: var(--cf-border-thin) dashed var(--cf-color-control-border);
+  border: var(--cf-border-thin) dashed var(--cf-color-field-border);
 }
 
 .group[data-dragging] > .box {
@@ -111,7 +111,7 @@
 }
 
 .root[data-empty] > .thumb {
-  border: var(--cf-border-thin) dashed var(--cf-color-control-border);
+  border: var(--cf-border-thin) dashed var(--cf-color-field-border);
 }
 
 .root[data-empty] > button.thumb {
