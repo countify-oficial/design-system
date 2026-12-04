@@ -32,8 +32,8 @@
 }
 
 .root.root.root .detail {
-  padding-block: 0 var(--cf-space-3);
-  padding-inline: var(--cf-touch-target) var(--cf-space-4);
+  padding-block: 0 var(--cf-space-4);
+  padding-inline: var(--cf-touch-target) var(--cf-space-6);
   border-top: 0;
   white-space: normal;
 }
@@ -213,7 +213,7 @@
   .root.root.root[data-narrow="list"] tr > .detail {
     display: block;
     grid-column: 1 / -1;
-    padding: 0 0 var(--cf-space-2);
+    padding: 0 var(--cf-space-3) var(--cf-space-3);
     text-align: start;
   }
 
