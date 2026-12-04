@@ -1,5 +1,7 @@
 // Quais arquivos entram: tipo (MIME ou extensão), tamanho e quantidade, com o motivo de cada recusa.
 
+import { matchesAccept } from "@countify-oficial/provider";
+
 export type RejectReason = "file-invalid-type" | "file-too-large" | "too-many-files";
 
 export interface FileRejection {
@@ -15,19 +17,6 @@ export interface AcceptOptions {
   /** Quantos arquivos de uma vez. Padrão: sem limite (1 com multiple=false). */
   maxFiles?: number | undefined;
   multiple?: boolean | undefined;
-}
-
-/** O arquivo bate com um dos tipos ("image/*", "image/png", ".csv"). */
-export function matchesAccept(file: Pick<File, "name" | "type">, accept: string[] | undefined): boolean {
-  if (!accept || accept.length === 0) return true;
-  const nome = file.name.toLowerCase();
-  const tipo = file.type.toLowerCase();
-  return accept.some((a) => {
-    const t = a.trim().toLowerCase();
-    if (t.startsWith(".")) return nome.endsWith(t);
-    if (t.endsWith("/*")) return tipo.startsWith(t.slice(0, -1));
-    return tipo === t;
-  });
 }
 
 /** Separa os aceitos dos recusados (com os motivos). */
@@ -46,5 +35,5 @@ export function splitFiles(files: File[], { accept, maxSize, maxFiles, multiple 
   return { accepted, rejected };
 }
 
-/** "2,5 MB". Mora no provider, para o Attachment do core e do celular usar o mesmo. */
-export { formatBytes } from "@countify-oficial/provider";
+/** "2,5 MB" e o filtro por tipo moram no provider, para o core (Attachment, ImageInput) e o celular usarem os mesmos. */
+export { formatBytes, matchesAccept } from "@countify-oficial/provider";

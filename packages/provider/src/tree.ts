@@ -1,8 +1,12 @@
+import type { ReactNode } from "react";
+
 export interface TreeNode {
   value: string;
   label: string;
   children?: TreeNode[] | undefined;
   disabled?: boolean | undefined;
+  /** À direita da linha, no Tree (uma contagem, um Badge). */
+  rightSection?: ReactNode;
 }
 
 /** As folhas (sem filhos) debaixo de um nó, ele incluído se for folha. */

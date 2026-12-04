@@ -7,6 +7,12 @@
   line-height: var(--cf-line-height);
 }
 
+/* sem rótulo: só o trilho, na linha do texto e no começo dela */
+.root:not([data-label-position]) {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
 .root[data-label-position="left"] {
   flex-direction: row-reverse;
   justify-content: space-between;

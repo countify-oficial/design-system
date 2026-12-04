@@ -110,6 +110,10 @@ export interface CountifyMessages {
   uploading: (percent: string) => string;
   downloadFile: (nome: string) => string;
   cancelUpload: (nome: string) => string;
+  /** ImageInput: o quadrado vazio ("+ Foto") e os botões da foto escolhida */
+  addPhoto: string;
+  replaceImage: string;
+  removeImage: string;
   /** Carousel: o tipo da região e de cada item, para o leitor de tela */
   carousel: string;
   slide: string;
@@ -256,6 +260,9 @@ export const defaultMessages: CountifyMessages = {
   uploading: (percent) => `enviando, ${percent}`,
   downloadFile: (nome) => `Baixar ${nome}`,
   cancelUpload: (nome) => `Cancelar o envio de ${nome}`,
+  addPhoto: "Foto",
+  replaceImage: "Trocar",
+  removeImage: "Remover",
   carousel: "carrossel",
   slide: "item",
   increase: (valor) => `alta de ${valor}`,

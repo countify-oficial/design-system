@@ -1,4 +1,4 @@
-import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, Progress, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
+import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 
@@ -156,6 +156,29 @@ export const EmLista: Story = {
       narrowLayout="list"
       pageSize={5}
       selectable
+    />
+  ),
+};
+
+interface ItemDoPedido { id: string; codigo: string; produto: string; quantidade: number }
+const itensDoPedido: ItemDoPedido[] = [
+  { id: "1", codigo: "7891000100103", produto: "Caneca esmaltada 350 ml", quantidade: 12 },
+  { id: "2", codigo: "7891000055502", produto: "Jogo americano de linho, 4 peças", quantidade: 3 },
+];
+export const EmListaComCampo: Story = {
+  name: "Em lista: título da ficha (narrowTitle) e campo embaixo do nome (stackWhenNarrow)",
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "codigo", title: "Código de barras" },
+        { key: "produto", title: "Produto" },
+        { key: "quantidade", title: "Quantidade", width: 160, stackWhenNarrow: true, render: (r) => <NumberInput aria-label={`Quantidade de ${r.produto}`} defaultValue={r.quantidade} size="sm" /> },
+      ]}
+      rows={itensDoPedido}
+      getRowId={(r) => r.id}
+      aria-label="Itens do pedido"
+      narrowLayout="list"
+      narrowTitle={(r) => r.produto}
     />
   ),
 };

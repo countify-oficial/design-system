@@ -5,7 +5,7 @@ import { Icon } from "../Icon/Icon";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./Tree.module.css";
 
-export interface TreeProps extends StylesApiProps<"root" | "group" | "node" | "chevron" | "check" | "label">, Omit<ComponentPropsWithRef<"ul">, "className" | "style" | "onSelect" | "defaultChecked"> {
+export interface TreeProps extends StylesApiProps<"root" | "group" | "node" | "chevron" | "check" | "label" | "rightSection">, Omit<ComponentPropsWithRef<"ul">, "className" | "style" | "onSelect" | "defaultChecked"> {
   data: TreeNode[];
   /** Nós abertos (controlado). */
   expanded?: string[] | undefined;
@@ -234,13 +234,14 @@ export function Tree(props: TreeProps) {
               />
             )}
             <span {...getStyles("label")}>{no.label}</span>
+            {no.rightSection !== undefined && <span {...getStyles("rightSection")}>{no.rightSection}</span>}
           </div>
           {temFilhos && aberto && <ul role="group" {...getStyles("group")}>{desenhar(no.children ?? [], nivel + 1)}</ul>}
         </li>
       );
     });
   return (
-    <ul ref={setRaiz} role="tree" aria-multiselectable={withCheckboxes || undefined} {...rest} {...getStyles("root")}>
+    <ul ref={setRaiz} role="tree" aria-multiselectable={withCheckboxes || undefined} data-flat={data.every((n) => !n.children?.length) || undefined} {...rest} {...getStyles("root")}>
       {desenhar(data, 0)}
     </ul>
   );

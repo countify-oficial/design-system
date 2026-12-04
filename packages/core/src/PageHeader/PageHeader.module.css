@@ -53,6 +53,12 @@
   flex: 0 1 auto;
 }
 
+/* no celular, as ações a 12 do título (o voltar continua a 4 dele) */
+.root > .title,
+.heading {
+  margin-inline-end: calc(var(--cf-space-3) - var(--cf-space-1));
+}
+
 .actions {
   grid-area: actions;
   display: flex;
@@ -99,6 +105,11 @@
 
   .title {
     letter-spacing: var(--cf-page-title-tracking);
+  }
+
+  .root > .title,
+  .heading {
+    margin-inline-end: 0;
   }
 
   .actions {

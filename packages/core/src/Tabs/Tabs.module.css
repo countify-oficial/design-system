@@ -34,6 +34,16 @@
   scrollbar-width: none;
 }
 
+/* abaixo de 600, a fileira de chips rola de uma borda à outra da tela; parada, começa na margem do conteúdo */
+@media (max-width: 599px) {
+  .list[data-variant="chips"] {
+    max-width: none;
+    margin-inline: calc(-1 * var(--main-gutter, var(--cf-gutter-mobile)));
+    padding-inline: var(--main-gutter, var(--cf-gutter-mobile));
+    scroll-padding-inline: var(--main-gutter, var(--cf-gutter-mobile));
+  }
+}
+
 .list[data-grow] {
   width: 100%;
 }
