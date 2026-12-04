@@ -69,8 +69,8 @@ function SplitViewRoot(props: SplitViewProps) {
       setAltura(null);
       return;
     }
-    // o que vem depois da área (a margem de baixo da página) continua cabendo sem rolar a página
-    const abaixo = Math.max(0, document.documentElement.scrollHeight - (el.getBoundingClientRect().top + window.scrollY + el.offsetHeight));
+    // até a base da janela, menos o recuo de baixo do pai (a margem da página); não depende do tamanho das telas
+    const abaixo = el.parentElement ? parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0 : 0;
     const medir = () => setAltura(Math.max(200, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - abaixo));
     medir();
     window.addEventListener("resize", medir);
