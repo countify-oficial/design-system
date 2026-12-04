@@ -101,16 +101,17 @@
 }
 
 @media (hover: hover) {
-  .root:not([data-disabled], [data-variant="link"]):hover {
+  .root:not([data-disabled], [aria-disabled="true"], [data-variant="link"]):hover {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }
 
-  .root[data-variant="link"]:not([data-disabled]):hover .label {
+  .root[data-variant="link"]:not([data-disabled], [aria-disabled="true"]):hover .label {
     text-decoration: underline;
   }
 }
 
-.root[data-disabled]:not([data-loading]) {
+/* aria-disabled: parado, mas com o foco (o ImageInput enviando) */
+.root:is([data-disabled], [aria-disabled="true"]):not([data-loading]) {
   opacity: var(--cf-disabled-opacity);
 }
 

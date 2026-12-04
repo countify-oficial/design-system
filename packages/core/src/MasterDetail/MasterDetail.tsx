@@ -1,5 +1,5 @@
 import { useMediaQuery } from "@countify-oficial/hooks";
-import { useComponentProps } from "@countify-oficial/provider";
+import { hasContent, useComponentProps } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
 import { useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode } from "react";
 import { PageHeader } from "../PageHeader/PageHeader";
@@ -48,7 +48,7 @@ export function MasterDetail(props: MasterDetailProps) {
       {actions}
     </PageHeader>
   );
-  const comCabecalho = listHeader !== undefined && listHeader !== null;
+  const comCabecalho = hasContent(listHeader);
   return (
     <div {...rest} data-opened={opened || undefined} data-with-list-header={comCabecalho || undefined} {...getStyles("root")}>
       {comCabecalho && <div {...getStyles("listHeader")}>{listHeader}</div>}

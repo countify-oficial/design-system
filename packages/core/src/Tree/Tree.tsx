@@ -1,5 +1,5 @@
 import { useControllableState } from "@countify-oficial/hooks";
-import { findTreeNode, treeCheckState, treeLeaves, useComponentProps, type TreeNode } from "@countify-oficial/provider";
+import { findTreeNode, hasContent, treeCheckState, treeLeaves, useComponentProps, type TreeNode } from "@countify-oficial/provider";
 import { useEffect, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent } from "react";
 import { Icon } from "../Icon/Icon";
 import { useStyles, type StylesApiProps } from "../styles";
@@ -234,7 +234,7 @@ export function Tree(props: TreeProps) {
               />
             )}
             <span {...getStyles("label")}>{no.label}</span>
-            {no.rightSection !== undefined && <span {...getStyles("rightSection")}>{no.rightSection}</span>}
+            {hasContent(no.rightSection) && <span {...getStyles("rightSection")}>{no.rightSection}</span>}
           </div>
           {temFilhos && aberto && <ul role="group" {...getStyles("group")}>{desenhar(no.children ?? [], nivel + 1)}</ul>}
         </li>

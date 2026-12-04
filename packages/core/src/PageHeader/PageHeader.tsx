@@ -38,6 +38,11 @@ export function PageHeader(props: PageHeaderProps) {
   const comVoltar = backHref !== undefined || onBack !== undefined;
   const nomeDaAjuda = useHelpLabel(helpLabel, title);
   const nomeDoVoltar = backLabel ?? messages.back;
+  const titulo = (
+    <Title order={order} size={order === 2 ? "screenTitle" : undefined} {...getStyles("title")}>
+      {title}
+    </Title>
+  );
   return (
     <header data-with-back={comVoltar || undefined} {...rest} {...getStyles("root")}>
       {comVoltar && (
@@ -48,15 +53,11 @@ export function PageHeader(props: PageHeaderProps) {
       )}
       {hasContent(help) ? (
         <div {...getStyles("heading")}>
-          <Title order={order} size={order === 2 ? "screenTitle" : undefined} {...getStyles("title")}>
-            {title}
-          </Title>
+          {titulo}
           <HelpTip label={nomeDaAjuda}>{help}</HelpTip>
         </div>
       ) : (
-        <Title order={order} size={order === 2 ? "screenTitle" : undefined} {...getStyles("title")}>
-          {title}
-        </Title>
+        titulo
       )}
       {children !== undefined && children !== null && children !== false && <div {...getStyles("actions")}>{children}</div>}
     </header>

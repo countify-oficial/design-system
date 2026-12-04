@@ -150,6 +150,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | NumberInput | ok | ok | adaptado | no celular, teclado numérico do sistema; sem setas do teclado |
 | NativeSelect | ok | ok | N/A | o React Native não tem `<select>`; no celular, use Select (passo da Combobox), que abre a folha |
 | FileInput | ok | ok | N/A | igual ao FileButton: no celular, `expo-document-picker` |
+| ImageInput | ok | ok | N/A | igual ao FileButton: no celular, o `expo-image-picker` (câmera e galeria). Arrastar e colar só no computador; `reduceImage` usa o canvas do navegador |
 | JsonInput | ok | ok | ok | |
 | MaskInput | ok | ok | ok | a máscara (`applyMask`) é a mesma nas duas plataformas |
 | PhoneInput | ok | ok | ok | Brasil, com DDD; fixo e celular |

@@ -32,14 +32,14 @@ describe("Dropzone", () => {
       </Dropzone>,
     );
     const area = screen.getByRole("button");
-    fireEvent.dragOver(area, { dataTransfer: { items: [{ kind: "file", type: "application/pdf" }] } });
+    fireEvent.dragOver(area, { dataTransfer: { types: ["Files"], items: [{ kind: "file", type: "application/pdf" }] } });
     expect(area.textContent).toBe("Só imagens");
     expect(area.hasAttribute("data-reject")).toBe(true);
-    fireEvent.drop(area, { dataTransfer: { files: [arq("a.png", "image/png")], items: [] } });
+    fireEvent.drop(area, { dataTransfer: { types: ["Files"], files: [arq("a.png", "image/png")], items: [] } });
     expect(aoSoltar).toHaveBeenCalledOnce();
     expect(area.textContent).toBe("Solte a foto");
     rerender(<Dropzone disabled onDrop={aoSoltar} />);
-    fireEvent.drop(screen.getByRole("button"), { dataTransfer: { files: [arq("b.png", "image/png")], items: [] } });
+    fireEvent.drop(screen.getByRole("button"), { dataTransfer: { types: ["Files"], files: [arq("b.png", "image/png")], items: [] } });
     expect(aoSoltar).toHaveBeenCalledOnce();
   });
 });

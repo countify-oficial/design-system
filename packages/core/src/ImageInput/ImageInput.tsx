@@ -1,6 +1,6 @@
-import { useId } from "@countify-oficial/hooks";
-import { formatNumber, hasContent, matchesAccept, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
-import { useState, type ClipboardEvent, type ComponentPropsWithRef, type DragEvent } from "react";
+import { useFileDrop, useId } from "@countify-oficial/hooks";
+import { formatPercent, hasContent, matchesAccept, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
+import { useEffect, useRef, type ClipboardEvent, type ComponentPropsWithRef } from "react";
 import { Button } from "../Button/Button";
 import { FileButton } from "../FileButton/FileButton";
 import { Icon } from "../Icon/Icon";
@@ -13,18 +13,30 @@ import classes from "./ImageInput.module.css";
 
 export interface ImageInputProps
   extends Omit<InputWrapperOwnProps, "id" | "children" | "classNames" | "styles">,
-    StylesApiProps<"root" | "box" | "add" | "image" | "progress" | "actions">,
+    // como no InputBase: root é a div de fora (com o rótulo); group, a do quadro e dos botões
+    StylesApiProps<"root" | "label" | "required" | "description" | "error" | "group" | "box" | "add" | "image" | "progress" | "actions">,
     Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "onChange" | "defaultValue"> {
   /** O endereço da foto (URL ou blob:); null: sem foto. */
   value: string | null;
-  /** O arquivo escolhido, solto ou colado (já filtrado por `accept`); null: Remover. O app envia e devolve o `value`. */
+  /**
+   * O arquivo escolhido, solto ou colado (já filtrado por `accept`); null: Remover. O app envia e devolve o `value`.
+   * Passe a foto pelo `reduceImage` antes de enviar: fica menor e perde o EXIF (a localização do GPS, o aparelho).
+   */
   onChange: (file: File | null) => void;
-  /** Tipos aceitos. Sem `capture`: no celular, a escolha oferece a câmera e a galeria. Padrão: JPEG, PNG, WebP e HEIC. */
+  /** O arquivo escolhido, solto ou colado que não é de `accept` (para o app dizer o porquê). */
+  onReject?: ((file: File) => void) | undefined;
+  /**
+   * Tipos aceitos. Sem `capture`: no celular, a escolha oferece a câmera e a galeria. Padrão: JPEG, PNG e WebP (o iPhone
+   * converte a HEIC em JPEG ao enviar). O filtro é só para a pessoa: o servidor confere o arquivo de novo.
+   */
   accept?: string | undefined;
   /** Largura dividida pela altura do quadro. Padrão: 1. */
   ratio?: number | undefined;
-  /** uploading: a barra sobre a foto e os botões parados; error: a borda vermelha e, com onRetry, "Tentar de novo". Padrão: idle. */
-  status?: "idle" | "uploading" | "error" | undefined;
+  /**
+   * Os mesmos do Attachment. uploading: a barra sobre a foto e os botões parados; error: a borda vermelha, a mensagem
+   * (`error`, ou a padrão) e, com onRetry, "Tentar de novo". Padrão: done ("idle", o nome antigo, vale o mesmo).
+   */
+  status?: "done" | "uploading" | "error" | "idle" | undefined;
   /** Com status uploading: de 0 a 100. */
   progress?: number | undefined;
   /** Com status error: mostra o "Tentar de novo". */
@@ -38,31 +50,63 @@ export interface ImageInputProps
 
 /**
  * Uma foto (não uma galeria): o quadro tracejado com "+ Foto" abre a escolha de arquivo; no computador, também aceita
- * arrastar e colar (Ctrl/Cmd + V com o foco nele). Com foto: a imagem inteira no quadro, Trocar e Remover.
+ * arrastar e colar (Ctrl/Cmd + V com o foco num dos botões dele). Com foto: a imagem inteira no quadro, Trocar e Remover.
  */
 export function ImageInput(props: ImageInputProps) {
   const messages = useMessages();
   const { locale } = useCountifyTheme();
   const {
-    label, description, help, helpLabel, error, withAsterisk, value, onChange, accept = "image/jpeg,image/png,image/webp,image/heic", ratio = 1,
-    status = "idle", progress = 0, onRetry, readOnly, disabled, alt, id, className, style, classNames, styles, ...rest
+    label, description, help, helpLabel, error, withAsterisk, value, onChange, onReject, accept = "image/jpeg,image/png,image/webp", ratio = 1,
+    status = "done", progress = 0, onRetry, readOnly, disabled, alt, id, className, style, classNames, styles, ...rest
   } = useComponentProps("ImageInput", {}, props);
   const getStyles = useStyles("ImageInput", classes, { classNames, styles });
   const base = useId(id);
-  const [arrastando, setArrastando] = useState(false);
-  const parado = disabled || readOnly || status === "uploading";
-  const descrito = [hasContent(description) && `${base}-description`, hasContent(error) && `${base}-error`].filter(Boolean).join(" ") || undefined;
-  // o que chega solto ou colado passa pelo mesmo filtro da janela de arquivos
-  const receber = (arquivos: FileList) => {
-    const arquivo = Array.from(arquivos).find((f) => matchesAccept(f, accept.split(",")));
-    if (arquivo) onChange(arquivo);
-    return !!arquivo;
+  const enviando = status === "uploading";
+  const parado = disabled || readOnly || enviando;
+  const erro = hasContent(error) ? error : status === "error" ? messages.uploadFailed : undefined;
+  const descrito = [hasContent(description) && `${base}-description`, hasContent(erro) && `${base}-error`].filter(Boolean).join(" ") || undefined;
+  const nome = typeof label === "string" ? label : messages.addPhoto;
+  // o botão com o foco some (Remover, a primeira foto que chega): o foco passa ao que fica no lugar dele
+  const focarDepois = useRef(false);
+  const adicionar = useRef<HTMLButtonElement>(null);
+  const trocar = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const alvo = value ? trocar.current : adicionar.current;
+    const ativo = document.activeElement;
+    if (!focarDepois.current || !alvo) return;
+    if (!ativo || ativo === document.body) alvo.focus();
+    // enviando, o foco ainda está num botão daqui: espera a foto chegar
+    else if (enviando && alvo.closest("[data-status]")?.contains(ativo)) return;
+    focarDepois.current = false;
+  }, [value, enviando]);
+  // o que chega escolhido, solto ou colado passa pelo mesmo filtro
+  const receber = (arquivos: File[]) => {
+    const arquivo = arquivos.find((f) => matchesAccept(f, accept.split(",")));
+    const recusado = arquivo ? undefined : arquivos[0];
+    if (recusado) onReject?.(recusado);
+    if (!arquivo) return false;
+    focarDepois.current = true;
+    onChange(arquivo);
+    return true;
   };
-  const comArquivo = (e: DragEvent) => !parado && Array.from(e.dataTransfer.types).includes("Files");
-  const pct = formatNumber(Math.min(100, Math.max(0, progress)) / 100, { locale, format: { style: "percent", maximumFractionDigits: 0 } });
+  const { over, dropProps } = useFileDrop({ check: (d) => d.types.includes("Files") || null, onDrop: receber, disabled: parado });
+  // enviando, os botões ficam parados mas com o foco (aria-disabled): o disabled de verdade jogaria o foco na página
+  const acao = (fazer: () => void) => (enviando ? { "aria-disabled": true, onClick: undefined } : { onClick: fazer });
   return (
-    <InputWrapper id={base} label={label} description={description} help={help} helpLabel={helpLabel} error={error} withAsterisk={withAsterisk} className={className} style={style}>
-      <FileButton accept={accept} disabled={parado} onChange={(f) => f && onChange(f)}>
+    <InputWrapper
+      id={base}
+      label={label}
+      description={description}
+      help={help}
+      helpLabel={helpLabel}
+      error={erro}
+      withAsterisk={withAsterisk}
+      className={className}
+      style={style}
+      classNames={classNames}
+      styles={styles}
+    >
+      <FileButton accept={accept} disabled={parado} onChange={(f) => f && receber([f])}>
         {({ onClick }) => (
           <div
             role="group"
@@ -70,25 +114,15 @@ export function ImageInput(props: ImageInputProps) {
             aria-describedby={descrito}
             {...rest}
             data-status={status}
-            data-error={error || status === "error" || undefined}
-            data-dragging={arrastando || undefined}
+            data-empty={!value || undefined}
+            data-error={hasContent(erro) || undefined}
+            data-dragging={over ?? undefined}
             data-disabled={disabled || undefined}
-            onDragOver={(e) => {
-              if (!comArquivo(e)) return;
-              e.preventDefault();
-              setArrastando(true);
-            }}
-            onDragLeave={() => setArrastando(false)}
-            onDrop={(e) => {
-              setArrastando(false);
-              if (!comArquivo(e)) return;
-              e.preventDefault();
-              receber(e.dataTransfer.files);
-            }}
+            {...dropProps}
             onPaste={(e: ClipboardEvent<HTMLDivElement>) => {
-              if (!parado && receber(e.clipboardData.files)) e.preventDefault();
+              if (!parado && receber(Array.from(e.clipboardData.files))) e.preventDefault();
             }}
-            {...getStyles("root")}
+            {...getStyles("group")}
           >
             <div {...getStyles("box", { "--image-input-ratio": ratio })}>
               {value ? (
@@ -97,26 +131,44 @@ export function ImageInput(props: ImageInputProps) {
                 <Icon name="camera" />
               ) : (
                 // o rótulo do campo aponta para ele: é o nome dele no leitor de tela
-                <UnstyledButton id={base} disabled={disabled} onClick={onClick} {...getStyles("add")}>
+                <UnstyledButton ref={adicionar} id={base} disabled={disabled} {...acao(onClick)} {...getStyles("add")}>
                   <Icon name="plus" size="sm" />
                   {messages.addPhoto}
                 </UnstyledButton>
               )}
-              {status === "uploading" && <Progress value={progress} aria-label={messages.uploading(pct)} {...getStyles("progress")} />}
+              {enviando && <Progress value={progress} aria-label={messages.uploading(formatPercent(progress, locale))} {...getStyles("progress")} />}
             </div>
             {!readOnly && (value || (status === "error" && onRetry)) && (
               <div {...getStyles("actions")}>
                 {status === "error" && onRetry && (
-                  <Button variant="subtle" size="sm" disabled={disabled} onClick={onRetry}>
+                  <Button
+                    variant="subtle"
+                    size="sm"
+                    disabled={disabled}
+                    onClick={() => {
+                      focarDepois.current = true;
+                      onRetry();
+                    }}
+                  >
                     {messages.retry}
                   </Button>
                 )}
                 {value && (
                   <>
-                    <Button variant="subtle" size="sm" disabled={parado} onClick={onClick}>
+                    <Button ref={trocar} variant="subtle" size="sm" aria-label={messages.replace(nome)} disabled={disabled} {...acao(onClick)}>
                       {messages.replaceImage}
                     </Button>
-                    <Button variant="subtle" color="down" size="sm" disabled={parado} onClick={() => onChange(null)}>
+                    <Button
+                      variant="subtle"
+                      color="down"
+                      size="sm"
+                      aria-label={messages.remove(nome)}
+                      disabled={disabled}
+                      {...acao(() => {
+                        focarDepois.current = true;
+                        onChange(null);
+                      })}
+                    >
                       {messages.removeImage}
                     </Button>
                   </>

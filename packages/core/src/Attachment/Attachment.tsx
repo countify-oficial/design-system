@@ -1,4 +1,4 @@
-import { formatBytes, formatNumber, hasContent, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
+import { formatBytes, formatPercent, hasContent, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import { createContext, useContext, useId, type ComponentPropsWithRef, type ReactNode } from "react";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { FileIcon } from "../FileIcon/FileIcon";
@@ -61,7 +61,7 @@ function AttachmentRoot(props: AttachmentProps) {
   const enviando = status === "uploading";
   const meta = [
     size === undefined ? undefined : formatBytes(size, locale),
-    enviando ? messages.uploading(formatNumber(p / 100, { locale, format: { style: "percent", maximumFractionDigits: 0 } })) : undefined,
+    enviando ? messages.uploading(formatPercent(p, locale)) : undefined,
   ].filter(Boolean).join(" · ");
   // o ref e as props de div valem para o li
   const Raiz = (useContext(NoGrupo) ? "li" : "div") as "div";

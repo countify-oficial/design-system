@@ -114,10 +114,12 @@ export interface CountifyMessages {
   uploading: (percent: string) => string;
   downloadFile: (nome: string) => string;
   cancelUpload: (nome: string) => string;
-  /** ImageInput: o quadrado vazio ("+ Foto") e os botões da foto escolhida */
+  /** ImageInput: o quadrado vazio ("+ Foto"), o texto dos botões da foto escolhida, o nome do Trocar com o do campo (o do Remover é `remove`) e o erro de envio sem texto do app */
   addPhoto: string;
   replaceImage: string;
   removeImage: string;
+  replace: (rotulo: string) => string;
+  uploadFailed: string;
   /** Carousel: o tipo da região e de cada item, para o leitor de tela */
   carousel: string;
   slide: string;
@@ -270,6 +272,8 @@ export const defaultMessages: CountifyMessages = {
   addPhoto: "Foto",
   replaceImage: "Trocar",
   removeImage: "Remover",
+  replace: (rotulo) => `Trocar ${rotulo}`,
+  uploadFailed: "Não foi possível enviar",
   carousel: "carrossel",
   slide: "item",
   increase: (valor) => `alta de ${valor}`,
