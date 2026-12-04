@@ -1,5 +1,19 @@
 # @countify-oficial/core
 
+## 0.15.2
+
+### Patch Changes
+
+- AppShell.Sidebar: o pé (`end`) recolhe junto com o menu; um NavLink nele (como o botão de modo claro e escuro) vira só o ícone, como os do menu.
+  
+  PinInput: o código que o celular ou o gerenciador de senhas preenche na primeira caixa (one-time-code) entra inteiro, não só o último algarismo.
+  
+  PinInput `fullWidth`: as caixas dividem a largura toda, alinhadas com o rótulo e a borda.
+  
+  PageTabs: o fundo do X sob o mouse vem do movimento do mouse sobre ele, não do `:hover`. Depois de juntar ou soltar uma aba, o Safari deixava o X aceso mesmo com o mouse longe. Sai o `data-just-dropped`, que este caso já cobre.
+- Updated dependencies
+  - @countify-oficial/tokens@0.8.2
+
 ## 0.15.1
 
 ### Patch Changes

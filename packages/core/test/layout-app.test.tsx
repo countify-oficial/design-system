@@ -159,6 +159,19 @@ describe("AppShell", () => {
     expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("Sidebar recolhido: um NavLink no pé (end) também vira só o ícone, com o nome para o leitor de tela", () => {
+    render(
+      <AppShell>
+        <AppShell.Sidebar collapsed end={<NavLink size="sm" component="button" type="button" label="Modo escuro" leftSection={<Icon name="moon" />} />}>
+          <NavLink size="sm" href="#inicio" label="Início" leftSection={<Icon name="dashboard" />} />
+        </AppShell.Sidebar>
+      </AppShell>,
+    );
+    const botao = screen.getByRole("button", { name: "Modo escuro" });
+    expect(botao.hasAttribute("data-collapsed")).toBe(true);
+    expect(botao.getAttribute("title")).toBe("Modo escuro");
+  });
+
   it("Topbar com as telas abertas: a atual tem aria-current e o X avisa qual fecha", async () => {
     const user = userEvent.setup();
     const fechar = vi.fn();
@@ -253,7 +266,7 @@ describe("AppShell", () => {
     render(
       <PageTabs onReorder={reordenar} onJoin={unir} onJoinPreview={previa}>
         <PageTabs.Tab href="#a" label="Lojas" />
-        <PageTabs.Tab href="#b" label="Usuários" />
+        <PageTabs.Tab href="#b" label="Usuários" onClose={vi.fn()} />
         <PageTabs.Tab href="#c" label="Contabilistas" paired />
       </PageTabs>,
     );
@@ -280,11 +293,14 @@ describe("AppShell", () => {
     sobre("Usuários", 0.5);
     fireEvent.drop(aba("Usuários"), { dataTransfer });
     expect(unir).toHaveBeenCalledWith(0, 1);
-    // o X sob o cursor só se acende depois que o mouse se mexer
-    const faixa = screen.getByRole("navigation");
-    expect(faixa.hasAttribute("data-just-dropped")).toBe(true);
-    fireEvent.pointerMove(faixa);
-    expect(faixa.hasAttribute("data-just-dropped")).toBe(false);
+    // o X só se acende com o mouse andando sobre ele, e apaga com o mouse andando fora: depois de um arrasto o :hover
+    // do navegador fica preso no que ficou sob o cursor (Safari)
+    const x = screen.getByRole("button", { name: "Fechar Usuários" });
+    expect(x.hasAttribute("data-hover")).toBe(false);
+    fireEvent.pointerMove(x);
+    expect(x.hasAttribute("data-hover")).toBe(true);
+    fireEvent.pointerMove(screen.getByRole("link", { name: "Lojas" }));
+    expect(x.hasAttribute("data-hover")).toBe(false);
     expect(reordenar).not.toHaveBeenCalled();
     expect(previa).toHaveBeenLastCalledWith(null);
   });

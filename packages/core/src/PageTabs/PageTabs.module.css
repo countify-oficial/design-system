@@ -86,9 +86,15 @@
   outline-offset: calc(-1 * var(--cf-focus-ring-width));
 }
 
-/* logo depois de soltar uma aba, o X sob o cursor não se acende até o mouse se mexer */
-.root[data-just-dropped] .tab .close {
+/* o fundo do X sob o mouse é o data-hover (movimento de verdade); o :hover do navegador fica preso depois de um arrasto */
+.tab .close:not([data-hover]):hover {
   background-image: none;
+}
+
+@media (hover: hover) {
+  .tab .close[data-hover] {
+    background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
+  }
 }
 
 /* .tab na frente: o CSS do ActionIcon pode carregar depois */

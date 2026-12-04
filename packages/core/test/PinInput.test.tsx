@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { PinInput } from "../src";
@@ -28,5 +28,20 @@ describe("PinInput", () => {
     await user.click(screen.getAllByRole("textbox")[0] as HTMLElement);
     await user.paste("K7Q29X");
     expect(aoMudar).toHaveBeenLastCalledWith("K7Q29X");
+  });
+
+  it("o código preenchido pelo celular na primeira caixa (one-time-code) entra inteiro", () => {
+    const pronto = vi.fn();
+    render(<PinInput length={6} onComplete={pronto} />);
+    const caixas = screen.getAllByRole<HTMLInputElement>("textbox");
+    expect(caixas[0]?.getAttribute("autocomplete")).toBe("one-time-code");
+    fireEvent.change(caixas[0] as HTMLInputElement, { target: { value: "482913" } });
+    expect(caixas.map((c) => c.value).join("")).toBe("482913");
+    expect(pronto).toHaveBeenCalledWith("482913");
+  });
+
+  it("fullWidth marca o grupo para as caixas dividirem a largura", () => {
+    render(<PinInput fullWidth label="Código" />);
+    expect(screen.getByRole("group", { name: "Código" }).hasAttribute("data-full-width")).toBe(true);
   });
 });

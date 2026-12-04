@@ -1,6 +1,6 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
-import { Children, createContext, useContext, useEffect, useEffectEvent, useRef, useState, type ComponentPropsWithRef, type DragEvent, type ElementType, type KeyboardEvent } from "react";
+import { Children, createContext, useContext, useEffect, useEffectEvent, useRef, useState, type ComponentPropsWithRef, type DragEvent, type ElementType, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { Icon } from "../Icon/Icon";
 import { keepInView } from "../keepInView";
@@ -49,8 +49,6 @@ function PageTabsRoot(props: PageTabsProps) {
   const [arrastado, setArrastado] = useState<number | null>(null);
   const [alvo, setAlvo] = useState<Alvo | null>(null);
   const [pareada, setPareada] = useState(false);
-  // logo depois de soltar, o navegador marca o que ficou sob o cursor (o X da aba nova) sem o mouse ter se mexido
-  const [solta, setSolta] = useState(false);
   const unindo = arrastado !== null && alvo?.onde === "join" ? alvo.indice : null;
   const previa = useEffectEvent((j: { from: number; to: number } | null) => onJoinPreview?.(j));
   useEffect(() => {
@@ -65,16 +63,7 @@ function PageTabsRoot(props: PageTabsProps) {
   return (
     <nav
       aria-label={messages.openPages}
-      data-just-dropped={solta || undefined}
       {...rest}
-      onPointerMove={(e) => {
-        rest.onPointerMove?.(e);
-        if (solta) setSolta(false);
-      }}
-      onDrop={(e) => {
-        rest.onDrop?.(e);
-        setSolta(true);
-      }}
       {...getStyles("root")}
     >
       <ul {...getStyles("list")}>
@@ -113,6 +102,26 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
   const getStyles = useStyles("PageTab", classes, { className, style, classNames, styles }, "tab");
   const Componente: ElementType = component ?? "a";
   const aba = useRef<HTMLLIElement>(null);
+  const fechar = useRef<HTMLButtonElement>(null);
+  // O fundo do X sob o mouse vem do movimento de verdade, não do :hover: depois de um arrasto o navegador marca o que
+  // ficou sob o cursor sem o mouse ter se mexido, e o Safari deixa essa marca presa mesmo com o mouse longe.
+  const [sobOX, setSobOX] = useState(false);
+  useEffect(() => {
+    if (!sobOX) return;
+    const mexeu = (e: PointerEvent) => {
+      if (!fechar.current?.contains(e.target as Node)) setSobOX(false);
+    };
+    // saiu da janela
+    const saiu = (e: PointerEvent) => {
+      if (e.relatedTarget === null) setSobOX(false);
+    };
+    document.addEventListener("pointermove", mexeu);
+    document.addEventListener("pointerout", saiu);
+    return () => {
+      document.removeEventListener("pointermove", mexeu);
+      document.removeEventListener("pointerout", saiu);
+    };
+  }, [sobOX]);
   const reordem = useContext(ReordemContext);
   const indice = useContext(IndiceContext);
   // a aba da frente fica à vista quando não cabem todas
@@ -201,7 +210,16 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
         {label}
       </Componente>
       {onClose && (
-        <ActionIcon aria-label={`${messages.close} ${label}`} color="text2" onClick={onClose} {...getStyles("close")}>
+        <ActionIcon
+          ref={fechar}
+          aria-label={`${messages.close} ${label}`}
+          color="text2"
+          data-hover={sobOX || undefined}
+          onPointerMove={(e: ReactPointerEvent<HTMLButtonElement>) => e.pointerType !== "touch" && !sobOX && setSobOX(true)}
+          onPointerLeave={() => setSobOX(false)}
+          onClick={onClose}
+          {...getStyles("close")}
+        >
           <Icon name="close" size="xs" />
         </ActionIcon>
       )}

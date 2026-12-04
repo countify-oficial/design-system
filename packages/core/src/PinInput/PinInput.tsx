@@ -29,13 +29,15 @@ export interface PinInputProps extends StylesApiProps<"root" | "input">, Omit<Co
   autoFocus?: boolean | undefined;
   /** name do campo escondido com o valor (formulários). */
   name?: string | undefined;
+  /** As caixas dividem a largura toda, alinhadas com o rótulo e a borda (a altura não muda). */
+  fullWidth?: boolean | undefined;
 }
 
 /** Código em caixas (verificação por SMS, código da câmera): avança sozinho, volta com Backspace e aceita colar. */
 export function PinInput(props: PinInputProps) {
   const {
     length = 4, type = "number", mask, value, defaultValue, onChange, onComplete, label = "Código", size = "md", variant = "filled",
-    error, disabled, autoFocus, name, id, className, style, classNames, styles, ...rest
+    error, disabled, autoFocus, name, fullWidth, id, className, style, classNames, styles, ...rest
   } = useComponentProps("PinInput", {}, props);
   const getStyles = useStyles("PinInput", classes, { className, style, classNames, styles });
   const base = useId(id);
@@ -72,7 +74,7 @@ export function PinInput(props: PinInputProps) {
     else if (e.key === "ArrowRight") focar(i + 1);
   };
   return (
-    <div ref={setGrupo} role="group" aria-label={label} {...rest} data-variant={variant} data-error={error || undefined} {...getStyles("root", { "--pin-size": `var(--cf-input-height-${size})` })}>
+    <div ref={setGrupo} role="group" aria-label={label} {...rest} data-variant={variant} data-error={error || undefined} data-full-width={fullWidth || undefined} {...getStyles("root", { "--pin-size": `var(--cf-input-height-${size})` })}>
       {Array.from({ length }, (_, i) => (
         <input
           key={i}
@@ -87,7 +89,8 @@ export function PinInput(props: PinInputProps) {
           // eslint-disable-next-line jsx-a11y/no-autofocus -- pedido explícito do app (tela só de código)
           autoFocus={autoFocus && i === 0}
           value={(codigo[i] ?? "").trim()}
-          onChange={(e) => escrever(i, e.currentTarget.value.slice(-1))}
+          // o celular ou o gerenciador de senhas preenche o código inteiro na primeira caixa: vale tudo, não só o último
+          onChange={(e) => escrever(i, e.currentTarget.value.length > 2 ? e.currentTarget.value : e.currentTarget.value.slice(-1))}
           onPaste={(e: ClipboardEvent<HTMLInputElement>) => {
             e.preventDefault();
             escrever(i, e.clipboardData.getData("text"));

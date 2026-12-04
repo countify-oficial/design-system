@@ -137,7 +137,10 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
           <SidebarCollapsed value={recolhido}>{children}</SidebarCollapsed>
         </SidebarMotion>
       </nav>
-      {end}
+      {/* o pé recolhe junto: um NavLink nele (o modo claro e escuro) também vira só o ícone */}
+      <SidebarMotion value={fase === "abrindo" ? "opening" : fase === "fechando" ? "closing" : null}>
+        <SidebarCollapsed value={recolhido}>{end}</SidebarCollapsed>
+      </SidebarMotion>
     </aside>
   );
 }

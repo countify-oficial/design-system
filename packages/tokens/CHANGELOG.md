@@ -1,5 +1,11 @@
 # @countify-oficial/tokens
 
+## 0.8.2
+
+### Patch Changes
+
+- Ícones `sun` e `moon`, para o botão de modo claro e escuro.
+
 ## 0.8.1
 
 ### Patch Changes
