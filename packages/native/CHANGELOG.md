@@ -1,5 +1,19 @@
 # @countify-oficial/native
 
+## 0.18.0
+
+### Minor Changes
+
+- bbc5928: Tree: `rightSection` em cada nó (texto vira Text). PageHeader: `order` (2: o título de 22, como na web).
+
+### Patch Changes
+
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+  - @countify-oficial/hooks@0.2.0
+  - @countify-oficial/provider@0.12.0
+
 ## 0.17.0
 
 ### Patch Changes

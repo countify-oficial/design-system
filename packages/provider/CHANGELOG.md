@@ -1,5 +1,17 @@
 # @countify-oficial/provider
 
+## 0.12.0
+
+### Minor Changes
+
+- bbc5928: `formatPercent(valor, locale)` (0 a 100, preso nas pontas, sem casas) e as mensagens `replace` (o nome do Trocar do ImageInput) e `uploadFailed` (o erro de envio sem texto do app).
+- bbc5928: Mensagens novas do TagsInput: `tag`, `tagMoved` e `renameTag`.
+
+### Patch Changes
+
+- Updated dependencies [bbc5928]
+  - @countify-oficial/hooks@0.2.0
+
 ## 0.11.0
 
 ### Minor Changes

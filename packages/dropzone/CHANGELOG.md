@@ -1,5 +1,19 @@
 # @countify-oficial/dropzone
 
+## 0.18.0
+
+### Patch Changes
+
+- bbc5928: O arrasto passa pelo `useFileDrop` dos hooks: passar por cima de um filho não volta ao estado parado.
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [ca9cf02]
+  - @countify-oficial/core@0.18.0
+  - @countify-oficial/hooks@0.2.0
+  - @countify-oficial/provider@0.12.0
+
 ## 0.17.0
 
 ### Patch Changes
