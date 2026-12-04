@@ -19,6 +19,10 @@ function Envio({ falha }: { falha?: boolean }) {
   const [envio, setEnvio] = useState<number | null>(null);
   const [erro, setErro] = useState(false);
   const [medida, setMedida] = useState("");
+  // a foto trocada ou removida devolve a memória do blob:
+  useEffect(() => () => {
+    if (foto?.startsWith("blob:")) URL.revokeObjectURL(foto);
+  }, [foto]);
   useEffect(() => {
     if (envio === null || envio >= 100) return;
     const t = setTimeout(() => {
@@ -34,9 +38,8 @@ function Envio({ falha }: { falha?: boolean }) {
       <ImageInput
         label="Foto do produto"
         value={foto}
-        status={erro ? "error" : envio !== null && envio < 100 ? "uploading" : "idle"}
+        status={erro ? "error" : envio !== null && envio < 100 ? "uploading" : "done"}
         progress={envio ?? 0}
-        error={erro ? "Não foi possível enviar a foto" : undefined}
         onRetry={() => {
           setErro(false);
           setEnvio(0);
@@ -57,7 +60,7 @@ function Envio({ falha }: { falha?: boolean }) {
             .finally(() => setEnvio(0));
         }}
       />
-      <Text size="sm" color="text2">{medida || "Clique, arraste uma imagem ou cole (Ctrl/Cmd + V) com o foco no quadro."}</Text>
+      <Text size="sm" color="text2">{medida || "Clique, arraste uma imagem ou cole (Ctrl/Cmd + V) com o foco no + Foto ou no Trocar."}</Text>
     </Stack>
   );
 }
@@ -69,7 +72,8 @@ export const Estados: Story = {
       <ImageInput label="Vazio" value={null} onChange={() => undefined} />
       <ImageInput label="Com foto" value={exemplo} onChange={() => undefined} />
       <ImageInput label="Enviando" value={exemplo} onChange={() => undefined} status="uploading" progress={45} />
-      <ImageInput label="Erro" value={exemplo} onChange={() => undefined} status="error" error="Não foi possível enviar a foto" onRetry={() => undefined} />
+      <ImageInput label="Erro (mensagem padrão)" value={exemplo} onChange={() => undefined} status="error" onRetry={() => undefined} />
+      <ImageInput label="Erro do app" value={null} onChange={() => undefined} error="A foto precisa ter ao menos 600 px" />
       <ImageInput label="Só leitura" value={exemplo} onChange={() => undefined} readOnly />
       <ImageInput label="Desativado" value={null} onChange={() => undefined} disabled />
       <ImageInput label="Proporção 4:3" value={exemplo} onChange={() => undefined} ratio={4 / 3} />

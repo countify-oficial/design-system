@@ -38,6 +38,10 @@ export interface CountifyMessages {
   nothingFound: string;
   /** botão de tirar uma etiqueta (Pill) */
   remove: (rotulo: string) => string;
+  /** TagsInput com sortable ou editable: o tipo da etiqueta que recebe o foco, o aviso de que ela mudou de lugar e o nome do campo que a renomeia */
+  tag: string;
+  tagMoved: (rotulo: string, posicao: number, total: number) => string;
+  renameTag: (rotulo: string) => string;
   /** Pagination: nome da navegação, setas e cada página */
   pagination: string;
   previousPage: string;
@@ -110,10 +114,12 @@ export interface CountifyMessages {
   uploading: (percent: string) => string;
   downloadFile: (nome: string) => string;
   cancelUpload: (nome: string) => string;
-  /** ImageInput: o quadrado vazio ("+ Foto") e os botões da foto escolhida */
+  /** ImageInput: o quadrado vazio ("+ Foto"), o texto dos botões da foto escolhida, o nome do Trocar com o do campo (o do Remover é `remove`) e o erro de envio sem texto do app */
   addPhoto: string;
   replaceImage: string;
   removeImage: string;
+  replace: (rotulo: string) => string;
+  uploadFailed: string;
   /** Carousel: o tipo da região e de cada item, para o leitor de tela */
   carousel: string;
   slide: string;
@@ -209,6 +215,9 @@ export const defaultMessages: CountifyMessages = {
   clearSearch: "Limpar busca",
   nothingFound: "Nada encontrado",
   remove: (rotulo) => `Remover ${rotulo}`,
+  tag: "etiqueta",
+  tagMoved: (rotulo, posicao, total) => `${rotulo}: posição ${posicao} de ${total}`,
+  renameTag: (rotulo) => `Renomear ${rotulo}`,
   pagination: "Páginas",
   previousPage: "Página anterior",
   nextPage: "Próxima página",
@@ -263,6 +272,8 @@ export const defaultMessages: CountifyMessages = {
   addPhoto: "Foto",
   replaceImage: "Trocar",
   removeImage: "Remover",
+  replace: (rotulo) => `Trocar ${rotulo}`,
+  uploadFailed: "Não foi possível enviar",
   carousel: "carrossel",
   slide: "item",
   increase: (valor) => `alta de ${valor}`,

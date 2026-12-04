@@ -771,6 +771,9 @@ importers:
 
   packages/dropzone:
     dependencies:
+      '@countify-oficial/hooks':
+        specifier: workspace:^
+        version: link:../hooks
       '@countify-oficial/provider':
         specifier: workspace:^
         version: link:../provider

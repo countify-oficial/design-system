@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ImageInput, reduceImage } from "../src";
 import { semViolacoes } from "./setup";
@@ -16,7 +17,7 @@ describe("ImageInput", () => {
     expect(botao.textContent).toBe("Foto");
     expect(screen.getByRole("group", { name: "Foto do produto" })).toBeTruthy();
     const campo = container.querySelector<HTMLInputElement>("input[type=file]");
-    expect(campo?.accept).toBe("image/jpeg,image/png,image/webp,image/heic");
+    expect(campo?.accept).toBe("image/jpeg,image/png,image/webp");
     expect(campo?.hasAttribute("capture")).toBe(false);
     const clique = vi.spyOn(campo as HTMLInputElement, "click");
     await user.click(botao);
@@ -26,12 +27,14 @@ describe("ImageInput", () => {
     await semViolacoes(container);
   });
 
-  it("arrastar e colar: entra a primeira imagem aceita; o resto é ignorado", () => {
+  it("arrastar e colar: entra a primeira imagem aceita; o resto é ignorado; nenhuma aceita vai ao onReject", () => {
     const aoMudar = vi.fn();
-    render(<ImageInput label="Foto" value={null} onChange={aoMudar} />);
+    const aoRecusar = vi.fn();
+    render(<ImageInput label="Foto" value={null} onChange={aoMudar} onReject={aoRecusar} />);
     const grupo = screen.getByRole("group", { name: "Foto" });
     fireEvent.drop(grupo, { dataTransfer: { types: ["Files"], files: lista(foto("n.pdf", "application/pdf")) } });
     expect(aoMudar).not.toHaveBeenCalled();
+    expect(aoRecusar).toHaveBeenCalledWith(expect.objectContaining({ name: "n.pdf" }));
     fireEvent.drop(grupo, { dataTransfer: { types: ["Files"], files: lista(foto("n.pdf", "application/pdf"), foto("b.webp", "image/webp")) } });
     expect(aoMudar).toHaveBeenLastCalledWith(expect.objectContaining({ name: "b.webp" }));
     fireEvent.paste(screen.getByRole("button", { name: "Foto" }), { clipboardData: { files: lista(foto("c.jpg", "image/jpeg")) } });
@@ -43,14 +46,19 @@ describe("ImageInput", () => {
     const deNovo = vi.fn();
     const { container, rerender } = render(<ImageInput label="Foto" value="/a.png" onChange={aoMudar} />);
     expect(screen.getByRole("img", { name: "Foto" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remover Foto" }));
     expect(aoMudar).toHaveBeenCalledWith(null);
-    expect(screen.getByRole("button", { name: "Trocar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Trocar Foto" }).textContent).toBe("Trocar");
     await semViolacoes(container);
 
     rerender(<ImageInput label="Foto" value="/a.png" onChange={aoMudar} status="uploading" progress={40} />);
     expect(screen.getByRole("progressbar", { name: "enviando, 40%" }).getAttribute("aria-valuenow")).toBe("40");
-    expect(screen.getByRole("button", { name: "Trocar" })).toHaveProperty("disabled", true);
+    // parado, mas com o foco (aria-disabled): o clique não faz nada
+    const trocar = screen.getByRole("button", { name: "Trocar Foto" });
+    expect(trocar.getAttribute("aria-disabled")).toBe("true");
+    expect(trocar).toHaveProperty("disabled", false);
+    fireEvent.click(screen.getByRole("button", { name: "Remover Foto" }));
+    expect(aoMudar).toHaveBeenCalledTimes(1);
     fireEvent.drop(screen.getByRole("group"), { dataTransfer: { types: ["Files"], files: lista(foto()) } });
     expect(aoMudar).toHaveBeenCalledTimes(1);
 
@@ -59,6 +67,46 @@ describe("ImageInput", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(deNovo).toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe("Não enviou");
+  });
+
+  it("erro sem texto do app: a mensagem padrão, anunciada; erro em JSX marca data-error sem virar texto", () => {
+    const { rerender } = render(<ImageInput label="Foto" value={null} onChange={() => undefined} status="error" />);
+    expect(screen.getByRole("alert").textContent).toBe("Não foi possível enviar");
+    expect(screen.getByRole("group").getAttribute("data-error")).toBe("true");
+    rerender(<ImageInput label="Foto" value={null} onChange={() => undefined} error={<b>Grande demais</b>} />);
+    expect(screen.getByRole("group").getAttribute("data-error")).toBe("true");
+  });
+
+  it("o foco fica no componente: a primeira foto passa ao Trocar; Remover passa ao + Foto; enviando, o + Foto fica parado com o foco", async () => {
+    const user = userEvent.setup();
+    let enviar: (url: string) => void = () => undefined;
+    function Campo() {
+      const [url, setUrl] = useState<string | null>(null);
+      const [enviando, setEnviando] = useState(false);
+      enviar = (u) => {
+        setEnviando(false);
+        setUrl(u);
+      };
+      return <ImageInput label="Foto" value={url} status={enviando ? "uploading" : "done"} progress={30} onChange={(f) => (f ? setEnviando(true) : setUrl(null))} />;
+    }
+    const { container } = render(<Campo />);
+    const adicionar = screen.getByRole("button", { name: "Foto" });
+    // a janela de arquivos não tira o foco do botão (o user.upload clicaria no campo escondido)
+    adicionar.focus();
+    fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: lista(foto()) } });
+    // enviando, sem foto ainda: o + Foto continua com o foco, parado
+    expect(document.activeElement).toBe(adicionar);
+    expect(adicionar.getAttribute("aria-disabled")).toBe("true");
+    act(() => enviar("/a.png"));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Trocar Foto" }));
+    await user.click(screen.getByRole("button", { name: "Remover Foto" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Foto" }));
+  });
+
+  it("classNames do rótulo, como no InputBase", () => {
+    render(<ImageInput label="Foto" value={null} onChange={() => undefined} classNames={{ label: "meu-rotulo", group: "meu-grupo" }} />);
+    expect(screen.getByText("Foto", { selector: "label" }).classList.contains("meu-rotulo")).toBe(true);
+    expect(screen.getByRole("group").classList.contains("meu-grupo")).toBe(true);
   });
 
   it("só leitura: a foto, sem botões", () => {
@@ -74,10 +122,15 @@ describe("reduceImage", () => {
 
   it("o maior lado em maxSide e a miniatura em thumbSide; sem WebP no navegador, JPEG com fundo branco", async () => {
     const fechar = vi.fn();
-    vi.stubGlobal("createImageBitmap", vi.fn(() => Promise.resolve({ width: 4000, height: 3000, close: fechar })));
+    // como um navegador sem imageOrientation: com as opções, falha; sem elas, abre
+    const abrir = vi.fn((_: Blob, opcoes?: object) => (opcoes ? Promise.reject(new TypeError("opção")) : Promise.resolve({ width: 4000, height: 3000, close: fechar })));
+    vi.stubGlobal("createImageBitmap", abrir);
     const pintado: string[] = [];
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function () {
-      return { set fillStyle(v: string) { pintado.push(v); }, fillRect: () => undefined, drawImage: () => undefined } as never;
+    const fontes: unknown[] = [];
+    const telas: HTMLCanvasElement[] = [];
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+      telas.push(this);
+      return { set fillStyle(v: string) { pintado.push(v); }, fillRect: () => undefined, drawImage: (f: unknown) => fontes.push(f) } as never;
     });
     // como o Safari: pedido de WebP volta PNG
     vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, ok: BlobCallback, tipo?: string) {
@@ -89,5 +142,10 @@ describe("reduceImage", () => {
     expect(await r.thumb.text()).toBe("400x300");
     expect(pintado).toEqual(["#ffffff", "#ffffff"]);
     expect(fechar).toHaveBeenCalled();
+    expect(abrir).toHaveBeenCalledTimes(2);
+    // a miniatura sai da imagem já reduzida, e os canvas são zerados depois
+    expect(fontes[1]).toBe(telas[0]);
+    expect(telas.map((t) => t.width)).toEqual([0, 0]);
+    await expect(reduceImage(new Blob(["12345"]), { maxBytes: 4 })).rejects.toThrow("grande demais");
   });
 });

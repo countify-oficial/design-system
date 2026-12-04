@@ -17,6 +17,6 @@
   outline-offset: var(--cf-focus-ring-offset);
 }
 
-.root[data-disabled] {
+.root:is([data-disabled], [aria-disabled="true"]) {
   cursor: not-allowed;
 }

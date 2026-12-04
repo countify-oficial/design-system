@@ -1,5 +1,11 @@
 # @countify-oficial/hooks
 
+## 0.2.0
+
+### Minor Changes
+
+- bbc5928: `useFileDrop({ check, onDrop, disabled })`: o estado do arrasto de arquivos e os handlers da área (web), sem piscar ao passar por um filho. Usado pelo ImageInput e pelo Dropzone.
+
 ## 0.1.1
 
 ### Patch Changes

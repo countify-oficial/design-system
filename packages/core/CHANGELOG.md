@@ -1,5 +1,28 @@
 # @countify-oficial/core
 
+## 0.18.0
+
+### Minor Changes
+
+- bbc5928: Revisão da 0.17:
+  
+  - **BREAKING (visual):** Tabs chips só vão de uma borda à outra da tela (abaixo de 600) com `bleed` no `Tabs.List`; antes valia sempre e vazava em cartões e quebrava o `grow`.
+  - ImageInput: o foco não cai na página (Remover passa ao "+ Foto"; a primeira foto, ao Trocar; enviando, os botões ficam parados com `aria-disabled`, inclusive o "+ Foto"); `onReject(file)` para o que não é de `accept`; erro sem texto do app mostra e anuncia "Não foi possível enviar"; `error` em JSX não vira `data-error="[object Object]"`; `accept` padrão sem HEIC (o iPhone já envia JPEG); `status` com os nomes do Attachment (`done`; `idle` continua valendo); Styles API como no InputBase (**BREAKING:** `root` agora é a div de fora; o quadro com os botões é `group`; novas: `label`, `required`, `description`, `error`); Trocar e Remover com o nome do campo para o leitor de tela; arrastar usa o `useFileDrop` (passar por um filho não apaga o destaque; arquivo solto com o campo parado não abre no navegador).
+  - reduceImage: WebP testado uma vez só; miniatura feita da imagem já reduzida, com suavização alta; canvas liberados depois do toBlob; `maxBytes` (padrão 40 MB); abre sem `imageOrientation` onde a opção dá erro.
+  - Button e UnstyledButton: `aria-disabled="true"` tem a cara do desligado.
+  - MasterDetail (`listHeader`) e Tree (`rightSection`): `false` e `""` não ligam o espaço deles.
+  - Tree: em alto contraste (forced-colors), o nó escolhido ganha contorno.
+  - PageHeader monta o título uma vez só; Attachment e ImageInput usam o `formatPercent` do provider.
+- ca9cf02: TagsInput: `sortable` (arrastar com mouse ou dedo, ou Alt + seta na etiqueta, com aviso ao leitor de tela), `lockedValues` (sem × e fora do Backspace e do Limpar), `pillDescription` (texto menor na etiqueta, que entra no nome lido) e `editable` + `onRename` (duplo clique, Enter ou F2 renomeia; vazio ou repetido não entra). Etiquetas ordenáveis ou editáveis recebem foco; Delete tira a que está com foco. Pill ganha `description`.
+
+### Patch Changes
+
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+  - @countify-oficial/hooks@0.2.0
+  - @countify-oficial/provider@0.12.0
+
 ## 0.17.0
 
 ### Minor Changes
@@ -7,7 +30,7 @@
 - 9a90545: Ajustes da tela de produto e componentes novos.
   
   - ImageInput (novo): uma foto, com escolher (câmera ou galeria no celular), arrastar e colar; Trocar, Remover, a barra de envio, o erro com "Tentar de novo" e só leitura. `reduceImage(file, { maxSide, thumbSide, quality })` reduz a foto e faz a miniatura no navegador (WebP ou JPEG), sem o EXIF.
-  - MasterDetail: espaço entre o cabeçalho do item e o conteúdo; `listHeader` (busca e botão acima da lista; a partir de 600, os dois cartões começam na mesma altura); o título do item agora é h2.
+  - MasterDetail: espaço entre o cabeçalho do item e o conteúdo; `listHeader` (busca e botão acima da lista; a partir de 600, os dois cartões começam na mesma altura); **BREAKING:** o título do item agora é h2 (era h1); quem procura o h1 do item (testes, CSS) precisa trocar.
   - PageHeader: `order` (1 ou 2; 2 é um h2 de 22); no celular, as ações a 12 do título.
   - Tree: a seta só gira no nó aberto (antes todas pareciam abertas); recuo igual ao do NavLink; árvore sem filhos sem o espaço da seta (`data-flat`); escolhido como o NavLink ativo; `rightSection` em cada nó.
   - DataTable: `stackWhenNarrow` na coluna (em lista, o nome em cima e o campo na largura toda) e `narrowTitle` na tabela (o título da ficha em lista).

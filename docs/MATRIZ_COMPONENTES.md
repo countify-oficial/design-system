@@ -150,6 +150,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | NumberInput | ok | ok | adaptado | no celular, teclado numérico do sistema; sem setas do teclado |
 | NativeSelect | ok | ok | N/A | o React Native não tem `<select>`; no celular, use Select (passo da Combobox), que abre a folha |
 | FileInput | ok | ok | N/A | igual ao FileButton: no celular, `expo-document-picker` |
+| ImageInput | ok | ok | N/A | igual ao FileButton: no celular, o `expo-image-picker` (câmera e galeria). Arrastar e colar só no computador; `reduceImage` usa o canvas do navegador |
 | JsonInput | ok | ok | ok | |
 | MaskInput | ok | ok | ok | a máscara (`applyMask`) é a mesma nas duas plataformas |
 | PhoneInput | ok | ok | ok | Brasil, com DDD; fixo e celular |
@@ -204,8 +205,8 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | IconPicker | ok | ok | N/A | escolher ícone é tarefa de quem configura, no computador; no celular, use Select com os nomes |
 | MultiSelect | ok | ok | adaptado | igual ao Select (inclusive a `description` dos itens); a folha marca e desmarca sem fechar |
 | Autocomplete | ok | ok | adaptado | no celular, as sugestões aparecem logo abaixo do campo (não flutuam) |
-| TagsInput | ok | ok | adaptado | no celular, o "OK" do teclado cria a etiqueta; as sugestões ficam só na web |
-| Pill, PillsInput | ok | ok | ok | |
+| TagsInput | ok | ok | adaptado | no celular, o "OK" do teclado cria a etiqueta; as sugestões ficam só na web. `sortable`, `lockedValues`, `pillDescription` e `editable` ainda só na web (no celular da web, arrasta com o dedo) |
+| Pill, PillsInput | ok | ok | ok | a `description` da Pill (texto menor depois do nome) ainda só na web |
 | ComboboxPopover | ok | ok | adaptado | no celular abre na folha (o "Chip de filtro" do mockup: "mostra a escolha e abre a folha") |
 | Cascader | ok | ok | adaptado | na web, uma coluna por camada (setas andam, direita entra, esquerda volta); no celular, a folha mostra uma camada por vez, com "Voltar" |
 | TreeSelect | ok | ok | adaptado | na web, a árvore abre embaixo do campo; no celular, numa folha. Com `multiple`, caixas de marcar (o pai fica meio marcado) |

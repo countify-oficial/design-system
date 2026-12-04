@@ -1,5 +1,13 @@
 # @countify-oficial/notifications
 
+## 0.18.0
+
+### Patch Changes
+
+- Updated dependencies [bbc5928]
+- Updated dependencies [ca9cf02]
+  - @countify-oficial/core@0.18.0
+
 ## 0.17.0
 
 ### Patch Changes

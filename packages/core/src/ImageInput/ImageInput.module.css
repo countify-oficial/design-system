@@ -1,5 +1,5 @@
 /* Uma foto: o quadro tracejado ("+ Foto") ou a imagem inteira no quadro, com Trocar e Remover embaixo */
-.root {
+.group {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -22,20 +22,20 @@
 }
 
 /* vazio: o tracejado do "adicionar" */
-.box:not(:has(> .image)) {
+.group[data-empty] > .box {
   border: var(--cf-border-thin) dashed var(--cf-color-control-border);
 }
 
-.root[data-dragging] > .box {
+.group[data-dragging] > .box {
   border: var(--cf-focus-ring-width) dashed var(--cf-color-accent);
   background-color: var(--cf-color-accent-tint);
 }
 
-.root[data-error] > .box {
+.group[data-error] > .box {
   border: var(--cf-focus-ring-width) solid var(--cf-color-down);
 }
 
-.root[data-disabled] > .box {
+.group[data-disabled] > .box {
   opacity: var(--cf-disabled-opacity);
 }
 
@@ -52,12 +52,16 @@
   font-weight: var(--cf-font-weight-medium);
 }
 
-.add:disabled {
+.add:is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
 }
 
+.add[aria-disabled="true"] {
+  opacity: var(--cf-disabled-opacity);
+}
+
 @media (hover: hover) {
-  .add:not(:disabled):hover {
+  .add:not(:disabled, [aria-disabled="true"]):hover {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }
 }

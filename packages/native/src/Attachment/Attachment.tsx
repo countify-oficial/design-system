@@ -1,4 +1,4 @@
-import { formatBytes, formatNumber, hasContent, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
+import { formatBytes, formatPercent, hasContent, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import { borderWidth, fontSize, lineHeightPx, nativeFontFamily, radius, space, touchTarget } from "@countify-oficial/tokens";
 import type { ReactNode } from "react";
 import { Linking, Pressable, Text as RNText, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
@@ -57,7 +57,7 @@ function AttachmentRoot(props: AttachmentProps) {
   const pequeno: TextStyle = { color: c.text2, fontSize: fontSize.xs, lineHeight: lineHeightPx(fontSize.xs), fontFamily: nativeFontFamily[400] };
   const meta = [
     size === undefined ? undefined : formatBytes(size, locale),
-    enviando ? messages.uploading(formatNumber(p / 100, { locale, format: { style: "percent", maximumFractionDigits: 0 } })) : undefined,
+    enviando ? messages.uploading(formatPercent(p, locale)) : undefined,
   ].filter(Boolean).join(" · ");
   const abrir = onOpen ?? (href ? () => void Linking.openURL(href) : undefined);
   const botao = (rotulo: string, icone: "download" | "trash" | "close", acao: () => void) => (
