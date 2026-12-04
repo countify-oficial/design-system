@@ -4,21 +4,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "start";
-  flex: 1;
   min-width: 0;
   min-height: 0;
-}
-
-/* ocupa a altura que sobra no pai (o AppShell.Main): a alça e as metades do encaixe vão até a base, mesmo com pouco conteúdo */
-:where(*:has(> .root)) {
-  display: flex;
-  flex-direction: column;
 }
 
 .root[data-split] {
   grid-template-columns: minmax(0, var(--split-size)) var(--cf-space-2) minmax(0, 1fr);
   grid-template-areas: "start handle end";
-  /* a altura da janela: a página não rola, cada tela rola sozinha */
+  /* a altura medida até a base da janela: a página não rola, cada tela rola sozinha; num pai flex, não encolhe */
   flex: none;
   height: var(--split-height, auto);
 }
@@ -100,6 +93,11 @@
   gap: var(--cf-space-4);
   box-sizing: border-box;
   pointer-events: none;
+}
+
+/* no arrasto, as metades recebem o solto (e o passam à área): com pouco conteúdo, a área não chega à base */
+.zones:not([data-preview]) {
+  pointer-events: auto;
 }
 
 /* na prévia, a tela de baixo não aparece, nem no vão entre as metades */

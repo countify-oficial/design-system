@@ -53,7 +53,8 @@
   border-color: var(--cf-color-accent);
 }
 
-.tab[data-paired] {
+/* a da frente fica com o traço dela, mesmo marcada como par */
+.tab[data-paired]:not([data-active]) {
   border-color: var(--cf-color-accent-tint);
 }
 

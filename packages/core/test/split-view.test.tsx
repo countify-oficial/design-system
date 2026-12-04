@@ -1,4 +1,4 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { act, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -6,7 +6,7 @@ import { PAGE_TAB_DRAG_TYPE, PageTabs, SplitView, type SplitSide } from "../src"
 import { semViolacoes } from "./setup";
 
 // o jsdom não põe clientX nem dataTransfer nos eventos de arrastar e mede tudo zero: x = -1 é a metade do começo
-function arrasto(tipo: "dragEnter" | "dragOver" | "drop", el: Element, x: number, dados: Record<string, string>) {
+function arrasto(tipo: "dragEnter" | "dragOver" | "dragLeave" | "drop", el: Element, x: number, dados: Record<string, string>) {
   const evento = createEvent[tipo](el);
   Object.defineProperty(evento, "clientX", { value: x });
   Object.defineProperty(evento, "dataTransfer", { value: { types: Object.keys(dados), getData: (t: string) => dados[t] ?? "", dropEffect: "" } });
@@ -117,5 +117,103 @@ describe("SplitView", () => {
     const setData = vi.fn();
     fireEvent.dragStart(li, { dataTransfer: { setData, effectAllowed: "" } });
     expect(setData).toHaveBeenCalledWith(PAGE_TAB_DRAG_TYPE, "aba-1");
+  });
+  it("o arrasto que acaba fora das metades (dragend no documento) tira as metades", () => {
+    const { container } = render(
+      <SplitView dropType={PAGE_TAB_DRAG_TYPE} onDrop={vi.fn()}>
+        <SplitView.Pane key="a" side="start">Usuários</SplitView.Pane>
+      </SplitView>,
+    );
+    arrasto("dragEnter", container.firstElementChild as HTMLElement, -1, { [PAGE_TAB_DRAG_TYPE]: "aba-2" });
+    expect(container.querySelectorAll("[aria-hidden][data-side]")).toHaveLength(2);
+    fireEvent.dragEnd(document);
+    expect(container.querySelectorAll("[aria-hidden][data-side]")).toHaveLength(0);
+  });
+
+  it("os onDragEnter, onDragOver e onDragLeave de quem usa também são chamados", () => {
+    const entrou = vi.fn();
+    const passou = vi.fn();
+    const saiu = vi.fn();
+    const { container } = render(
+      <SplitView dropType={PAGE_TAB_DRAG_TYPE} onDrop={vi.fn()} onDragEnter={entrou} onDragOver={passou} onDragLeave={saiu}>
+        <SplitView.Pane key="a" side="start">Usuários</SplitView.Pane>
+      </SplitView>,
+    );
+    const raiz = container.firstElementChild as HTMLElement;
+    const dados = { [PAGE_TAB_DRAG_TYPE]: "aba-2" };
+    arrasto("dragEnter", raiz, -1, dados);
+    arrasto("dragOver", raiz, -1, dados);
+    expect(entrou).toHaveBeenCalledOnce();
+    expect(passou).toHaveBeenCalledOnce();
+    expect(container.querySelector("[aria-hidden][data-over]")).not.toBeNull();
+    arrasto("dragLeave", raiz, -1, dados);
+    expect(saiu).toHaveBeenCalledOnce();
+    expect(container.querySelectorAll("[aria-hidden][data-side]")).toHaveLength(0);
+  });
+
+  it("dividida, mede de novo a altura quando o que está acima muda de tamanho", () => {
+    const avisos: ResizeObserverCallback[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(avisar: ResizeObserverCallback) {
+          avisos.push(avisar);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const topo = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 0, 0));
+    try {
+      const { container } = render(
+        <SplitView>
+          <SplitView.Pane key="a" side="start">Usuários</SplitView.Pane>
+          <SplitView.Pane key="b" side="end">Empresas</SplitView.Pane>
+        </SplitView>,
+      );
+      const raiz = container.firstElementChild as HTMLElement;
+      expect(raiz.style.getPropertyValue("--split-height")).toBe(`${window.innerHeight}px`);
+      // a faixa de abas ganhou a barra de rolagem: a área desce 100
+      topo.mockReturnValue(new DOMRect(0, 100, 0, 0));
+      act(() => avisos.forEach((a) => a([], {} as ResizeObserver)));
+      expect(raiz.style.getPropertyValue("--split-height")).toBe(`${window.innerHeight - 100}px`);
+    } finally {
+      topo.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("Alt + seta muda a aba de lugar e o foco fica nela", async () => {
+    const user = userEvent.setup();
+    function Abas() {
+      const [abas, setAbas] = useState(["Usuários", "Empresas", "Contabilistas"]);
+      return (
+        <PageTabs
+          onReorder={(de, para) => {
+            // o navegador tira o foco da aba que muda de lugar na lista; o jsdom não, então o teste tira
+            (document.activeElement as HTMLElement).blur();
+            const novas = [...abas];
+            novas.splice(para, 0, ...novas.splice(de, 1));
+            setAbas(novas);
+          }}
+        >
+          {abas.map((a) => (
+            <PageTabs.Tab key={a} href={`#${a}`} label={a} />
+          ))}
+        </PageTabs>
+      );
+    }
+    render(<Abas />);
+    const nomes = () => screen.getAllByRole("link").map((l) => l.textContent);
+    const empresas = screen.getByRole("link", { name: "Empresas" });
+    empresas.focus();
+    await user.keyboard("{Alt>}{ArrowRight}{/Alt}");
+    expect(nomes()).toEqual(["Usuários", "Contabilistas", "Empresas"]);
+    await waitFor(() => expect(document.activeElement).toBe(empresas));
+    await user.keyboard("{Alt>}{ArrowLeft}{/Alt}");
+    await waitFor(() => expect(document.activeElement).toBe(empresas));
+    await user.keyboard("{Alt>}{ArrowLeft}{/Alt}");
+    expect(nomes()).toEqual(["Empresas", "Usuários", "Contabilistas"]);
+    await waitFor(() => expect(document.activeElement).toBe(empresas));
   });
 });

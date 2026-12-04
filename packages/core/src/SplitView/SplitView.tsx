@@ -74,7 +74,17 @@ function SplitViewRoot(props: SplitViewProps) {
     const medir = () => setAltura(Math.max(200, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - abaixo));
     medir();
     window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
+    // o que vem acima muda de altura (a barra de rolagem das abas, um aviso): a página cresce ou o vizinho de cima muda
+    // shortcut: só vê os vizinhos de cima que já existiam ao dividir; um aviso novo que some depois só conta no resize
+    const ro = new ResizeObserver(medir);
+    ro.observe(document.documentElement);
+    for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
+      for (let v = a.previousElementSibling; v; v = v.previousElementSibling) ro.observe(v);
+    }
+    return () => {
+      window.removeEventListener("resize", medir);
+      ro.disconnect();
+    };
   }, [dividida]);
   useLayoutEffect(() => {
     const el = raiz.current;
@@ -112,9 +122,11 @@ function SplitViewRoot(props: SplitViewProps) {
       data-split={dividida || undefined}
       {...rest}
       onDragEnter={(e) => {
+        rest.onDragEnter?.(e);
         if (aceita(e)) setAlvo((a) => a ?? "");
       }}
       onDragOver={(e) => {
+        rest.onDragOver?.(e);
         if (!aceita(e)) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = "move";
@@ -122,6 +134,7 @@ function SplitViewRoot(props: SplitViewProps) {
         if (alvo !== lado) setAlvo(lado);
       }}
       onDragLeave={(e) => {
+        rest.onDragLeave?.(e);
         if (!raiz.current?.contains(e.relatedTarget as Node | null)) setAlvo(null);
       }}
       onDrop={(e) => {

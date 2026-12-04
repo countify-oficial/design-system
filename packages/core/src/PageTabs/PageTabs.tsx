@@ -189,7 +189,11 @@ export function PageTab<C extends ElementType = "a">(props: PageTabProps<C>) {
           if (!reordem || !e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
           e.preventDefault();
           const para = indice + (e.key === "ArrowLeft" ? -1 : 1);
-          if (para >= 0 && para < reordem.total) reordem.mover(indice, para);
+          if (para < 0 || para >= reordem.total) return;
+          const link = e.currentTarget;
+          reordem.mover(indice, para);
+          // ao mudar de lugar, a aba sai e volta na lista, e o navegador tira o foco dela
+          requestAnimationFrame(() => link.focus());
         }}
         {...getStyles("link")}
       >
