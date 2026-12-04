@@ -1,5 +1,5 @@
 /* a bolha do protótipo (item 11): o assistente no fundo da tela, a pessoa na cor do botão principal; o canto do lado
-   de quem falou fica menor, como a ponta do balão */
+   de quem falou fica menor, como a ponta do balão, só na primeira de mensagens seguidas da mesma pessoa */
 .root {
   display: flex;
   flex-direction: column;
@@ -32,17 +32,24 @@
   color: var(--cf-color-on-button);
 }
 
+/* Message agrupada (continua a de cima): sem ponta, nos dois lados */
+.root[data-grouped] .bubble {
+  border-radius: var(--cf-radius-md);
+}
+
 /* links dentro da bolha da pessoa seguem a cor do texto dela */
 .root[data-side="end"] .bubble a {
   color: inherit;
 }
 
+/* a hora é secundária: 13 em peso regular, mesmo dentro de um negrito ou na bolha da pessoa (que não tem um branco mais fraco) */
 .time {
   display: block;
   margin-top: var(--cf-space-1);
   text-align: end;
   color: var(--cf-color-text2);
   font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-regular);
 }
 
 .root[data-side="end"] .time {

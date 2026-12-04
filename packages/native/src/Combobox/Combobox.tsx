@@ -1,6 +1,6 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps, useCountifyTheme, type ComboboxParsed } from "@countify-oficial/provider";
-import { fontSize, nativeFontFamily, overlineTracking, space, state, touchTarget } from "@countify-oficial/tokens";
+import { fontSize, lineHeightPx, nativeFontFamily, overlineTracking, space, state, touchTarget } from "@countify-oficial/tokens";
 import { cloneElement, createContext, useContext, type ReactElement, type ReactNode } from "react";
 import { Text as RNText, View, type GestureResponderEvent } from "react-native";
 import { ContentColor } from "../contentColor";
@@ -63,9 +63,10 @@ export interface ComboboxOptionProps {
 export function ComboboxOption({ value, selected, disabled, withCheckIcon = true, description, children }: ComboboxOptionProps) {
   const c = useComboboxContext();
   const { colors: cor } = useCountifyTheme();
+  const comDescricao = description !== undefined;
   const rotulo =
     typeof children === "string" ? (
-      <RNText style={{ flex: 1, color: selected ? cor.accent : cor.text, fontSize: fontSize.md, fontFamily: nativeFontFamily[selected ? 500 : 400] }}>{children}</RNText>
+      <RNText style={{ flex: 1, color: selected ? cor.accent : cor.text, fontSize: fontSize.md, lineHeight: lineHeightPx(fontSize.md), fontFamily: nativeFontFamily[selected ? 500 : 400] }}>{children}</RNText>
     ) : (
       children
     );
@@ -76,10 +77,11 @@ export function ComboboxOption({ value, selected, disabled, withCheckIcon = true
         accessibilityState={{ selected: !!selected, disabled: !!disabled }}
         disabled={disabled}
         onPress={() => c.enviar(value)}
-        style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: touchTarget, paddingVertical: space[1] }, pressed && { opacity: state.pressedOpacity }, disabled && { opacity: state.disabledOpacity }]}
+        // com descrição: mais ar entre as opções e o check na linha do rótulo, não no meio do bloco
+        style={({ pressed }) => [{ flexDirection: "row", alignItems: comDescricao ? "flex-start" : "center", gap: space[3], minHeight: touchTarget, paddingVertical: space[comDescricao ? 2 : 1] }, pressed && { opacity: state.pressedOpacity }, disabled && { opacity: state.disabledOpacity }]}
       >
-        {withCheckIcon && <View style={{ width: space[6] }}>{selected && <Icon name="check" size="sm" />}</View>}
-        {description === undefined ? (
+        {withCheckIcon && <View style={[{ width: space[6] }, comDescricao && { height: lineHeightPx(fontSize.md), justifyContent: "center" }]}>{selected && <Icon name="check" size="sm" />}</View>}
+        {!comDescricao ? (
           rotulo
         ) : (
           <View style={{ flex: 1 }}>

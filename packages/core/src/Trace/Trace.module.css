@@ -1,6 +1,8 @@
 /* os passos do protótipo (item 11): resumo em 13 na cor de texto 2 que abre e fecha; lista com a linha da divisória à
    esquerda; cada passo com o ícone do estado, o título e o detalhe à direita */
+/* dentro da Message (coluna que alinha ao começo), ocupa a largura toda: o detalhe vai para a direita */
 .root {
+  align-self: stretch;
   color: var(--cf-color-text2);
   font-family: var(--cf-font-sans);
   font-size: var(--cf-font-size-xs);
@@ -33,10 +35,12 @@
   list-style: none;
 }
 
+/* sem espaço, o detalhe desce inteiro para a linha de baixo (à direita), em vez de título e detalhe quebrarem em dois */
 .step {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--cf-space-2);
+  gap: 0 var(--cf-space-2);
   padding-inline-start: var(--cf-space-2);
   color: var(--cf-color-text);
 }
@@ -55,8 +59,10 @@
   color: var(--cf-color-down);
 }
 
+/* o título comprido quebra ao lado do ícone, sem descer para baixo dele (o máximo descontando ícone e espaço) */
 .title {
   min-width: 0;
+  max-width: calc(100% - var(--cf-icon-size-sm) - var(--cf-space-2));
 }
 
 .detail {

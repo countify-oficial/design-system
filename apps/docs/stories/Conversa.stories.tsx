@@ -1,5 +1,5 @@
 import {
-  Anchor, Attachment, Avatar, Bubble, ChatComposer, Message, MessageScroller, Paper, Stack, Trace, type TraceStep,
+  Anchor, Attachment, Avatar, Bubble, Button, ChatComposer, Group, Message, MessageScroller, Paper, Stack, Trace, type TraceStep,
 } from "@countify-oficial/core";
 import { useReducedMotion } from "@countify-oficial/hooks";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -68,12 +68,17 @@ interface Item {
   passos?: TraceStep[];
 }
 
+// a conversa começa com as boas-vindas do assistente e sugestões de pergunta, que somem na primeira pergunta
+const boasVindas: Item = { id: 0, eu: false, texto: "Olá! Pergunte sobre as vendas, o estoque ou as notas das lojas." };
+// curtas: o botão não quebra a linha, e no celular cada uma cabe inteira
+const sugestoes = ["Lojas abaixo da meta", "Mais vendido da semana", "Notas sem entrada"];
+
 // a resposta chega aos poucos: os passos andam e depois o texto, palavra por palavra; com "reduzir movimento", tudo de uma vez
 export const Respondendo: Story = {
   name: "Resposta chegando aos poucos",
   render: function Render() {
     const reduzir = useReducedMotion();
-    const [itens, setItens] = useState<Item[]>([]);
+    const [itens, setItens] = useState<Item[]>([boasVindas]);
     const [chegando, setChegando] = useState(false);
     const timer = useRef<ReturnType<typeof setInterval>>(undefined);
     const parar = () => {
@@ -116,11 +121,16 @@ export const Respondendo: Story = {
               <Message key={m.id} author="Assistente" avatar={assistente}>
                 {m.passos && <Trace steps={m.passos} />}
                 {m.texto !== "" && <Bubble>{m.texto}</Bubble>}
+                {itens.length === 1 && (
+                  <Group gap="xs">
+                    {sugestoes.map((t) => <Button key={t} variant="subtle" size="sm" onClick={() => perguntar(t)}>{t}</Button>)}
+                  </Group>
+                )}
               </Message>
             ),
           )}
         </MessageScroller>
-        <ChatComposer defaultValue={pergunta} onSubmit={perguntar} loading={chegando} onStop={parar} onAttach={fn()} />
+        <ChatComposer onSubmit={perguntar} loading={chegando} onStop={parar} onAttach={fn()} />
       </Janela>
     );
   },

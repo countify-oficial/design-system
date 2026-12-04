@@ -36,6 +36,11 @@ describe("Trace", () => {
     expect(screen.getByRole("button", { name: "Três passos" })).toBeTruthy();
   });
 
+  it("sem passos não aparece (nada de \"Feito em 0 passos\")", () => {
+    const { container } = render(<Trace steps={[]} />);
+    expect(container.innerHTML).toBe("");
+  });
+
   it("controlado: quem abre é o app", () => {
     render(<Trace steps={feitos} opened={false} />);
     fireEvent.click(screen.getByRole("button"));

@@ -32,7 +32,7 @@ export interface ChangeListEntryProps
   subject?: ReactNode;
   /** Resumo próprio ("Bruno Reis criou o cadastro"). Padrão: "Ana Lima alterou 3 campos" do provider. */
   title?: ReactNode;
-  /** Os campos alterados, na tabela Campo | Antes | Depois. */
+  /** Os campos alterados, na tabela Campo | Antes | Depois; sem nenhum antes (cadastro novo), Campo | Valor. */
   changes?: ChangeListChange[] | undefined;
   /** Campos à mostra (controlado). Com ele ou com `defaultOpened`, a entrada ganha o botão "Ver campos". */
   opened?: boolean | undefined;
@@ -65,21 +65,23 @@ export function ChangeListEntry(props: ChangeListEntryProps) {
   const d = new Date(date);
   const valido = !Number.isNaN(d.getTime());
   const valor = (v: ReactNode, Tag: "del" | "ins") => (vazio(v) ? messages.emptyValue : <Tag>{v}</Tag>);
+  // cadastro novo (nenhum antes): a coluna Antes seria toda "—", então fica Campo | Valor
+  const semAntes = changes.every((c) => vazio(c.before));
 
   const tabela = changes.length > 0 && (
     <table {...getStyles("table")}>
       <thead>
         <tr>
           <th scope="col">{messages.changeField}</th>
-          <th scope="col">{messages.changeBefore}</th>
-          <th scope="col">{messages.changeAfter}</th>
+          {!semAntes && <th scope="col">{messages.changeBefore}</th>}
+          <th scope="col">{semAntes ? messages.changeValue : messages.changeAfter}</th>
         </tr>
       </thead>
       <tbody>
         {changes.map((c, i) => (
           <tr key={i}>
             <th scope="row">{c.field}</th>
-            <td>{valor(c.before, "del")}</td>
+            {!semAntes && <td>{valor(c.before, "del")}</td>}
             <td>{valor(c.after, "ins")}</td>
           </tr>
         ))}

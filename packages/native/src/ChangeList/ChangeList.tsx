@@ -35,7 +35,7 @@ export interface ChangeListEntryProps {
   subject?: ReactNode;
   /** Resumo próprio ("Bruno Reis criou o cadastro"). Padrão: "Ana Lima alterou 3 campos" do provider. */
   title?: ReactNode;
-  /** Os campos alterados: cada um vira um par, o nome em cima e antes → depois embaixo. */
+  /** Os campos alterados: cada um vira um par, o nome em cima e antes → depois embaixo (sem nenhum antes, só o valor). */
   changes?: ChangeListChange[] | undefined;
   /** Campos à mostra (controlado). Com ele ou com `defaultOpened`, a entrada ganha o botão "Ver campos". */
   opened?: boolean | undefined;
@@ -64,19 +64,28 @@ export function ChangeListEntry(props: ChangeListEntryProps) {
   const valor = (v: ReactNode, s: TextStyle) =>
     vazio(v) ? <RNText style={[letra(fontSize.sm, 400), { color: c.text2 }]}>{messages.emptyValue}</RNText> : <RNText style={[letra(fontSize.sm, 400), marca, s]}>{v}</RNText>;
 
+  // cadastro novo (nenhum antes): cada par mostra só o valor, sem "— →"
+  const semAntes = changes.every((m) => vazio(m.before));
   const campos = changes.length > 0 && (
     <View style={{ marginTop: space[3] }}>
       {changes.map((m, i) => {
         const antes = texto(m.before, messages.emptyValue);
         const depois = texto(m.after, messages.emptyValue);
         const nome = typeof m.field === "string" ? m.field : undefined;
-        const rotulo = antes !== undefined && depois !== undefined && nome !== undefined ? `${nome}, ${messages.changeBefore}: ${antes}, ${messages.changeAfter}: ${depois}` : undefined;
+        const rotulo =
+          antes === undefined || depois === undefined || nome === undefined ? undefined
+          : semAntes ? `${nome}, ${messages.changeValue}: ${depois}`
+          : `${nome}, ${messages.changeBefore}: ${antes}, ${messages.changeAfter}: ${depois}`;
         return (
           <View key={i} accessible accessibilityLabel={rotulo} style={{ paddingVertical: space[2], gap: space[1], borderTopWidth: borderWidth.thin, borderColor: c.divider }}>
             <RNText style={[letra(fontSize.sm, 500), { color: c.text }]}>{m.field}</RNText>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: space[2] }}>
-              {valor(m.before, { backgroundColor: c.chip, color: c.text2, textDecorationLine: "line-through" })}
-              <RNText style={[letra(fontSize.sm, 400), { color: c.text2 }]}>→</RNText>
+              {!semAntes && (
+                <>
+                  {valor(m.before, { backgroundColor: c.chip, color: c.text2, textDecorationLine: "line-through" })}
+                  <RNText style={[letra(fontSize.sm, 400), { color: c.text2 }]}>→</RNText>
+                </>
+              )}
               {valor(m.after, { backgroundColor: c.upTint, color: c.text, fontFamily: nativeFontFamily[500] })}
             </View>
           </View>

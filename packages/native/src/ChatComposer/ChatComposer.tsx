@@ -55,7 +55,7 @@ export function ChatComposer(props: ChatComposerProps) {
   return (
     <View
       testID={testID}
-      style={[{ gap: space[2], padding: space[2], borderTopWidth: borderWidth.thin, borderTopColor: c.divider, backgroundColor: c.card }, disabled && { opacity: state.disabledOpacity }, tema, style]}
+      style={[{ gap: space[2], paddingVertical: space[2], paddingHorizontal: space[3], borderTopWidth: borderWidth.thin, borderTopColor: c.divider, backgroundColor: c.card }, disabled && { opacity: state.disabledOpacity }, tema, style]}
     >
       {attachments !== undefined && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>{attachments}</View>}
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space[2] }}>

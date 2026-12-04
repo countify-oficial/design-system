@@ -4,14 +4,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--cf-space-2);
-  padding: var(--cf-space-2);
+  padding: var(--cf-space-2) var(--cf-space-3);
   border-top: var(--cf-border-thin) solid var(--cf-color-divider);
   background-color: var(--cf-color-card);
   font-family: var(--cf-font-sans);
   line-height: var(--cf-line-height);
 }
 
+/* o anel segue os cantos de quem a contém (o cartão da conversa), em vez de sair quadrado e cortado */
 .root:has(.input:focus-visible) {
+  border-radius: inherit;
   box-shadow: inset 0 0 0 var(--cf-focus-ring-width) var(--cf-color-accent);
 }
 
@@ -31,7 +33,8 @@
   gap: var(--cf-space-2);
 }
 
-/* cresce com o texto (field-sizing, como o Textarea com autosize) até --composer-max-rows linhas, e depois rola */
+/* cresce com o texto (field-sizing, como o Textarea com autosize) até --composer-max-rows linhas, e depois rola; sem
+   field-sizing (Safari antigo), a altura vem do ChatComposer.tsx */
 .input {
   flex: 1;
   box-sizing: content-box;

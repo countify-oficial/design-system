@@ -24,16 +24,23 @@ export interface MeterProps
     Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "color"> {
   /** O começo da escala. Padrão: 0. Com `sections`, a escala começa sempre em 0. */
   min?: number | undefined;
-  /** O fim da escala (a meta, o total). Padrão: 100; com `sections`, a soma das partes (o que passar da soma fica como trilho vazio). */
+  /**
+   * O fim da escala (a meta, o total). Padrão: 100. Com `sections`, padrão: a soma das partes; o que faltar até max fica
+   * como trilho vazio e, se a soma passar de max, a escala vai até a soma.
+   */
   max?: number | undefined;
-  /** O valor medido, na mesma unidade de min e max (71400 de 180000, 25 de 180). Obrigatório sem `sections`. */
+  /**
+   * O valor medido, na mesma unidade de min e max (71400 de 180000, 25 de 180). Obrigatório sem `sections`: sem nenhum
+   * dos dois a barra fica em 0% e, no desenvolvimento, o console avisa.
+   */
   value?: number | undefined;
   /**
    * Barra em partes: uma parte por valor, proporcional ao total, com a legenda (cor, rótulo e número) embaixo. O leitor de
-   * tela lê todas as partes no valor da barra ("Disponível 860, Reservado 190…"). Com ela, `value` e `marker` não valem.
+   * tela lê todas as partes no valor da barra ("Disponível 860, Reservado 190…"). Com ela, `value` e `marker` não valem;
+   * sem partes (lista vazia), o trilho fica vazio e o total é 0.
    */
   sections?: MeterSection[] | undefined;
-  /** Com `sections`: o eixo embaixo da barra (0, o meio e o total). */
+  /** Com `sections`: o eixo embaixo da barra (0, o meio e o fim da escala). */
   axis?: boolean | undefined;
   /** O nome do medidor, à esquerda do valor ("Faturamento"). Também é o nome da barra para o leitor de tela. */
   label?: ReactNode;
@@ -73,11 +80,18 @@ export function Meter(props: MeterProps) {
   const getStyles = useStyles("Meter", classes, { className, style, classNames, styles });
   const id = useId();
   const numero = (n: number) => formatNumber(n, { locale });
+  // shortcut: a união value | sections quebra o Meta<typeof Meter> do Storybook, por isso o aviso; tipar quando ele aceitar
+  if (props.value === undefined && !sections && process.env.NODE_ENV !== "production") console.warn("Meter: passe value ou sections; sem eles a barra fica em 0%.");
   const soma = sections?.reduce((t, s) => t + Math.max(0, s.value), 0) ?? 0;
   const min = sections ? 0 : minimo;
-  const max = maximo ?? (sections ? soma : 100);
+  // com sections a escala cobre a soma: as partes não encolhem quando passam de max
+  const max = sections ? Math.max(soma, maximo ?? 0) : (maximo ?? 100);
   const p = porcento(value, min, max);
-  const texto = sections ? sections.map((s) => `${s.label} ${numero(s.value)}`).join(", ") : `${formatNumber(p, { locale, decimalScale: 1 })}%`;
+  const texto = !sections
+    ? `${formatNumber(p, { locale, decimalScale: 1 })}%`
+    : sections.length
+      ? sections.map((s) => `${s.label} ${numero(s.value)}`).join(", ")
+      : numero(0);
   const destaque = valueLabel === undefined ? (sections ? numero(soma) : texto) : valueLabel;
   const comRotulo = hasContent(label);
   const barra = getStyles("bar");
@@ -99,7 +113,7 @@ export function Meter(props: MeterProps) {
             role="meter"
             aria-valuemin={0}
             aria-valuemax={max}
-            aria-valuenow={Math.min(max, soma)}
+            aria-valuenow={soma}
             aria-valuetext={valueText ?? texto}
             {...nome}
             className={cx(classes["track"], barra.className)}
@@ -113,22 +127,24 @@ export function Meter(props: MeterProps) {
               />
             ))}
           </div>
-          {axis && (
+          {axis && max > 0 && (
             <div aria-hidden {...getStyles("axis")}>
               <span>0</span>
               <span>{numero(max / 2)}</span>
               <span>{numero(max)}</span>
             </div>
           )}
-          <ul {...getStyles("sections")}>
-            {sections.map((s, i) => (
-              <li key={i} className={classes["sectionsItem"]}>
-                <span aria-hidden data-striped={s.striped || undefined} className={classes["swatch"]} style={{ "--meter-part-c": colorVar(s.color ?? "accent", "accent") } as CSSProperties} />
-                {s.label}
-                <span className={classes["sectionsValue"]}>{numero(s.value)}</span>
-              </li>
-            ))}
-          </ul>
+          {sections.length > 0 && (
+            <ul {...getStyles("sections")}>
+              {sections.map((s, i) => (
+                <li key={i} className={classes["sectionsItem"]}>
+                  <span aria-hidden data-striped={s.striped || undefined} className={classes["swatch"]} style={{ "--meter-part-c": colorVar(s.color ?? "accent", "accent") } as CSSProperties} />
+                  {s.label}
+                  <span className={classes["sectionsValue"]}>{numero(s.value)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       ) : (
         <Progress

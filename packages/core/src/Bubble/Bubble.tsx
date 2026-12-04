@@ -1,7 +1,7 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { use, type ComponentPropsWithRef, type ReactNode } from "react";
 import { Anchor } from "../Anchor/Anchor";
-import { MessageSideContext, type MessageSide } from "../Message/Message";
+import { MessageContext, type MessageSide } from "../Message/Message";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./Bubble.module.css";
 
@@ -21,11 +21,11 @@ export interface BubbleProps extends StylesApiProps<"root" | "bubble" | "time" |
 /** O balão de uma mensagem da conversa. */
 export function Bubble(props: BubbleProps) {
   const messages = useMessages();
-  const lado = use(MessageSideContext);
-  const { side = lado ?? "start", time, error, onRetry, children, className, style, classNames, styles, ...rest } = useComponentProps("Bubble", {}, props);
+  const msg = use(MessageContext);
+  const { side = msg?.side ?? "start", time, error, onRetry, children, className, style, classNames, styles, ...rest } = useComponentProps("Bubble", {}, props);
   const getStyles = useStyles("Bubble", classes, { className, style, classNames, styles });
   return (
-    <div data-side={side} data-error={error || undefined} {...rest} {...getStyles("root")}>
+    <div data-side={side} data-grouped={msg?.grouped || undefined} data-error={error || undefined} {...rest} {...getStyles("root")}>
       <div {...getStyles("bubble")}>
         {children}
         {time !== undefined && <span {...getStyles("time")}>{time}</span>}

@@ -37,11 +37,13 @@ function porMime(mime: string): FileKind {
 
 /**
  * O tipo e a extensão de um arquivo, pelo nome ("NFe-48392.xml" ou só ".xml") e, sem extensão conhecida, pelo tipo
- * MIME. A extensão volta sem o ponto e em minúsculas ("" quando o nome não tem).
+ * MIME. A extensão volta sem o ponto e em minúsculas ("" quando o nome não tem). Só conta como extensão o fim curto
+ * depois do último ponto: até 5 letras ou números, com ao menos uma letra (ou uma das conhecidas, como .numbers); "Relatório v1.2 final" e "NF 48.392" não têm.
  */
 export function fileKind(name = "", mime = ""): { kind: FileKind; extension: string } {
-  const ponto = name.lastIndexOf(".");
-  const extension = ponto < 0 ? "" : name.slice(ponto + 1).toLowerCase();
+  const fim = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? "";
+  // as conhecidas valem com qualquer tamanho (.numbers)
+  const extension = Object.hasOwn(porExtensao, fim) || (fim.length <= 5 && /[a-z]/.test(fim)) ? fim : "";
   const kind = (Object.hasOwn(porExtensao, extension) ? porExtensao[extension] : undefined) ?? porMime(mime.toLowerCase());
   return { kind, extension };
 }

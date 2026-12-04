@@ -1,4 +1,4 @@
-import { colors } from "@countify-oficial/tokens";
+import { colors, radius } from "@countify-oficial/tokens";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Bubble, ChatComposer, Message, MessageScroller, Trace } from "../src";
 
@@ -35,6 +35,24 @@ describe("Conversa com o assistente (React Native)", () => {
     expect(screen.getByRole("image", { name: "em andamento" })).toBeOnTheScreen();
     await fireEvent.press(botao);
     expect(screen.getByRole("button", { name: "Pensando…" }).props).toMatchObject({ accessibilityState: { expanded: false } });
+  });
+
+  it("Trace sem passos não aparece; Bubble da Message agrupada sem a ponta, nos dois lados", async () => {
+    await render(
+      <>
+        <Trace steps={[]} testID="vazio" />
+        <Message author="Você" side="end"><Bubble>Primeira</Bubble></Message>
+        <Message author="Você" side="end" grouped><Bubble>Segunda</Bubble></Message>
+        <Message author="Assistente"><Bubble>Resposta</Bubble></Message>
+        <Message author="Assistente" grouped><Bubble>Continua</Bubble></Message>
+      </>,
+    );
+    expect(screen.queryByTestId("vazio")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByLabelText("Você, Primeira")).toHaveStyle({ borderBottomRightRadius: radius.xs });
+    expect(screen.getByLabelText("Você, Segunda")).not.toHaveStyle({ borderBottomRightRadius: radius.xs });
+    expect(screen.getByLabelText("Assistente, Resposta")).toHaveStyle({ borderBottomLeftRadius: radius.xs });
+    expect(screen.getByLabelText("Assistente, Continua")).not.toHaveStyle({ borderBottomLeftRadius: radius.xs });
   });
 
   it("ChatComposer: enviar desativado vazio, envia e limpa; com loading e onStop vira Parar", async () => {

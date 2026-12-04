@@ -19,6 +19,18 @@ describe("Bubble", () => {
     await semViolacoes(container);
   });
 
+  it("na Message agrupada, a bolha sai sem a ponta (data-grouped), nos dois lados", () => {
+    const { container } = render(
+      <>
+        <Message author="Você" side="end"><Bubble>Primeira</Bubble></Message>
+        <Message author="Você" side="end" grouped><Bubble>Segunda</Bubble></Message>
+        <Message author="Assistente" grouped><Bubble>Continua</Bubble></Message>
+      </>,
+    );
+    const bolhas = [...container.querySelectorAll("article > div > div > div")];
+    expect(bolhas.map((b) => [b.getAttribute("data-side"), b.getAttribute("data-grouped")])).toEqual([["end", null], ["end", "true"], ["start", "true"]]);
+  });
+
   it("error: \"Não enviada\" e \"Tentar de novo\" chama onRetry; sem onRetry, só o aviso", async () => {
     const tentar = vi.fn();
     const { container, rerender } = render(<Bubble side="end" error onRetry={tentar}>Oi</Bubble>);

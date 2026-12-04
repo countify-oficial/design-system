@@ -1,5 +1,6 @@
 /* Linha de anexo do protótipo aprovado em 04/12/2026: cartão com o anel da divisória, canto sm, 12 entre o ícone, o
-   texto e os botões; nome em médio que quebra em qualquer ponto; tamanho e situação em 13 texto 2; erro em 13 down. */
+   texto e os botões; nome em médio que quebra entre palavras (no meio só se não couber); o tamanho e, embaixo, a
+   situação em 13 texto 2; erro em 13 down. */
 .root {
   position: relative;
   display: flex;
@@ -16,9 +17,11 @@
   line-height: var(--cf-line-height);
 }
 
+/* coluna que pode encolher: com o break-word, o nome comprido sem espaço quebra em vez de alargar a linha */
 .body {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cf-space-1);
   min-width: 0;
 }
@@ -27,7 +30,7 @@
   color: inherit;
   font-weight: var(--cf-font-weight-medium);
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* link ou botão: a linha toda abre o arquivo (alvo grande); os botões da direita ficam por cima */
@@ -55,6 +58,12 @@ button.name:focus-visible {
   color: var(--cf-color-text2);
   font-size: var(--cf-font-size-xs);
   font-variant-numeric: tabular-nums;
+}
+
+/* a situação do app em linha própria: o texto ou o nó herdam o 13 texto 2 */
+.description {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
 }
 
 .error {

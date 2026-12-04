@@ -67,7 +67,7 @@ function MenuAnalise() {
           <Menu.Item>Excel</Menu.Item>
           <Menu.Item>PDF</Menu.Item>
         </Menu.Sub>
-        <Menu.Sub label="Imprimir etiquetas" disabled>
+        <Menu.Sub label="Imprimir etiquetas" leftSection={<Icon name="printer" size="sm" />} disabled>
           <Menu.Item>Gôndola</Menu.Item>
         </Menu.Sub>
         <Menu.Divider />
@@ -127,11 +127,12 @@ export const MenuDeContexto: Story = {
 export const Dica: Story = { name: "Tooltip (hover e foco)", render: () => <Tooltip label="Baixa a tabela em CSV"><Button variant="outline">Exportar</Button></Tooltip> };
 
 export const DicaComAtalho: Story = {
-  name: "Tooltip com atalho de teclado (no Mac, Ctrl vira ⌘)",
+  name: "Tooltip com atalho de teclado (no Mac, Ctrl vira ⌘, Shift ⇧ e Alt ⌥)",
   render: () => (
     <Group>
       <Tooltip label="Salvar o cadastro" shortcut="Ctrl+S"><Button variant="outline">Salvar</Button></Tooltip>
       <Tooltip label="Nova nota de entrada" shortcut="Ctrl+Shift+N"><Button variant="outline">Nova nota</Button></Tooltip>
+      <Tooltip label="Aumentar o zoom" shortcut="Ctrl++"><Button variant="outline">Zoom</Button></Tooltip>
       <Tooltip label="Buscar produto" shortcut="F2"><Button variant="outline">Buscar</Button></Tooltip>
     </Group>
   ),

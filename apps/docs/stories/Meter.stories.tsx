@@ -81,7 +81,39 @@ export const EmPartesComTotal: Story = {
       footer="R$ 13.500 livres"
       sections={[
         { label: "Usado", value: 28000, color: "accent" },
-        { label: "Pedidos a faturar", value: 8500, color: "accent", striped: true },
+        { label: "A faturar", value: 8500, color: "accent", striped: true },
+      ]}
+    />
+  ),
+};
+export const EmPartesLg: Story = {
+  name: "Em partes, size lg (barra de 24)",
+  render: () => (
+    <Meter
+      size="lg"
+      label="Estoque da rede"
+      valueLabel="8.420 peças"
+      axis
+      sections={[
+        { label: "Disponível", value: 6900 },
+        { label: "Reservado", value: 880, color: "warn" },
+        { label: "Em trânsito", value: 640, striped: true },
+      ]}
+    />
+  ),
+};
+export const EmPartesPassou: Story = {
+  name: "Em partes que passam de max: a escala vai até a soma",
+  render: () => (
+    <Meter
+      label="Verba de vitrine · dezembro"
+      valueLabel="R$ 11.200"
+      max={10000}
+      axis
+      footer="R$ 1.200 acima da verba de R$ 10.000"
+      sections={[
+        { label: "Gasto", value: 9600 },
+        { label: "Comprometido", value: 1600, color: "down", striped: true },
       ]}
     />
   ),

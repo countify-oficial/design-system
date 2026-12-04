@@ -5,8 +5,10 @@ import { Attachment, FileIcon } from "../src";
 const l = colors.light;
 
 describe("FileIcon e Attachment (React Native)", () => {
-  it("FileIcon: decorativo por padrão; extensão em maiúsculas na cor do tipo; altura pelo size; com label vira imagem", async () => {
-    await render(<><FileIcon testID="a" name="NFe-48392.xml" /><FileIcon testID="b" name="DANFE.pdf" size="lg" label="Arquivo PDF" /></>);
+  it("FileIcon: decorativo por padrão; extensão em maiúsculas na cor do tipo; altura pelo size; com label vira imagem; sm sem a extensão", async () => {
+    await render(<><FileIcon testID="a" name="NFe-48392.xml" /><FileIcon testID="b" name="DANFE.pdf" size="lg" label="Arquivo PDF" /><FileIcon testID="c" name="itens.xlsx" size="sm" /></>);
+    expect(screen.queryByText("XLSX", { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId("c", { includeHiddenElements: true })).toHaveStyle({ height: 32 });
     expect(screen.queryByText("XML")).toBeNull();
     expect(screen.getByText("XML", { includeHiddenElements: true })).toHaveStyle({ color: l.accent });
     expect(screen.getByTestId("a", { includeHiddenElements: true })).toHaveStyle({ height: 40 });
@@ -25,8 +27,11 @@ describe("FileIcon e Attachment (React Native)", () => {
         <Attachment name="foto-da-avaria.jpg" size={14.2 * 1024 * 1024} status="error" error="Acima do limite de 10 MB" />
       </Attachment.Group>,
     );
+    // a situação em linha própria, sem o "·" pendurado depois do tamanho
     expect(screen.getByText("18 KB")).toBeOnTheScreen();
-    expect(screen.getByText("enviando, 60%")).toBeOnTheScreen();
+    expect(screen.getByText("Validado na SEFAZ")).toHaveStyle({ fontSize: 13, color: l.text2 });
+    expect(screen.queryByText("·")).toBeNull();
+    expect(screen.getByText("212 KB · enviando, 60%")).toBeOnTheScreen();
     expect(screen.getByRole("progressbar", { name: "DANFE-48392.pdf" }).props).toMatchObject({ accessibilityValue: { now: 60 } });
     expect(screen.getByRole("alert")).toHaveStyle({ color: l.down });
     expect(screen.getByText("14,2 MB")).toBeOnTheScreen();

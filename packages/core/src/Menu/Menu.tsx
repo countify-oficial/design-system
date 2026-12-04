@@ -80,6 +80,9 @@ type Valor = ReturnType<typeof usePopoverBase> & {
     referencia: Element | VirtualElement,
     porTeclado: boolean,
   ) => void;
+  /** Menu de contexto: a área (o Menu.Target) e para onde o foco volta ao fechar. */
+  area: React.RefObject<HTMLElement | null>;
+  retorno: React.RefObject<HTMLElement | null>;
 };
 
 const MenuContext = createContext<Valor | null>(null);
@@ -102,7 +105,7 @@ type Alvo = ReactElement<
 /** O botão que abre o menu (um só filho); com trigger="context", a área onde o clique direito abre o menu. */
 export function MenuTarget({ children }: { children: Alvo }) {
   const c = useMenuContext();
-  const ref = useMergeRefs([c.contexto ? null : c.refs.setReference, children.props.ref]);
+  const ref = useMergeRefs([c.contexto ? c.area : c.refs.setReference, children.props.ref]);
   // Shift+F10 abre pelo keydown; o navegador ainda pode mandar o contextmenu dele depois, que não deve mover o menu
   const abertoPorTecla = useRef(false);
   if (!c.contexto)
@@ -155,21 +158,28 @@ export function MenuDropdown(
   if (!c.animacao.isMounted) return null;
   const { className: classe, style: estilo } = getStyles("dropdown");
   return (
-    // o submenu é desenhado dentro da lista de fora: sem as guardas de Tab do portal, que ficariam dentro do role="menu"
-    // (no menu, o Tab fecha tudo; a ordem do Tab não importa)
-    <FloatingPortal preserveTabOrder={!c.sub}>
+    // sem guardas de Tab: no menu, o Tab fecha tudo (onKeyDown abaixo), então a ordem do Tab não importa; as guardas
+    // ficariam no lugar do Menu na página (dentro de um Button.Group, por exemplo) e o axe as acusa (aria-hidden-focus)
+    <FloatingPortal preserveTabOrder={false}>
       <FloatingFocusManager
         context={c.context}
         modal={false}
+        guards={false}
         // o submenu aberto pelo mouse não puxa o foco; pelo teclado, a navegação da lista leva ao primeiro item
         initialFocus={c.sub ? -1 : 0}
-        returnFocus
+        returnFocus={c.contexto ? c.retorno : true}
       >
         <div
           ref={c.refs.setFloating}
           {...c.getFloatingProps({
             ...rest,
             id: c.id,
+            // Tab e Shift+Tab fecham o menu e os submenus; o foco volta ao botão (APG: o menu não fica na ordem do Tab)
+            onKeyDown: (e: KeyboardEvent) => {
+              if (e.key !== "Tab") return;
+              e.preventDefault();
+              c.fecharTudo();
+            },
             // no menu de contexto o useRole fica desligado (não há botão que o nomeie); o papel vem daqui
             ...(c.contexto && {
               role: "menu",
@@ -311,12 +321,16 @@ function useMenu(
     nodeId,
     offset: opcoes.offset ?? (contexto ? 0 : sub ? "xs" : undefined),
     position: position ?? (sub ? "right-start" : "bottom-start"),
+    // na tela estreita não cabe ao lado de nenhum dos dois: abre embaixo (ou em cima) do item, por cima do menu de fora
+    fallbackPlacements: sub ? ["left-start", "bottom-start", "top-start"] : undefined,
   });
   const elementos = useRef<(HTMLElement | null)[]>([]);
   const rotulos = useRef<(string | null)[]>([]);
   const [ativo, setAtivo] = useState<number | null>(null);
   // aberto pelo teclado, o foco vai ao primeiro item; pelo mouse, à lista (como no Menu de botão)
   const [porTeclado, setPorTeclado] = useState(false);
+  const area = useRef<HTMLElement | null>(null);
+  const retorno = useRef<HTMLElement | null>(null);
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
     [
       // o submenu abre ao passar o mouse; o safePolygon o deixa aberto enquanto o mouse atravessa até ele
@@ -368,7 +382,13 @@ function useMenu(
     id: base,
     contexto,
     desligado: !!disabled,
+    area,
+    retorno,
     abrirNoContexto: (referencia, teclado) => {
+      // o menu de contexto não tem botão: o foco volta ao que estava focado antes de abrir ou, se nada (clique direito
+      // no fundo da área), à área (ou ao primeiro focável dela). Com o menu aberto, o foco já está nele: não troca.
+      const ativo = document.activeElement;
+      if (!aberto) retorno.current = ativo instanceof HTMLElement && ativo !== document.body ? ativo : area.current;
       // o useListNavigation lê focusItemOnOpen enquanto o menu está fechado: grava antes de abrir
       flushSync(() => setPorTeclado(teclado));
       p.refs.setPositionReference(referencia);
@@ -409,9 +429,9 @@ export function MenuSub({ label, children, ref, ...item }: MenuSubProps) {
   );
 }
 
-/** O check na coluna do ícone; desmarcado, um espaço do mesmo tamanho (os textos ficam alinhados). */
-function Marca({ ligado }: { ligado: boolean }) {
-  return <Icon name="check" size="sm" className={ligado ? undefined : classes["vazio"]} />;
+/** O check (ou, no rádio, o ponto) na coluna do ícone; desmarcado, um espaço do mesmo tamanho (os textos ficam alinhados). */
+function Marca({ ligado, radio = false }: { ligado: boolean; radio?: boolean }) {
+  return <Icon name={radio ? "point" : "check"} variant={radio ? "filled" : "outline"} size="sm" className={ligado ? undefined : classes["vazio"]} />;
 }
 
 export interface MenuCheckboxItemProps
@@ -474,7 +494,7 @@ export function MenuRadioItem({ value, onClick, ...props }: MenuRadioItemProps) 
       role="menuitemradio"
       aria-checked={ligado}
       closeMenuOnClick={false}
-      leftSection={<Marca ligado={ligado} />}
+      leftSection={<Marca ligado={ligado} radio />}
       onClick={(e) => {
         onClick?.(e);
         grupo.onChange?.(value);

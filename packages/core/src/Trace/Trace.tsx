@@ -21,7 +21,7 @@ export interface TraceStep {
 }
 
 export interface TraceProps extends StylesApiProps<"root" | "control" | "chevron" | "list" | "step" | "icon" | "title" | "detail">, Omit<ComponentPropsWithRef<"div">, "className" | "style"> {
-  /** Os passos, na ordem em que aconteceram. */
+  /** Os passos, na ordem em que aconteceram. Vazio, o Trace não aparece. */
   steps: TraceStep[];
   /** O texto do botão. Padrão: "Pensando…" com um passo em andamento, "Parou com um erro" com um erro, ou "Feito em N passos". */
   summary?: ReactNode;
@@ -42,6 +42,8 @@ export function Trace(props: TraceProps) {
   const tem = (s: TraceStepStatus) => steps.some((p) => p.status === s);
   const resumo = summary ?? (tem("running") ? messages.thinking : tem("error") ? messages.traceError : messages.traceDone(steps.length));
   const estado = { done: messages.stepDone, running: messages.stepRunning, error: messages.stepError };
+  // sem passos não há o que abrir: nada de "Feito em 0 passos"
+  if (steps.length === 0) return null;
   return (
     <div {...rest} {...getStyles("root")}>
       <UnstyledButton aria-expanded={aberto} aria-controls={idLista} onClick={() => setAberto(!aberto)} {...getStyles("control")}>

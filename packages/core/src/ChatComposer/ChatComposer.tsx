@@ -1,6 +1,6 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
-import type { ComponentPropsWithRef, KeyboardEvent, ReactNode } from "react";
+import { useLayoutEffect, useRef, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from "react";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { Icon } from "../Icon/Icon";
 import { useStyles, type StylesApiProps } from "../styles";
@@ -41,7 +41,17 @@ export function ChatComposer(props: ChatComposerProps) {
   } = useComponentProps("ChatComposer", {}, props);
   const getStyles = useStyles("ChatComposer", classes, { className, style, classNames, styles });
   const [texto, setTexto, controlado] = useControllableState({ value, defaultValue, onChange });
+  const linha = useRef<HTMLDivElement>(null);
   const parar = loading && onStop !== undefined;
+
+  // reserva do field-sizing (Safari antigo): mede o texto e dá a altura; o max-height do CSS limita e o resto rola
+  useLayoutEffect(() => {
+    const caixa = linha.current?.querySelector("textarea");
+    if (!caixa || (typeof CSS !== "undefined" && CSS.supports("field-sizing", "content"))) return;
+    const { paddingTop, paddingBottom } = getComputedStyle(caixa);
+    caixa.style.height = "auto";
+    caixa.style.height = `${caixa.scrollHeight - parseFloat(paddingTop || "0") - parseFloat(paddingBottom || "0")}px`;
+  }, [texto]);
   const pode = !disabled && !loading && texto.trim() !== "";
 
   const enviar = () => {
@@ -62,7 +72,7 @@ export function ChatComposer(props: ChatComposerProps) {
   return (
     <div data-disabled={disabled || undefined} {...getStyles("root")}>
       {attachments !== undefined && <div {...getStyles("attachments")}>{attachments}</div>}
-      <div {...getStyles("row")}>
+      <div ref={linha} {...getStyles("row")}>
         {attach ?? (onAttach && <ActionIcon aria-label={messages.attach} color="text2" disabled={disabled} onClick={onAttach}><Icon name="paperclip" size="sm" /></ActionIcon>)}
         <textarea
           rows={1}

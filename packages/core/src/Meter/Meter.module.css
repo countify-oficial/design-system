@@ -83,15 +83,21 @@
   background-color: var(--cf-color-divider);
 }
 
-/* Barra em partes (sections), do protótipo aprovado em 04/12/2026: o trilho do Progress, as partes lado a lado com a
-   borda fina entre elas, o eixo em 13 texto 2 e a legenda em 15 com o número à direita */
+/* Barra em partes (sections), do protótipo aprovado em 04/12/2026: trilho de 16 com canto 8, as partes lado a lado com
+   a borda fina entre elas, o eixo em 13 texto 2 e a legenda em 15 com o número à direita */
 .track {
   display: flex;
   gap: var(--cf-border-thin);
-  height: var(--cf-space-2);
+  height: var(--cf-space-4);
   overflow: hidden;
-  border-radius: var(--cf-space-1);
+  border-radius: var(--cf-space-2);
   background-color: var(--cf-color-border-strong);
+}
+
+/* a barra em partes já tem 16 no md (as listras precisam de altura); o lg sobe para 24 */
+.root[data-size="lg"] .track {
+  height: var(--cf-space-6);
+  border-radius: var(--cf-space-3);
 }
 
 /* encolhe para caber a borda fina entre as partes */

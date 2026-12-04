@@ -15,7 +15,7 @@ export interface AttachmentProps {
   type?: string | undefined;
   /** O tamanho em bytes: aparece formatado ("18 KB"). */
   size?: number | undefined;
-  /** Texto livre depois do tamanho ("Validado na SEFAZ"; aceita um Badge com variant dot). */
+  /** A situação, em linha própria embaixo do tamanho; texto em 13 texto 2 ("Validado na SEFAZ"; aceita um Badge com variant dot). */
   description?: ReactNode;
   /** done: enviado. uploading: a barra e "enviando, 60%". error: a mensagem de `error` em vermelho. Padrão: done. */
   status?: "done" | "uploading" | "error" | undefined;
@@ -57,9 +57,8 @@ function AttachmentRoot(props: AttachmentProps) {
   const pequeno: TextStyle = { color: c.text2, fontSize: fontSize.xs, lineHeight: lineHeightPx(fontSize.xs), fontFamily: nativeFontFamily[400] };
   const meta = [
     size === undefined ? undefined : formatBytes(size, locale),
-    description,
     enviando ? messages.uploading(formatNumber(p / 100, { locale, format: { style: "percent", maximumFractionDigits: 0 } })) : undefined,
-  ].filter(hasContent);
+  ].filter(Boolean).join(" · ");
   const abrir = onOpen ?? (href ? () => void Linking.openURL(href) : undefined);
   const botao = (rotulo: string, icone: "download" | "trash" | "close", acao: () => void) => (
     <ActionIcon accessibilityLabel={rotulo} color="text2" onPress={acao}>
@@ -71,17 +70,10 @@ function AttachmentRoot(props: AttachmentProps) {
       <FileIcon name={name} type={type} />
       <View style={{ flex: 1, gap: space[1] }}>
         <RNText style={{ color: abrir ? c.accent : c.text, fontSize: fontSize.sm, lineHeight: lineHeightPx(fontSize.sm), fontFamily: nativeFontFamily[500] }}>{name}</RNText>
-        {meta.length > 0 && (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[1] }}>
-            {meta.map((m, i) => (
-              <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
-                {i > 0 && <RNText style={pequeno}>·</RNText>}
-                {typeof m === "string" || typeof m === "number" ? <RNText style={pequeno}>{m}</RNText> : m}
-              </View>
-            ))}
-          </View>
-        )}
+        {meta && <RNText style={pequeno}>{meta}</RNText>}
         {enviando && <Progress value={p} accessibilityLabel={name} />}
+        {hasContent(description) &&
+          (typeof description === "string" || typeof description === "number" ? <RNText style={pequeno}>{description}</RNText> : <View style={{ alignItems: "flex-start" }}>{description}</View>)}
         {status === "error" && hasContent(error) && (
           <RNText accessibilityRole="alert" accessibilityLiveRegion="assertive" style={[pequeno, { color: c.down }]}>
             {error}

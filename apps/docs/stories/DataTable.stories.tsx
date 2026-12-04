@@ -301,6 +301,15 @@ const itensDa = (n: Nota) => (
 
 export const LinhaQueAbre: Story = {
   name: "Linha que abre: itens da nota (com seleção, ordenação, paginação e total)",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O detalhe ocupa a parte visível da tabela e fica no lugar ao rolar para o lado. " +
+          'No celular, prefira narrowLayout="list" (história seguinte): a linha e o detalhe aparecem sem rolar para o lado.',
+      },
+    },
+  },
   render: () => (
     <DataTable
       columns={colunasNota}

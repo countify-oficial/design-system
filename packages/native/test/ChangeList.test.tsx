@@ -40,4 +40,16 @@ describe("ChangeList (React Native)", () => {
     expect(aoMudar).toHaveBeenLastCalledWith(true);
     expect(screen.getByRole("button", { name: "Ocultar campos", expanded: true })).toBeOnTheScreen();
   });
+
+  it("cadastro novo (nenhum antes): o par mostra só o valor, sem \"— →\", e o leitor lê \"Valor\"", async () => {
+    await render(
+      <ChangeList>
+        <ChangeList.Entry author="Bruno Reis" date={0} changes={[{ field: "Nome", after: "Caneca" }, { field: "Situação", before: null, after: "Ativo" }]} />
+      </ChangeList>,
+    );
+    expect(screen.getByLabelText("Nome, Valor: Caneca")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Situação, Valor: Ativo")).toBeOnTheScreen();
+    expect(screen.queryByText("→")).toBeNull();
+    expect(screen.queryByText("—")).toBeNull();
+  });
 });

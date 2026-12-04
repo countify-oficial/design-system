@@ -45,7 +45,7 @@ export interface ComboboxProps {
   inline?: boolean | undefined;
   /** select: o alvo é um botão (escolhe sem digitar); combobox: o alvo é um campo de texto. Padrão: combobox. */
   role?: "combobox" | "select" | undefined;
-  /** Altura máxima da lista. Padrão: 6 linhas de 44. */
+  /** Altura máxima da lista. Padrão: 6 linhas de 44; com descrição nas opções, 10. */
   maxDropdownHeight?: number | string | undefined;
   disabled?: boolean | undefined;
   children?: ReactNode;
@@ -203,7 +203,7 @@ export interface ComboboxOptionProps
   disabled?: boolean | undefined;
   /** Mostra o check na escolhida. Padrão: true. */
   withCheckIcon?: boolean | undefined;
-  /** Texto menor embaixo do rótulo, que quebra linha; o leitor de tela o lê como descrição da opção. */
+  /** Texto menor embaixo do rótulo, que quebra linha; o leitor de tela o lê junto com o rótulo. */
   description?: ReactNode;
   children?: ReactNode;
 }
@@ -245,10 +245,8 @@ export function ComboboxOption(props: ComboboxOptionProps) {
       ref={ref}
       role="option"
       id={id}
-      // com descrição, o nome é só o rótulo e a descrição vem depois, como no aria-describedby de um campo
-      aria-labelledby={comDescricao ? `${id}-rotulo` : undefined}
-      aria-describedby={comDescricao ? `${id}-descricao` : undefined}
       data-value={value}
+      data-description={comDescricao || undefined}
       aria-selected={!!selected}
       aria-disabled={disabled || undefined}
       data-active={ativo || undefined}
@@ -271,10 +269,11 @@ export function ComboboxOption(props: ComboboxOptionProps) {
         </span>
       )}
       <span {...getStyles("optionLabel")}>
+        {/* o nome vem do conteúdo, rótulo e descrição: é o texto que aparece (o axe recusa nome diferente do visível) e
+            ninguém ouve a descrição duas vezes; o espaço separa os dois na leitura e some antes do bloco */}
         {comDescricao ? (
           <>
-            <span id={`${id}-rotulo`}>{children}</span>
-            <span id={`${id}-descricao`} {...getStyles("optionDescription")}>{description}</span>
+            {children} <span {...getStyles("optionDescription")}>{description}</span>
           </>
         ) : (
           children
@@ -351,9 +350,10 @@ function ComboboxRoot(props: ComboboxProps) {
       }),
     ],
   );
+  // sem altura dada, vale a padrão do CSS, que cresce quando as opções têm descrição
   const altura =
     maxDropdownHeight === undefined
-      ? "calc(6 * var(--cf-touch-target) + 2 * var(--cf-space-1))"
+      ? "var(--_default-height)"
       : typeof maxDropdownHeight === "number"
         ? `${maxDropdownHeight}px`
         : maxDropdownHeight;

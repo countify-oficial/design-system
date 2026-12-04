@@ -4,7 +4,7 @@ import { Attachment, Badge, FileIcon } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("FileIcon", () => {
-  it("tipo e cor pela extensão, pelo MIME sem extensão; decorativo sem label", () => {
+  it("tipo e cor pela extensão, pelo MIME sem extensão; decorativo sem label; o sm não escreve a extensão", () => {
     const { container } = render(
       <>
         <FileIcon name="NFe-48392.xml" />
@@ -17,7 +17,7 @@ describe("FileIcon", () => {
     );
     const icones = [...container.children] as HTMLElement[];
     expect(icones.map((i) => [i.dataset["kind"], i.textContent])).toEqual([
-      ["xml", "xml"], ["pdf", "pdf"], ["spreadsheet", "xlsx"], ["image", ""], ["archive", "zip"], ["file", ""],
+      ["xml", "xml"], ["pdf", "pdf"], ["spreadsheet", ""], ["image", ""], ["archive", "zip"], ["file", ""],
     ]);
     expect(icones.map((i) => i.style.getPropertyValue("--file-icon-c"))).toEqual([
       "var(--cf-color-accent)", "var(--cf-color-down)", "var(--cf-color-up)", "var(--cf-color-warn)", "var(--cf-color-text2)", "var(--cf-color-text2)",
@@ -42,8 +42,11 @@ describe("Attachment", () => {
     );
     const itens = screen.getAllByRole("listitem");
     expect(itens).toHaveLength(3);
-    expect(itens[0]?.textContent).toContain("18 KB · Validado na SEFAZ");
-    expect(itens[1]?.textContent).toContain("212 KB · enviando, 60%");
+    // a situação vem em linha própria, embaixo do tamanho
+    const linhas = (li: HTMLElement | undefined) => [...(li?.querySelector("span[id]")?.parentElement?.children ?? [])].map((e) => e.textContent);
+    expect(linhas(itens[0])).toEqual(["NFe-48392.xml", "18 KB", "Validado na SEFAZ"]);
+    expect(linhas(itens[1])).toEqual(["DANFE-48392.pdf", "212 KB · enviando, 60%", ""]);
+    expect(linhas(itens[2])).toEqual(["foto-da-avaria.jpg", "14,2 MB", "Acima do limite de 10 MB"]);
     const barra = screen.getByRole("progressbar", { name: "DANFE-48392.pdf" });
     expect(barra.getAttribute("aria-valuenow")).toBe("60");
     expect(itens[2]?.textContent).toContain("14,2 MB");
@@ -54,6 +57,13 @@ describe("Attachment", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancelar o envio de DANFE-48392.pdf" }));
     expect([baixar.mock.calls.length, tirar.mock.calls.length, cancelar.mock.calls.length]).toEqual([1, 1, 1]);
     await semViolacoes(container);
+  });
+
+  it("description em texto também ganha linha própria (parte description da Styles API)", () => {
+    render(<Attachment name="certidoes.zip" size={4.1 * 1024 * 1024} description="vence em 15/01/2027" classNames={{ description: "situacao" }} />);
+    const situacao = screen.getByText("vence em 15/01/2027");
+    expect(situacao.className).toContain("situacao");
+    expect(screen.getByText("4,1 MB")).not.toBe(situacao);
   });
 
   it("sozinho é div; o nome vira link com href ou botão com onOpen", async () => {

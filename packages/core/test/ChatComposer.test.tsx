@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatComposer } from "../src";
 import { semViolacoes } from "./setup";
 
@@ -45,6 +45,32 @@ describe("ChatComposer", () => {
     fireEvent.keyDown(caixa(), { key: "Enter" });
     expect(enviar).toHaveBeenCalledWith("Oi");
     expect(caixa().value).toBe("Oi");
+  });
+
+  describe("altura sem field-sizing (Safari antigo)", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+    // o jsdom não faz layout: a altura do texto vem do scrollHeight simulado
+    const altura = (px: number) => vi.spyOn(HTMLTextAreaElement.prototype, "scrollHeight", "get").mockReturnValue(px);
+
+    it("sem suporte, a altura acompanha o texto (o max-height do CSS limita)", () => {
+      vi.stubGlobal("CSS", { supports: () => false });
+      altura(24);
+      render(<ChatComposer onSubmit={() => undefined} />);
+      expect(caixa().style.height).toBe("24px");
+      altura(72);
+      fireEvent.change(caixa(), { target: { value: "uma\nduas\ntrês" } });
+      expect(caixa().style.height).toBe("72px");
+    });
+
+    it("com suporte, quem cresce é o CSS: nada de altura no style", () => {
+      vi.stubGlobal("CSS", { supports: (p: string, v: string) => p === "field-sizing" && v === "content" });
+      altura(72);
+      render(<ChatComposer onSubmit={() => undefined} defaultValue={"uma\nduas"} />);
+      expect(caixa().style.height).toBe("");
+    });
   });
 
   it("loading: não envia; com onStop, o botão vira Parar; anexar e anexos", () => {

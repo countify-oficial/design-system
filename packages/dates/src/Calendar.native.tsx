@@ -1,6 +1,6 @@
 import { ActionIcon, Icon, UnstyledButton } from "@countify-oficial/native";
 import { useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
-import { borderWidth, calendar, fontSize, nativeFontFamily, radius, space, state, touchTarget } from "@countify-oficial/tokens";
+import { borderWidth, calendar, fontSize, lineHeightPx, nativeFontFamily, radius, space, state, touchTarget } from "@countify-oficial/tokens";
 import type { ReactNode } from "react";
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useCalendar, type CalendarBaseProps, type CalendarDay, type CalendarValueProps } from "./useCalendar";
@@ -55,15 +55,20 @@ function Header({ titulo, tituloLabel, onTitulo, anterior, proximo }: { titulo: 
   );
 }
 
-/** A grade dos 12 meses (ou 12 anos), 3 × 4, cada casa um alvo de 44. */
+// a linha das iniciais com altura fixa, para a grade de meses medir o mesmo que a de dias
+const letraDaSemana = { fontSize: fontSize.xs, lineHeight: lineHeightPx(fontSize.xs) };
+/** A altura dos dias (a linha das iniciais e 6 semanas): a grade de meses e a de anos usam a mesma, sem pular ao trocar. */
+const alturaDosDias = letraDaSemana.lineHeight + space[2] + 6 * calendar.daySize + 5 * space[1];
+
+/** A grade dos 12 meses (ou 12 anos), 3 × 4: a casa inteira é o alvo; o preenchimento (88 × 44) fica no meio. */
 function LevelView({ l, style }: { l: ReturnType<typeof useCalendarLevel>; style?: StyleProp<ViewStyle> }) {
   const { colors: cor } = useCountifyTheme();
   return (
     <View style={[{ gap: space[2] }, style]}>
       <Header titulo={l.titulo} tituloLabel={l.tituloLabel} onTitulo={l.subir} {...l.setas} />
-      <View style={{ gap: space[1] }}>
+      <View style={{ gap: space[1], height: alturaDosDias }}>
         {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={{ flexDirection: "row", gap: space[1] }}>
+          <View key={i} style={{ flex: 1, flexDirection: "row", gap: space[1] }}>
             {l.casas.slice(i * 3, i * 3 + 3).map((x) => (
               <Pressable
                 key={x.key}
@@ -72,14 +77,17 @@ function LevelView({ l, style }: { l: ReturnType<typeof useCalendarLevel>; style
                 accessibilityState={{ selected: x.selected, disabled: x.disabled }}
                 disabled={x.disabled}
                 onPress={() => l.escolher(x.key)}
-                style={({ pressed }) => [
-                  { flex: 1, height: touchTarget, alignItems: "center", justifyContent: "center", borderRadius: radius.sm },
-                  x.today && { borderWidth: borderWidth.thick, borderColor: cor.text },
-                  x.selected && { backgroundColor: cor.button, borderWidth: 0 },
-                  pressed && { opacity: state.pressedOpacity },
-                ]}
+                style={({ pressed }) => [{ flex: 1, alignItems: "center", justifyContent: "center" }, pressed && { opacity: state.pressedOpacity }]}
               >
-                <Text style={{ color: x.selected ? cor.onButton : x.disabled ? cor.borderStrong : cor.text, fontSize: fontSize.md, fontFamily: nativeFontFamily[x.selected ? 700 : 400], fontVariant: ["tabular-nums"] }}>{x.text}</Text>
+                <View
+                  style={[
+                    { width: 2 * touchTarget, maxWidth: "100%", height: touchTarget, alignItems: "center", justifyContent: "center", borderRadius: radius.sm },
+                    x.today && { borderWidth: borderWidth.thick, borderColor: cor.text },
+                    x.selected && { backgroundColor: cor.button, borderWidth: 0 },
+                  ]}
+                >
+                  <Text style={{ color: x.selected ? cor.onButton : x.disabled ? cor.borderStrong : cor.text, fontSize: fontSize.md, fontFamily: nativeFontFamily[x.selected ? 700 : 400], fontVariant: ["tabular-nums"] }}>{x.text}</Text>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -120,7 +128,7 @@ export function CalendarView({
       />
       <View style={{ flexDirection: "row" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {c.diasDaSemana.map((d) => (
-          <Text key={d.long} style={{ flex: 1, textAlign: "center", color: cor.text2, fontSize: fontSize.xs, fontFamily: nativeFontFamily[400] }}>{d.short}</Text>
+          <Text key={d.long} style={[letraDaSemana, { flex: 1, textAlign: "center", color: cor.text2, fontFamily: nativeFontFamily[400] }]}>{d.short}</Text>
         ))}
       </View>
       <View style={{ gap: space[1] }}>

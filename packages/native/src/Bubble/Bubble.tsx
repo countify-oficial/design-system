@@ -40,7 +40,8 @@ export function Bubble(props: BubbleProps) {
           accessibilityLabel={simples ? [msg?.label, children, typeof time === "string" ? time : undefined].filter(Boolean).join(", ") : undefined}
           style={[
             { paddingVertical: space[2], paddingHorizontal: space[3], borderRadius: radius.md, backgroundColor: fim ? c.button : c.card },
-            fim ? { borderBottomRightRadius: radius.xs } : { borderBottomLeftRadius: radius.xs },
+            // a ponta só na primeira de mensagens seguidas da mesma pessoa
+            !msg?.grouped && (fim ? { borderBottomRightRadius: radius.xs } : { borderBottomLeftRadius: radius.xs }),
           ]}
         >
           {simples ? <Text size="sm">{children}</Text> : children}

@@ -36,38 +36,40 @@
   font-weight: var(--cf-font-weight-bold);
 }
 
-.tbody .th {
+/* só as partes da própria tabela (com >): uma tabela dentro de uma célula, como o detail da DataTable, tem as dela */
+.tbody > tr > .th {
   font-weight: var(--cf-font-weight-medium);
 }
 
-.tbody .tr + .tr > * {
+.tbody > tr + tr > * {
   border-top: var(--cf-border-thin) solid var(--cf-color-divider);
 }
 
 /* O cabeçalho inteiro gruda no topo, e não cada célula: com duas linhas (grupos de colunas em cima), a de baixo
    ficaria por cima da de cima. */
-.root[data-sticky-header] .thead {
+.root[data-sticky-header] > .thead {
   position: sticky;
   top: 0;
   z-index: 1;
 }
 
-.root[data-sticky-first-column] .tr > :first-child {
+.root[data-sticky-first-column] > * > tr > :first-child {
   position: sticky;
   inset-inline-start: 0;
   background-color: var(--cf-color-card);
 }
 
-.root[data-sticky-header][data-sticky-first-column] .thead .tr > :first-child {
+.root[data-sticky-header][data-sticky-first-column] > .thead > tr > :first-child {
   z-index: 2;
 }
 
-.root[data-striped] .tbody .tr:nth-child(odd) > * {
+/* a linha de detalhe da DataTable não conta no zebrado: fica no fundo da linha aberta */
+.root[data-striped] > .tbody > tr:nth-child(odd of :not([data-detail])) > * {
   background-color: var(--cf-color-sheet);
 }
 
 @media (hover: hover) {
-  .root[data-highlight-on-hover] .tbody .tr:hover > * {
+  .root[data-highlight-on-hover] > .tbody > tr:not([data-detail]):hover > * {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }
 }

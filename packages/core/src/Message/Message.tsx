@@ -6,8 +6,8 @@ import classes from "./Message.module.css";
 /** start: quem responde (o assistente), à esquerda; end: a pessoa, à direita. */
 export type MessageSide = "start" | "end";
 
-/** O lado da Message em volta: o Bubble usa quando não recebe `side`. */
-export const MessageSideContext = createContext<MessageSide | undefined>(undefined);
+/** O lado da Message em volta (o Bubble usa quando não recebe `side`) e se ela continua a de cima (a bolha sem ponta). */
+export const MessageContext = createContext<{ side: MessageSide; grouped: boolean } | undefined>(undefined);
 
 export interface MessageProps extends StylesApiProps<"root" | "avatar" | "body" | "header" | "content" | "footer">, Omit<ComponentPropsWithRef<"article">, "className" | "style"> {
   /** Quem falou ("Assistente", "Ana Lima"): o nome da mensagem para o leitor de tela, junto com a hora. */
@@ -22,7 +22,7 @@ export interface MessageProps extends StylesApiProps<"root" | "avatar" | "body" 
   header?: ReactNode;
   /** Abaixo do conteúdo: a hora, "Visto". */
   footer?: ReactNode;
-  /** Continua a mensagem anterior do mesmo autor: sem avatar (o espaço fica) e sem header, mais perto da de cima. */
+  /** Continua a mensagem anterior do mesmo autor: sem avatar (o espaço fica), sem header e a bolha sem a ponta, mais perto da de cima. */
   grouped?: boolean | undefined;
   /** O conteúdo: Bubble, Trace, anexos. */
   children?: ReactNode;
@@ -40,7 +40,7 @@ export function Message(props: MessageProps) {
       <div {...getStyles("body")}>
         {!grouped && header !== undefined && <div {...getStyles("header")}>{header}</div>}
         <div {...getStyles("content")}>
-          <MessageSideContext value={side}>{children}</MessageSideContext>
+          <MessageContext value={{ side, grouped: grouped ?? false }}>{children}</MessageContext>
         </div>
         {footer !== undefined && <div {...getStyles("footer")}>{footer}</div>}
       </div>

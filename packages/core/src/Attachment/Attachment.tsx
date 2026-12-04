@@ -1,5 +1,5 @@
 import { formatBytes, formatNumber, hasContent, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
-import { createContext, Fragment, useContext, useId, type ComponentPropsWithRef, type ReactNode } from "react";
+import { createContext, useContext, useId, type ComponentPropsWithRef, type ReactNode } from "react";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { FileIcon } from "../FileIcon/FileIcon";
 import { Icon } from "../Icon/Icon";
@@ -12,7 +12,7 @@ import classes from "./Attachment.module.css";
 const NoGrupo = createContext(false);
 
 export interface AttachmentProps
-  extends StylesApiProps<"root" | "icon" | "body" | "name" | "meta" | "progress" | "error" | "actions">,
+  extends StylesApiProps<"root" | "icon" | "body" | "name" | "meta" | "description" | "progress" | "error" | "actions">,
     Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children"> {
   /** O nome do arquivo ("NFe-48392.xml"). Quebra em várias linhas sem estourar; o ícone sai da extensão dele. */
   name: string;
@@ -20,7 +20,7 @@ export interface AttachmentProps
   type?: string | undefined;
   /** O tamanho em bytes: aparece formatado ("18 KB"). */
   size?: number | undefined;
-  /** Texto livre depois do tamanho ("Validado na SEFAZ"; aceita um Badge com variant dot). */
+  /** A situação, em linha própria embaixo do tamanho, em 13 texto 2 ("Validado na SEFAZ"; aceita um Badge com variant dot). */
   description?: ReactNode;
   /** done: enviado. uploading: a barra e "enviando, 60%". error: a mensagem de `error` em vermelho. Padrão: done. */
   status?: "done" | "uploading" | "error" | undefined;
@@ -61,9 +61,8 @@ function AttachmentRoot(props: AttachmentProps) {
   const enviando = status === "uploading";
   const meta = [
     size === undefined ? undefined : formatBytes(size, locale),
-    description,
     enviando ? messages.uploading(formatNumber(p / 100, { locale, format: { style: "percent", maximumFractionDigits: 0 } })) : undefined,
-  ].filter(hasContent);
+  ].filter(Boolean).join(" · ");
   // o ref e as props de div valem para o li
   const Raiz = (useContext(NoGrupo) ? "li" : "div") as "div";
   const nome = { id, ...getStyles("name") };
@@ -83,17 +82,9 @@ function AttachmentRoot(props: AttachmentProps) {
         ) : (
           <span {...nome}>{name}</span>
         )}
-        {meta.length > 0 && (
-          <span {...getStyles("meta")}>
-            {meta.map((m, i) => (
-              <Fragment key={i}>
-                {i > 0 && " · "}
-                {m}
-              </Fragment>
-            ))}
-          </span>
-        )}
+        {meta && <span {...getStyles("meta")}>{meta}</span>}
         {enviando && <Progress value={p} aria-labelledby={id} {...getStyles("progress")} />}
+        {hasContent(description) && <span {...getStyles("description")}>{description}</span>}
         {status === "error" && hasContent(error) && (
           <span role="alert" {...getStyles("error")}>
             {error}

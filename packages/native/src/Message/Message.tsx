@@ -8,8 +8,8 @@ import { Text } from "../Text/Text";
 /** start: quem responde (o assistente), à esquerda; end: a pessoa, à direita. */
 export type MessageSide = "start" | "end";
 
-/** O lado da Message em volta e quem falou com a hora: o Bubble usa os dois. */
-export const MessageContext = createContext<{ side: MessageSide; label: string } | undefined>(undefined);
+/** O lado da Message em volta, quem falou com a hora e se ela continua a de cima (a bolha sem ponta): o Bubble usa os três. */
+export const MessageContext = createContext<{ side: MessageSide; label: string; grouped: boolean } | undefined>(undefined);
 
 export interface MessageProps {
   /** Quem falou ("Assistente", "Ana Lima"): vai com a hora no nome do Bubble de texto para o leitor de tela. */
@@ -24,7 +24,7 @@ export interface MessageProps {
   header?: ReactNode;
   /** Abaixo do conteúdo: a hora, "Visto". */
   footer?: ReactNode;
-  /** Continua a mensagem anterior do mesmo autor: sem avatar (o espaço fica) e sem header, mais perto da de cima. */
+  /** Continua a mensagem anterior do mesmo autor: sem avatar (o espaço fica), sem header e a bolha sem a ponta, mais perto da de cima. */
   grouped?: boolean | undefined;
   /** O conteúdo: Bubble, Trace, anexos. */
   children?: ReactNode;
@@ -49,7 +49,7 @@ export function Message(props: MessageProps) {
       )}
       <View style={{ flex: 1, gap: space[2], alignItems: fim ? "flex-end" : "flex-start" }}>
         {!grouped && header !== undefined && texto(header, "medium")}
-        <MessageContext value={{ side, label: time ? `${author}, ${time}` : author }}>{children}</MessageContext>
+        <MessageContext value={{ side, label: time ? `${author}, ${time}` : author, grouped: grouped ?? false }}>{children}</MessageContext>
         {footer !== undefined && texto(footer, "regular")}
       </View>
     </View>

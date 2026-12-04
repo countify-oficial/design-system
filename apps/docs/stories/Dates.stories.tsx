@@ -29,6 +29,24 @@ export const MesEAno: Story = {
   parameters: { docs: { description: { story: "Clique no título: os 12 meses do ano; no ano, 12 anos (de 12 em 12). Escolher desce um nível; Esc volta um nível sem fechar. Meses e anos fora de minDate e maxDate ficam apagados." } } },
   render: () => <Calendar maxDate={hoje} minDate={new Date(2019, 4, 10)} defaultValue={addDays(hoje, -3)} />,
 };
+export const Meses: Story = {
+  name: "Calendar: meses do período, com um mês excluído",
+  parameters: {
+    docs: {
+      description: {
+        story: "Preenchidos só os meses do valor (no período, o do início e o do fim); hoje leva o anel. A grade tem a altura dos dias, para o seletor não pular ao trocar de nível. Pelo teclado, as setas pulam o mês excluído.",
+      },
+    },
+  },
+  render: () => (
+    <Calendar
+      type="range"
+      defaultLevel="year"
+      defaultValue={[new Date(hoje.getFullYear(), 2, 10), new Date(hoje.getFullYear(), 5, 2)]}
+      excludeDate={(d) => d.getMonth() === 7}
+    />
+  ),
+};
 export const Nascimento: Story = {
   name: "DatePicker: data de nascimento (abre nos anos)",
   render: () => <DatePicker label="Data de nascimento" placeholder="Escolha o dia" maxDate={hoje} defaultLevel="decade" />,

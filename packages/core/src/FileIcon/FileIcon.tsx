@@ -8,7 +8,7 @@ export interface FileIconProps extends StylesApiProps, Omit<ComponentPropsWithRe
   name?: string | undefined;
   /** O tipo MIME ("application/pdf"): vale quando o nome não tem uma extensão conhecida. */
   type?: string | undefined;
-  /** sm 32, md 40, lg 48 de altura. Padrão: md. */
+  /** sm 32 (só a cor e a forma, sem a extensão escrita), md 40, lg 48 de altura. Padrão: md. */
   size?: "sm" | "md" | "lg" | undefined;
   /** Nome para o leitor de tela ("Arquivo PDF"). Sem ele, o ícone é decorativo (aria-hidden): o nome do arquivo já diz o tipo. */
   label?: string | undefined;
@@ -30,8 +30,8 @@ export function FileIcon(props: FileIconProps) {
       {...rest}
       {...getStyles("root", { "--file-icon-c": colorVar(fileKindColors[kind]) })}
     >
-      {/* cabem 4 letras (XLSX, JPEG) */}
-      {extension.slice(0, 4)}
+      {/* cabem 4 letras (XLSX, JPEG); no sm a letra ficaria miúda demais para ler */}
+      {size !== "sm" && extension.slice(0, 4)}
     </span>
   );
 }

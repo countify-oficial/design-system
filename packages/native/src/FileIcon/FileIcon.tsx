@@ -8,7 +8,7 @@ export interface FileIconProps {
   name?: string | undefined;
   /** O tipo MIME ("application/pdf"): vale quando o nome não tem uma extensão conhecida. */
   type?: string | undefined;
-  /** sm 32, md 40, lg 48 de altura. Padrão: md. */
+  /** sm 32 (só a cor e a forma, sem a extensão escrita), md 40, lg 48 de altura. Padrão: md. */
   size?: "sm" | "md" | "lg" | undefined;
   /** Nome para o leitor de tela ("Arquivo PDF"). Sem ele, o ícone é decorativo: o nome do arquivo já diz o tipo. */
   label?: string | undefined;
@@ -37,7 +37,10 @@ export function FileIcon(props: FileIconProps) {
       {/* o fundo e o contorno são a cor do tipo a 14% e 45%, como o color-mix da web */}
       <View style={[StyleSheet.absoluteFill, canto, { backgroundColor: cor, opacity: 0.14 }]} />
       <View style={[StyleSheet.absoluteFill, canto, { borderWidth: borderWidth.thin, borderColor: cor, opacity: 0.45 }]} />
-      <RNText style={{ color: cor, fontSize: h * 0.225, lineHeight: h * 0.225, fontFamily: nativeFontFamily[fontWeight.bold] }}>{extension.slice(0, 4).toUpperCase()}</RNText>
+      {/* no sm a letra ficaria miúda demais para ler */}
+      {size !== "sm" && (
+        <RNText style={{ color: cor, fontSize: h * 0.225, lineHeight: h * 0.225, fontFamily: nativeFontFamily[fontWeight.bold] }}>{extension.slice(0, 4).toUpperCase()}</RNText>
+      )}
     </View>
   );
 }

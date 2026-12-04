@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Autocomplete, Button, ComboboxPopover, MultiSelect, Pill, Select, TagsInput } from "../src";
+import { fontSize, lineHeightPx, space } from "@countify-oficial/tokens";
 
 const cidades = ["Fortaleza", "São Paulo", "Sobral"];
 
@@ -30,7 +31,11 @@ describe("escolha em folha (React Native)", () => {
     ];
     await render(<Select label="CFOP" data={cfops} searchable />);
     await fireEvent.press(screen.getByRole("combobox"));
-    expect(screen.getByRole("menuitem", { name: "5.102 · Venda de mercadoria Dentro do estado." })).toBeOnTheScreen();
+    const opcao = screen.getByRole("menuitem", { name: "5.102 · Venda de mercadoria Dentro do estado." });
+    expect(opcao).toBeOnTheScreen();
+    // mais ar entre as opções com descrição; o check fica na altura da linha do rótulo, não no meio do bloco
+    expect(opcao).toHaveStyle({ alignItems: "flex-start", paddingVertical: space[2] });
+    expect(opcao.children[0]).toHaveStyle({ height: lineHeightPx(fontSize.md), justifyContent: "center" });
     await fireEvent.changeText(screen.getByLabelText("Buscar"), "substituicao");
     expect(screen.getAllByRole("menuitem")).toHaveLength(1);
   });

@@ -154,10 +154,11 @@ export interface CountifyMessages {
   eventCount: (n: number) => string;
   moreEvents: (n: number, dia: string) => string;
   noEvents: string;
-  /** ChangeList: cabeçalhos da tabela, valor vazio, botão de abrir e recolher e o resumo ("Ana Lima alterou 3 campos") */
+  /** ChangeList: cabeçalhos da tabela (Valor: o de um cadastro novo, sem antes), valor vazio, botão de abrir e recolher e o resumo ("Ana Lima alterou 3 campos") */
   changeField: string;
   changeBefore: string;
   changeAfter: string;
+  changeValue: string;
   emptyValue: string;
   showChanges: string;
   hideChanges: string;
@@ -289,6 +290,7 @@ export const defaultMessages: CountifyMessages = {
   changeField: "Campo",
   changeBefore: "Antes",
   changeAfter: "Depois",
+  changeValue: "Valor",
   emptyValue: "—",
   showChanges: "Ver campos",
   hideChanges: "Ocultar campos",

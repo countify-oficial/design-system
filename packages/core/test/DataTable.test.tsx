@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Button, DataTable, type DataTableColumn } from "../src";
 import { semViolacoes } from "./setup";
@@ -23,6 +25,25 @@ const colunas: DataTableColumn<Loja>[] = [
 ];
 const id = (l: Loja) => l.id;
 const nomes = () => screen.getAllByRole("rowheader").map((c) => c.textContent);
+
+// As regras de verdade do CSS: o Vitest não monta os CSS Modules (as classes vêm vazias), então cada classe vira o
+// elemento que a leva, e o :hover sai (o seletor vale para a linha que o mouse pegar).
+const noLugarDaClasse: Record<string, string> = {
+  "Table/Table.module.css": "root:table thead:thead tbody:tbody tfoot:tfoot tr:tr th:th td:td",
+  "DataTable/DataTable.module.css": "root:[data-narrow] detail:td[id] detailBody:td[id]>div expand:[data-row-expand]",
+};
+const seletores = (arquivo: string, filtro: RegExp) => {
+  const troca = new Map(noLugarDaClasse[arquivo]?.split(" ").map((par) => par.split(":") as [string, string]));
+  const css = readFileSync(join(import.meta.dirname, "../src", arquivo), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  // separa pelas vírgulas de fora dos parênteses (":is(th, td)" é um seletor só)
+  const partes = (lista: string) => lista.split(/,(?![^(]*\))/).map((p) => p.trim());
+  return [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)]
+    .flatMap((m) => partes(m[1] ?? ""))
+    .filter((sel) => filtro.test(sel))
+    .map((sel) => sel.replaceAll(":hover", "").replace(/\.([a-zA-Z]+)/g, (_, c: string) => troca.get(c) ?? `.${c}`));
+};
+const pegos = (filtro: RegExp) =>
+  ["Table/Table.module.css", "DataTable/DataTable.module.css"].flatMap((a) => seletores(a, filtro)).flatMap((sel) => [...document.querySelectorAll(sel)]);
 
 describe("DataTable", () => {
   it("cabeçalho de linha, números no formato do idioma, vazio vira traço, legenda e axe", async () => {
@@ -227,6 +248,44 @@ describe("DataTable", () => {
     expect(onExpandedRowIdsChange).toHaveBeenLastCalledWith(["1"]);
   });
 
+  it("linha que abre: o conteúdo num bloco que acompanha a área que rola; o nome das linhas do detalhe sem peso", () => {
+    const itens = (l: Loja) => <DataTable columns={colunas.slice(0, 2)} rows={[l]} getRowId={id} aria-label={`Itens de ${l.nome}`} />;
+    render(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" expandedRowContent={itens} defaultExpandedRowIds={["1"]} />);
+    const detalhe = screen.getByRole("table", { name: "Itens de Lume Jardins" }).closest("td[id]");
+    // o detalhe mede a área que rola (100cqi), não a tabela inteira
+    const area = screen.getByRole("table", { name: "Lojas" }).parentElement;
+    expect(pegos(/container-type|data-expandable\] > :has/)).toEqual([area]);
+    expect(pegos(/detailBody$/)).toEqual([detalhe?.firstElementChild]);
+    const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
+    expect(/\.detailBody \{[^}]*position: sticky;[^}]*width: calc\(100cqi/.exec(css)).toBeTruthy();
+    // só o nome das linhas de dentro perde o peso; o da linha aberta fica
+    const semPeso = pegos(/\.detail tbody > tr > th$/);
+    expect(semPeso.map((c) => c.textContent)).toEqual(["Lume Jardins"]);
+    expect(detalhe?.contains(semPeso[0] ?? null)).toBe(true);
+  });
+
+  it("as regras da tabela de fora (coluna fixa, listras, véu, lista) não pegam a tabela do detalhe; o detalhe não conta nas listras", () => {
+    const itens = (l: Loja) => <DataTable columns={colunas} rows={lojas} getRowId={id} aria-label={`Itens de ${l.nome}`} />;
+    const { rerender } = render(
+      <DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" selectable stickyHeader stickyFirstColumn striped highlightOnHover
+        expandedRowContent={itens} defaultExpandedRowIds={["1"]} />,
+    );
+    const interna = () => screen.getByRole("table", { name: "Itens de Lume Jardins" });
+    const fixa = pegos(/data-sticky-first-column/);
+    expect(fixa.length).toBeGreaterThan(0);
+    expect(fixa.filter((e) => interna().contains(e))).toEqual([]);
+    // listras: a 1ª e a 3ª linha de dados (Lume Jardins e Brisa), a do detalhe fica de fora e não inverte as seguintes
+    const listradas = new Set(pegos(/data-striped/).map((c) => c.closest("tr")));
+    expect([...listradas].map((tr) => tr?.querySelector("th")?.textContent)).toEqual(["Lume Jardins", "Brisa"]);
+    const veu = pegos(/data-highlight-on-hover/);
+    expect(veu.filter((e) => interna().contains(e) || e.closest("[data-detail]"))).toEqual([]);
+
+    rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" narrowLayout="list" expandedRowContent={itens} defaultExpandedRowIds={["1"]} />);
+    const lista = pegos(/data-narrow="list"\]/);
+    expect(lista.length).toBeGreaterThan(0);
+    expect(lista.filter((e) => interna().contains(e))).toEqual([]);
+  });
+
   it("linha que abre: a chave é o id, não a posição, ao ordenar e ao trocar de página; controlado", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSize={2} expandedRowContent={(l) => `Itens de ${l.nome}`} />);
@@ -293,5 +352,19 @@ describe("DataTable", () => {
     // controlado: o pai não trocou, segue em 2
     expect(screen.getByText("5–6 de 40")).toBeTruthy();
     expect(nomes()).toEqual(["Lume Jardins", "Ávila Centro"]);
+  });
+
+  it("linhas por página fora das opções: o tamanho entra no seletor, na ordem", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSizeOptions={[25, 50]} defaultPageSize={3} />);
+    const seletor = screen.getByRole("combobox", { name: "Linhas por página" });
+    expect((seletor as HTMLInputElement).value).toBe("3");
+    expect(screen.getByText("1–3 de 4")).toBeTruthy();
+    await user.click(seletor);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["3", "25", "50"]);
+    await user.click(screen.getByRole("option", { name: "25" }));
+    expect(screen.getByText("1–4 de 4")).toBeTruthy();
+    rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSizeOptions={[2, 10]} pageSize={4} onPageSizeChange={() => undefined} />);
+    expect(screen.getByRole<HTMLInputElement>("combobox", { name: "Linhas por página" }).value).toBe("4");
   });
 });

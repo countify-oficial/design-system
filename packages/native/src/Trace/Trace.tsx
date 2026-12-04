@@ -22,7 +22,7 @@ export interface TraceStep {
 }
 
 export interface TraceProps {
-  /** Os passos, na ordem em que aconteceram. */
+  /** Os passos, na ordem em que aconteceram. Vazio, o Trace não aparece. */
   steps: TraceStep[];
   /** O texto do botão. Padrão: "Pensando…" com um passo em andamento, "Parou com um erro" com um erro, ou "Feito em N passos". */
   summary?: ReactNode;
@@ -47,6 +47,8 @@ export function Trace(props: TraceProps) {
   const tem = (s: TraceStepStatus) => steps.some((p) => p.status === s);
   const resumo = summary ?? (tem("running") ? messages.thinking : tem("error") ? messages.traceError : messages.traceDone(steps.length));
   const estado = { done: messages.stepDone, running: messages.stepRunning, error: messages.stepError };
+  // sem passos não há o que abrir: nada de "Feito em 0 passos"
+  if (steps.length === 0) return null;
   return (
     <View testID={testID} style={[tema, style]}>
       <UnstyledButton
@@ -65,8 +67,11 @@ export function Trace(props: TraceProps) {
               <View accessible accessibilityRole="image" accessibilityLabel={estado[p.status]}>
                 {p.status === "running" ? <Loader size="xs" color="text2" label={false} /> : <Icon name={p.status === "done" ? "check" : "alert"} size="sm" color={p.status === "done" ? "up" : "down"} />}
               </View>
-              <View style={{ flex: 1 }}>{texto(p.title, "text")}</View>
-              {p.detail !== undefined && texto(p.detail, "text2")}
+              {/* sem espaço, o detalhe desce inteiro para a linha de baixo (à direita), em vez de título e detalhe quebrarem em dois */}
+              <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[2] }}>
+                <View style={{ flexShrink: 1 }}>{texto(p.title, "text")}</View>
+                {p.detail !== undefined && <View style={{ marginLeft: "auto" }}>{texto(p.detail, "text2")}</View>}
+              </View>
             </View>
           ))}
         </View>

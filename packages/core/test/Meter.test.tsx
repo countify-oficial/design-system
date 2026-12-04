@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Meter } from "../src";
 import { semViolacoes } from "./setup";
 
@@ -87,5 +87,38 @@ describe("Meter", () => {
     expect((m.firstElementChild as HTMLElement).style.getPropertyValue("--meter-part")).toBe("40%");
     expect(screen.getAllByText("400")).toHaveLength(2);
     expect(screen.getByText("Comprometido")).toBeTruthy();
+  });
+
+  it("sections que passam de max: a escala vai até a soma, as partes não encolhem e o eixo acompanha", () => {
+    const { container } = render(
+      <Meter aria-label="Orçamento" max={100} axis sections={[{ label: "Gasto", value: 100 }, { label: "Extra", value: 60, color: "down" }]} />,
+    );
+    const m = screen.getByRole("meter", { name: "Orçamento" });
+    expect([m.getAttribute("aria-valuemax"), m.getAttribute("aria-valuenow")]).toEqual(["160", "160"]);
+    expect([...m.children].map((p) => (p as HTMLElement).style.getPropertyValue("--meter-part"))).toEqual(["62.5%", "37.5%"]);
+    expect(container.querySelector("[aria-hidden] > span:last-child")?.textContent).toBe("160");
+    expect(screen.getAllByText("160")).toHaveLength(2);
+  });
+
+  it("sections vazia: trilho vazio, o leitor de tela ouve 0, sem eixo nem legenda", async () => {
+    const { container } = render(<Meter label="Estoque" axis sections={[]} />);
+    const m = screen.getByRole("meter", { name: "Estoque" });
+    expect([m.getAttribute("aria-valuemax"), m.getAttribute("aria-valuenow"), m.getAttribute("aria-valuetext")]).toEqual(["0", "0", "0"]);
+    expect(m.children).toHaveLength(0);
+    expect(screen.queryByRole("list")).toBeNull();
+    expect(screen.getAllByText("0")).toHaveLength(1);
+    await semViolacoes(container);
+  });
+
+  it("sem value nem sections: barra em 0% e o aviso no console (só no desenvolvimento)", () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { rerender } = render(<Meter aria-label="Sem nada" />);
+    expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("0");
+    expect(aviso).toHaveBeenCalledWith(expect.stringContaining("passe value ou sections"));
+    aviso.mockClear();
+    rerender(<Meter aria-label="Com partes" sections={[]} />);
+    rerender(<Meter aria-label="Com valor" value={0} />);
+    expect(aviso).not.toHaveBeenCalled();
+    aviso.mockRestore();
   });
 });

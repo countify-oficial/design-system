@@ -57,15 +57,32 @@ describe("ChangeList", () => {
     expect(screen.getByRole("table")).toBeTruthy();
   });
 
+  it("cadastro novo (nenhum antes): sem a coluna Antes, Campo | Valor; com um antes só, as três", async () => {
+    const { container } = render(
+      <ChangeList>
+        <ChangeList.Entry author="Bruno Reis" date={0} changes={[{ field: "Nome", after: "Caneca" }, { field: "Situação", before: "", after: "Ativo" }]} />
+        <ChangeList.Entry author="Caio Dias" date={0} changes={[{ field: "Nome", after: "Caneca" }, { field: "Situação", before: "Ativo", after: "Inativo" }]} />
+      </ChangeList>,
+    );
+    const [novo, alterado] = screen.getAllByRole("table");
+    expect(within(novo as HTMLElement).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Campo", "Valor"]);
+    expect(within(novo as HTMLElement).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Caneca", "Ativo"]);
+    expect(novo?.querySelector("del")).toBeNull();
+    expect(within(alterado as HTMLElement).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Campo", "Antes", "Depois"]);
+    await semViolacoes(container);
+  });
+
   it("os textos vêm do provider", () => {
     render(
-      <CountifyProvider messages={{ changedFields: (a, n) => `${a} changed ${n} fields`, changeField: "Field" }}>
+      <CountifyProvider messages={{ changedFields: (a, n) => `${a} changed ${n} fields`, changeField: "Field", changeValue: "Value" }}>
         <ChangeList>
           <ChangeList.Entry author="Ana" date={0} changes={campos} />
+          <ChangeList.Entry author="Bia" date={0} changes={[{ field: "Nome", after: "Caneca" }]} />
         </ChangeList>
       </CountifyProvider>,
     );
     expect(screen.getByText("Ana changed 3 fields")).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: "Field" })).toBeTruthy();
+    expect(screen.getAllByRole("columnheader", { name: "Field" })).toHaveLength(2);
+    expect(screen.getByRole("columnheader", { name: "Value" })).toBeTruthy();
   });
 });

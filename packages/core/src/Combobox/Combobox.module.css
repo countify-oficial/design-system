@@ -1,4 +1,5 @@
 .dropdown {
+  --_default-height: calc(6 * var(--cf-touch-target) + 2 * var(--cf-space-1));
   z-index: var(--cf-z-dropdown);
   box-sizing: border-box;
   max-height: min(var(--combobox-max-height), var(--popover-available-height, 100dvh));
@@ -10,6 +11,39 @@
   font-family: var(--cf-font-sans);
   line-height: var(--cf-line-height);
   outline: none;
+}
+
+/* opção com descrição ocupa duas ou três linhas: a altura padrão cabe mais delas */
+.dropdown:has(.option[data-description]) {
+  --_default-height: calc(10 * var(--cf-touch-target) + 2 * var(--cf-space-1));
+}
+
+/* Véu embaixo enquanto há mais opções (com descrição, de altura variada) para rolar: a cortada some aos poucos em vez de
+   aparecer pela metade, como se fosse a última. Só com rolagem (sem ela a linha do tempo fica inativa e o véu não
+   aparece) e some no fim da lista. Sem descrição, a altura padrão já termina entre duas opções. */
+.dropdown:has(.option[data-description])::after {
+  content: "";
+  position: sticky;
+  bottom: calc(-1 * var(--cf-space-1));
+  display: block;
+  height: var(--cf-space-8);
+  margin-top: calc(-1 * var(--cf-space-8));
+  background-image: linear-gradient(transparent, var(--cf-color-card));
+  opacity: 0;
+  pointer-events: none;
+  animation: combobox-more linear both;
+  animation-timeline: scroll();
+}
+
+@keyframes combobox-more {
+  0%,
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 .dropdown[data-inline] {
@@ -44,6 +78,17 @@
 .option[aria-disabled="true"] {
   opacity: var(--cf-disabled-opacity);
   cursor: not-allowed;
+}
+
+/* com descrição: mais ar entre as opções e o check na altura da linha do rótulo, não no meio do bloco */
+.option[data-description] {
+  align-items: flex-start;
+  padding-block: var(--cf-space-2);
+}
+
+.option[data-description] .check {
+  align-items: center;
+  height: calc(var(--cf-font-size-md) * var(--cf-line-height));
 }
 
 .optionLabel {

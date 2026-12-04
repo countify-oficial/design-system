@@ -73,7 +73,10 @@ export interface DataTableProps<T>
   pageSize?: number | undefined;
   /** Linhas por página no começo (não controlado). Padrão: a primeira de `pageSizeOptions`. */
   defaultPageSize?: number | undefined;
-  /** Opções do seletor "Linhas por página" no rodapé ([25, 50, 100]); com elas, o rodapé aparece mesmo com uma página só. */
+  /**
+   * Opções do seletor "Linhas por página" no rodapé ([25, 50, 100]); com elas, o rodapé aparece mesmo com uma página só.
+   * Um `pageSize`/`defaultPageSize` fora delas entra no seletor, na ordem (10 com [25, 50] mostra 10, 25 e 50).
+   */
   pageSizeOptions?: number[] | undefined;
   /**
    * Troca no seletor de linhas por página. A página vai junto (`onPageChange`) para a que contém a primeira linha que
@@ -109,7 +112,8 @@ export interface DataTableProps<T>
   emptyState?: ReactNode;
   /**
    * O que aparece embaixo da linha aberta (os itens da nota, as parcelas do título): liga a coluna da seta no começo.
-   * O detalhe ocupa a largura toda da tabela; em lista (`narrowLayout="list"`), fica embaixo da ficha.
+   * O detalhe ocupa a parte visível da tabela e fica no lugar ao rolar para o lado; em lista (`narrowLayout="list"`),
+   * fica embaixo da ficha. No celular, prefira `narrowLayout="list"`: a ficha mostra a linha e o detalhe sem rolar para o lado.
    */
   expandedRowContent?: ((row: T) => ReactNode) | undefined;
   /** Ids das linhas abertas (controlado). A chave é o id: ordenar ou trocar de página não abre outra linha. */
@@ -370,7 +374,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     {aberta && (
                       <Table.Tr {...papel("row")} data-detail>
                         <Table.Td id={detalheId} colSpan={colunasNoTotal} {...papel("cell")} {...getStyles("detail")}>
-                          {expandedRowContent(row)}
+                          <div className={classes["detailBody"]}>{expandedRowContent(row)}</div>
                         </Table.Td>
                       </Table.Tr>
                     )}
@@ -404,7 +408,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               label={messages.rowsPerPage}
               size="sm"
               allowDeselect={false}
-              data={pageSizeOptions.map(String)}
+              data={[...new Set([...pageSizeOptions, porPagina])].sort((a, b) => a - b).map(String)}
               value={String(porPagina)}
               onChange={trocarPorPagina}
               {...getStyles("pageSize")}

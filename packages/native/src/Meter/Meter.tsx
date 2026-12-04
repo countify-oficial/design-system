@@ -22,16 +22,23 @@ export interface MeterSection {
 export interface MeterProps extends StatDiffProps {
   /** O começo da escala. Padrão: 0. Com `sections`, a escala começa sempre em 0. */
   min?: number | undefined;
-  /** O fim da escala (a meta, o total). Padrão: 100; com `sections`, a soma das partes (o que passar da soma fica como trilho vazio). */
+  /**
+   * O fim da escala (a meta, o total). Padrão: 100. Com `sections`, padrão: a soma das partes; o que faltar até max fica
+   * como trilho vazio e, se a soma passar de max, a escala vai até a soma.
+   */
   max?: number | undefined;
-  /** O valor medido, na mesma unidade de min e max (71400 de 180000, 25 de 180). Obrigatório sem `sections`. */
+  /**
+   * O valor medido, na mesma unidade de min e max (71400 de 180000, 25 de 180). Obrigatório sem `sections`: sem nenhum
+   * dos dois a barra fica em 0% e, no desenvolvimento, o console avisa.
+   */
   value?: number | undefined;
   /**
    * Barra em partes: uma parte por valor, proporcional ao total, com a legenda (cor, rótulo e número) embaixo. O leitor de
-   * tela lê todas as partes no valor da barra ("Disponível 860, Reservado 190…"). Com ela, `value` e `marker` não valem.
+   * tela lê todas as partes no valor da barra ("Disponível 860, Reservado 190…"). Com ela, `value` e `marker` não valem;
+   * sem partes (lista vazia), o trilho fica vazio e o total é 0.
    */
   sections?: MeterSection[] | undefined;
-  /** Com `sections`: o eixo embaixo da barra (0, o meio e o total). */
+  /** Com `sections`: o eixo embaixo da barra (0, o meio e o fim da escala). */
   axis?: boolean | undefined;
   /** O nome do medidor, à esquerda do valor ("Faturamento"). Quando é texto, também é o nome da barra para o leitor de tela. */
   label?: ReactNode;
@@ -95,11 +102,18 @@ export function Meter(props: MeterProps) {
   const tema = useThemeStyle("Meter");
   const lg = size === "lg";
   const numero = (n: number) => formatNumber(n, { locale });
+  // shortcut: a união value | sections quebra o Meta<typeof Meter> do Storybook, por isso o aviso; tipar quando ele aceitar
+  if (props.value === undefined && !sections && __DEV__) console.warn("Meter: passe value ou sections; sem eles a barra fica em 0%.");
   const soma = sections?.reduce((t, s) => t + Math.max(0, s.value), 0) ?? 0;
   const min = sections ? 0 : minimo;
-  const max = maximo ?? (sections ? soma : 100);
+  // com sections a escala cobre a soma: as partes não encolhem quando passam de max
+  const max = sections ? Math.max(soma, maximo ?? 0) : (maximo ?? 100);
   const p = porcento(value, min, max);
-  const texto = sections ? sections.map((s) => `${s.label} ${numero(s.value)}`).join(", ") : `${formatNumber(p, { locale, decimalScale: 1 })}%`;
+  const texto = !sections
+    ? `${formatNumber(p, { locale, decimalScale: 1 })}%`
+    : sections.length
+      ? sections.map((s) => `${s.label} ${numero(s.value)}`).join(", ")
+      : numero(0);
   const destaque = valueLabel === undefined ? (sections ? numero(soma) : texto) : valueLabel;
   const nome = accessibilityLabel ?? (typeof label === "string" ? label : undefined);
   // aprovado em 18/11/2026: o mockup pede o número do lg em 40; o maior título dos tokens é o tabTitle, de 32
@@ -123,10 +137,11 @@ export function Meter(props: MeterProps) {
             accessible
             accessibilityRole="progressbar"
             accessibilityLabel={nome}
-            accessibilityValue={{ min: 0, max, now: Math.min(max, soma), text: valueText ?? texto }}
+            accessibilityValue={{ min: 0, max, now: soma, text: valueText ?? texto }}
             style={[
-              { flexDirection: "row", gap: borderWidth.thin, height: space[2], borderRadius: space[1], overflow: "hidden", backgroundColor: c.borderStrong },
-              lg && { height: space[4], borderRadius: space[2], backgroundColor: c.divider },
+              // 16 no md, como no protótipo (as listras precisam de altura); 24 no lg
+              { flexDirection: "row", gap: borderWidth.thin, height: space[4], borderRadius: space[2], overflow: "hidden", backgroundColor: c.borderStrong },
+              lg && { height: space[6], borderRadius: space[3], backgroundColor: c.divider },
             ]}
           >
             {sections.map((s, i) => s.value > 0 && (
@@ -135,7 +150,7 @@ export function Meter(props: MeterProps) {
               </View>
             ))}
           </View>
-          {axis && (
+          {axis && max > 0 && (
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", justifyContent: "space-between", marginTop: -space[2] }}>
               {[0, max / 2, max].map((n, i) => (
                 <RNText key={i} style={{ color: c.text2, fontSize: fontSize.xs, lineHeight: lineHeightPx(fontSize.xs), fontFamily: nativeFontFamily[400], fontVariant: ["tabular-nums"] }}>
@@ -144,17 +159,19 @@ export function Meter(props: MeterProps) {
               ))}
             </View>
           )}
-          <View style={{ gap: space[1] }}>
-            {sections.map((s, i) => (
-              <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
-                <View style={{ width: space[3], height: space[3], borderRadius: space[1] - borderWidth.thin, overflow: "hidden", backgroundColor: s.striped ? undefined : c[s.color ?? "accent"] }}>
-                  {s.striped && <Listras cor={c[s.color ?? "accent"]} />}
+          {sections.length > 0 && (
+            <View style={{ gap: space[1] }}>
+              {sections.map((s, i) => (
+                <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+                  <View style={{ width: space[3], height: space[3], borderRadius: space[1] - borderWidth.thin, overflow: "hidden", backgroundColor: s.striped ? undefined : c[s.color ?? "accent"] }}>
+                    {s.striped && <Listras cor={c[s.color ?? "accent"]} />}
+                  </View>
+                  <RNText style={[legenda, { color: c.text, flexShrink: 1 }]}>{s.label}</RNText>
+                  <RNText style={[legenda, { color: c.text, marginLeft: "auto", fontFamily: nativeFontFamily[500] }]}>{numero(s.value)}</RNText>
                 </View>
-                <RNText style={[legenda, { color: c.text, flexShrink: 1 }]}>{s.label}</RNText>
-                <RNText style={[legenda, { color: c.text, marginLeft: "auto", fontFamily: nativeFontFamily[500] }]}>{numero(s.value)}</RNText>
-              </View>
-            ))}
-          </View>
+              ))}
+            </View>
+          )}
         </>
       ) : (
         <Progress

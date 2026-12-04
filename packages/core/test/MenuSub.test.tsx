@@ -91,6 +91,61 @@ describe("Menu.Sub, Menu.CheckboxItem e Menu.RadioItem", () => {
     await waitFor(() => expect(screen.queryAllByRole("menu")).toEqual([]));
   });
 
+  it("Tab e Shift+Tab dentro do submenu fecham tudo e devolvem o foco ao botão", async () => {
+    const user = userEvent.setup();
+    render(<Analise />);
+    const botao = screen.getByRole("button", { name: "Ações" });
+    for (const tecla of ["{Tab}", "{Shift>}{Tab}{/Shift}"]) {
+      botao.focus();
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(document.activeElement?.textContent).toBe("Editar"));
+      await user.keyboard("{ArrowDown}{ArrowRight}");
+      await waitFor(() => expect(document.activeElement?.textContent).toBe("CSV"));
+      await user.keyboard(tecla);
+      await waitFor(() => expect(screen.queryAllByRole("menu")).toEqual([]));
+      await waitFor(() => expect(document.activeElement).toBe(botao));
+    }
+    // no menu de fora também
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Editar"));
+    await user.keyboard("{Tab}");
+    await waitFor(() => expect(screen.queryAllByRole("menu")).toEqual([]));
+    await waitFor(() => expect(document.activeElement).toBe(botao));
+  });
+
+  it("submenu sempre cabe na tela: ao lado no desktop; no celular (360), embaixo do item", async () => {
+    const user = userEvent.setup();
+    // o jsdom não mede nada: o item Exportar em x 32–232 e listas de 190 × 150
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const exportar = this.getAttribute("role") === "menuitem" && this.textContent === "Exportar";
+      const [x, y, width, height] = exportar ? [32, 100, 200, 44] : [0, 0, 0, 0];
+      return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height, toJSON: () => undefined };
+    });
+    const menu = (el: HTMLElement) => (el.getAttribute("role") === "menu" ? 1 : 0);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return 190 * menu(this);
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return 150 * menu(this);
+    });
+    const largura = vi.spyOn(document.documentElement, "clientWidth", "get");
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(740);
+    for (const [tela, esperado] of [
+      [1024, ["236px", "100px"]],
+      // ao lado não cabe (nem à direita, nem à esquerda): embaixo do item, na mesma coluna
+      [360, ["32px", "148px"]],
+    ] as const) {
+      largura.mockReturnValue(tela);
+      const { unmount } = render(<Analise />);
+      await user.click(screen.getByRole("button", { name: "Ações" }));
+      await user.click(screen.getByRole("menuitem", { name: "Exportar" }));
+      const sub = await screen.findByRole("menu", { name: "Exportar" });
+      await waitFor(() => expect([sub.style.left, sub.style.top]).toEqual(esperado));
+      unmount();
+    }
+    vi.restoreAllMocks();
+  });
+
   it("itens marcáveis: o check na coluna do ícone, aria-checked, e marcar não fecha o menu", async () => {
     const user = userEvent.setup();
     const { baseElement } = render(<Analise />);
@@ -110,6 +165,9 @@ describe("Menu.Sub, Menu.CheckboxItem e Menu.RadioItem", () => {
     expect(screen.getByRole("group", { name: "Ordenar por" })).toBeTruthy();
     await user.click(screen.getByRole("menuitemradio", { name: "Menor preço" }));
     expect(screen.getAllByRole("menuitemradio").map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "true"]);
+    // o rádio marca com um ponto (point do Tabler, caixa de 24), não com o check da caixa (caixa de 22 da Countify)
+    expect(caixas[0]?.querySelector("svg")?.getAttribute("viewBox")).toBe("0 0 22 22");
+    expect(screen.getAllByRole("menuitemradio").map((r) => r.querySelector("svg")?.getAttribute("viewBox"))).toEqual(["0 0 24 24", "0 0 24 24"]);
     expect(screen.getByRole("menu", { name: "Ações" })).toBeTruthy();
     await semViolacoes(baseElement);
   });

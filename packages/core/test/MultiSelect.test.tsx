@@ -14,7 +14,7 @@ describe("MultiSelect com descrição", () => {
     const { baseElement } = render(<MultiSelect label="Perfis" data={perfis} />);
     const campo = screen.getByRole("combobox");
     await user.click(campo);
-    expect(screen.getByRole("option", { name: "Gerente", description: "Aprova descontos e sangrias da loja." })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "Gerente Aprova descontos e sangrias da loja." })).toBeTruthy();
     await semViolacoes(baseElement);
     await user.type(campo, "sangria");
     expect(screen.getAllByRole("option").map((o) => o.getAttribute("data-value"))).toEqual(["gerente"]);

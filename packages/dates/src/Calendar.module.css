@@ -111,12 +111,15 @@ button.titleButton {
   outline-offset: var(--cf-focus-ring-offset);
 }
 
-/* a grade dos 12 meses (ou 12 anos): 3 × 4, cada casa um alvo de 44 */
+/*
+ * a grade dos 12 meses (ou 12 anos), 3 × 4: a mesma altura dos dias (a linha das iniciais e 6 semanas), para o seletor
+ * não mudar de tamanho nem de lugar ao trocar de nível; a casa inteira é o alvo, e o preenchimento fica no meio
+ */
 .levelGrid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
   gap: var(--cf-space-1);
-  margin-top: var(--cf-space-2);
+  height: calc(var(--cf-font-size-xs) * var(--cf-line-height) + var(--cf-space-2) + 6 * var(--cf-calendar-day-size) + 5 * var(--cf-space-1));
 }
 
 .levelRow {
@@ -128,39 +131,50 @@ button.titleButton {
 .levelCell {
   display: grid;
   place-items: center;
-  height: var(--cf-touch-target);
-  border-radius: var(--cf-radius-sm);
-  font-size: var(--cf-font-size-md);
-  font-variant-numeric: tabular-nums;
   outline: none;
   cursor: pointer;
 }
 
-.levelCell[data-today] {
+.levelCell[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* o desenho do protótipo: 2 alvos de largura por 1 de altura, sem passar da coluna */
+.levelValue {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(100%, calc(2 * var(--cf-touch-target)));
+  height: var(--cf-touch-target);
+  border-radius: var(--cf-radius-sm);
+  font-size: var(--cf-font-size-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.levelCell[data-today] .levelValue {
   box-shadow: inset 0 0 0 var(--cf-border-thick) var(--cf-color-text);
 }
 
-.levelCell[data-selected] {
+.levelCell[data-selected] .levelValue {
   background-color: var(--cf-color-button);
   box-shadow: none;
   color: var(--cf-color-on-button);
   font-weight: var(--cf-font-weight-bold);
 }
 
-.levelCell[aria-disabled="true"] {
+.levelCell[aria-disabled="true"] .levelValue {
   color: var(--cf-color-border-strong);
-  cursor: default;
 }
 
 @media (hover: hover) {
   .titleButton:hover,
-  .levelCell:not([aria-disabled="true"]):not([data-selected]):hover {
+  .levelCell:not([aria-disabled="true"]):not([data-selected]):hover .levelValue {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }
 }
 
 .titleButton:focus-visible,
-.levelCell:focus-visible {
+.levelCell:focus-visible .levelValue {
   outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
   outline-offset: var(--cf-focus-ring-offset);
 }
@@ -174,5 +188,9 @@ button.titleButton {
   .empty {
     align-items: center;
     height: var(--cf-touch-target);
+  }
+
+  .levelGrid {
+    height: calc(var(--cf-font-size-xs) * var(--cf-line-height) + var(--cf-space-2) + 6 * var(--cf-touch-target) + 5 * var(--cf-space-1));
   }
 }

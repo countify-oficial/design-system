@@ -17,6 +17,10 @@ const cfops = [
   { value: "5405", label: "5.405 · Venda com ST já retida", description: "Dentro do estado; o ICMS já foi pago antes, por substituição tributária." },
   { value: "6102", label: "6.102 · Venda para outro estado", description: "Fora do estado; para consumidor final não contribuinte, há DIFAL." },
   { value: "5910", label: "5.910 · Bonificação ou brinde", description: "Saída sem cobrança; o ICMS é calculado normalmente." },
+  { value: "5202", label: "5.202 · Devolução de compra", description: "Devolve ao fornecedor a mercadoria comprada para revenda." },
+  { value: "5152", label: "5.152 · Transferência", description: "Entre lojas da mesma empresa." },
+  { value: "5949", label: "5.949 · Outra saída", description: "Saída que não se encaixa nos outros códigos." },
+  { value: "5927", label: "5.927 · Baixa de estoque", description: "Perda, roubo ou deterioração." },
 ];
 const perfis = [
   { value: "caixa", label: "Caixa", description: "Vende e recebe no PDV; não dá desconto acima do limite." },
@@ -26,6 +30,7 @@ const perfis = [
 ];
 export const ComDescricao: Story = {
   name: "Com descrição embaixo de cada opção (a busca também procura nela)",
+  parameters: { docs: { description: { story: "Com descrição, a lista mostra até 10 linhas de altura; quando há mais para rolar, a última opção some num véu em vez de aparecer cortada." } } },
   args: { label: "CFOP", placeholder: "Escolha o CFOP", data: cfops, searchable: true, defaultValue: "5102" },
 };
 export const VariosComDescricao: Story = { name: "MultiSelect com descrição", render: () => <MultiSelect label="Perfis do usuário" placeholder="Escolha os perfis" data={perfis} defaultValue={["caixa"]} /> };

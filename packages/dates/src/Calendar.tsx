@@ -107,7 +107,7 @@ export function Calendar(props: CalendarProps) {
                   onKeyDown={aoTeclar}
                   className={classes["levelCell"]}
                 >
-                  {x.text}
+                  <span className={classes["levelValue"]}>{x.text}</span>
                 </div>
               ))}
             </div>
