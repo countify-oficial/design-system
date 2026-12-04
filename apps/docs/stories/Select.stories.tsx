@@ -49,6 +49,42 @@ export const Varios: Story = { name: "MultiSelect", render: () => <MultiSelect l
 export const Sugestoes: Story = { name: "Autocomplete", render: () => <Autocomplete label="Loja" placeholder="Comece a digitar" data={lojas} /> };
 export const Etiquetas: Story = { name: "TagsInput", render: () => <TagsInput label="Categorias" placeholder="Digite e aperte Enter" data={["Calçados", "Acessórios", "Bolsas"]} defaultValue={["Calçados"]} clearable /> };
 
+// produtos de cada tamanho e de cada subcategoria: com produto, não sai (lockedValues) e a contagem aparece na etiqueta
+const produtosPorTamanho: Record<string, number> = { P: 8, M: 12, G: 5 };
+function GradeDeTamanhos() {
+  const [tamanhos, setTamanhos] = useState(["PP", "P", "M", "G", "GG"]);
+  return (
+    <TagsInput
+      label="Grade de tamanhos"
+      description="Arraste ou use Alt + seta para pôr na ordem da etiqueta."
+      sortable
+      lockedValues={Object.keys(produtosPorTamanho)}
+      pillDescription={(t) => produtosPorTamanho[t]}
+      value={tamanhos}
+      onChange={setTamanhos}
+    />
+  );
+}
+export const Grade: Story = { name: "TagsInput: grade de tamanhos (sortable, lockedValues, pillDescription)", render: () => <GradeDeTamanhos /> };
+
+// o app guarda o id de cada subcategoria pela posição: com onRename, sabe qual mudou de nome
+const produtosPorSubcategoria: Record<string, number> = { Tênis: 42, Botas: 7 };
+function Subcategorias() {
+  const [subcategorias, setSubcategorias] = useState(["Tênis", "Sandálias", "Botas", "Chinelos"]);
+  return (
+    <TagsInput
+      label="Subcategorias de Calçados"
+      description="Duplo clique, Enter ou F2 renomeia."
+      editable
+      lockedValues={Object.keys(produtosPorSubcategoria)}
+      pillDescription={(t) => produtosPorSubcategoria[t]}
+      value={subcategorias}
+      onChange={setSubcategorias}
+    />
+  );
+}
+export const SubcategoriasEditaveis: Story = { name: "TagsInput: subcategorias (editable, lockedValues, pillDescription)", render: () => <Subcategorias /> };
+
 function ChipDeFiltro() {
   const [valor, setValor] = useState<string | null>("Hoje");
   return (

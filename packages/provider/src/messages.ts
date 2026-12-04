@@ -38,6 +38,10 @@ export interface CountifyMessages {
   nothingFound: string;
   /** botão de tirar uma etiqueta (Pill) */
   remove: (rotulo: string) => string;
+  /** TagsInput com sortable ou editable: o tipo da etiqueta que recebe o foco, o aviso de que ela mudou de lugar e o nome do campo que a renomeia */
+  tag: string;
+  tagMoved: (rotulo: string, posicao: number, total: number) => string;
+  renameTag: (rotulo: string) => string;
   /** Pagination: nome da navegação, setas e cada página */
   pagination: string;
   previousPage: string;
@@ -209,6 +213,9 @@ export const defaultMessages: CountifyMessages = {
   clearSearch: "Limpar busca",
   nothingFound: "Nada encontrado",
   remove: (rotulo) => `Remover ${rotulo}`,
+  tag: "etiqueta",
+  tagMoved: (rotulo, posicao, total) => `${rotulo}: posição ${posicao} de ${total}`,
+  renameTag: (rotulo) => `Renomear ${rotulo}`,
   pagination: "Páginas",
   previousPage: "Página anterior",
   nextPage: "Próxima página",

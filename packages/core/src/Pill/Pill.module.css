@@ -25,6 +25,18 @@
   overflow-wrap: anywhere;
 }
 
+.description {
+  flex: none;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+}
+
+/* com foco quando é ordenável ou editável (TagsInput) */
+.root:focus-visible {
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: var(--cf-focus-ring-offset);
+}
+
 /* botão de 24 com área de toque de 44 */
 .remove {
   position: relative;
