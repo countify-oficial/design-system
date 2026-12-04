@@ -120,6 +120,8 @@ export interface CountifyMessages {
   removeImage: string;
   replace: (rotulo: string) => string;
   uploadFailed: string;
+  /** ImageInput compact: o nome da miniatura com foto, que abre a foto grande ("Ver Foto do produto") */
+  viewImage: (rotulo: string) => string;
   /** Carousel: o tipo da região e de cada item, para o leitor de tela */
   carousel: string;
   slide: string;
@@ -274,6 +276,7 @@ export const defaultMessages: CountifyMessages = {
   removeImage: "Remover",
   replace: (rotulo) => `Trocar ${rotulo}`,
   uploadFailed: "Não foi possível enviar",
+  viewImage: (rotulo) => `Ver ${rotulo}`,
   carousel: "carrossel",
   slide: "item",
   increase: (valor) => `alta de ${valor}`,

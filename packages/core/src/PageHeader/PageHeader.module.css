@@ -53,9 +53,20 @@
   flex: 0 1 auto;
 }
 
+/* com leftSection: a miniatura a 12 do título, que continua quebrando a linha */
+.lead {
+  grid-area: title;
+  display: flex;
+  flex: 1 1 min-content;
+  align-items: center;
+  gap: var(--cf-space-3);
+  min-width: 0;
+}
+
 /* no celular, as ações a 12 do título (o voltar continua a 4 dele) */
 .root > .title,
-.heading {
+.root > .heading,
+.lead {
   margin-inline-end: calc(var(--cf-space-3) - var(--cf-space-1));
 }
 
@@ -108,7 +119,8 @@
   }
 
   .root > .title,
-  .heading {
+  .root > .heading,
+  .lead {
     margin-inline-end: 0;
   }
 

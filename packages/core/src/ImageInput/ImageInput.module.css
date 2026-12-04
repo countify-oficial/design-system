@@ -23,7 +23,7 @@
 
 /* vazio: o tracejado do "adicionar" */
 .group[data-empty] > .box {
-  border: var(--cf-border-thin) dashed var(--cf-color-control-border);
+  border: var(--cf-border-thin) dashed var(--cf-color-field-border);
 }
 
 .group[data-dragging] > .box {
@@ -86,4 +86,68 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--cf-space-1);
+}
+
+/* compact: só a miniatura (56), como a da ficha ao lado do título; a foto grande abre na janela */
+.root {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+/* .root > .thumb: acima do fundo transparente do UnstyledButton, qualquer que seja a ordem do CSS */
+.root > .thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--image-input-compact-size, calc(var(--cf-space-8) + var(--cf-space-6)));
+  height: var(--image-input-compact-size, calc(var(--cf-space-8) + var(--cf-space-6)));
+  overflow: hidden;
+  border-radius: var(--cf-radius-sm);
+  background-color: var(--cf-color-field);
+  color: var(--cf-color-text2);
+}
+
+.root[data-empty] > .thumb {
+  border: var(--cf-border-thin) dashed var(--cf-color-field-border);
+}
+
+.root[data-empty] > button.thumb {
+  color: var(--cf-color-accent);
+}
+
+.root[data-dragging] > .thumb {
+  border: var(--cf-focus-ring-width) dashed var(--cf-color-accent);
+  background-color: var(--cf-color-accent-tint);
+}
+
+.root[data-error] > .thumb {
+  border: var(--cf-focus-ring-width) solid var(--cf-color-down);
+}
+
+.root[data-disabled] > .thumb {
+  opacity: var(--cf-disabled-opacity);
+}
+
+.thumb:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .root[data-empty] > button.thumb:not(:disabled, [aria-disabled="true"]):hover {
+    background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
+  }
+}
+
+/* a barra, menor, por cima da miniatura */
+.root > .progress {
+  inset-inline: var(--cf-space-1);
+  inset-block-end: var(--cf-space-1);
+}
+
+/* na janela, a foto ocupa a largura dela */
+.viewer .box {
+  max-width: none;
 }

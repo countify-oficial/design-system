@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Button, Checkbox, FilterChip, HelpTip, Menu, PageHeader, Section, Switch, TextInput } from "../src";
+import { Button, Checkbox, FilterChip, HelpTip, ImageInput, Menu, PageHeader, Section, Switch, TextInput } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("PageHeader, Section, HelpTip e FilterChip", () => {
@@ -16,6 +16,26 @@ describe("PageHeader, Section, HelpTip e FilterChip", () => {
     expect(screen.queryByRole("button", { name: "Voltar" })).toBeNull();
     expect(container.querySelector("header")?.hasAttribute("data-with-back")).toBe(false);
     await semViolacoes(container);
+  });
+
+  it("PageHeader: leftSection antes do título, os dois no lead; sem ela, nenhum lead", async () => {
+    const { container, rerender } = render(
+      <PageHeader title="Camiseta básica" help="O cadastro do produto." leftSection={<ImageInput compact label="Foto do produto" value={null} onChange={() => undefined} />}>
+        <Button>Salvar</Button>
+      </PageHeader>,
+    );
+    const titulo = screen.getByRole("heading", { level: 1, name: "Camiseta básica" });
+    const miniatura = screen.getByRole("button", { name: "Foto do produto" });
+    const lead = container.querySelector("header > div");
+    expect(lead?.contains(miniatura) && lead.contains(titulo)).toBe(true);
+    expect(miniatura.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ajuda: Camiseta básica" })).toBeTruthy();
+    await semViolacoes(container);
+    rerender(<PageHeader title="Camiseta básica" classNames={{ lead: "meu-lead" }} />);
+    expect(container.querySelector("header > h1")).toBe(screen.getByRole("heading", { level: 1 }));
+    expect(container.querySelector(".meu-lead")).toBeNull();
+    rerender(<PageHeader title="Camiseta básica" leftSection={<span>F</span>} classNames={{ lead: "meu-lead" }} />);
+    expect(container.querySelector("header > .meu-lead > h1")).toBeTruthy();
   });
 
   it("PageHeader: o voltar é botão com onBack e link com backHref, com o nome da tela de origem", async () => {

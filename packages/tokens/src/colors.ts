@@ -54,6 +54,8 @@ const light = {
   borderStrong: gray[3],
   /** Contorno de campo, caixa de marcar e opção: 3:1 ou mais sobre bg, card e field (WCAG 1.4.11); o texto 3 do modo. */
   controlBorder: gray[5],
+  /** Contorno do campo em repouso: discreto, a linha da tabela no escuro e a borda do cartão no claro (decisão do dono, 04/12/2026). Ao passar o mouse, o campo usa o controlBorder. */
+  fieldBorder: "#D0D5DD",
   hatch: gray[3],
   scrim: "#C9CFD8",
   logoTile: blue[6],
@@ -91,6 +93,7 @@ const dark: SchemeColors = {
   border: gray[6],
   borderStrong: gray[6],
   controlBorder: gray[4],
+  fieldBorder: "#253044",
   hatch: gray[6],
   scrim: "#020617",
   logoTile: blue[3],
