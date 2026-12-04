@@ -1,5 +1,12 @@
 # @countify-oficial/native
 
+## 0.17.0
+
+### Patch Changes
+
+- Updated dependencies [9a90545]
+  - @countify-oficial/provider@0.11.0
+
 ## 0.15.0
 
 ### Minor Changes
