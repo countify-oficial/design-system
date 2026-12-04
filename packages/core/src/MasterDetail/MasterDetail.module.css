@@ -4,22 +4,90 @@
   outline: none;
 }
 
-/* abaixo de 600, um de cada vez */
+/* o cabeçalho do item (título, voltar e ações) e o conteúdo, sem encostar */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-space-4);
+}
+
+/* a busca estica; um botão fica com a própria largura */
+.listHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-2);
+  min-height: var(--cf-touch-target);
+}
+
+.listHeader > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* abaixo de 600, um de cada vez: o cabeçalho da lista e a lista, ou o cabeçalho do item e o item */
+.root[data-with-list-header] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-space-4);
+}
+
 .root:not([data-opened]) > .detail,
-.root[data-opened] > .list {
+.root[data-opened] > :is(.list, .listHeader) {
+  display: none;
+}
+
+.detailHeader:empty {
   display: none;
 }
 
 @media (min-width: 600px) {
-  .root {
+  .root,
+  .root[data-with-list-header] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: start;
     gap: var(--cf-space-4);
   }
 
-  .root:not([data-opened]) > .detail,
+  .root:not([data-opened]) > .detail {
+    display: flex;
+  }
+
   .root[data-opened] > .list {
     display: block;
+  }
+
+  /* com listHeader: "lh dh" / "list detail"; o detalhe ocupa as duas linhas da coluna dele, e os cartões começam juntos */
+  .root[data-with-list-header] {
+    grid-template-areas:
+      "lh dh"
+      "list detail";
+  }
+
+  .root[data-with-list-header][data-opened] > .listHeader {
+    display: flex;
+  }
+
+  .root[data-with-list-header] > .listHeader {
+    grid-area: lh;
+  }
+
+  .root[data-with-list-header] > .list {
+    grid-area: list;
+  }
+
+  .root[data-with-list-header] > .detail {
+    display: grid;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: stretch;
+  }
+
+  .detailHeader,
+  .detailHeader:empty {
+    display: block;
+    min-height: var(--cf-touch-target);
   }
 }

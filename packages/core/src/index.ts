@@ -64,6 +64,8 @@ export { Highlight, type HighlightProps } from "./Highlight/Highlight";
 export { HoverCard, HoverCardDropdown, HoverCardTarget, type HoverCardProps } from "./HoverCard/HoverCard";
 export { Icon, type IconProps } from "./Icon/Icon";
 export { Image, type ImageProps } from "./Image/Image";
+export { ImageInput, type ImageInputProps } from "./ImageInput/ImageInput";
+export { reduceImage, type ReduceImageOptions, type ReducedImage } from "./ImageInput/reduceImage";
 export { Indicator, type IndicatorOwnProps, type IndicatorProps } from "./Indicator/Indicator";
 export { Input, InputBase, InputWrapper, type InputBaseOwnProps, type InputBasePart, type InputBaseProps, type InputOwnProps, type InputProps, type InputWrapperOwnProps, type InputWrapperProps } from "./Input/Input";
 export { JsonInput, type JsonInputProps } from "./JsonInput/JsonInput";

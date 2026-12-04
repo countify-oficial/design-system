@@ -50,6 +50,16 @@
   box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-control-border);
 }
 
+/* só leitura: sem o fundo de campo, a borda da divisória e o texto apagado */
+.root[data-readonly] {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-divider);
+}
+
+.root[data-readonly] > .input {
+  color: var(--cf-color-text2);
+}
+
 .root:focus-within {
   box-shadow: inset 0 0 0 var(--cf-focus-ring-width) var(--cf-color-accent);
 }

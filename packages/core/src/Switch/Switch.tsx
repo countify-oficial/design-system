@@ -29,13 +29,15 @@ export function SwitchItem(props: SwitchProps) {
   const doGrupo = grupo && value !== undefined
     ? { checked: grupo.valor.includes(String(value)), onChange: (e: ChangeEvent<HTMLInputElement>) => { grupo.alternar(String(value)); onChange?.(e); } }
     : { checked, onChange };
+  const comTexto = hasContent(label) || hasContent(description);
+  // sem rótulo, só o trilho, na linha do texto (numa célula, embaixo do título da coluna)
   return (
-    <div data-label-position={labelPosition} data-disabled={disabled || undefined} {...getStyles("root")}>
+    <div data-label-position={comTexto ? labelPosition : undefined} data-disabled={disabled || undefined} {...getStyles("root")}>
       <span {...getStyles("track")}>
         <input id={campo} type="checkbox" role="switch" value={value} disabled={disabled} aria-describedby={hasContent(description) ? `${campo}-description` : undefined} {...rest} {...doGrupo} {...getStyles("input")} />
         <span aria-hidden {...getStyles("thumb")} />
       </span>
-      {(hasContent(label) || hasContent(description)) && (
+      {comTexto && (
         <div {...getStyles("body")}>
           {hasContent(label) && (
             <LabelWithHelp help={help} helpLabel={helpLabel} label={label}>

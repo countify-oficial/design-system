@@ -38,6 +38,8 @@ export interface DataTableColumn<T> {
   compare?: ((a: T, b: T) => number) | undefined;
   /** Some quando a tabela está em lista (`narrowLayout="list"`): deixe só o que importa no celular. */
   hideWhenNarrow?: boolean | undefined;
+  /** Em lista (`narrowLayout="list"`), o nome da coluna em cima e o conteúdo na largura toda embaixo (para campos). */
+  stackWhenNarrow?: boolean | undefined;
 }
 
 /** A coluna ordenada e o sentido. */
@@ -47,7 +49,7 @@ export interface DataTableSort {
 }
 
 export interface DataTableProps<T>
-  extends StylesApiProps<"root" | "footer" | "check" | "empty" | "total" | "cellLabel" | "narrowBar" | "expand" | "detail" | "pageSize">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
+  extends StylesApiProps<"root" | "footer" | "check" | "empty" | "total" | "cellLabel" | "narrowBar" | "narrowTitle" | "expand" | "detail" | "pageSize">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children" | "aria-label"> {
   /** As colunas, na ordem. A primeira é o cabeçalho da linha (o nome que o leitor de tela anuncia em cada célula). */
   columns: DataTableColumn<T>[];
   /** As linhas: todas (paginação no cliente) ou só as da página (`manual`). */
@@ -135,6 +137,11 @@ export interface DataTableProps<T>
    * com o nome da coluna ao lado do valor, e a ordenação e o "selecionar todas" em cima. Padrão: scroll.
    */
   narrowLayout?: "scroll" | "list" | undefined;
+  /**
+   * Em lista, o título da ficha de cada linha. Sem ele, é a primeira coluna; com ele, a primeira coluna continua a
+   * primeira na tabela e, na ficha, vira um campo com o nome dela.
+   */
+  narrowTitle?: ((row: T) => ReactNode) | undefined;
   /** Linhas alternadas. */
   striped?: boolean | undefined;
   /** Véu na linha sob o mouse (sempre ligado com `onRowClick`). */
@@ -158,7 +165,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     selectable, selectedIds, defaultSelectedIds, onSelectedIdsChange, actions,
     expandedRowContent, expandedRowIds, defaultExpandedRowIds, onExpandedRowIdsChange, getExpandLabel,
     loading, emptyState, onRowClick,
-    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, maxHeight, narrowLayout = "scroll",
+    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, maxHeight, narrowLayout = "scroll", narrowTitle,
     className, style, classNames, styles, ...rest
   } = useComponentProps("DataTable", {}, props);
   const getStyles = useStyles("DataTable", classes, { className, style, classNames, styles });
@@ -237,7 +244,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
   // em lista, o CSS troca o display das partes da tabela, o que apagaria o significado delas para o leitor de tela
   const papel = (role: string) => (emLista ? { role } : {});
   const dica = (c: DataTableColumn<T>) => emLista && <span aria-hidden {...getStyles("cellLabel")}>{c.title}</span>;
-  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined });
+  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined, "data-stack-narrow": c.stackWhenNarrow || undefined });
+  const tituloNaLista = emLista && narrowTitle !== undefined;
   const ordenaveis = columns.filter((c) => c.sortable);
   const todas = () => (
     <Checkbox
@@ -361,7 +369,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
                       )}
                       {columns.map((c, i) =>
                         i === 0 ? (
-                          <Table.Th key={c.key} scope="row" {...papel("rowheader")} numeric={c.numeric}>
+                          <Table.Th key={c.key} scope="row" {...papel("rowheader")} {...(tituloNaLista ? estreita(c) : {})} numeric={c.numeric}>
+                            {tituloNaLista && dica(c)}
                             {onRowClick ? <UnstyledButton onClick={() => onRowClick(row)}>{conteudo(c, row)}</UnstyledButton> : conteudo(c, row)}
                           </Table.Th>
                         ) : (
@@ -370,6 +379,12 @@ export function DataTable<T>(props: DataTableProps<T>) {
                             {conteudo(c, row)}
                           </Table.Td>
                         ),
+                      )}
+                      {/* no fim: os seletores de posição da tabela (coluna fixa) não o contam; na ficha, o CSS o põe em cima */}
+                      {tituloNaLista && (
+                        <Table.Td {...papel("cell")} data-narrow-title {...getStyles("narrowTitle")}>
+                          {narrowTitle(row)}
+                        </Table.Td>
                       )}
                     </Table.Tr>
                     {aberta && (

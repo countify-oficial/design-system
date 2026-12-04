@@ -1,0 +1,85 @@
+/* Uma foto: o quadro tracejado ("+ Foto") ou a imagem inteira no quadro, com Trocar e Remover embaixo */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cf-space-2);
+}
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--cf-space-8) * 5);
+  aspect-ratio: var(--image-input-ratio);
+  overflow: hidden;
+  border-radius: var(--cf-radius-sm);
+  background-color: var(--cf-color-field);
+  color: var(--cf-color-text2);
+}
+
+/* vazio: o tracejado do "adicionar" */
+.box:not(:has(> .image)) {
+  border: var(--cf-border-thin) dashed var(--cf-color-control-border);
+}
+
+.root[data-dragging] > .box {
+  border: var(--cf-focus-ring-width) dashed var(--cf-color-accent);
+  background-color: var(--cf-color-accent-tint);
+}
+
+.root[data-error] > .box {
+  border: var(--cf-focus-ring-width) solid var(--cf-color-down);
+}
+
+.root[data-disabled] > .box {
+  opacity: var(--cf-disabled-opacity);
+}
+
+.add {
+  display: flex;
+  align-self: stretch;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cf-space-1);
+  border-radius: inherit;
+  color: var(--cf-color-accent);
+  font-size: var(--cf-font-size-sm);
+  font-weight: var(--cf-font-weight-medium);
+}
+
+.add:disabled {
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .add:not(:disabled):hover {
+    background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
+  }
+}
+
+.add:focus-visible {
+  outline-offset: calc(-1 * var(--cf-focus-ring-width));
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+}
+
+/* enviando: a barra por cima da foto, embaixo */
+.progress {
+  position: absolute;
+  inset-inline: var(--cf-space-2);
+  inset-block-end: var(--cf-space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-1);
+}

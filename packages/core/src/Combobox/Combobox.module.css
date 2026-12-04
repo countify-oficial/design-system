@@ -96,7 +96,11 @@
 }
 
 .optionDescription {
-  display: block;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   color: var(--cf-color-text2);
   font-size: var(--cf-font-size-sm);
   font-weight: var(--cf-font-weight-regular);

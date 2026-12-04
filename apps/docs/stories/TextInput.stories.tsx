@@ -21,6 +21,7 @@ export const Estados: Story = {
       <TextInput {...a} required label="E-mail (obrigatório)" />
       <TextInput {...a} error="E-mail inválido" defaultValue="ana@" />
       <TextInput {...a} disabled defaultValue="ana@loja.com.br" />
+      <TextInput {...a} readOnly label="E-mail (só leitura)" defaultValue="ana@loja.com.br" />
     </Stack>
   ),
 };

@@ -6,9 +6,14 @@ import { PageHeader } from "../PageHeader/PageHeader";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./MasterDetail.module.css";
 
-export interface MasterDetailProps extends StylesApiProps<"root" | "list" | "detail">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "title"> {
+export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" | "list" | "detailHeader" | "detail">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "title"> {
   /** A lista, com o próprio título. */
   list: ReactNode;
+  /**
+   * Acima da lista, na mesma linha do cabeçalho do item (a busca e um botão): a partir de 600, os dois cartões começam na
+   * mesma altura, com ou sem item aberto. O primeiro filho estica; os outros ficam com a própria largura.
+   */
+  listHeader?: ReactNode;
   /** Há um item aberto. Abaixo de 600, mostra o detalhe no lugar da lista. */
   opened: boolean;
   /** O voltar do detalhe, que só aparece abaixo de 600. */
@@ -25,7 +30,7 @@ export interface MasterDetailProps extends StylesApiProps<"root" | "list" | "det
 
 /** Lista e detalhe lado a lado; abaixo de 600, a lista e depois o detalhe, com voltar. Os dois ficam montados: dobrar o aparelho não perde o que se digitou. */
 export function MasterDetail(props: MasterDetailProps) {
-  const { list, opened, onBack, backLabel, title, actions, children, className, style, classNames, styles, ...rest } = useComponentProps("MasterDetail", {}, props);
+  const { list, listHeader, opened, onBack, backLabel, title, actions, children, className, style, classNames, styles, ...rest } = useComponentProps("MasterDetail", {}, props);
   const getStyles = useStyles("MasterDetail", classes, { className, style, classNames, styles });
   const estreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
   const detalhe = useRef<HTMLDivElement>(null);
@@ -38,12 +43,20 @@ export function MasterDetail(props: MasterDetailProps) {
     if (opened) origem.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (estreita) (opened ? detalhe.current : origem.current)?.focus();
   }, [opened, estreita]);
+  const cabecalho = opened && title !== undefined && (
+    <PageHeader order={2} title={title} backLabel={backLabel} onBack={estreita ? onBack : undefined}>
+      {actions}
+    </PageHeader>
+  );
+  const comCabecalho = listHeader !== undefined && listHeader !== null;
   return (
-    <div {...rest} data-opened={opened || undefined} {...getStyles("root")}>
+    <div {...rest} data-opened={opened || undefined} data-with-list-header={comCabecalho || undefined} {...getStyles("root")}>
+      {comCabecalho && <div {...getStyles("listHeader")}>{listHeader}</div>}
       <div {...getStyles("list")}>{list}</div>
       <div ref={detalhe} tabIndex={-1} {...getStyles("detail")}>
-        {opened && title !== undefined && <PageHeader title={title} backLabel={backLabel} onBack={estreita ? onBack : undefined}>{actions}</PageHeader>}
-        {children}
+        {/* com listHeader, o cabeçalho do item tem a linha dele, ao lado do listHeader (vazia sem item aberto) */}
+        {comCabecalho ? <div {...getStyles("detailHeader")}>{cabecalho}</div> : cabecalho}
+        {comCabecalho ? <div>{children}</div> : children}
       </div>
     </div>
   );
