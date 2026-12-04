@@ -1,13 +1,12 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { formatNumber, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
-import { Fragment, useId, useMemo, type ChangeEvent, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useId, useMemo, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ActionBar } from "../ActionBar/ActionBar";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { CheckboxItem as Checkbox } from "../Checkbox/Checkbox";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { Icon } from "../Icon/Icon";
-import { NativeSelect } from "../NativeSelect/NativeSelect";
 import { Pagination } from "../Pagination/Pagination";
 import { Select } from "../Select/Select";
 import { Skeleton } from "../Skeleton/Skeleton";
@@ -258,13 +257,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <div {...getStyles("narrowBar")}>
             {selectable && todas()}
             {ordenaveis.length > 0 && (
-              <NativeSelect
+              <Select
                 aria-label={messages.sortBy}
                 placeholder={messages.sortBy}
                 size="sm"
-                value={ordem ? `${ordem.direction}:${ordem.key}` : ""}
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  const [direction, ...key] = e.currentTarget.value.split(":");
+                allowDeselect={false}
+                value={ordem ? `${ordem.direction}:${ordem.key}` : null}
+                onChange={(v) => {
+                  if (v === null) return;
+                  const [direction, ...key] = v.split(":");
                   setOrdem({ key: key.join(":"), direction: direction as DataTableSort["direction"] });
                   if (porPagina) setPagina(1);
                 }}
