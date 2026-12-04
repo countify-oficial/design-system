@@ -54,7 +54,7 @@ function shortcutKeys(shortcut: string, mac: boolean): [string, string][] {
 
 /**
  * Dica no hover e no foco do teclado (só computador). Não ponha nela o que a pessoa precisa para agir: a identidade
- * explica no "?" (Popover). O texto também vira a descrição do alvo para o leitor de tela.
+ * explica no "i" (Popover). O texto também vira a descrição do alvo para o leitor de tela.
  */
 export function Tooltip(props: TooltipProps) {
   const { label, shortcut, children, position = "top", openDelay = duration.base, closeDelay = 0, disabled, opened, width, className, style, classNames, styles } = useComponentProps("Tooltip", {}, props);

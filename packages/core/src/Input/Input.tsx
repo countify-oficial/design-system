@@ -4,6 +4,7 @@ import type { Size } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
 import type { PolymorphicProps } from "../polymorphic";
 import { useStyles, type StylesApiProps } from "../styles";
+import { LabelWithHelp } from "../HelpTip/HelpTip";
 import classes from "./Input.module.css";
 
 // ---------- InputWrapper: rótulo, descrição e erro em volta do campo
@@ -15,6 +16,10 @@ export interface InputWrapperOwnProps extends StylesApiProps<"root" | "label" | 
   label?: ReactNode;
   /** Texto de ajuda, embaixo do campo. */
   description?: ReactNode;
+  /** Para que serve o campo: fica no "i" ao lado do rótulo, e não na tela. */
+  help?: ReactNode;
+  /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o rótulo, quando o rótulo é texto. */
+  helpLabel?: string | undefined;
   /** Mensagem de erro, embaixo do campo, anunciada na hora. true só marca o campo. */
   error?: ReactNode;
   /** Mostra o asterisco no rótulo. */
@@ -27,15 +32,17 @@ export type InputWrapperProps = InputWrapperOwnProps & Omit<ComponentPropsWithRe
 /** Rótulo, descrição e erro de um campo. */
 export function InputWrapper(props: InputWrapperProps) {
   const messages = useMessages();
-  const { id, label, description, error, withAsterisk, children, className, style, classNames, styles, ...rest } = useComponentProps("InputWrapper", {}, props);
+  const { id, label, description, help, helpLabel, error, withAsterisk, children, className, style, classNames, styles, ...rest } = useComponentProps("InputWrapper", {}, props);
   const getStyles = useStyles("InputWrapper", { root: classes["wrapper"] ?? "", label: classes["label"] ?? "", required: classes["required"] ?? "", description: classes["description"] ?? "", error: classes["error"] ?? "" }, { className, style, classNames, styles });
   return (
     <div {...rest} {...getStyles("root")}>
       {hasContent(label) && (
-        <label htmlFor={id} id={`${id}-label`} {...getStyles("label")}>
-          {label}
-          {withAsterisk && <span {...getStyles("required")}><span aria-hidden>*</span><span style={{ display: "none" }}>{messages.required}</span></span>}
-        </label>
+        <LabelWithHelp help={help} helpLabel={helpLabel} label={label}>
+          <label htmlFor={id} id={`${id}-label`} {...getStyles("label")}>
+            {label}
+            {withAsterisk && <span {...getStyles("required")}><span aria-hidden>*</span><span style={{ display: "none" }}>{messages.required}</span></span>}
+          </label>
+        </LabelWithHelp>
       )}
       {children}
       {hasContent(description) && <p id={`${id}-description`} {...getStyles("description")}>{description}</p>}
@@ -116,7 +123,7 @@ export type InputBaseProps<C extends ElementType = "input"> = PolymorphicProps<C
 /** Campo completo: rótulo, caixa, descrição e erro, ligados por id e aria. */
 export function InputBase<C extends ElementType = "input">(props: InputBaseProps<C>) {
   const {
-    id, label, description, error, required, withAsterisk, rootProps, className, style, classNames, styles, ...rest
+    id, label, description, help, helpLabel, error, required, withAsterisk, rootProps, className, style, classNames, styles, ...rest
   } = useComponentProps("InputBase", {}, props);
   const campo = useId(id);
   // o aria-describedby de quem usa soma à descrição e ao erro, em vez de ser trocado por eles
@@ -137,6 +144,8 @@ export function InputBase<C extends ElementType = "input">(props: InputBaseProps
       id={campo}
       label={label}
       description={description}
+      help={help}
+      helpLabel={helpLabel}
       error={error}
       withAsterisk={withAsterisk ?? required}
       className={className}

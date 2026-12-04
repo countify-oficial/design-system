@@ -92,7 +92,7 @@
   background: var(--cf-color-chip) !important;
 }
 
-/* O "?" do HelpTip: o alvo de 44 é transparente; o bloco é o círculo do ícone, na linha do título */
+/* O "i" do HelpTip: o alvo de 44 é transparente; o bloco é o círculo do ícone, na linha do título */
 .root[data-visible] :where(button[aria-haspopup="dialog"]:not([data-variant]):has(> svg:only-child)) {
   background: none !important;
 }

@@ -4,12 +4,17 @@ import type { Size } from "@countify-oficial/tokens";
 import { createContext, useContext, useEffect, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from "react";
 import { ChoiceGroup, type ChoiceGroupOwnProps } from "../ChoiceGroup/ChoiceGroup";
 import { useStyles, type StylesApiProps } from "../styles";
+import { LabelWithHelp } from "../HelpTip/HelpTip";
 import classes from "./Checkbox.module.css";
 
 export interface CheckboxProps
   extends StylesApiProps<"root" | "input" | "body" | "label" | "description" | "error">, Omit<ComponentPropsWithRef<"input">, "className" | "style" | "size" | "type"> {
   label?: ReactNode;
   description?: ReactNode;
+  /** Para que serve: fica no "i" ao lado do rótulo, e não na tela. */
+  help?: ReactNode;
+  /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o rótulo, quando o rótulo é texto. */
+  helpLabel?: string | undefined;
   error?: ReactNode;
   /** Meio marcado (o "Selecionar todos" com só alguns). */
   indeterminate?: boolean | undefined;
@@ -28,7 +33,7 @@ const GrupoDeCaixas = createContext<Grupo | null>(null);
 /** Caixa de marcar com rótulo. Dentro de Checkbox.Group, marca pelo value. */
 export function CheckboxItem(props: CheckboxProps) {
   const grupo = useContext(GrupoDeCaixas);
-  const { label, description, error, indeterminate, size = "md", labelPosition = "right", id, checked, onChange, value, disabled, className, style, classNames, styles, ...rest } =
+  const { label, description, help, helpLabel, error, indeterminate, size = "md", labelPosition = "right", id, checked, onChange, value, disabled, className, style, classNames, styles, ...rest } =
     useComponentProps("Checkbox", {}, props);
   const getStyles = useStyles("Checkbox", classes, { className, style, classNames, styles });
   const campo = useId(id);
@@ -53,7 +58,11 @@ export function CheckboxItem(props: CheckboxProps) {
       />
       {(hasContent(label) || hasContent(description) || hasContent(error)) && (
         <div {...getStyles("body")}>
-          {hasContent(label) && <label htmlFor={campo} {...getStyles("label")}>{label}</label>}
+          {hasContent(label) && (
+            <LabelWithHelp help={help} helpLabel={helpLabel} label={label}>
+              <label htmlFor={campo} {...getStyles("label")}>{label}</label>
+            </LabelWithHelp>
+          )}
           {hasContent(description) && <span id={`${campo}-description`} {...getStyles("description")}>{description}</span>}
           {hasContent(error) && <span id={`${campo}-error`} {...getStyles("error")}>{error}</span>}
         </div>

@@ -1,5 +1,15 @@
 # @countify-oficial/core
 
+## 0.16.0
+
+### Minor Changes
+
+- HelpTip: o ícone passa de "?" para "i" (informação), em todo lugar que o usa (Section, StatCard).
+  
+  PageHeader `help`: a explicação da página fica no "i" ao lado do título, e não num parágrafo embaixo dele.
+  
+  `help` nos campos (TextInput, Select, MultiSelect, PasswordInput, NumberInput, os de data e os outros que usam o InputWrapper), no Switch e no Checkbox: a explicação fica no "i" ao lado do rótulo, e não embaixo do campo. O clique no "i" não liga a chave nem marca a caixa. `helpLabel` dá o nome do "i" para o leitor de tela; o padrão é "Ajuda: <rótulo>".
+
 ## 0.15.2
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-/* "Botão de ícone e ajuda" do mockup (X-DocComponentes): o "?" redondo de 44 na cor de texto 2, com ícone de 20.
+/* "Botão de ícone e ajuda" do mockup (X-DocComponentes): o "i" redondo de 44 na cor de texto 2, com ícone de 20.
    A margem negativa deixa o alvo de 44 sem aumentar a linha do título (24 de altura). */
 .root {
   display: inline-flex;
@@ -35,4 +35,16 @@
   font-family: var(--cf-font-sans);
   font-size: var(--cf-font-size-sm);
   line-height: var(--cf-line-height);
+}
+
+/* O rótulo do campo com o "i" a 4 dele. O "i" não aumenta a linha do rótulo. */
+.labelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cf-space-1);
+  min-width: 0;
+}
+
+.labelRow > .root {
+  margin-block: calc((1lh - var(--cf-touch-target)) / 2);
 }

@@ -11,9 +11,9 @@ export interface SectionProps
   title: ReactNode;
   /** Nível do título (h2 a h6). Padrão: 2. */
   order?: 2 | 3 | 4 | 5 | 6 | undefined;
-  /** A explicação que o "?" ao lado do título mostra. Sem ela, não há "?". */
+  /** A explicação que o "i" ao lado do título mostra. Sem ela, não há "i". */
   help?: ReactNode;
-  /** Nome do "?" para o leitor de tela. Padrão: "Ajuda" do provider e o título, quando o título é texto. */
+  /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o título, quando o título é texto. */
   helpLabel?: string | undefined;
   /** À direita do título: um número ou texto curto (em 13, texto 2) ou a ação da seção (um Button). */
   aside?: ReactNode;
@@ -21,7 +21,7 @@ export interface SectionProps
   children?: ReactNode;
 }
 
-/** Seção de uma página: título de 20 com o "?" de ajuda, o que vai à direita e o conteúdo. */
+/** Seção de uma página: título de 20 com o "i" de ajuda, o que vai à direita e o conteúdo. */
 export function Section(props: SectionProps) {
   const { title, order = 2, help, helpLabel, aside, children, className, style, classNames, styles, ...rest } = useComponentProps("Section", {}, props);
   const getStyles = useStyles("Section", classes, { className, style, classNames, styles });

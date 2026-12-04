@@ -39,14 +39,14 @@ export function PillsInputField(props: ComponentPropsWithRef<"input">) {
 /** Caixa de campo que junta etiquetas (Pill) e um campo de texto (base do MultiSelect e do TagsInput). `className` e `style` vão para o conjunto com o rótulo, como no InputBase; `classNames.root` e `styles.root`, para a caixa. */
 function PillsInputRoot(props: PillsInputProps) {
   const {
-    label, description, error, withAsterisk, required, variant = "filled", size = "md", radius = "sm", disabled, rightSection, children, id, onMouseDown,
+    label, description, help, helpLabel, error, withAsterisk, required, variant = "filled", size = "md", radius = "sm", disabled, rightSection, children, id, onMouseDown,
     className, style, classNames, styles, ...rest
   } = useComponentProps("PillsInput", {}, props);
   const getStyles = useStyles("PillsInput", classes, { classNames, styles });
   const base = useId(id);
   const descrito = [hasContent(description) && `${base}-description`, hasContent(error) && `${base}-error`].filter(Boolean).join(" ") || undefined;
   return (
-    <InputWrapper id={base} label={label} description={description} error={error} withAsterisk={withAsterisk ?? required} className={className} style={style}>
+    <InputWrapper id={base} label={label} description={description} help={help} helpLabel={helpLabel} error={error} withAsterisk={withAsterisk ?? required} className={className} style={style}>
       <Campo value={{ id: base, descrito, erro: !!error, desligado: !!disabled }}>
         <div
           role="presentation"
