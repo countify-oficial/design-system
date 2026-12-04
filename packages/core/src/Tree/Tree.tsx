@@ -1,6 +1,6 @@
 import { useControllableState } from "@countify-oficial/hooks";
-import { treeCheckState, treeLeaves, useComponentProps, type TreeNode } from "@countify-oficial/provider";
-import { useEffect, useState, type ComponentPropsWithRef, type KeyboardEvent } from "react";
+import { findTreeNode, treeCheckState, treeLeaves, useComponentProps, type TreeNode } from "@countify-oficial/provider";
+import { useEffect, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent } from "react";
 import { Icon } from "../Icon/Icon";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./Tree.module.css";
@@ -23,6 +23,14 @@ export interface TreeProps extends StylesApiProps<"root" | "group" | "node" | "c
   onCheckedChange?: ((checked: string[]) => void) | undefined;
   /** Só folhas podem ser escolhidas (sem caixas). */
   leavesOnly?: boolean | undefined;
+  /**
+   * Deixa reordenar: arrastando, ou Alt + setas para cima e para baixo (no fim da lista, passa para o pai vizinho). O nó
+   * fica no mesmo nível; `index` é a posição na lista de filhos de `parent` já sem ele. A árvore não muda sozinha: aplique
+   * com `moveTreeNode` (ou recuse) e devolva em `data`.
+   */
+  onMove?: ((value: string, parent: string | null, index: number) => void) | undefined;
+  /** Se o nó pode ir para dentro de `parent` (null: a raiz). Padrão: pode. */
+  canDrop?: ((value: string, parent: string | null) => boolean) | undefined;
 }
 
 interface Linha {
@@ -32,9 +40,15 @@ interface Linha {
 }
 
 /** Os nós visíveis, na ordem (para as setas). */
-function visiveis(dados: TreeNode[], abertos: string[], nivel = 0, pai: string | null = null): Linha[] {
-  return dados.flatMap((no) => [{ no, nivel, pai }, ...(no.children?.length && abertos.includes(no.value) ? visiveis(no.children, abertos, nivel + 1, no.value) : [])]);
+function visiveis(dados: TreeNode[], abertos: string[], nivel = 0, pai: string | null = null, tudo = false): Linha[] {
+  return dados.flatMap((no) => [
+    { no, nivel, pai },
+    ...(no.children?.length && (tudo || abertos.includes(no.value)) ? visiveis(no.children, abertos, nivel + 1, no.value, tudo) : []),
+  ]);
 }
+
+/** Todos os nós, abertos ou não, com nível e pai. */
+const todas = (dados: TreeNode[]) => visiveis(dados, [], 0, null, true);
 
 /**
  * Árvore (role tree): setas sobem e descem; direita abre ou entra; esquerda fecha ou volta ao pai; Home e End; Enter
@@ -43,7 +57,7 @@ function visiveis(dados: TreeNode[], abertos: string[], nivel = 0, pai: string |
 export function Tree(props: TreeProps) {
   const {
     data, expanded, defaultExpanded, onExpandedChange, selected, defaultSelected, onSelect, withCheckboxes, checked, defaultChecked, onCheckedChange, leavesOnly,
-    className, style, classNames, styles, ...rest
+    onMove, canDrop = () => true, className, style, classNames, styles, ...rest
   } = useComponentProps("Tree", {}, props);
   const getStyles = useStyles("Tree", classes, { className, style, classNames, styles });
   const [abertos, setAbertos] = useControllableState<string[]>({ value: expanded, defaultValue: defaultExpanded ?? [], onChange: onExpandedChange });
@@ -52,12 +66,50 @@ export function Tree(props: TreeProps) {
   const linhas = visiveis(data, abertos);
   const [foco, setFoco] = useState<string | null>(null);
   const [raiz, setRaiz] = useState<HTMLUListElement | null>(null);
+  const [arrastado, setArrastado] = useState<string | null>(null);
+  const [alvo, setAlvo] = useState<{ value: string; onde: "before" | "after" | "inside" } | null>(null);
   const atual = foco ?? escolhido ?? linhas[0]?.no.value ?? null;
-  // o foco do teclado segue o nó atual
+  // o foco do teclado segue o nó atual (também quando ele muda de lugar e é desenhado de novo)
   useEffect(() => {
     if (foco) raiz?.querySelector<HTMLElement>(`[data-value="${CSS.escape(foco)}"]`)?.focus();
-  }, [foco, raiz]);
+  }, [foco, raiz, data]);
   const alternar = (v: string) => setAbertos(abertos.includes(v) ? abertos.filter((x) => x !== v) : [...abertos, v]);
+  const filhosDe = (pai: string | null) => (pai === null ? data : (findTreeNode(data, pai)?.children ?? []));
+  const paiDe = (v: string) => todas(data).find((l) => l.no.value === v)?.pai ?? null;
+  const mover = (v: string, pai: string | null, indice: number) => {
+    if (!onMove || !canDrop(v, pai)) return false;
+    if (pai !== null && !abertos.includes(pai)) setAbertos([...abertos, pai]);
+    setFoco(v);
+    onMove(v, pai, indice);
+    return true;
+  };
+  // Alt + seta: troca com o irmão; no fim da lista, vai para o fim (ou o começo) do pai vizinho que aceita
+  const moverComTeclado = (v: string, passo: -1 | 1) => {
+    const pai = paiDe(v);
+    const irmaos = filhosDe(pai);
+    const i = irmaos.findIndex((n) => n.value === v);
+    if (i + passo >= 0 && i + passo < irmaos.length) return mover(v, pai, i + passo);
+    if (pai === null) return false;
+    const tios = filhosDe(paiDe(pai));
+    for (let k = tios.findIndex((n) => n.value === pai) + passo; k >= 0 && k < tios.length; k += passo) {
+      const tio = tios[k];
+      if (tio && canDrop(v, tio.value)) return mover(v, tio.value, passo === 1 ? 0 : (tio.children ?? []).filter((n) => n.value !== v).length);
+    }
+    return false;
+  };
+  const nivelDe = (v: string) => todas(data).find((l) => l.no.value === v)?.nivel ?? -1;
+  const soltar = () => {
+    if (arrastado && alvo) {
+      if (alvo.onde === "inside") mover(arrastado, alvo.value, filhosDe(alvo.value).filter((n) => n.value !== arrastado).length);
+      else {
+        const pai = paiDe(alvo.value);
+        const i = filhosDe(pai).filter((n) => n.value !== arrastado).findIndex((n) => n.value === alvo.value);
+        mover(arrastado, pai, i + (alvo.onde === "after" ? 1 : 0));
+      }
+    }
+    setArrastado(null);
+    setAlvo(null);
+  };
   const acionar = (no: TreeNode) => {
     if (no.disabled) return;
     if (withCheckboxes) {
@@ -82,6 +134,11 @@ export function Tree(props: TreeProps) {
       const destino = linhas[Math.max(0, Math.min(linhas.length - 1, k))];
       if (destino) setFoco(destino.no.value);
     };
+    if (onMove && e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault();
+      moverComTeclado(linha.no.value, e.key === "ArrowUp" ? -1 : 1);
+      return;
+    }
     const acoes: Record<string, () => void> = {
       ArrowDown: () => ir(i + 1),
       ArrowUp: () => ir(i - 1),
@@ -120,6 +177,36 @@ export function Tree(props: TreeProps) {
               if (withCheckboxes || !(leavesOnly && temFilhos)) acionar(no);
             }}
             onKeyDown={(e) => aoTeclar(e, i)}
+            aria-keyshortcuts={onMove && !no.disabled ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+            data-drop={alvo?.value === no.value ? alvo.onde : undefined}
+            data-dragging={arrastado === no.value || undefined}
+            {...(onMove && !no.disabled
+              ? {
+                  draggable: true,
+                  onDragStart: (e: DragEvent<HTMLDivElement>) => {
+                    e.dataTransfer.effectAllowed = "move";
+                    e.dataTransfer.setData("text/plain", no.value);
+                    setArrastado(no.value);
+                  },
+                  onDragEnd: () => {
+                    setArrastado(null);
+                    setAlvo(null);
+                  },
+                }
+              : {})}
+            onDragOver={(e) => {
+              if (!arrastado || arrastado === no.value) return;
+              const deArrastado = nivelDe(arrastado);
+              const caixa = e.currentTarget.getBoundingClientRect();
+              const onde = nivel === deArrastado - 1 ? "inside" : nivel === deArrastado ? (e.clientY < caixa.top + caixa.height / 2 ? "before" : "after") : null;
+              if (!onde || !canDrop(arrastado, onde === "inside" ? no.value : paiDe(no.value))) return;
+              e.preventDefault();
+              if (alvo?.value !== no.value || alvo.onde !== onde) setAlvo({ value: no.value, onde });
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              soltar();
+            }}
             {...getStyles("node", { "--tree-level": nivel })}
           >
             <span

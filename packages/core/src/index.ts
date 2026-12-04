@@ -93,7 +93,7 @@ export { OneTimeCodeInput, type OneTimeCodeInputProps } from "./OneTimeCodeInput
 export { OverflowList, type OverflowListProps } from "./OverflowList/OverflowList";
 export { Overlay, type OverlayOwnProps, type OverlayProps } from "./Overlay/Overlay";
 export { PageHeader, type PageHeaderProps } from "./PageHeader/PageHeader";
-export { PageTab, PageTabs, type PageTabOwnProps, type PageTabProps, type PageTabsProps } from "./PageTabs/PageTabs";
+export { PAGE_TAB_DRAG_TYPE, PageTab, PageTabs, type PageTabOwnProps, type PageTabProps, type PageTabsProps } from "./PageTabs/PageTabs";
 export { Pagination, type PaginationProps } from "./Pagination/Pagination";
 export { Paper, type PaperOwnProps, type PaperProps } from "./Paper/Paper";
 export { PasswordInput, type PasswordInputProps } from "./PasswordInput/PasswordInput";
@@ -115,6 +115,7 @@ export { SearchInput, type SearchInputProps } from "./SearchInput/SearchInput";
 export { Section, type SectionProps } from "./Section/Section";
 export { Scroller, type ScrollerProps } from "./Scroller/Scroller";
 export { SegmentedControl, type SegmentedControlItem, type SegmentedControlProps } from "./SegmentedControl/SegmentedControl";
+export { IconPicker, type IconPickerProps } from "./IconPicker/IconPicker";
 export { Select, type SelectProps } from "./Select/Select";
 export { SemiCircleProgress, type SemiCircleProgressProps } from "./SemiCircleProgress/SemiCircleProgress";
 export { SimpleGrid, type SimpleGridOwnProps, type SimpleGridProps } from "./SimpleGrid/SimpleGrid";
@@ -124,6 +125,7 @@ export { SkeletonMask, type SkeletonMaskProps } from "./SkeletonMask/SkeletonMas
 export { AlphaSlider, HueSlider, RangeSlider, Slider, type AlphaSliderProps, type HueSliderProps, type RangeSliderProps, type SliderProps } from "./Slider/Slider";
 export type { SliderCommonProps, SliderMark, SliderPart } from "./Slider/SliderBase";
 export { Space, type SpaceProps } from "./Space/Space";
+export { SplitView, SplitViewPane, type SplitSide, type SplitViewPaneProps, type SplitViewProps } from "./SplitView/SplitView";
 export { Splitter, SplitterPanel, type SplitterPanelProps, type SplitterProps } from "./Splitter/Splitter";
 export { Spoiler, type SpoilerProps } from "./Spoiler/Spoiler";
 export { Stack, type StackOwnProps, type StackProps } from "./Stack/Stack";
@@ -158,6 +160,6 @@ export type { IconName, Responsive, Spacing, Tone } from "@countify-oficial/toke
 // os ajudantes são os mesmos na web e no celular: vêm do provider
 export {
   allItems, applyMask, filterCombobox, findTreeNode, formatColor, formatNumber, highlighter, hsvToRgb, initials, mentionQuery, normalizeSearch, numberSeparators, pageLabel, paginationRange,
-  parseColor, parseComboboxData, parseNumber, phoneMask, rgbToHsv, selectAllState, treeCheckState, treeLeaves, treePath,
+  parseColor, parseComboboxData, parseNumber, phoneMask, rgbToHsv, selectAllState, treeCheckState, treeLeaves, treePath, moveTreeNode,
   type ColorFormat, type ComboboxData, type ComboboxGroup as ComboboxDataGroup, type ComboboxItem, type ComboboxParsed, type FormatNumberOptions, type HSVA, type TreeNode,
 } from "@countify-oficial/provider";

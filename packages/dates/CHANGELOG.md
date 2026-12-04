@@ -1,5 +1,34 @@
 # @countify-oficial/dates
 
+## 0.14.0
+
+### Patch Changes
+
+- Updated dependencies [6c95482]
+  - @countify-oficial/core@0.14.0
+
+## 0.13.0
+
+### Patch Changes
+
+- Updated dependencies [d2ba145]
+  - @countify-oficial/core@0.13.0
+
+## 0.12.0
+
+### Patch Changes
+
+- Updated dependencies [ddc43af]
+  - @countify-oficial/core@0.12.0
+
+## 0.11.0
+
+### Patch Changes
+
+- Updated dependencies [c78f726]
+  - @countify-oficial/core@0.11.0
+  - @countify-oficial/provider@0.9.0
+
 ## 0.10.0
 
 ### Patch Changes

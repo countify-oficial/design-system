@@ -1,0 +1,130 @@
+/* Uma tela, ou duas com a alça de 8 no meio; os painéis sem lado ficam escondidos no mesmo lugar da árvore */
+.root {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "start";
+  min-width: 0;
+  min-height: 0;
+}
+
+.root[data-split] {
+  grid-template-columns: minmax(0, var(--split-size)) var(--cf-space-2) minmax(0, 1fr);
+  grid-template-areas: "start handle end";
+  /* a altura medida até a base da janela: a página não rola, cada tela rola sozinha; num pai flex, não encolhe */
+  flex: none;
+  height: var(--split-height, auto);
+}
+
+.root[data-split] > .pane {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.pane {
+  min-width: 0;
+  min-height: 0;
+}
+
+.pane[data-side="start"] {
+  grid-area: start;
+}
+
+.pane[data-side="end"] {
+  grid-area: end;
+}
+
+/* uma tela só: qualquer lado ocupa tudo */
+.root:not([data-split]) > .pane {
+  grid-area: start;
+}
+
+/* uma fresta entre a tela e a alça, para os botões não encostarem na linha */
+.root[data-split] > .pane[data-side="start"] {
+  padding-inline-end: var(--cf-space-4);
+}
+
+.root[data-split] > .pane[data-side="end"] {
+  padding-inline-start: var(--cf-space-4);
+}
+
+.handle {
+  position: relative;
+  grid-area: handle;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: var(--cf-border-thin);
+  /* a linha só aparece com o mouse em cima, ao arrastar ou no foco do teclado */
+  background-color: transparent;
+  transition: background-color var(--cf-duration-fast) ease-out;
+}
+
+.handle:focus-visible::after,
+.handle[data-dragging]::after {
+  background-color: var(--cf-color-accent);
+  box-shadow: 0 0 0 var(--cf-border-thin) var(--cf-color-accent);
+}
+
+@media (hover: hover) {
+  .handle:hover::after {
+    background-color: var(--cf-color-accent);
+  }
+}
+
+/*
+ * As metades do encaixe e da prévia: presas na parte à vista da área (do começo dela até a base da janela, com embaixo
+ * o mesmo espaço de cima), mesmo que a tela seja mais comprida e esteja rolada. Acima das telas, abaixo do cabeçalho fixo (busca e abas).
+ */
+.zones {
+  position: fixed;
+  z-index: 1;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cf-space-4);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* no arrasto, as metades recebem o solto (e o passam à área): com pouco conteúdo, a área não chega à base */
+.zones:not([data-preview]) {
+  pointer-events: auto;
+}
+
+/* na prévia, a tela de baixo não aparece, nem no vão entre as metades */
+.zones[data-preview] {
+  background-color: var(--cf-color-bg);
+}
+
+/* e nem na faixa entre o cabeçalho fixo e a prévia, quando a tela está rolada (o cabeçalho fica por cima disto) */
+.zones[data-preview]::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline: 0;
+  height: 100vh;
+  background-color: var(--cf-color-bg);
+}
+
+.dropZone {
+  display: grid;
+  place-items: center;
+  border-radius: var(--cf-radius-md);
+  color: var(--cf-color-text);
+  font-family: var(--cf-font-sans);
+  transition: background-color var(--cf-duration-fast) ease-out;
+}
+
+.dropZone[data-over] {
+  background-color: var(--cf-color-accent-tint);
+  box-shadow: inset 0 0 0 var(--cf-focus-ring-width) var(--cf-color-accent);
+}

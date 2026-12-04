@@ -41,6 +41,7 @@ export const descricoes: Record<string, string> = {
   "Layout/Space": "Espaço vazio entre elementos.",
   "Layout/MasterDetail": "Lista e detalhe lado a lado; no celular, um de cada vez.",
   "Layout/Splitter": "Painéis com divisória de arrastar.",
+  "Layout/SplitView": "Uma tela, ou duas lado a lado: a aba arrastada se encaixa numa metade.",
   "Layout/Stack": "Itens um embaixo do outro.",
   "Tipografia/Anchor": "Link no meio do texto.",
   "Tipografia/Blockquote": "Citação com destaque.",

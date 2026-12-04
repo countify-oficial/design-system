@@ -7,7 +7,7 @@ export { createTheme, defaultTheme, mergeTheme, type ComponentTheme, type Counti
 export { applyMask, decimalPlaces, formatBytes, formatNumber, hasContent, highlighter, initials, isValidJson, limitNumber, numberSeparators, parseNumber, phoneMask, type FormatNumberOptions } from "./format";
 export { formatColor, hsvToRgb, parseColor, rgbToHsv, type ColorFormat, type HSVA } from "./color";
 export { allItems, filterCombobox, normalizeSearch, parseComboboxData, type ComboboxData, type ComboboxGroup, type ComboboxItem, type ComboboxParsed } from "./combobox";
-export { findTreeNode, mentionQuery, selectAllState, treeCheckState, treeLeaves, treePath, type TreeNode } from "./tree";
+export { findTreeNode, mentionQuery, moveTreeNode, selectAllState, treeCheckState, treeLeaves, treePath, type TreeNode } from "./tree";
 export { pageLabel, paginationRange } from "./pagination";
 export { groupByDay, type DayGroup, type GroupByDayOptions } from "./day";
 export { fileKind, fileKindColors, type FileKind } from "./file";

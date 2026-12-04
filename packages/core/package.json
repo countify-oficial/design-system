@@ -1,6 +1,6 @@
 {
   "name": "@countify-oficial/core",
-  "version": "0.10.1",
+  "version": "0.14.2",
   "description": "Componentes da Countify para web e Electron (React + CSS Modules)",
   "license": "UNLICENSED",
   "repository": {
@@ -50,8 +50,8 @@
     "@floating-ui/react": "0.27.20"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@countify-oficial/eslint-config": "workspace:*",

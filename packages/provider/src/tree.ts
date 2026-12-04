@@ -41,6 +41,20 @@ export function treePath(dados: TreeNode[], valor: string, caminho: TreeNode[] =
   return undefined;
 }
 
+/**
+ * A árvore com o nó levado para dentro de `pai` (null: a raiz), na posição `indice` da lista de filhos já sem ele.
+ * Valor, pai ou o próprio nó como pai que não existem: a árvore volta como estava.
+ */
+export function moveTreeNode(dados: TreeNode[], valor: string, pai: string | null, indice: number): TreeNode[] {
+  const no = findTreeNode(dados, valor);
+  if (!no || pai === valor || (pai !== null && (!findTreeNode(dados, pai) || findTreeNode([no], pai)))) return dados;
+  const sem = (nos: TreeNode[]): TreeNode[] => nos.filter((n) => n.value !== valor).map((n) => (n.children ? { ...n, children: sem(n.children) } : n));
+  const pondo = (nos: TreeNode[]): TreeNode[] => nos.map((n) => (n.value === pai ? { ...n, children: inserir(n.children ?? []) } : n.children ? { ...n, children: pondo(n.children) } : n));
+  const inserir = (nos: TreeNode[]) => [...nos.slice(0, indice), no, ...nos.slice(indice)];
+  const limpa = sem(dados);
+  return pai === null ? inserir(limpa) : pondo(limpa);
+}
+
 /** A menção que está sendo escrita antes do cursor ("@an" em "oi @an|"): onde começa e o que buscar. */
 export function mentionQuery(texto: string, cursor: number, prefixo: string): { inicio: number; busca: string } | null {
   const antes = texto.slice(0, cursor);

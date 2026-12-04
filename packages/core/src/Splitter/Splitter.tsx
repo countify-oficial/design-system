@@ -74,6 +74,8 @@ function SplitterRoot(props: SplitterProps) {
                 onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
                   const raiz = e.currentTarget.parentElement;
                   if (!raiz) return;
+                  // arrastar a alça não seleciona o texto dos painéis
+                  e.preventDefault();
                   e.currentTarget.setPointerCapture(e.pointerId);
                   setArrastando({ i: i - 1, inicio: horizontal ? e.clientX : e.clientY, base: tamanhos, total: horizontal ? raiz.clientWidth : raiz.clientHeight });
                 }}

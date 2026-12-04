@@ -85,8 +85,11 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
     setAntes(collapsed);
     setFase(collapsed ? "fechando" : "abrindo");
   }
-  const [logoAberto, setLogoAberto] = useState(logo);
-  if (!collapsed && logo !== logoAberto) setLogoAberto(logo);
+  // a marca do menu aberto, que fica enquanto ele fecha; num ref, porque a marca escrita no JSX muda a cada render
+  const logoAberto = useRef(logo);
+  useLayoutEffect(() => {
+    if (!collapsed) logoAberto.current = logo;
+  });
   const recolhido = collapsed && fase !== "fechando";
   // a barra de rolagem some enquanto o menu anda; onde ela ocupa espaço (Windows, Safari com mouse), o texto fica na
   // largura de antes, para o nome longo não quebrar a linha de outro jeito
@@ -123,7 +126,8 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
       {onCollapsedChange ? (
         <UnstyledButton aria-label={acao} title={acao} aria-expanded={!collapsed} onClick={() => onCollapsedChange(!collapsed)} {...getStyles("sidebarLogo")}>
           {/* sem marca, o ícone de recolher no lugar dela */}
-          {(recolhido ? logo : logoAberto) ?? <Icon name={collapsed ? "layout-sidebar-left-expand" : "layout-sidebar-left-collapse"} />}
+          {/* eslint-disable-next-line react-hooks/refs -- só lida enquanto fecha, e o ref é escrito no commit anterior */}
+          {(collapsed && !recolhido ? logoAberto.current : logo) ?? <Icon name={collapsed ? "layout-sidebar-left-expand" : "layout-sidebar-left-collapse"} />}
         </UnstyledButton>
       ) : (
         logo !== undefined && <div {...getStyles("sidebarLogo")}>{logo}</div>
