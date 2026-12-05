@@ -183,6 +183,23 @@ export const EmListaComCampo: Story = {
   ),
 };
 
+export const CampoComoCelula: Story = {
+  name: "Campos como célula de planilha (variant=\"cell\"): o contorno só ao passar o mouse na linha",
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "codigo", title: "Código de barras", render: (r) => <TagsInput aria-label={`Códigos de ${r.produto}`} variant="cell" size="sm" defaultValue={[r.codigo]} /> },
+        { key: "produto", title: "Produto" },
+        { key: "quantidade", title: "Quantidade", width: 160, render: (r) => <NumberInput aria-label={`Quantidade de ${r.produto}`} variant="cell" size="sm" defaultValue={r.quantidade} /> },
+      ]}
+      rows={itensDoPedido}
+      getRowId={(r) => r.id}
+      aria-label="Itens do pedido"
+      verticalSpacing="xs"
+    />
+  ),
+};
+
 // subcategorias com produtos não saem (lockedValues) e mostram quantos têm; o app guarda os ids pela posição (onRename)
 interface CategoriaDoCadastro { id: string; nome: string; subcategorias: string[]; produtos: Record<string, number> }
 function SubcategoriasNaTabela() {

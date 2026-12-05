@@ -5,6 +5,39 @@ import { Button, Checkbox, FilterChip, HelpTip, ImageInput, Menu, PageHeader, Se
 import { semViolacoes } from "./setup";
 
 describe("PageHeader, Section, HelpTip e FilterChip", () => {
+  it("PageHeader.More com primary: [ Salvar | ⋯ ] num grupo só", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <PageHeader title="Camiseta">
+        <PageHeader.More primary={<Button>Salvar</Button>}>
+          <Menu.Item>Salvar e novo</Menu.Item>
+        </PageHeader.More>
+      </PageHeader>,
+    );
+    const grupo = screen.getByRole("group", { name: "Ações da página" });
+    expect(grupo.contains(screen.getByRole("button", { name: "Salvar" }))).toBe(true);
+    await semViolacoes(container);
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(await screen.findByRole("menuitem", { name: "Salvar e novo" })).toBeTruthy();
+  });
+
+  it("PageHeader.More: o ⋯ ao lado do principal abre os outros botões", async () => {
+    const user = userEvent.setup();
+    const duplicar = vi.fn();
+    const { container } = render(
+      <PageHeader title="Camiseta">
+        <PageHeader.More>
+          <Menu.Item onClick={duplicar}>Duplicar</Menu.Item>
+        </PageHeader.More>
+        <Button>Salvar</Button>
+      </PageHeader>,
+    );
+    await semViolacoes(container);
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Duplicar" }));
+    expect(duplicar).toHaveBeenCalledTimes(1);
+  });
+
   it("PageHeader: título em h1 e as ações; sem voltar por padrão", async () => {
     const { container } = render(
       <PageHeader title="Layouts">

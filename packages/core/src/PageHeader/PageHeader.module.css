@@ -79,6 +79,40 @@
   gap: var(--cf-space-2);
 }
 
+/* [ Salvar | ⋯ ]: sempre no canto direito; no celular as ações ocupam a linha para ele encostar na direita */
+.actions:has(> .more[role="group"]) {
+  flex-grow: 1;
+}
+
+.actions .more[role="group"] {
+  margin-inline-start: auto;
+}
+
+/* o ⋯ do grupo (o que abre o menu: aberto, o menu põe guardas de foco depois dele, então não é pela posição): quadrado,
+   da altura do botão, e uma divisória curta e suave no lugar da linha de ponta a ponta */
+.actions .more[role="group"] > [aria-haspopup] {
+  position: relative;
+  width: var(--cf-button-height-md);
+  padding-inline: 0;
+  box-shadow: none;
+}
+
+.actions .more[role="group"] > [aria-haspopup]::before {
+  content: "";
+  position: absolute;
+  inset-block: 28%;
+  inset-inline-start: 0;
+  width: var(--cf-border-thin);
+  background-color: currentColor;
+  opacity: 0.35;
+}
+
+/* o ⋯ sozinho do PageHeader.More: da altura dos botões ao lado (Button md no celular, sm a partir de 768) */
+.actions .more:not([role="group"]) {
+  width: var(--cf-button-height-md);
+  height: var(--cf-button-height-md);
+}
+
 @media (min-width: 768px) {
   .root,
   .root[data-with-back] {
@@ -127,10 +161,34 @@
   .actions {
     justify-content: flex-end;
   }
+
+  .actions .more[role="group"] > [aria-haspopup] {
+    width: var(--cf-button-height-sm);
+  }
+
+  .actions .more:not([role="group"]) {
+    width: var(--cf-button-height-sm);
+    height: var(--cf-button-height-sm);
+  }
 }
 
 @media (min-width: 768px) and (hover: hover) {
   .back:hover {
     color: var(--cf-color-accent-hover);
   }
+}
+
+/* o foco no botão dividido: o anel de cada parte com os quatro cantos redondos (o outline seguiria os cantos retos do
+   meio do grupo); fica só na parte focada, para o teclado saber qual das duas vai */
+.actions .more[role="group"] > :focus-visible {
+  outline: none;
+}
+
+.actions .more[role="group"] > :focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * (var(--cf-focus-ring-width) + var(--cf-focus-ring-offset)));
+  border: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  border-radius: calc(var(--cf-radius-sm) + var(--cf-focus-ring-offset));
+  pointer-events: none;
 }

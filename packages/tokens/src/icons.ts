@@ -56,6 +56,8 @@ export const icons = {
   star: '<path d="M11 3l2.4 5 5.4.6-4 3.7 1.1 5.4L11 15l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
   // aprovado em 13/11/2026 para o Burger (a identidade não tem menu escondido): três traços iguais
   menu: '<path d="M4 6h14M4 11h14M4 16h14"/>',
+  /** Mais ações (⋯): os botões que não cabem à vista. */
+  dots: '<circle cx="5" cy="11" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="17" cy="11" r="1"/>',
   logout: '<path d="M9 4H5v14h4M13 7l4 4-4 4M17 11H8"/>',
   // para o botão de modo claro e escuro
   sun: '<circle cx="11" cy="11" r="4"/><path d="M11 2v2M11 18v2M2 11h2M18 11h2M4.6 4.6L6 6M16 16l1.4 1.4M4.6 17.4L6 16M16 6l1.4-1.4"/>',

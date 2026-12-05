@@ -234,6 +234,13 @@ describe("ImageInput compact", () => {
     expect(container.firstElementChild?.classList.contains("minha-raiz")).toBe(true);
     expect(screen.getByRole("button", { name: "Foto" }).classList.contains("minha-miniatura")).toBe(true);
   });
+
+  it("compactSize muda o lado da miniatura; sem ele, fica o padrão do CSS", () => {
+    const { container, rerender } = render(<ImageInput compact compactSize={72} label="Foto" value={null} onChange={() => undefined} />);
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--image-input-compact-size")).toBe("72px");
+    rerender(<ImageInput compact label="Foto" value={null} onChange={() => undefined} />);
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--image-input-compact-size")).toBe("");
+  });
 });
 
 describe("reduceImage", () => {

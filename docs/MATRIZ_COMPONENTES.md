@@ -41,7 +41,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Grid | ok | ok | adaptado | igual ao SimpleGrid; o `Grid.Col` lê colunas e espaço do `Grid`; `align` só na web |
 | Container | ok | ok | adaptado | no celular, a margem segue a largura da tela (32 em tablet a partir de 768); `size` e `align` só na web (no celular, a tela já é estreita) |
 | AuthLayout | ok | ok | N/A | no app do celular, a entrada é uma tela da navegação, sem cartão |
-| PageHeader | ok | ok | adaptado | no celular é sempre a linha de 60 com a seta redonda; `backLabel` é só o nome para o leitor de tela e não há `backHref` (o caminho é do navegador de telas). `leftSection` (a miniatura antes do título) nas três |
+| PageHeader | ok | ok | adaptado | no celular é sempre a linha de 60 com a seta redonda; `backLabel` é só o nome para o leitor de tela e não há `backHref` (o caminho é do navegador de telas). `leftSection` (a miniatura antes do título) nas três. Web: `PageHeader.More`, o ⋯ com os outros botões (Menu.Item), da altura deles |
 | Section | ok | ok | adaptado | no celular o título é `header` (não há região nomeada) e `order` não muda nada; o `aside` em texto sai em 13 na cor de texto 2 |
 | FilterChip | ok | ok | adaptado | no celular `onPress`, borda no lugar do anel e `selected` no estado de acessibilidade quando há filtro aplicado |
 | AppShell | ok | ok | adaptado | a moldura da identidade: abas embaixo abaixo de 600 (na web; no app, 768); cabeçalho de 64 com o menu só com ícones até 1279 e com os nomes a partir de 1280, ou, só na web, o menu lateral (`Sidebar`, que recolhe para os ícones, com a pessoa embaixo em `User`) com `Body` e `Topbar` ao lado; `More` é a última aba, que abre o resto do menu numa gaveta. No celular, as margens do sistema vêm de `safeAreaInsets` (do react-native-safe-area-context, que o app já usa) |
@@ -141,7 +141,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
 | Input, InputBase | ok | ok | adaptado | no celular o foco e o erro são borda (não há anel por dentro) e o recuo diminui junto, para o texto não pular |
-| TextInput | ok | ok | ok | |
+| TextInput | ok | ok | ok | web: `variant="cell"` (também no PillsInput/TagsInput) para o campo dentro da tabela, como a célula de uma planilha |
 | Textarea | ok | ok | adaptado | no celular, sem autosize (o campo de várias linhas do sistema já cresce) |
 | PasswordInput | ok | ok | ok | |
 | FilterBar | ok | ok | N/A | no app do celular, monte com `SearchInput`, `FilterChip` e `Drawer` |
@@ -150,7 +150,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | NumberInput | ok | ok | adaptado | no celular, teclado numérico do sistema; sem setas do teclado |
 | NativeSelect | ok | ok | N/A | o React Native não tem `<select>`; no celular, use Select (passo da Combobox), que abre a folha |
 | FileInput | ok | ok | N/A | igual ao FileButton: no celular, `expo-document-picker` |
-| ImageInput | ok | ok | N/A | igual ao FileButton: no celular, o `expo-image-picker` (câmera e galeria). Arrastar e colar só no computador; `reduceImage` usa o canvas do navegador. `compact`: só a miniatura de 56, a foto grande numa janela com Trocar e Remover |
+| ImageInput | ok | ok | N/A | igual ao FileButton: no celular, o `expo-image-picker` (câmera e galeria). Arrastar e colar só no computador; `reduceImage` usa o canvas do navegador. `compact`: só a miniatura de 56 (ou `compactSize`), a foto grande numa janela com Trocar e Remover |
 | JsonInput | ok | ok | ok | |
 | MaskInput | ok | ok | ok | a máscara (`applyMask`) é a mesma nas duas plataformas |
 | PhoneInput | ok | ok | ok | Brasil, com DDD; fixo e celular |

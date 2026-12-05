@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Icon, Input, Textarea, TextInput } from "../src";
+import { Icon, Input, TagsInput, Textarea, TextInput } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("Input e TextInput", () => {
@@ -23,6 +23,25 @@ describe("Input e TextInput", () => {
     expect(caixa.dataset["variant"]).toBe("outline");
     expect(caixa.style.getPropertyValue("--input-height")).toBe("var(--cf-input-height-lg)");
     expect(caixa.querySelector('[data-position="left"] svg')).not.toBeNull();
+  });
+
+  it("cell: o campo da tabela (como a célula de uma planilha) no TextInput e no TagsInput", () => {
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <td>
+              <TextInput aria-label="Referência" variant="cell" />
+            </td>
+            <td>
+              <TagsInput aria-label="Códigos" variant="cell" value={[]} onChange={() => undefined} />
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    expect((screen.getByRole("textbox", { name: "Referência" }).parentElement as HTMLElement).dataset["variant"]).toBe("cell");
+    expect(document.querySelectorAll('[data-variant="cell"]')).toHaveLength(2);
   });
 
   it("digita e chama onChange; disabled desliga", async () => {

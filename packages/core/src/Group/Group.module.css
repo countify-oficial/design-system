@@ -11,6 +11,7 @@
   flex-wrap: nowrap;
 }
 
-.root[data-grow] > * {
+/* :where: sem peso, para o filho que diz flex: none (miniatura, ícone, avatar) ficar do tamanho dele */
+:where(.root[data-grow]) > * {
   flex-grow: 1;
 }

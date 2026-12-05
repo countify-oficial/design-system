@@ -15,10 +15,12 @@ export const SoTitulo: Story = { name: "Só o título" };
 export const Nivel2: Story = { name: "order={2}: h2 de 22 (cabeçalho dentro da página, como o do MasterDetail)", args: { order: 2, title: "Lume Jardins" } };
 
 export const ComAcoes: Story = {
-  name: "Com as ações à direita (telas W-*)",
+  name: "Com as ações à direita: o principal à vista, os outros no ⋯ (PageHeader.More)",
   render: (a) => (
     <PageHeader {...a}>
-      <Button variant="outline">Importar arquivo</Button>
+      <PageHeader.More>
+        <Menu.Item onClick={fn()}>Importar arquivo</Menu.Item>
+      </PageHeader.More>
       <Button leftSection={<Icon name="plus" size="sm" />}>Novo layout</Button>
     </PageHeader>
   ),
