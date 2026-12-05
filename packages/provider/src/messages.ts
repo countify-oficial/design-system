@@ -67,6 +67,10 @@ export interface CountifyMessages {
   sections: string;
   /** a última aba do celular, que abre o resto do menu (AppShell.More) */
   moreMenu: string;
+  /** O ⋯ do PageHeader.More. */
+  moreActions: string;
+  /** O grupo [ Salvar | ⋯ ] do PageHeader.More. */
+  pageActions: string;
   /** rótulo do OneTimeCodeInput */
   oneTimeCode: string;
   /** alça do Splitter */
@@ -236,6 +240,8 @@ export const defaultMessages: CountifyMessages = {
   scrollForward: "Rolar para a frente",
   sections: "Seções",
   moreMenu: "Mais",
+  moreActions: "Mais ações",
+  pageActions: "Ações da página",
   oneTimeCode: "Código",
   resizePanels: "Redimensionar painéis",
   confirm: "Confirmar",

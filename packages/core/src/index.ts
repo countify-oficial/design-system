@@ -94,7 +94,7 @@ export { NumberInput, type NumberInputProps } from "./NumberInput/NumberInput";
 export { OneTimeCodeInput, type OneTimeCodeInputProps } from "./OneTimeCodeInput/OneTimeCodeInput";
 export { OverflowList, type OverflowListProps } from "./OverflowList/OverflowList";
 export { Overlay, type OverlayOwnProps, type OverlayProps } from "./Overlay/Overlay";
-export { PageHeader, type PageHeaderProps } from "./PageHeader/PageHeader";
+export { PageHeader, type PageHeaderMoreProps, type PageHeaderProps } from "./PageHeader/PageHeader";
 export { PAGE_TAB_DRAG_TYPE, PageTab, PageTabs, type PageTabOwnProps, type PageTabProps, type PageTabsProps } from "./PageTabs/PageTabs";
 export { Pagination, type PaginationProps } from "./Pagination/Pagination";
 export { Paper, type PaperOwnProps, type PaperProps } from "./Paper/Paper";

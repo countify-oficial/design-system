@@ -1,5 +1,18 @@
 # @countify-oficial/core
 
+## 0.20.0
+
+### Minor Changes
+
+- f94f761: PageHeader.More: com `primary` (o Salvar), um botão dividido [ Salvar | ⋯ ] no canto direito, com divisória curta e o menu abrindo pela direita; sem `primary`, o ⋯ sozinho da altura dos botões. Os outros botões da página vão nele como Menu.Item. Mensagens novas `moreActions` ("Mais ações") e `pageActions` ("Ações da página"); ícone novo `dots`. Input, TextInput, Select, NumberInput, PillsInput e TagsInput: `variant="cell"`, o campo dentro da tabela como a célula de uma planilha (parado, só o texto; o contorno aparece ao passar o mouse na linha; no toque, sempre).
+- f94f761: ImageInput: `compactSize` (o lado da miniatura do compact, em px; 72 fecha com o rótulo mais o campo, para a foto ficar ao lado de um campo). Group: o `grow` não estica mais o filho que tem `flex: none` (miniatura, ícone, avatar, badge).
+
+### Patch Changes
+
+- Updated dependencies [f94f761]
+  - @countify-oficial/provider@0.14.0
+  - @countify-oficial/tokens@0.10.0
+
 ## 0.19.0
 
 ### Minor Changes

@@ -8,7 +8,8 @@ import classes from "./PillsInput.module.css";
 
 export interface PillsInputProps
   extends Omit<InputWrapperOwnProps, "id" | "children" | "classNames" | "styles">, StylesApiProps<"root" | "field" | "section">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children"> {
-  variant?: "filled" | "outline" | undefined;
+  /** cell: dentro de uma tabela, como a célula de uma planilha (o contorno só ao passar o mouse na linha). */
+  variant?: "filled" | "outline" | "cell" | undefined;
   size?: Size | undefined;
   radius?: Size | undefined;
   disabled?: boolean | undefined;

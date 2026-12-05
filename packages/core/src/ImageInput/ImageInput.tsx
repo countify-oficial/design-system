@@ -55,6 +55,8 @@ export interface ImageInputProps
    * é o nome da miniatura (e o título da janela); a descrição e o erro aparecem na janela. Arrastar e colar valem igual.
    */
   compact?: boolean | undefined;
+  /** Com compact: o lado da miniatura em px. 72 fecha com a altura do rótulo mais o campo, para ficar ao lado de um campo. Padrão: 56. */
+  compactSize?: number | undefined;
 }
 
 /**
@@ -66,7 +68,7 @@ export function ImageInput(props: ImageInputProps) {
   const { locale } = useCountifyTheme();
   const {
     label, description, help, helpLabel, error, withAsterisk, value, onChange, onReject, accept = "image/jpeg,image/png,image/webp", ratio = 1,
-    status = "done", progress = 0, onRetry, readOnly, disabled, alt, compact, id, className, style, classNames, styles, ...rest
+    status = "done", progress = 0, onRetry, readOnly, disabled, alt, compact, compactSize, id, className, style, classNames, styles, ...rest
   } = useComponentProps("ImageInput", {}, props);
   // className e style vão ao InputWrapper; com compact, à raiz daqui (a miniatura)
   const getStyles = useStyles("ImageInput", classes, { className, style, classNames, styles });
@@ -115,7 +117,7 @@ export function ImageInput(props: ImageInputProps) {
     const viewer = getStyles("viewer");
     return (
       <>
-        <div {...rest} {...estado} {...dropProps} onPaste={aoColar} {...getStyles("root")}>
+        <div {...rest} {...estado} {...dropProps} onPaste={aoColar} {...getStyles("root", { "--image-input-compact-size": compactSize === undefined ? undefined : `${compactSize}px` })}>
           <FileButton accept={accept} disabled={parado} onChange={(f) => f && receber([f])}>
             {({ onClick }) =>
               readOnly && !value ? (

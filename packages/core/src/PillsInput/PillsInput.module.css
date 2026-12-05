@@ -26,6 +26,32 @@
   }
 }
 
+/* cell: o campo dentro da tabela, como a célula de uma planilha. Parado, só o texto; o contorno aparece ao passar o
+   mouse na linha e fica forte no próprio campo. Sem mouse (toque), o contorno fica sempre, para achar onde digitar. */
+.root[data-variant="cell"] {
+  background-color: transparent;
+}
+
+@media (hover: hover) {
+  :global(tr):hover .root[data-variant="cell"]:not(:focus-within):not([data-error]):not([data-disabled]):not([data-readonly]) {
+    box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-field-border);
+  }
+
+  :global(tr) .root[data-variant="cell"]:hover:not(:focus-within):not([data-error]):not([data-disabled]):not([data-readonly]) {
+    box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-control-border);
+  }
+}
+
+@media (hover: none) {
+  .root[data-variant="cell"]:not([data-readonly]) {
+    box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-field-border);
+  }
+}
+
+.root[data-variant="cell"]:focus-within {
+  background-color: var(--cf-color-field);
+}
+
 .root:focus-within {
   box-shadow: inset 0 0 0 var(--cf-focus-ring-width) var(--cf-color-accent);
 }
