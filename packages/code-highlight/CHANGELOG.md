@@ -1,5 +1,14 @@
 # @countify-oficial/code-highlight
 
+## 0.20.2
+
+### Patch Changes
+
+- Updated dependencies [01964cf]
+  - @countify-oficial/tokens@0.11.0
+  - @countify-oficial/core@0.20.2
+  - @countify-oficial/provider@0.14.1
+
 ## 0.20.0
 
 ### Patch Changes

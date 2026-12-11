@@ -1,5 +1,14 @@
 # @countify-oficial/core
 
+## 0.20.2
+
+### Patch Changes
+
+- 01964cf: Tokens: no modo escuro, fundo #070B13, cartão, menu e folha no Marinho #111827, campo #1F283C, linha e contorno do campo #334155; no claro, linha #D0D5DD (o cartão e a tabela se perdiam no fundo). Borda grossa de 2px em telas de baixa densidade. Core: o Switch aceita o clique em cima da bolinha.
+- Updated dependencies [01964cf]
+  - @countify-oficial/tokens@0.11.0
+  - @countify-oficial/provider@0.14.1
+
 ## 0.20.1
 
 ### Patch Changes

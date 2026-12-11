@@ -1,5 +1,13 @@
 # @countify-oficial/notifications
 
+## 0.20.2
+
+### Patch Changes
+
+- Updated dependencies [01964cf]
+  - @countify-oficial/tokens@0.11.0
+  - @countify-oficial/core@0.20.2
+
 ## 0.20.0
 
 ### Patch Changes
