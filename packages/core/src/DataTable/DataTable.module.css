@@ -283,3 +283,21 @@
     font-weight: var(--cf-font-weight-regular);
   }
 }
+
+/* a contagem da barra de ações: um traço a separa dos botões (pedido do dono em 11/12/2026) */
+.selectedCount {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-inline-end: var(--cf-space-4);
+  border-inline-end: var(--cf-border-thin) solid var(--cf-color-divider);
+  margin-inline-end: var(--cf-space-1);
+  color: var(--cf-color-text2);
+  white-space: nowrap;
+}
+
+/* régua sem altura, da largura da tabela: dela sai o meio onde a barra de ações fica */
+.middle {
+  display: block;
+  height: 0;
+}

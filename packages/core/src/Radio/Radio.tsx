@@ -10,7 +10,7 @@ export interface RadioProps
   extends StylesApiProps<"root" | "input" | "body" | "label" | "description" | "error">, Omit<ComponentPropsWithRef<"input">, "className" | "style" | "size" | "type"> {
   label?: ReactNode;
   description?: ReactNode;
-  /** Lado do círculo, o dos ícones. Padrão: md (22). */
+  /** Lado do círculo, o dos ícones. Padrão: xs (16), igual à caixa de marcar. */
   size?: Size | undefined;
   labelPosition?: "right" | "left" | undefined;
 }
@@ -20,7 +20,7 @@ const GrupoDeRadios = createContext<{ valor: string | null; escolher: (v: string
 /** Opção de escolha única. Dentro de Radio.Group, escolhe pelo value. */
 export function RadioItem(props: RadioProps) {
   const grupo = useContext(GrupoDeRadios);
-  const { label, description, size = "md", labelPosition = "right", id, checked, onChange, value, name, disabled, className, style, classNames, styles, ...rest } =
+  const { label, description, size = "xs", labelPosition = "right", id, checked, onChange, value, name, disabled, className, style, classNames, styles, ...rest } =
     useComponentProps("Radio", {}, props);
   const getStyles = useStyles("Radio", classes, { className, style, classNames, styles });
   const campo = useId(id);

@@ -15,7 +15,9 @@ export const icons = {
   search: '<circle cx="10" cy="10" r="6"/><path d="M15 15l4 4"/>',
   edit: '<path d="M14 4l4 4-10 10H4v-4z"/>',
   bookmark: '<path d="M6 3h10v16l-5-4-5 4z"/>',
-  trash: '<path d="M4 6h14M9 6V4h4v2M6 6l1 13h8l1-13"/>',
+  // escolhida pelo dono em 11/12/2026 ("lixeira fina"): tampa com alça, corpo de cantos redondos e duas hastes, no
+  // traço de 1,4 (o 1,5 do Tabler na caixa de 22); com o 1,8 dos outros ela ficava pesada
+  trash: '<path stroke-width="1.4" d="M3.7 6.4h14.6M9.2 10v5.6M12.8 10v5.6M4.6 6.4l.9 11a1.8 1.8 0 0 0 1.8 1.8h7.4a1.8 1.8 0 0 0 1.8-1.8l.9-11M8.3 6.4V3.7a.9.9 0 0 1 .9-.9h3.6a.9.9 0 0 1 .9.9v2.7"/>',
   download: '<path d="M11 3v11M6 9l5 5 5-5M4 19h14"/>',
   upload: '<path d="M6 3h7l4 4v12H6zM13 3v4h4M9 13l2-2 2 2M11 11v6"/>',
   "arrow-up": '<path d="M11 18V5M5 11l6-6 6 6"/>',

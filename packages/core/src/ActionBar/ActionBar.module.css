@@ -2,7 +2,8 @@
 .root {
   position: fixed;
   z-index: var(--cf-z-app);
-  bottom: calc(var(--cf-space-6) + env(safe-area-inset-bottom));
+  /* no celular fica acima das abas do AppShell (--_pad-tabs, que ele põe no html), e não sobre elas */
+  bottom: max(var(--_pad-tabs, 0rem), calc(var(--cf-space-6) + env(safe-area-inset-bottom)));
   left: 50%;
   display: flex;
   align-items: center;
@@ -10,8 +11,8 @@
   box-sizing: border-box;
   max-width: calc(100vw - 2 * var(--cf-gutter-mobile));
   min-height: var(--cf-button-height-md);
-  padding: var(--cf-space-1) var(--cf-space-2) var(--cf-space-1) var(--cf-space-4);
-  border-radius: var(--cf-radius-md);
+  padding: var(--cf-space-2) var(--cf-space-2) var(--cf-space-2) var(--cf-space-4);
+  border-radius: var(--cf-radius-lg);
   background-color: var(--cf-color-card);
   box-shadow: var(--cf-shadow-lg);
   color: var(--cf-color-text);

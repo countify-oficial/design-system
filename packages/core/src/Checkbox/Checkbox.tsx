@@ -18,7 +18,7 @@ export interface CheckboxProps
   error?: ReactNode;
   /** Meio marcado (o "Selecionar todos" com só alguns). */
   indeterminate?: boolean | undefined;
-  /** Lado da caixa, o dos ícones: xs 16, sm 18, md 22, lg 28, xl 32. Padrão: md (22, o do mockup). */
+  /** Lado da caixa, o dos ícones: xs 16, sm 18, md 22, lg 28, xl 32. Padrão: xs (16): o 22 do mockup ficou grosseiro na tela (dono, 11/12/2026). */
   size?: Size | undefined;
   /** Rótulo à direita (padrão) ou à esquerda, com a caixa no fim da linha. */
   labelPosition?: "right" | "left" | undefined;
@@ -33,7 +33,7 @@ const GrupoDeCaixas = createContext<Grupo | null>(null);
 /** Caixa de marcar com rótulo. Dentro de Checkbox.Group, marca pelo value. */
 export function CheckboxItem(props: CheckboxProps) {
   const grupo = useContext(GrupoDeCaixas);
-  const { label, description, help, helpLabel, error, indeterminate, size = "md", labelPosition = "right", id, checked, onChange, value, disabled, className, style, classNames, styles, ...rest } =
+  const { label, description, help, helpLabel, error, indeterminate, size = "xs", labelPosition = "right", id, checked, onChange, value, disabled, className, style, classNames, styles, ...rest } =
     useComponentProps("Checkbox", {}, props);
   const getStyles = useStyles("Checkbox", classes, { className, style, classNames, styles });
   const campo = useId(id);
