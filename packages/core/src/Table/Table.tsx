@@ -94,7 +94,7 @@ export function TableScrollContainer(props: TableScrollContainerProps) {
   const getStyles = useStyles("TableScrollContainer", { root: classes["scroll"] ?? "" }, { className, style, classNames, styles });
   // área que rola precisa entrar no Tab (WCAG 2.1.1; regra scrollable-region-focusable do axe)
   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-  return <div tabIndex={0} {...rest} {...getStyles("root", { "--table-max-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight })} />;
+  return <div tabIndex={0} data-max-height={maxHeight !== undefined || undefined} {...rest} {...getStyles("root", { "--table-max-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight })} />;
 }
 
 function TableRoot(props: TableProps) {

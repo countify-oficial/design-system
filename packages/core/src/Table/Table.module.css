@@ -1,7 +1,17 @@
 /* a tabela do computador da 0.1.0: cabeçalho fixo, primeira coluna fixa, números à direita */
+/* sem altura máxima a moldura só rola para os lados: com "auto" nos dois eixos, a barra de baixo (quando ocupa espaço)
+   ou uma fração de pixel bastava para aparecer uma rolagem para baixo numa tabela de 4 linhas (dono, 11/12/2026) */
 .scroll {
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.scroll[data-max-height] {
+  overflow-y: auto;
   max-height: var(--table-max-height);
+}
+
+.scroll {
   border-radius: var(--cf-radius-md);
   background-color: var(--cf-color-card);
   /* o anel em borda: o cabeçalho fixo tem fundo e cobriria um anel em sombra interna */

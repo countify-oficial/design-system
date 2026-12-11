@@ -57,6 +57,46 @@
   }
 }
 
+/* no campo de tabela a linha não cresce com o erro (dono, 11/12/2026): no campo vazio a mensagem fica dentro dele; com
+   texto, fica a borda vermelha e a mensagem aparece numa bolha em cima, ao passar o mouse ou focar. Em cima e não
+   embaixo: a moldura da tabela cortaria a da última linha. */
+.wrapper:has([data-variant="cell"]) {
+  position: relative;
+}
+
+.wrapper:has([data-variant="cell"]) > .error {
+  position: absolute;
+  inset-block-end: calc(100% + var(--cf-space-1));
+  inset-inline-start: 0;
+  z-index: var(--cf-z-dropdown);
+  padding: var(--cf-space-1) var(--cf-space-2);
+  border-radius: var(--cf-radius-xs);
+  background-color: var(--cf-color-card);
+  box-shadow: var(--cf-shadow-lg);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.wrapper:has([data-variant="cell"]):is(:hover, :focus-within) > .error {
+  opacity: 1;
+}
+
+.wrapper:has([data-variant="cell"] :placeholder-shown) > .error {
+  inset-block: 0;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.root[data-variant="cell"][data-error] .input::placeholder {
+  color: transparent;
+}
+
 /* cell: o campo dentro da tabela, como a célula de uma planilha. Parado, só o texto; o contorno aparece ao passar o
    mouse na linha e fica forte no próprio campo. Sem mouse (toque), o contorno fica sempre, para achar onde digitar. */
 .root[data-variant="cell"] {

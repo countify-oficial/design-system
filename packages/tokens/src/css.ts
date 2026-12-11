@@ -111,6 +111,9 @@ export function createCssVariables(): string {
     bloco('[data-cf-color-scheme="light"]', schemeVars("light")),
     bloco('[data-cf-color-scheme="dark"]', schemeVars("dark")),
     `@media (prefers-color-scheme: dark) {\n${bloco(':root:not([data-cf-color-scheme="light"])', schemeVars("dark"))}\n}`,
+    // o lugar da barra de rolagem fica sempre reservado: a página que rola e a que não rola têm a mesma largura. Sem
+    // isso, perto dos 1600 px a barra tirava a janela da escala normal e o menu mudava de tamanho de uma tela para outra
+    ":root {\n  scrollbar-gutter: stable;\n}",
     `@media (prefers-reduced-motion: reduce) {\n${bloco(":root", Object.keys(duration).map((k) => decl(`duration-${k}`, "0ms")))}\n}`,
     // em tela comum (menos de 2 pontos por pixel) meio pixel sai borrado e torto no Safari: a borda grossa vira 2 px inteiros
     `@media (max-resolution: 1.99dppx) {\n${bloco(":root", [decl("border-thick", "2px")])}\n}`,
