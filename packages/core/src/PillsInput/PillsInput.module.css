@@ -6,8 +6,10 @@
   box-sizing: border-box;
   width: 100%;
   min-height: var(--input-height);
-  /* o mesmo respiro nos quatro lados; o texto das pílulas e do campo fica a 16 da borda, como nos outros campos */
-  padding: var(--cf-space-2);
+  /* a altura do campo e da pílula; a linha única fica com a altura dos outros campos em cada tamanho */
+  --_field: calc(var(--cf-space-6) + var(--cf-space-1));
+  /* o texto das pílulas e do campo fica a 16 da borda, como nos outros campos */
+  padding: calc((var(--input-height) - var(--_field)) / 2) var(--cf-space-2);
   border-radius: var(--input-radius);
   background-color: var(--cf-color-field);
   cursor: text;
@@ -32,9 +34,10 @@
 
 .field {
   flex: 1;
-  min-width: calc(var(--cf-space-8) * 3);
+  /* pequeno: numa caixa estreita, o campo não desce sozinho para uma linha vazia */
+  min-width: var(--cf-space-8);
   /* da altura da pílula: a caixa inteira já leva o clique ao campo e garante os 44 */
-  min-height: calc(var(--cf-space-6) + var(--cf-space-1));
+  min-height: var(--_field);
   margin: 0;
   padding: 0 var(--cf-space-2);
   border: 0;
@@ -52,8 +55,9 @@
 
 .section {
   display: inline-flex;
-  /* o botão de 44 entra no respiro de cima e de baixo: a caixa de uma linha fica com a altura dos outros campos */
-  margin-block: calc(-1 * var(--cf-space-2));
+  /* o botão de 44 passa da linha por igual em cima e embaixo (no centro dela): não aumenta a caixa */
+  align-items: center;
+  height: var(--_field);
   margin-inline: auto calc(-1 * var(--cf-space-1));
   color: var(--cf-color-text2);
 }

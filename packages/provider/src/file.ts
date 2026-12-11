@@ -47,3 +47,16 @@ export function fileKind(name = "", mime = ""): { kind: FileKind; extension: str
   const kind = (Object.hasOwn(porExtensao, extension) ? porExtensao[extension] : undefined) ?? porMime(mime.toLowerCase());
   return { kind, extension };
 }
+
+/** O arquivo bate com um dos tipos ("image/*", "image/png", ".csv"). Vazio aceita tudo. */
+export function matchesAccept(file: { name: string; type: string }, accept: string[] | undefined): boolean {
+  if (!accept || accept.length === 0) return true;
+  const nome = file.name.toLowerCase();
+  const tipo = file.type.toLowerCase();
+  return accept.some((a) => {
+    const t = a.trim().toLowerCase();
+    if (t.startsWith(".")) return nome.endsWith(t);
+    if (t.endsWith("/*")) return tipo.startsWith(t.slice(0, -1));
+    return tipo === t;
+  });
+}

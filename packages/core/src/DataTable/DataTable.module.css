@@ -139,7 +139,8 @@
 
 /* narrowLayout="list": a ficha de cada linha, pelo espaço da tabela (container), não pela janela */
 .cellLabel,
-.narrowBar {
+.narrowBar,
+.narrowTitle {
   display: none;
 }
 
@@ -225,11 +226,33 @@
 
   /* a caixa de marcar ocupa a primeira coluna, ao lado do nome */
   .root.root.root[data-narrow="list"] > * > table > * > tr > [data-row-select] {
+    grid-row: 1;
     grid-column: 1;
   }
 
   .root.root.root[data-narrow="list"] > * > table > * > tr > [data-row-expand] {
+    grid-row: 1;
     grid-column: -3;
+  }
+
+  /* narrowTitle: vem por último na linha e sobe para o alto da ficha, no lugar do nome */
+  .root.root.root[data-narrow="list"] > * > table > * > tr > .narrowTitle {
+    grid-row: 1;
+    font-weight: var(--cf-font-weight-medium);
+    text-align: start;
+  }
+
+  /* com narrowTitle, a primeira coluna vira um campo da ficha, sem o peso do nome */
+  .root.root.root[data-narrow="list"] > * > table > * > tr > th:has(> .cellLabel) {
+    font-weight: var(--cf-font-weight-regular);
+  }
+
+  /* stackWhenNarrow: o nome da coluna em cima e o campo na largura toda */
+  .root.root.root[data-narrow="list"] > * > table > * > tr > [data-stack-narrow] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--cf-space-1);
+    text-align: start;
   }
 
   .root.root.root[data-narrow="list"] > * > table > * > tr > .detail {

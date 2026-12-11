@@ -84,10 +84,13 @@ export function Input<C extends ElementType = "input">(props: InputProps<C>) {
   } = useComponentProps("Input", {}, props);
   const getStyles = useStyles("Input", classes, { className, style, classNames, styles });
   const Component: ElementType = component ?? "input";
+  // só leitura de quem usa; o campo dos seletores (Select, datas) é readOnly só para abrir a lista e tem papel combobox
+  const { readOnly, role } = rest as { readOnly?: boolean; role?: string };
   return (
     <div
       {...wrapperProps}
       data-variant={variant}
+      data-readonly={(readOnly && role !== "combobox") || undefined}
       data-error={error || undefined}
       data-disabled={disabled || undefined}
       {...getStyles("root", {

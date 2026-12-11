@@ -10,4 +10,4 @@ export { allItems, filterCombobox, normalizeSearch, parseComboboxData, type Comb
 export { findTreeNode, mentionQuery, moveTreeNode, selectAllState, treeCheckState, treeLeaves, treePath, type TreeNode } from "./tree";
 export { pageLabel, paginationRange } from "./pagination";
 export { groupByDay, type DayGroup, type GroupByDayOptions } from "./day";
-export { fileKind, fileKindColors, type FileKind } from "./file";
+export { fileKind, fileKindColors, matchesAccept, type FileKind } from "./file";

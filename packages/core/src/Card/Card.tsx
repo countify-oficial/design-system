@@ -44,7 +44,8 @@ function CardRoot<C extends ElementType = "div">(props: CardProps<C>) {
       shadow={shadow}
       radius={radius}
       {...rest}
-      {...getStyles("root", { "--card-padding": spacingVar(padding), "--card-gap": spacingVar(gap) })}
+      // "0px": o CSS faz min() com ele, e min() não aceita 0 sem unidade
+      {...getStyles("root", { "--card-padding": padding === 0 ? "0px" : spacingVar(padding), "--card-gap": spacingVar(gap) })}
     />
   );
 }

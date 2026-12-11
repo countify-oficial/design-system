@@ -11,6 +11,8 @@ export interface PageHeaderProps
   extends StylesApiProps<"root" | "back" | "backLabel" | "heading" | "title" | "actions">, Omit<ComponentPropsWithRef<"header">, "className" | "style" | "title"> {
   /** O título da página (h1): 22 no celular e 28 a partir de 768. */
   title: ReactNode;
+  /** Nível do título: 1 (a página) ou 2 (um cabeçalho dentro dela, como o do item aberto no MasterDetail: h2 de 22). Padrão: 1. */
+  order?: 1 | 2 | undefined;
   /** Para que serve a página: fica no "i" ao lado do título, e não na tela. */
   help?: ReactNode;
   /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o título, quando o título é texto. */
@@ -31,7 +33,7 @@ export interface PageHeaderProps
  */
 export function PageHeader(props: PageHeaderProps) {
   const messages = useMessages();
-  const { title, help, helpLabel, backLabel, backHref, onBack, children, className, style, classNames, styles, ...rest } = useComponentProps("PageHeader", {}, props);
+  const { title, order = 1, help, helpLabel, backLabel, backHref, onBack, children, className, style, classNames, styles, ...rest } = useComponentProps("PageHeader", {}, props);
   const getStyles = useStyles("PageHeader", classes, { className, style, classNames, styles });
   const comVoltar = backHref !== undefined || onBack !== undefined;
   const nomeDaAjuda = useHelpLabel(helpLabel, title);
@@ -46,13 +48,13 @@ export function PageHeader(props: PageHeaderProps) {
       )}
       {hasContent(help) ? (
         <div {...getStyles("heading")}>
-          <Title order={1} {...getStyles("title")}>
+          <Title order={order} size={order === 2 ? "screenTitle" : undefined} {...getStyles("title")}>
             {title}
           </Title>
           <HelpTip label={nomeDaAjuda}>{help}</HelpTip>
         </div>
       ) : (
-        <Title order={1} {...getStyles("title")}>
+        <Title order={order} size={order === 2 ? "screenTitle" : undefined} {...getStyles("title")}>
           {title}
         </Title>
       )}

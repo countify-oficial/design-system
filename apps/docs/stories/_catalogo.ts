@@ -60,6 +60,7 @@ export const descricoes: Record<string, string> = {
   "Botões/Toolbar": "Barra de botões que se navega pelas setas.",
   "Campos/Fieldset": "Agrupa campos relacionados sob um título.",
   "Campos/FileInput": "Campo que mostra o arquivo escolhido.",
+  "Campos/ImageInput": "Uma foto: escolher, arrastar ou colar; trocar, remover, enviando e erro.",
   "Campos/MaskInput": "Texto com máscara: CPF, CNPJ, CEP, telefone.",
   "Campos/NativeSelect": "A lista de escolha nativa do sistema.",
   "Campos/NumberInput": "Números com passo, limites e formato brasileiro.",
