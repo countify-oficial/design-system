@@ -1,5 +1,13 @@
 # @countify-oficial/native
 
+## 0.21.1
+
+### Patch Changes
+
+- Updated dependencies [7ea6ceb]
+  - @countify-oficial/tokens@0.13.0
+  - @countify-oficial/provider@0.15.1
+
 ## 0.21.0
 
 ### Minor Changes
