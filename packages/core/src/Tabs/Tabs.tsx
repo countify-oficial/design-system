@@ -108,12 +108,14 @@ export interface TabsListProps
     Omit<ComponentPropsWithRef<"div">, "className" | "style"> {
   /** As abas dividem a largura toda. */
   grow?: boolean | undefined;
+  /** Com variant chips, abaixo de 600 a fileira rola de uma borda à outra da tela. Só direto na área do conteúdo (Main), fora de cartões; sem efeito com grow. */
+  bleed?: boolean | undefined;
 }
 
 /** A lista de abas (role tablist). */
 export function TabsList(props: TabsListProps) {
   const c = useTabs();
-  const { grow, className, style, classNames, styles, ...rest } =
+  const { grow, bleed, className, style, classNames, styles, ...rest } =
     useComponentProps("TabsList", {}, props);
   const getStyles = useStyles(
     "Tabs",
@@ -127,6 +129,7 @@ export function TabsList(props: TabsListProps) {
       aria-orientation={c.orientation}
       data-variant={c.variant}
       data-grow={grow || undefined}
+      data-bleed={(bleed && !grow) || undefined}
       {...rest}
       {...getStyles("list")}
     />

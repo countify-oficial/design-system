@@ -155,21 +155,35 @@ body,
 .cf-fund-escala-nome {
   margin-bottom: 6px;
   font-weight: 700;
+  color: #182a42; /* moldura clara mesmo com o tema escuro ligado */
 }
+/* 5 por linha (2 no celular): cabe o nome dos papéis embaixo de cada tom */
 .cf-fund-escala-tons {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   overflow: hidden;
   border-radius: 12px;
+}
+@media (max-width: 600px) {
+  .cf-fund-escala-tons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .cf-fund-tom {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 2px;
   min-height: 64px;
   padding: 8px;
+}
+.cf-fund-tom span {
   font-family: "Roboto Mono", ui-monospace, monospace;
   font-size: 11px;
+  line-height: 1.4;
+}
+.cf-fund-tom .cf-fund-tom-papeis {
+  margin-top: 6px;
+  white-space: pre-line;
 }
 .cf-fund-tabela {
   width: 100%;

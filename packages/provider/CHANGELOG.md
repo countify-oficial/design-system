@@ -1,23 +1,51 @@
 # @countify-oficial/provider
 
+## 0.14.1
+
+### Patch Changes
+
+- Updated dependencies [01964cf]
+  - @countify-oficial/tokens@0.11.0
+
+## 0.14.0
+
+### Minor Changes
+
+- f94f761: PageHeader.More: com `primary` (o Salvar), um botão dividido [ Salvar | ⋯ ] no canto direito, com divisória curta e o menu abrindo pela direita; sem `primary`, o ⋯ sozinho da altura dos botões. Os outros botões da página vão nele como Menu.Item. Mensagens novas `moreActions` ("Mais ações") e `pageActions` ("Ações da página"); ícone novo `dots`. Input, TextInput, Select, NumberInput, PillsInput e TagsInput: `variant="cell"`, o campo dentro da tabela como a célula de uma planilha (parado, só o texto; o contorno aparece ao passar o mouse na linha; no toque, sempre).
+
+### Patch Changes
+
+- Updated dependencies [f94f761]
+  - @countify-oficial/tokens@0.10.0
+
+## 0.13.0
+
+### Minor Changes
+
+- ee6784e: PageHeader: `leftSection` (antes do título, a 12 dele: a miniatura do item), na web e no celular; na web, a parte nova `lead` junta a miniatura e o título. ImageInput: `compact`, só a miniatura de 56 (ou `--image-input-compact-size`): sem foto, o clique escolhe o arquivo; com foto, abre a foto grande numa janela com Trocar e Remover; arrastar e colar valem igual; partes novas `thumb` e `viewer`. Mensagem nova no provider: `viewImage` ("Ver Foto do produto").
+
+### Patch Changes
+
+- Updated dependencies [9ef628f]
+  - @countify-oficial/tokens@0.9.0
+
+## 0.12.0
+
+### Minor Changes
+
+- bbc5928: `formatPercent(valor, locale)` (0 a 100, preso nas pontas, sem casas) e as mensagens `replace` (o nome do Trocar do ImageInput) e `uploadFailed` (o erro de envio sem texto do app).
+- bbc5928: Mensagens novas do TagsInput: `tag`, `tagMoved` e `renameTag`.
+
+### Patch Changes
+
+- Updated dependencies [bbc5928]
+  - @countify-oficial/hooks@0.2.0
+
 ## 0.11.0
 
 ### Minor Changes
 
-- 9a90545: Ajustes da tela de produto e componentes novos.
-  
-  - ImageInput (novo): uma foto, com escolher (câmera ou galeria no celular), arrastar e colar; Trocar, Remover, a barra de envio, o erro com "Tentar de novo" e só leitura. `reduceImage(file, { maxSide, thumbSide, quality })` reduz a foto e faz a miniatura no navegador (WebP ou JPEG), sem o EXIF.
-  - MasterDetail: espaço entre o cabeçalho do item e o conteúdo; `listHeader` (busca e botão acima da lista; a partir de 600, os dois cartões começam na mesma altura); o título do item agora é h2.
-  - PageHeader: `order` (1 ou 2; 2 é um h2 de 22); no celular, as ações a 12 do título.
-  - Tree: a seta só gira no nó aberto (antes todas pareciam abertas); recuo igual ao do NavLink; árvore sem filhos sem o espaço da seta (`data-flat`); escolhido como o NavLink ativo; `rightSection` em cada nó.
-  - DataTable: `stackWhenNarrow` na coluna (em lista, o nome em cima e o campo na largura toda) e `narrowTitle` na tabela (o título da ficha em lista).
-  - Switch: sem rótulo, fica em linha no começo (numa célula, embaixo do título da coluna).
-  - MultiSelect e TagsInput (PillsInput): a mesma altura dos outros campos; numa caixa estreita, o campo não desce para uma linha vazia.
-  - Combobox: a descrição da opção em até 2 linhas.
-  - Campo só leitura (readOnly) com cara de só leitura: sem o fundo, com a borda da divisória e o texto apagado.
-  - Card: abaixo de 768, o recuo para em 16.
-  - Tabs chips: abaixo de 600, a fileira rola de uma borda à outra da tela.
-  - provider: `TreeNode.rightSection`, `matchesAccept` (antes só no dropzone, que agora o reexporta) e as mensagens do ImageInput.
+- 9a90545: `TreeNode.rightSection`, `matchesAccept` (antes só no dropzone) e as mensagens do ImageInput.
 
 ## 0.10.0
 

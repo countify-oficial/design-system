@@ -111,6 +111,8 @@ export function createCssVariables(): string {
     bloco('[data-cf-color-scheme="dark"]', schemeVars("dark")),
     `@media (prefers-color-scheme: dark) {\n${bloco(':root:not([data-cf-color-scheme="light"])', schemeVars("dark"))}\n}`,
     `@media (prefers-reduced-motion: reduce) {\n${bloco(":root", Object.keys(duration).map((k) => decl(`duration-${k}`, "0ms")))}\n}`,
+    // em tela comum (menos de 2 pontos por pixel) meio pixel sai borrado e torto no Safari: a borda grossa vira 2 px inteiros
+    `@media (max-resolution: 1.99dppx) {\n${bloco(":root", [decl("border-thick", "2px")])}\n}`,
     // :where não soma peso: quem ajusta uma variável em :root continua valendo
     `@media ${compactDensity.media} {\n${bloco(':root:where(:not([data-cf-density="normal"]))', compactas())}\n}`,
     // depois da compacta: na janela baixa, a margem menor vence

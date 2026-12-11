@@ -55,7 +55,8 @@ export function InputWrapper(props: InputWrapperProps) {
 
 export interface InputOwnProps extends StylesApiProps<"root" | "input" | "section"> {
   /** filled: fundo de campo, sem contorno (mockup); outline: com o anel da borda, para campo sobre cartão. Padrão: filled. */
-  variant?: "filled" | "outline" | undefined;
+  /** cell: dentro de uma tabela, como a célula de uma planilha (o contorno só ao passar o mouse na linha). */
+  variant?: "filled" | "outline" | "cell" | undefined;
   /** Altura e letra: xs/sm 44, md 48, lg 52, xl 56. Padrão: md. */
   size?: Size | undefined;
   /** Canto. Padrão: sm (12). */

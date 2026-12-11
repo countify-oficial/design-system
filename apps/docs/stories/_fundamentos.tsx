@@ -16,7 +16,47 @@ function contraste(hex: string): string {
 
 const nomesDaPaleta: Record<string, string> = { blue: "Azul", green: "Verde", red: "Vermelho", amber: "Âmbar", gray: "Cinza" };
 
-/** As cinco escalas de 10 tons, com o tom principal de cada modo marcado. */
+// Record<ColorRole>: papel novo nos tokens sem a frase aqui não compila
+const usos: Record<ColorRole, string> = {
+  bg: "Fundo da tela, atrás dos cartões.",
+  card: "Cartão, tabela e painel.",
+  sheet: "Folha que sobe de baixo e janela sobre a tela.",
+  field: "Fundo de campo de digitar e de escolher.",
+  chip: "Fundo de etiqueta, contador e chip não escolhido.",
+  nav: "Menu lateral e barra do topo.",
+  text: "Texto principal: títulos, valores, o que se lê primeiro.",
+  text2: "Texto secundário: descrição, item de menu em repouso.",
+  text3: "Texto de apoio: dica, data, texto de exemplo do campo.",
+  label: "Rótulo e legenda: aba em repouso, etiqueta, eixo de gráfico.",
+  accent: "Link, item escolhido, foco e ícone de destaque.",
+  accentHover: "O destaque com o mouse em cima.",
+  accentTint: "Fundo do item escolhido (aba, chip, linha do menu).",
+  rangeTint: "Faixa entre as duas datas no calendário.",
+  button: "Fundo do botão principal. Igual nos dois modos.",
+  onButton: "Texto e ícone sobre o botão principal.",
+  up: "Alta, meta batida, sucesso.",
+  upTint: "Fundo claro de um aviso de sucesso.",
+  down: "Queda, erro e ação que apaga (Excluir).",
+  warn: "Aviso que pede atenção, mas não é erro.",
+  warnTint: "Fundo claro de um aviso de atenção.",
+  divider: "Linha entre linhas de tabela e entre seções; contorno do cartão.",
+  border: "Contorno fino de caixa, como o trilho do interruptor.",
+  borderStrong: "Trilho do controle deslizante, do progresso e das etapas; barra de rolagem.",
+  controlBorder: "Contorno de caixa de marcar, opção e campo com o mouse em cima.",
+  fieldBorder: "Contorno do campo em repouso.",
+  hatch: "Hachura dos gráficos (período sem dado, previsão).",
+  scrim: "Véu que escurece a tela atrás de uma janela.",
+  logoTile: "Logo: quadrado do ícone.",
+  logoRing: "Logo: anel do ícone.",
+  logoArc: "Logo: trecho destacado do anel.",
+  logoWord: "Logo: letras do nome.",
+};
+
+// papéis que usam um tom da paleta, em qualquer um dos modos
+const papeisDoTom = (hex: string) =>
+  (Object.keys(usos) as ColorRole[]).filter((p) => colors.light[p] === hex || colors.dark[p] === hex);
+
+/** As cinco escalas de 10 tons, com o tom principal de cada modo marcado e os papéis que usam cada tom. */
 export function Paleta() {
   return (
     <div className="cf-fund-paleta">
@@ -32,6 +72,7 @@ export function Paleta() {
                 <div key={hex} className="cf-fund-tom" style={{ background: hex, color: contraste(hex) }}>
                   <span>{i}{principal ? " ★" : ""}</span>
                   <span>{hex}</span>
+                  <span className="cf-fund-tom-papeis">{papeisDoTom(hex).join("\n")}</span>
                 </div>
               );
             })}
@@ -48,12 +89,13 @@ export function Papeis() {
   return (
     <table className="cf-fund-tabela">
       <thead>
-        <tr><th>Papel</th><th>Claro</th><th>Escuro</th><th>Variável CSS</th></tr>
+        <tr><th>Papel</th><th>Para que serve</th><th>Claro</th><th>Escuro</th><th>Variável CSS</th></tr>
       </thead>
       <tbody>
         {papeis.map((p) => (
           <tr key={p}>
             <td><code>{p}</code></td>
+            <td>{usos[p]}</td>
             {(["light", "dark"] as const).map((m) => (
               <td key={m}>
                 <span className="cf-fund-amostra" style={{ background: colors[m][p] }} />

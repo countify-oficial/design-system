@@ -1,5 +1,23 @@
 # @countify-oficial/tokens
 
+## 0.11.0
+
+### Minor Changes
+
+- 01964cf: Tokens: no modo escuro, fundo #070B13, cartão, menu e folha no Marinho #111827, campo #1F283C, linha e contorno do campo #334155; no claro, linha #D0D5DD (o cartão e a tabela se perdiam no fundo). Borda grossa de 2px em telas de baixa densidade. Core: o Switch aceita o clique em cima da bolinha.
+
+## 0.10.0
+
+### Minor Changes
+
+- f94f761: PageHeader.More: com `primary` (o Salvar), um botão dividido [ Salvar | ⋯ ] no canto direito, com divisória curta e o menu abrindo pela direita; sem `primary`, o ⋯ sozinho da altura dos botões. Os outros botões da página vão nele como Menu.Item. Mensagens novas `moreActions` ("Mais ações") e `pageActions` ("Ações da página"); ícone novo `dots`. Input, TextInput, Select, NumberInput, PillsInput e TagsInput: `variant="cell"`, o campo dentro da tabela como a célula de uma planilha (parado, só o texto; o contorno aparece ao passar o mouse na linha; no toque, sempre).
+
+## 0.9.0
+
+### Minor Changes
+
+- 9ef628f: Contorno dos campos mais discreto: papel de cor novo `fieldBorder` (a linha da tabela no escuro, a borda do cartão no claro) em TextInput e demais campos do Input, PillsInput, PinInput, quadrado vazio do ImageInput e ChoiceField do native. Ao passar o mouse, o campo volta ao `controlBorder`; foco, erro e a caixa de marcar não mudam.
+
 ## 0.8.2
 
 ### Patch Changes

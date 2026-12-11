@@ -1,10 +1,43 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Button, Checkbox, FilterChip, HelpTip, Menu, PageHeader, Section, Switch, TextInput } from "../src";
+import { Button, Checkbox, FilterChip, HelpTip, ImageInput, Menu, PageHeader, Section, Switch, TextInput } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("PageHeader, Section, HelpTip e FilterChip", () => {
+  it("PageHeader.More com primary: [ Salvar | ⋯ ] num grupo só", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <PageHeader title="Camiseta">
+        <PageHeader.More primary={<Button>Salvar</Button>}>
+          <Menu.Item>Salvar e novo</Menu.Item>
+        </PageHeader.More>
+      </PageHeader>,
+    );
+    const grupo = screen.getByRole("group", { name: "Ações da página" });
+    expect(grupo.contains(screen.getByRole("button", { name: "Salvar" }))).toBe(true);
+    await semViolacoes(container);
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(await screen.findByRole("menuitem", { name: "Salvar e novo" })).toBeTruthy();
+  });
+
+  it("PageHeader.More: o ⋯ ao lado do principal abre os outros botões", async () => {
+    const user = userEvent.setup();
+    const duplicar = vi.fn();
+    const { container } = render(
+      <PageHeader title="Camiseta">
+        <PageHeader.More>
+          <Menu.Item onClick={duplicar}>Duplicar</Menu.Item>
+        </PageHeader.More>
+        <Button>Salvar</Button>
+      </PageHeader>,
+    );
+    await semViolacoes(container);
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Duplicar" }));
+    expect(duplicar).toHaveBeenCalledTimes(1);
+  });
+
   it("PageHeader: título em h1 e as ações; sem voltar por padrão", async () => {
     const { container } = render(
       <PageHeader title="Layouts">
@@ -16,6 +49,26 @@ describe("PageHeader, Section, HelpTip e FilterChip", () => {
     expect(screen.queryByRole("button", { name: "Voltar" })).toBeNull();
     expect(container.querySelector("header")?.hasAttribute("data-with-back")).toBe(false);
     await semViolacoes(container);
+  });
+
+  it("PageHeader: leftSection antes do título, os dois no lead; sem ela, nenhum lead", async () => {
+    const { container, rerender } = render(
+      <PageHeader title="Camiseta básica" help="O cadastro do produto." leftSection={<ImageInput compact label="Foto do produto" value={null} onChange={() => undefined} />}>
+        <Button>Salvar</Button>
+      </PageHeader>,
+    );
+    const titulo = screen.getByRole("heading", { level: 1, name: "Camiseta básica" });
+    const miniatura = screen.getByRole("button", { name: "Foto do produto" });
+    const lead = container.querySelector("header > div");
+    expect(lead?.contains(miniatura) && lead.contains(titulo)).toBe(true);
+    expect(miniatura.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ajuda: Camiseta básica" })).toBeTruthy();
+    await semViolacoes(container);
+    rerender(<PageHeader title="Camiseta básica" classNames={{ lead: "meu-lead" }} />);
+    expect(container.querySelector("header > h1")).toBe(screen.getByRole("heading", { level: 1 }));
+    expect(container.querySelector(".meu-lead")).toBeNull();
+    rerender(<PageHeader title="Camiseta básica" leftSection={<span>F</span>} classNames={{ lead: "meu-lead" }} />);
+    expect(container.querySelector("header > .meu-lead > h1")).toBeTruthy();
   });
 
   it("PageHeader: o voltar é botão com onBack e link com backHref, com o nome da tela de origem", async () => {

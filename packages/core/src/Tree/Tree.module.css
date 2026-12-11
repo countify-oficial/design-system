@@ -43,6 +43,14 @@
   background-color: var(--cf-color-accent-tint);
 }
 
+/* em alto contraste o fundo some: o escolhido ganha o contorno */
+@media (forced-colors: active) {
+  .node[aria-selected="true"] {
+    outline: var(--cf-border-thin) solid Highlight;
+    outline-offset: calc(-1 * var(--cf-border-thin));
+  }
+}
+
 .node[aria-disabled="true"] {
   opacity: var(--cf-disabled-opacity);
   cursor: not-allowed;

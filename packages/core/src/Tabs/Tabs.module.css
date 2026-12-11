@@ -27,16 +27,20 @@
   background-color: var(--cf-color-card);
 }
 
+/* a fileira rola, e quem rola corta o que passa da borda: a folga guarda o contorno de foco do chip */
 .list[data-variant="chips"] {
+  --tabs-ring: calc(var(--cf-focus-ring-width) + var(--cf-focus-ring-offset));
   gap: var(--cf-space-2);
-  max-width: 100%;
+  max-width: calc(100% + 2 * var(--tabs-ring));
+  margin: calc(-1 * var(--tabs-ring));
+  padding: var(--tabs-ring);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-/* abaixo de 600, a fileira de chips rola de uma borda à outra da tela; parada, começa na margem do conteúdo */
+/* com bleed, abaixo de 600, a fileira de chips rola de uma borda à outra da tela; parada, começa na margem do conteúdo */
 @media (max-width: 599px) {
-  .list[data-variant="chips"] {
+  .list[data-variant="chips"][data-bleed] {
     max-width: none;
     margin-inline: calc(-1 * var(--main-gutter, var(--cf-gutter-mobile)));
     padding-inline: var(--main-gutter, var(--cf-gutter-mobile));

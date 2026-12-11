@@ -1,4 +1,4 @@
-import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
+import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, TagsInput, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 
@@ -182,6 +182,63 @@ export const EmListaComCampo: Story = {
     />
   ),
 };
+
+export const CampoComoCelula: Story = {
+  name: "Campos como célula de planilha (variant=\"cell\"): o contorno só ao passar o mouse na linha",
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "codigo", title: "Código de barras", render: (r) => <TagsInput aria-label={`Códigos de ${r.produto}`} variant="cell" size="sm" defaultValue={[r.codigo]} /> },
+        { key: "produto", title: "Produto" },
+        { key: "quantidade", title: "Quantidade", width: 160, render: (r) => <NumberInput aria-label={`Quantidade de ${r.produto}`} variant="cell" size="sm" defaultValue={r.quantidade} /> },
+      ]}
+      rows={itensDoPedido}
+      getRowId={(r) => r.id}
+      aria-label="Itens do pedido"
+      verticalSpacing="xs"
+    />
+  ),
+};
+
+// subcategorias com produtos não saem (lockedValues) e mostram quantos têm; o app guarda os ids pela posição (onRename)
+interface CategoriaDoCadastro { id: string; nome: string; subcategorias: string[]; produtos: Record<string, number> }
+function SubcategoriasNaTabela() {
+  const [linhas, setLinhas] = useState<CategoriaDoCadastro[]>([
+    { id: "1", nome: "Calçados", subcategorias: ["Tênis", "Sandálias", "Botas"], produtos: { Tênis: 42, Botas: 7 } },
+    { id: "2", nome: "Cozinha", subcategorias: ["Panelas", "Canecas", "Talheres", "Potes"], produtos: { Canecas: 18 } },
+  ]);
+  const mudar = (id: string, subcategorias: string[]) => setLinhas((ls) => ls.map((l) => (l.id === id ? { ...l, subcategorias } : l)));
+  return (
+    <DataTable
+      columns={[
+        { key: "nome", title: "Categoria", width: 160 },
+        {
+          key: "subcategorias",
+          title: "Subcategorias",
+          stackWhenNarrow: true,
+          render: (l) => (
+            <TagsInput
+              inputProps={{ "aria-label": `Subcategorias de ${l.nome}` }}
+              size="sm"
+              sortable
+              editable
+              lockedValues={Object.keys(l.produtos)}
+              pillDescription={(t) => l.produtos[t]}
+              value={l.subcategorias}
+              onChange={(v) => mudar(l.id, v)}
+            />
+          ),
+        },
+      ]}
+      rows={linhas}
+      getRowId={(l) => l.id}
+      aria-label="Categorias"
+      narrowLayout="list"
+      narrowTitle={(l) => l.nome}
+    />
+  );
+}
+export const ComEtiquetas: Story = { name: "Subcategorias na célula (TagsInput ordenável e editável)", render: () => <SubcategoriasNaTabela /> };
 
 export const ComTotal: Story = {
   name: "Linha de total (total em cada coluna)",

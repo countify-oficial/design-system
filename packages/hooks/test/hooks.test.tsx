@@ -1,6 +1,6 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { matchesMediaQuery, useClipboard, useControllableState, useDebounce, useDisclosure, useId, useMediaQuery } from "../src/index";
+import { matchesMediaQuery, useClipboard, useControllableState, useDebounce, useDisclosure, useFileDrop, useId, useMediaQuery } from "../src/index";
 
 afterEach(() => vi.useRealTimers());
 
@@ -150,5 +150,48 @@ describe("useClipboard (web)", () => {
     expect(result.current.copied).toBe(false);
     expect(result.current.error?.message).toMatch(/indisponível/);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("useFileDrop", () => {
+  afterEach(cleanup);
+  function Area({ onDrop, disabled }: { onDrop: (f: File[]) => void; disabled?: boolean }) {
+    const { over, dropProps } = useFileDrop({ check: (d) => (d.types.includes("Files") ? "arquivo" : null), onDrop, disabled });
+    return (
+      <div data-testid="area" data-over={over ?? "fora"} {...dropProps}>
+        <span data-testid="filho">texto</span>
+      </div>
+    );
+  }
+  const arquivo = new File(["x"], "a.png", { type: "image/png" });
+  const dados = () => ({ dataTransfer: { types: ["Files"], files: [arquivo], dropEffect: "copy" } });
+
+  it("passar por cima de um filho não apaga o destaque; soltar entrega os arquivos e impede o navegador de abrir", () => {
+    const aoSoltar = vi.fn();
+    const { getByTestId } = render(<Area onDrop={aoSoltar} />);
+    const area = getByTestId("area");
+    fireEvent.dragEnter(area, dados());
+    fireEvent.dragEnter(getByTestId("filho"), dados());
+    fireEvent.dragLeave(area);
+    expect(area.dataset["over"]).toBe("arquivo");
+    fireEvent.dragLeave(getByTestId("filho"));
+    expect(area.dataset["over"]).toBe("fora");
+    fireEvent.dragEnter(area, dados());
+    expect(fireEvent.drop(area, dados())).toBe(false);
+    expect(aoSoltar).toHaveBeenCalledWith([arquivo]);
+    expect(area.dataset["over"]).toBe("fora");
+    // sem arquivo (um texto arrastado), nada muda
+    fireEvent.dragEnter(area, { dataTransfer: { types: ["text/plain"], files: [] } });
+    expect(area.dataset["over"]).toBe("fora");
+  });
+
+  it("desligada: não destaca nem recebe, mas o navegador também não abre o arquivo", () => {
+    const aoSoltar = vi.fn();
+    const { getByTestId } = render(<Area onDrop={aoSoltar} disabled />);
+    const area = getByTestId("area");
+    fireEvent.dragEnter(area, dados());
+    expect(area.dataset["over"]).toBe("fora");
+    expect(fireEvent.drop(area, dados())).toBe(false);
+    expect(aoSoltar).not.toHaveBeenCalled();
   });
 });

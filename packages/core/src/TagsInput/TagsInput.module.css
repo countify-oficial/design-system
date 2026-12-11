@@ -1,0 +1,50 @@
+/* arrasta com o mouse ou o dedo: o dedo não rola a página nem seleciona o texto */
+.sortable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* o duplo toque edita, não aproxima a página */
+.editable {
+  touch-action: manipulation;
+}
+
+.sortable.editable {
+  touch-action: none;
+}
+
+.sortable[data-dragging] {
+  opacity: var(--cf-disabled-opacity);
+  cursor: grabbing;
+}
+
+/* onde a etiqueta arrastada cai: uma linha antes ou depois */
+.sortable[data-drop="before"] {
+  box-shadow: inset var(--cf-focus-ring-width) 0 0 var(--cf-color-accent);
+}
+
+.sortable[data-drop="after"] {
+  box-shadow: inset calc(-1 * var(--cf-focus-ring-width)) 0 0 var(--cf-color-accent);
+}
+
+.editing:focus-within {
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: var(--cf-focus-ring-offset);
+}
+
+/* o campo que renomeia cresce com o texto; a letra é a dos campos (no iPhone, menor que 16 aproxima a página) */
+.edit {
+  min-width: var(--cf-space-6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: var(--cf-font-sans);
+  font-size: var(--cf-control-font-size-md);
+  field-sizing: content;
+}

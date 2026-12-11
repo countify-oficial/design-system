@@ -1,5 +1,5 @@
 import { useControllableState } from "@countify-oficial/hooks";
-import { treeCheckState, treeLeaves, useComponentProps, useCountifyTheme, type TreeNode } from "@countify-oficial/provider";
+import { hasContent, treeCheckState, treeLeaves, useComponentProps, useCountifyTheme, type TreeNode } from "@countify-oficial/provider";
 import { fontSize, nativeFontFamily, radius, space, state, touchTarget } from "@countify-oficial/tokens";
 import { Text as RNText, View, type StyleProp, type ViewStyle } from "react-native";
 import { CaixaDeMarcar } from "../Checkbox/Checkbox";
@@ -75,6 +75,12 @@ export function Tree(props: TreeProps) {
             <View style={{ width: space[6], alignItems: "center", transform: [{ rotate: aberto ? "90deg" : "0deg" }] }}>{temFilhos && <Icon name="chevron-right" size="sm" />}</View>
             {estado && <CaixaDeMarcar estado={estado} />}
             <RNText style={{ flex: 1, color: cor, fontSize: fontSize.md, fontFamily: nativeFontFamily[ativo ? 500 : 400] }}>{no.label}</RNText>
+            {hasContent(no.rightSection) &&
+              (typeof no.rightSection === "string" || typeof no.rightSection === "number" ? (
+                <RNText style={{ color: c.text2, fontSize: fontSize.sm, fontFamily: nativeFontFamily[400] }}>{no.rightSection}</RNText>
+              ) : (
+                no.rightSection
+              ))}
           </UnstyledButton>
         </ContentColor>,
         ...(temFilhos && aberto ? desenhar(no.children ?? [], nivel + 1) : []),

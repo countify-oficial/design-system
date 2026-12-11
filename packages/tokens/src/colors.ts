@@ -49,11 +49,13 @@ const light = {
   down: red[6],
   warn: amber[6],
   warnTint: amber[0],
-  divider: gray[1],
+  divider: "#D0D5DD", // aprovado em 11/12/2026: a linha no tom da borda; com gray[1] o cartão e a tabela sumiam no branco
   border: "#D0D5DD",
   borderStrong: gray[3],
   /** Contorno de campo, caixa de marcar e opção: 3:1 ou mais sobre bg, card e field (WCAG 1.4.11); o texto 3 do modo. */
   controlBorder: gray[5],
+  /** Contorno do campo em repouso: discreto, a linha da tabela no escuro e a borda do cartão no claro (decisão do dono, 04/12/2026). Ao passar o mouse, o campo usa o controlBorder. */
+  fieldBorder: "#D0D5DD",
   hatch: gray[3],
   scrim: "#C9CFD8",
   logoTile: blue[6],
@@ -66,10 +68,10 @@ export type ColorRole = keyof typeof light;
 export type SchemeColors = Record<ColorRole, string>;
 
 const dark: SchemeColors = {
-  bg: "#0B1120",
+  bg: "#070B13", // aprovado em 11/12/2026: o Marinho da marca mais escuro, no mesmo tom; o cartão se perdia no fundo
   card: gray[9],
   sheet: gray[9],
-  field: "#172033",
+  field: "#1F283C",
   chip: "#22334A",
   nav: gray[9],
   text: gray[0],
@@ -87,10 +89,11 @@ const dark: SchemeColors = {
   down: red[3],
   warn: amber[3],
   warnTint: amber[9],
-  divider: "#253044",
+  divider: gray[7],
   border: gray[6],
   borderStrong: gray[6],
   controlBorder: gray[4],
+  fieldBorder: gray[7],
   hatch: gray[6],
   scrim: "#020617",
   logoTile: blue[3],

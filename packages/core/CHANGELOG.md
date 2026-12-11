@@ -1,5 +1,70 @@
 # @countify-oficial/core
 
+## 0.20.2
+
+### Patch Changes
+
+- 01964cf: Tokens: no modo escuro, fundo #070B13, cartão, menu e folha no Marinho #111827, campo #1F283C, linha e contorno do campo #334155; no claro, linha #D0D5DD (o cartão e a tabela se perdiam no fundo). Borda grossa de 2px em telas de baixa densidade. Core: o Switch aceita o clique em cima da bolinha.
+- Updated dependencies [01964cf]
+  - @countify-oficial/tokens@0.11.0
+  - @countify-oficial/provider@0.14.1
+
+## 0.20.1
+
+### Patch Changes
+
+- e45b3e8: Tabs em chips: a fileira guarda folga para o contorno de foco, que saía cortado. Button cheio desabilitado: mantém o fundo e só o texto apaga, para o par [ Salvar | ⋯ ] ficar de uma cor só.
+
+## 0.20.0
+
+### Minor Changes
+
+- f94f761: PageHeader.More: com `primary` (o Salvar), um botão dividido [ Salvar | ⋯ ] no canto direito, com divisória curta e o menu abrindo pela direita; sem `primary`, o ⋯ sozinho da altura dos botões. Os outros botões da página vão nele como Menu.Item. Mensagens novas `moreActions` ("Mais ações") e `pageActions` ("Ações da página"); ícone novo `dots`. Input, TextInput, Select, NumberInput, PillsInput e TagsInput: `variant="cell"`, o campo dentro da tabela como a célula de uma planilha (parado, só o texto; o contorno aparece ao passar o mouse na linha; no toque, sempre).
+- f94f761: ImageInput: `compactSize` (o lado da miniatura do compact, em px; 72 fecha com o rótulo mais o campo, para a foto ficar ao lado de um campo). Group: o `grow` não estica mais o filho que tem `flex: none` (miniatura, ícone, avatar, badge).
+
+### Patch Changes
+
+- Updated dependencies [f94f761]
+  - @countify-oficial/provider@0.14.0
+  - @countify-oficial/tokens@0.10.0
+
+## 0.19.0
+
+### Minor Changes
+
+- 9ef628f: Contorno dos campos mais discreto: papel de cor novo `fieldBorder` (a linha da tabela no escuro, a borda do cartão no claro) em TextInput e demais campos do Input, PillsInput, PinInput, quadrado vazio do ImageInput e ChoiceField do native. Ao passar o mouse, o campo volta ao `controlBorder`; foco, erro e a caixa de marcar não mudam.
+- ee6784e: PageHeader: `leftSection` (antes do título, a 12 dele: a miniatura do item), na web e no celular; na web, a parte nova `lead` junta a miniatura e o título. ImageInput: `compact`, só a miniatura de 56 (ou `--image-input-compact-size`): sem foto, o clique escolhe o arquivo; com foto, abre a foto grande numa janela com Trocar e Remover; arrastar e colar valem igual; partes novas `thumb` e `viewer`. Mensagem nova no provider: `viewImage` ("Ver Foto do produto").
+
+### Patch Changes
+
+- Updated dependencies [9ef628f]
+- Updated dependencies [ee6784e]
+  - @countify-oficial/tokens@0.9.0
+  - @countify-oficial/provider@0.13.0
+
+## 0.18.0
+
+### Minor Changes
+
+- bbc5928: Revisão da 0.17:
+  
+  - **BREAKING (visual):** Tabs chips só vão de uma borda à outra da tela (abaixo de 600) com `bleed` no `Tabs.List`; antes valia sempre e vazava em cartões e quebrava o `grow`.
+  - ImageInput: o foco não cai na página (Remover passa ao "+ Foto"; a primeira foto, ao Trocar; enviando, os botões ficam parados com `aria-disabled`, inclusive o "+ Foto"); `onReject(file)` para o que não é de `accept`; erro sem texto do app mostra e anuncia "Não foi possível enviar"; `error` em JSX não vira `data-error="[object Object]"`; `accept` padrão sem HEIC (o iPhone já envia JPEG); `status` com os nomes do Attachment (`done`; `idle` continua valendo); Styles API como no InputBase (**BREAKING:** `root` agora é a div de fora; o quadro com os botões é `group`; novas: `label`, `required`, `description`, `error`); Trocar e Remover com o nome do campo para o leitor de tela; arrastar usa o `useFileDrop` (passar por um filho não apaga o destaque; arquivo solto com o campo parado não abre no navegador).
+  - reduceImage: WebP testado uma vez só; miniatura feita da imagem já reduzida, com suavização alta; canvas liberados depois do toBlob; `maxBytes` (padrão 40 MB); abre sem `imageOrientation` onde a opção dá erro.
+  - Button e UnstyledButton: `aria-disabled="true"` tem a cara do desligado.
+  - MasterDetail (`listHeader`) e Tree (`rightSection`): `false` e `""` não ligam o espaço deles.
+  - Tree: em alto contraste (forced-colors), o nó escolhido ganha contorno.
+  - PageHeader monta o título uma vez só; Attachment e ImageInput usam o `formatPercent` do provider.
+- ca9cf02: TagsInput: `sortable` (arrastar com mouse ou dedo, ou Alt + seta na etiqueta, com aviso ao leitor de tela), `lockedValues` (sem × e fora do Backspace e do Limpar), `pillDescription` (texto menor na etiqueta, que entra no nome lido) e `editable` + `onRename` (duplo clique, Enter ou F2 renomeia; vazio ou repetido não entra). Etiquetas ordenáveis ou editáveis recebem foco; Delete tira a que está com foco. Pill ganha `description`.
+
+### Patch Changes
+
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+  - @countify-oficial/hooks@0.2.0
+  - @countify-oficial/provider@0.12.0
+
 ## 0.17.0
 
 ### Minor Changes
@@ -7,7 +72,7 @@
 - 9a90545: Ajustes da tela de produto e componentes novos.
   
   - ImageInput (novo): uma foto, com escolher (câmera ou galeria no celular), arrastar e colar; Trocar, Remover, a barra de envio, o erro com "Tentar de novo" e só leitura. `reduceImage(file, { maxSide, thumbSide, quality })` reduz a foto e faz a miniatura no navegador (WebP ou JPEG), sem o EXIF.
-  - MasterDetail: espaço entre o cabeçalho do item e o conteúdo; `listHeader` (busca e botão acima da lista; a partir de 600, os dois cartões começam na mesma altura); o título do item agora é h2.
+  - MasterDetail: espaço entre o cabeçalho do item e o conteúdo; `listHeader` (busca e botão acima da lista; a partir de 600, os dois cartões começam na mesma altura); **BREAKING:** o título do item agora é h2 (era h1); quem procura o h1 do item (testes, CSS) precisa trocar.
   - PageHeader: `order` (1 ou 2; 2 é um h2 de 22); no celular, as ações a 12 do título.
   - Tree: a seta só gira no nó aberto (antes todas pareciam abertas); recuo igual ao do NavLink; árvore sem filhos sem o espaço da seta (`data-flat`); escolhido como o NavLink ativo; `rightSection` em cada nó.
   - DataTable: `stackWhenNarrow` na coluna (em lista, o nome em cima e o campo na largura toda) e `narrowTitle` na tabela (o título da ficha em lista).

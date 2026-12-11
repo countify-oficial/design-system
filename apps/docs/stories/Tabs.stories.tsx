@@ -55,11 +55,11 @@ export const Pilulas: Story = {
 };
 
 export const Chips: Story = {
-  name: "Chips que rolam (chips)",
+  name: "Chips que rolam (chips; bleed: de borda a borda no celular)",
   render: () => (
     <div style={{ maxWidth: "var(--cf-side-panel-width)" }}>
       <Tabs variant="chips" defaultValue="panorama">
-        <Tabs.List aria-label="Câmeras">
+        <Tabs.List aria-label="Câmeras" bleed>
           {["Panorama", "Câm 1", "Câm 2", "Câm 3", "Câm 4", "Câm 5"].map((c) => <Tabs.Tab key={c} value={c.toLowerCase()}>{c}</Tabs.Tab>)}
         </Tabs.List>
       </Tabs>

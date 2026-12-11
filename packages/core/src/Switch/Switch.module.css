@@ -38,6 +38,8 @@
   border-radius: 50%;
   background-color: var(--cf-color-sheet);
   transition: translate var(--cf-duration-base) var(--cf-easing-out);
+  /* ligado, o botão deslocado fica por cima do input: sem isto, o clique nele não desligava */
+  pointer-events: none;
 }
 
 /* o input fica por cima do trilho, invisível: recebe o clique, o foco e o teclado */

@@ -18,7 +18,7 @@ describe("CountifyProvider (web)", () => {
     sistemaEscuro(true);
     const { result } = renderHook(() => useCountifyTheme(), { wrapper: comProvider() });
     expect(result.current.colorScheme).toBe("dark");
-    expect(result.current.colors.bg).toBe("#0B1120");
+    expect(result.current.colors.bg).toBe("#070B13");
     expect(html()).toBeNull();
   });
 

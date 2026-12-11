@@ -1,5 +1,47 @@
 # @countify-oficial/code-highlight
 
+## 0.20.2
+
+### Patch Changes
+
+- Updated dependencies [01964cf]
+  - @countify-oficial/tokens@0.11.0
+  - @countify-oficial/core@0.20.2
+  - @countify-oficial/provider@0.14.1
+
+## 0.20.0
+
+### Patch Changes
+
+- Updated dependencies [f94f761]
+- Updated dependencies [f94f761]
+  - @countify-oficial/core@0.20.0
+  - @countify-oficial/provider@0.14.0
+  - @countify-oficial/tokens@0.10.0
+
+## 0.19.0
+
+### Patch Changes
+
+- Updated dependencies [9ef628f]
+- Updated dependencies [ee6784e]
+  - @countify-oficial/tokens@0.9.0
+  - @countify-oficial/core@0.19.0
+  - @countify-oficial/provider@0.13.0
+
+## 0.18.0
+
+### Patch Changes
+
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [bbc5928]
+- Updated dependencies [ca9cf02]
+  - @countify-oficial/core@0.18.0
+  - @countify-oficial/hooks@0.2.0
+  - @countify-oficial/provider@0.12.0
+
 ## 0.17.0
 
 ### Patch Changes

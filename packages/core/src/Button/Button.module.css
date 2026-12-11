@@ -101,17 +101,24 @@
 }
 
 @media (hover: hover) {
-  .root:not([data-disabled], [data-variant="link"]):hover {
+  .root:not([data-disabled], [aria-disabled="true"], [data-variant="link"]):hover {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }
 
-  .root[data-variant="link"]:not([data-disabled]):hover .label {
+  .root[data-variant="link"]:not([data-disabled], [aria-disabled="true"]):hover .label {
     text-decoration: underline;
   }
 }
 
-.root[data-disabled]:not([data-loading]) {
+/* aria-disabled: parado, mas com o foco (o ImageInput enviando) */
+.root:is([data-disabled], [aria-disabled="true"]):not([data-loading]) {
   opacity: var(--cf-disabled-opacity);
+}
+
+/* aprovado em 11/12/2026: o cheio desabilitado mantém o fundo e só o texto apaga; transparente, ao lado de um cheio ativo (Salvar com ⋯), parecia defeito de cor */
+.root[data-variant="filled"]:is([data-disabled], [aria-disabled="true"]):not([data-loading]) {
+  opacity: 1;
+  color: color-mix(in srgb, var(--_on) 45%, transparent);
 }
 
 .root[data-loading] {

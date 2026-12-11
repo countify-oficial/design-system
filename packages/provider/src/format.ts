@@ -42,6 +42,11 @@ export function formatBytes(bytes: number, locale = "pt-BR"): string {
   return `${formatador(locale, { maximumFractionDigits: 1 }).format(v)} ${unidades[i] ?? "B"}`;
 }
 
+/** Porcentagem de 0 a 100 (presa nas pontas, sem casas) no formato do idioma: 40 → "40%". A barra de envio do Attachment e do ImageInput. */
+export function formatPercent(value: number, locale = "pt-BR"): string {
+  return formatNumber(Math.min(100, Math.max(0, value)) / 100, { locale, format: { style: "percent", maximumFractionDigits: 0 } });
+}
+
 /**
  * Prende o número entre min e max e o arredonda a decimalScale casas como o Intl arredonda ao mostrar (10,555 → 10,56):
  * o valor guardado é o que o campo mostra. A regra do NumberInput da web e do celular.

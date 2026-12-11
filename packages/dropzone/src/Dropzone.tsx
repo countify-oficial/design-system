@@ -1,6 +1,7 @@
 import { Icon, Loader } from "@countify-oficial/core";
+import { useFileDrop } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
-import { createContext, useContext, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { splitFiles, type AcceptOptions, type FileRejection } from "./accept";
 import classes from "./Dropzone.module.css";
 
@@ -26,8 +27,8 @@ export interface DropzoneProps extends AcceptOptions {
 }
 
 /** O tipo dos arquivos que estão sendo arrastados ainda não é conhecido antes de soltar; o item já diz o MIME. */
-function estadoDoArraste(e: DragEvent<HTMLElement>, accept: string[] | undefined, multiple: boolean, maxFiles: number | undefined): Estado {
-  const itens = Array.from(e.dataTransfer.items).filter((i) => i.kind === "file");
+function estadoDoArraste(dados: DataTransfer, accept: string[] | undefined, multiple: boolean, maxFiles: number | undefined): Estado {
+  const itens = Array.from(dados.items).filter((i) => i.kind === "file");
   if (itens.length === 0) return "idle";
   if ((!multiple && itens.length > 1) || (maxFiles !== undefined && itens.length > maxFiles)) return "reject";
   if (!accept?.length) return "accept";
@@ -41,7 +42,6 @@ function DropzoneRoot(props: DropzoneProps) {
   const {
     onDrop, onReject, accept, maxSize, maxFiles, multiple = true, disabled, loading, activateOnClick = true, children, "aria-label": nome, className, style,
   } = useComponentProps("Dropzone", {}, props);
-  const [estado, setEstado] = useState<Estado>("idle");
   const [entrada, setEntrada] = useState<HTMLInputElement | null>(null);
   const parado = disabled || loading;
   const receber = (lista: File[]) => {
@@ -49,6 +49,12 @@ function DropzoneRoot(props: DropzoneProps) {
     if (accepted.length) onDrop(accepted);
     if (rejected.length) onReject?.(rejected);
   };
+  const { over, dropProps } = useFileDrop({
+    check: (d) => (d.types.includes("Files") ? estadoDoArraste(d, accept, multiple, maxFiles) : null),
+    onDrop: receber,
+    disabled: parado,
+  });
+  const estado = over ?? "idle";
   const abrir = () => {
     if (!parado && activateOnClick) entrada?.click();
   };
@@ -71,16 +77,7 @@ function DropzoneRoot(props: DropzoneProps) {
           e.preventDefault();
           abrir();
         }}
-        onDragOver={(e: DragEvent<HTMLDivElement>) => {
-          e.preventDefault();
-          if (!parado) setEstado(estadoDoArraste(e, accept, multiple, maxFiles));
-        }}
-        onDragLeave={() => setEstado("idle")}
-        onDrop={(e: DragEvent<HTMLDivElement>) => {
-          e.preventDefault();
-          setEstado("idle");
-          if (!parado) receber(Array.from(e.dataTransfer.files));
-        }}
+        {...dropProps}
       >
         {loading ? <Loader /> : (children ?? (
           <>

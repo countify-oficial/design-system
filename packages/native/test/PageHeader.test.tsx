@@ -15,6 +15,19 @@ describe("PageHeader, Section, HelpTip e FilterChip (React Native)", () => {
     expect(screen.queryByRole("button", { name: "Voltar" })).toBeNull();
   });
 
+  it("PageHeader: leftSection antes do título, a 12 dele", async () => {
+    await render(<PageHeader title="Camiseta" leftSection={<Icon name="camera" testID="foto" />} />);
+    const titulo = screen.getByRole("header", { name: "Camiseta" });
+    const linha = titulo.parent;
+    expect(linha).toHaveStyle({ flexDirection: "row", gap: 12, flex: 1 });
+    expect(linha).toContainElement(screen.getByTestId("foto", { includeHiddenElements: true }));
+  });
+
+  it("PageHeader order 2: título de 22 também a partir de 768", async () => {
+    await render(<PageHeader order={2} title="Lume" />);
+    expect(screen.getByRole("header", { name: "Lume" })).toHaveStyle({ fontSize: 22 });
+  });
+
   it("PageHeader: o voltar redondo de 44 chama onBack; backLabel troca o nome", async () => {
     const aoVoltar = jest.fn();
     const { rerender } = await render(<PageHeader title="Usuário" onBack={aoVoltar} />);

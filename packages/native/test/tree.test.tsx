@@ -27,6 +27,11 @@ describe("árvore e camadas (React Native)", () => {
     expect(screen.getByRole("button", { name: "Sobral" })).toBeSelected();
   });
 
+  it("Tree: rightSection à direita do nome (texto vira Text)", async () => {
+    await render(<Tree data={[{ value: "a", label: "Alfa", rightSection: "3" }]} />);
+    expect(screen.getByText("3")).toBeOnTheScreen();
+  });
+
   it("Tree com caixas: o pai fica meio marcado", async () => {
     const aoMarcar = jest.fn();
     await render(<Tree data={lojas} withCheckboxes defaultExpanded={["ce"]} onCheckedChange={aoMarcar} />);

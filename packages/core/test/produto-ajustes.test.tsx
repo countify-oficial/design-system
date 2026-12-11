@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Badge, Button, DataTable, MasterDetail, PageHeader, SearchInput, Select, Switch, TextInput, Tree, type DataTableColumn } from "../src";
+import { Badge, Button, DataTable, MasterDetail, PageHeader, SearchInput, Select, Switch, Tabs, TextInput, Tree, type DataTableColumn } from "../src";
 import { semViolacoes } from "./setup";
 
 // o Vitest não monta os CSS Modules: as regras são lidas do arquivo
@@ -39,8 +39,8 @@ describe("PillsInput, Combobox, Card e Tabs", () => {
     expect(regra("Card/Card.module.css", ".section")).toMatch(/calc\(-1 \* var\(--_padding\)\)/);
   });
 
-  it("Tabs chips: abaixo de 600, de uma borda à outra da tela", () => {
-    expect(css("Tabs/Tabs.module.css")).toMatch(/@media \(max-width: 599px\) \{\s*\.list\[data-variant="chips"\] \{[^}]*margin-inline: calc\(-1 \* var\(--main-gutter, var\(--cf-gutter-mobile\)\)\)/);
+  it("Tabs chips com bleed: abaixo de 600, de uma borda à outra da tela", () => {
+    expect(css("Tabs/Tabs.module.css")).toMatch(/@media \(max-width: 599px\) \{\s*\.list\[data-variant="chips"\]\[data-bleed\] \{[^}]*margin-inline: calc\(-1 \* var\(--main-gutter, var\(--cf-gutter-mobile\)\)\)/);
   });
 });
 
@@ -132,5 +132,35 @@ describe("DataTable em lista", () => {
     render(<DataTable aria-label="Itens" columns={colunas} rows={itens} getRowId={(r) => r.id} narrowLayout="list" />);
     expect(document.querySelector("[data-narrow-title]")).toBeNull();
     expect(screen.getByRole("rowheader").textContent).toBe("789100");
+  });
+});
+
+describe("revisão da 0.17", () => {
+  it("Tabs chips: de borda a borda só com bleed, e nunca com grow", () => {
+    const abas = (props: { bleed?: boolean; grow?: boolean }) => (
+      <Tabs variant="chips" defaultValue="a">
+        <Tabs.List aria-label="Abas" {...props}>
+          <Tabs.Tab value="a">A</Tabs.Tab>
+        </Tabs.List>
+      </Tabs>
+    );
+    const { rerender } = render(abas({}));
+    expect(screen.getByRole("tablist").hasAttribute("data-bleed")).toBe(false);
+    rerender(abas({ bleed: true }));
+    expect(screen.getByRole("tablist").hasAttribute("data-bleed")).toBe(true);
+    rerender(abas({ bleed: true, grow: true }));
+    expect(screen.getByRole("tablist").hasAttribute("data-bleed")).toBe(false);
+  });
+
+  it("listHeader e rightSection vazios (false, '') não ligam o espaço deles", () => {
+    const { container } = render(<MasterDetail opened={false} onBack={() => undefined} listHeader={false} list={<p>lista</p>}><p>detalhe</p></MasterDetail>);
+    expect(container.firstElementChild?.hasAttribute("data-with-list-header")).toBe(false);
+    render(<Tree aria-label="Marcas" data={[{ value: "a", label: "Alfa", rightSection: "" }]} classNames={{ rightSection: "lado" }} />);
+    expect(document.querySelector(".lado")).toBeNull();
+  });
+
+  it("PageHeader com ajuda: um título só", () => {
+    render(<PageHeader title="Lume" help="Ajuda da tela" />);
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
   });
 });
