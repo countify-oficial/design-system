@@ -1,5 +1,7 @@
 .root {
   text-decoration: none;
+  /* sublinhado discreto: fino e um pouco abaixo da letra */
+  text-decoration-thickness: var(--cf-border-thin);
   text-underline-offset: 0.2em;
   cursor: pointer;
 }

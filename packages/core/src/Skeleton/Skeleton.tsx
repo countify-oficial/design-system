@@ -1,3 +1,4 @@
+import { useDelay } from "@countify-oficial/hooks";
 import { useComponentProps } from "@countify-oficial/provider";
 import type { Size } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
@@ -17,6 +18,9 @@ export interface SkeletonProps extends StylesApiProps, Omit<ComponentPropsWithRe
   radius?: Size | undefined;
   /** Pulsa. Padrão: true (para com "reduzir movimento"). */
   animate?: boolean | undefined;
+  /** Espera (ms) antes de aparecer: abaixo de 1 s não se mostra carregando. Enquanto espera, o bloco guarda o lugar sem
+   * aparecer; a contagem recomeça quando visible volta a true. Padrão: 0 (o SkeletonLoader já espera 1 s). */
+  delay?: number | undefined;
   /** O conteúdo, mostrado quando visible é false. */
   children?: ReactNode;
 }
@@ -25,9 +29,10 @@ const medida = (v: CSSProperties["height"]) => (typeof v === "number" ? `${v}px`
 
 /** Bloco cinza no lugar do conteúdo que ainda carrega. Ponha aria-busy no contêiner. */
 export function Skeleton(props: SkeletonProps) {
-  const { visible = true, height, width, circle, radius, animate = true, children, className, style, classNames, styles, ...rest } =
+  const { visible = true, height, width, circle, radius, animate = true, delay = 0, children, className, style, classNames, styles, ...rest } =
     useComponentProps("Skeleton", {}, props);
   const getStyles = useStyles("Skeleton", classes, { className, style, classNames, styles });
+  const pronto = useDelay(visible ? delay : 0);
   if (!visible) return children;
   return (
     <span
@@ -35,6 +40,7 @@ export function Skeleton(props: SkeletonProps) {
       {...rest}
       data-circle={circle || undefined}
       data-animate={animate || undefined}
+      data-waiting={!pronto || undefined}
       {...getStyles("root", {
         "--sk-height": medida(height),
         "--sk-width": medida(width),

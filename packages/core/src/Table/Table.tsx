@@ -15,9 +15,16 @@ export interface TableProps extends StylesApiProps, Omit<ComponentPropsWithRef<"
   highlightOnHover?: boolean | undefined;
   /** Linhas alternadas. */
   striped?: boolean | undefined;
-  /** Espaço acima e abaixo do conteúdo de cada célula (padrão 3 = 12). Com 2, cabem mais linhas na mesma altura. */
+  /** Espaço acima e abaixo do conteúdo de cada célula (padrão 3 = 12). Com 2, cabem mais linhas na mesma altura. Manda mais que `density`. */
   verticalSpacing?: Spacing | undefined;
+  /** Altura das linhas: condensed (recuo de cima e de baixo 8), normal (12) ou spacious (16). Muda só o recuo vertical. Padrão: normal. */
+  density?: TableDensity | undefined;
 }
+
+export type TableDensity = "condensed" | "normal" | "spacious";
+
+// o recuo vertical de cada densidade, nos espaços do tema; normal fica com o do CSS
+const densitySpacing: Record<TableDensity, Spacing | undefined> = { condensed: 2, normal: undefined, spacious: 4 };
 
 type Parte<T extends keyof React.JSX.IntrinsicElements> = StylesApiProps & Omit<ComponentPropsWithRef<T>, "className" | "style">;
 
@@ -91,7 +98,7 @@ export function TableScrollContainer(props: TableScrollContainerProps) {
 }
 
 function TableRoot(props: TableProps) {
-  const { stickyHeader, stickyFirstColumn, highlightOnHover, striped, verticalSpacing, className, style, classNames, styles, ...rest } = useComponentProps(
+  const { stickyHeader, stickyFirstColumn, highlightOnHover, striped, verticalSpacing, density = "normal", className, style, classNames, styles, ...rest } = useComponentProps(
     "Table",
     {},
     props,
@@ -104,7 +111,8 @@ function TableRoot(props: TableProps) {
       data-sticky-first-column={stickyFirstColumn || undefined}
       data-highlight-on-hover={highlightOnHover || undefined}
       data-striped={striped || undefined}
-      {...getStyles("root", { "--table-vertical-spacing": spacingVar(verticalSpacing) })}
+      data-density={density}
+      {...getStyles("root", { "--table-vertical-spacing": spacingVar(verticalSpacing ?? densitySpacing[density]) })}
     />
   );
 }

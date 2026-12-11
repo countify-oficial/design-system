@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { Skeleton } from "../src";
 
 describe("Skeleton", () => {
@@ -9,6 +9,21 @@ describe("Skeleton", () => {
     expect(s.getAttribute("aria-hidden")).toBe("true");
     expect(s.hasAttribute("data-animate")).toBe(true);
     expect([s.style.getPropertyValue("--sk-height"), s.style.getPropertyValue("--sk-width")]).toEqual(["32px", "60%"]);
+  });
+
+  it("delay: o bloco guarda o lugar invisível até o tempo passar; recomeça quando visible volta", () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<Skeleton delay={500} />);
+    const s = () => container.firstElementChild as HTMLElement;
+    expect(s().hasAttribute("data-waiting")).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(s().hasAttribute("data-waiting")).toBe(false);
+    rerender(<Skeleton delay={500} visible={false}>pronto</Skeleton>);
+    rerender(<Skeleton delay={500} />);
+    expect(s().hasAttribute("data-waiting")).toBe(true);
+    vi.useRealTimers();
   });
 
   it("visible={false} mostra o conteúdo; circle e radius", () => {

@@ -38,7 +38,7 @@ describe("tipografia (React Native)", () => {
     const abrir = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     await render(<Anchor href="https://countify.com.br">site</Anchor>);
     const a = screen.getByRole("link", { name: "site" });
-    expect(a).toHaveStyle({ color: l.accent });
+    expect(a).toHaveStyle({ color: l.accent, textDecorationLine: "underline" });
     await fireEvent.press(a);
     expect(abrir).toHaveBeenCalledWith("https://countify.com.br");
   });

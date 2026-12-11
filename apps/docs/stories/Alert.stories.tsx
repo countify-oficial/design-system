@@ -23,6 +23,12 @@ export const Notificacao: StoryObj = {
   ),
 };
 
+export const Falha: StoryObj = {
+  name: "EmptyState de falha (variant=\"error\")",
+  parameters: { docs: { description: { story: "Uma parte da tela não carregou: o estado fica no lugar dela e o resto segue. Ícone de alerta em texto 2, título padrão do provider e, com onRetry, o Tentar de novo." } } },
+  render: () => <EmptyState variant="error" description="As vendas de hoje ficaram de fora. O resto da tela está em dia." onRetry={() => undefined} />,
+};
+
 export const Vazio: StoryObj = {
   name: "EmptyState",
   render: () => (

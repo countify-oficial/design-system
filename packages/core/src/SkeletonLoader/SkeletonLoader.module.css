@@ -48,3 +48,9 @@
   flex-direction: column;
   gap: var(--cf-space-2);
 }
+
+/* o delay: a área guarda o tamanho dos blocos, sem aparecer; opacity, e não visibility, para o leitor de tela continuar
+   achando o status com aria-busy */
+.root[data-waiting] {
+  opacity: 0;
+}

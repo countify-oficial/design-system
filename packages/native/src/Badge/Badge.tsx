@@ -23,7 +23,7 @@ export interface BadgeOwnProps {
 
 export type BadgeProps<C extends ElementType = typeof View> = PolymorphicProps<C, BadgeOwnProps>;
 
-/** Etiqueta curta: situação, contagem ou marca ("parcial"). Cor sempre com texto. */
+/** Etiqueta curta: situação, contagem ou marca ("parcial"). Cor sempre com texto. Contagem indisponível (não carregou): não mostre o Badge; "0" diria que não há nada. */
 export function Badge<C extends ElementType = typeof View>(props: BadgeProps<C>) {
   const { component, variant = "light", color = "gray", leftSection, rightSection, children, style, ...rest } = useComponentProps("Badge", {}, props);
   const { colors: c } = useCountifyTheme();

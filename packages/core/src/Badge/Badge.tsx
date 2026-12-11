@@ -20,7 +20,7 @@ export interface BadgeOwnProps extends StylesApiProps<"root" | "section"> {
 
 export type BadgeProps<C extends ElementType = "span"> = PolymorphicProps<C, BadgeOwnProps>;
 
-/** Etiqueta curta: situação, contagem ou marca ("parcial"). Cor sempre com texto. */
+/** Etiqueta curta: situação, contagem ou marca ("parcial"). Cor sempre com texto. Contagem indisponível (não carregou): não mostre o Badge; "0" diria que não há nada. */
 export function Badge<C extends ElementType = "span">(props: BadgeProps<C>) {
   const { component, variant = "light", color = "gray", leftSection, rightSection, children, className, style, classNames, styles, ...rest } =
     useComponentProps("Badge", {}, props);

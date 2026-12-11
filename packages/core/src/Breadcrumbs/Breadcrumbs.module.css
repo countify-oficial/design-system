@@ -31,3 +31,12 @@
   display: inline-flex;
   color: var(--cf-color-text3);
 }
+
+/* o caminho é navegação: o Anchor (sublinhado por padrão no texto) fica só com o sublinhado do hover */
+.list .item > [data-underline] {
+  text-decoration: none;
+}
+
+.list .item > [data-underline]:hover {
+  text-decoration: underline;
+}

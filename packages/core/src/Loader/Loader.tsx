@@ -1,3 +1,4 @@
+import { useDelay } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { ColorRole, Size } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef } from "react";
@@ -11,17 +12,21 @@ export interface LoaderProps extends StylesApiProps, Omit<ComponentPropsWithRef<
   color?: ColorRole | "currentColor" | undefined;
   /** O que o leitor de tela anuncia. Padrão: o texto "Carregando" do provider. false: decorativo (dentro de um botão). */
   label?: string | false | undefined;
+  /** Espera (ms) antes de aparecer: num carregamento de tela, abaixo de 1 s não se mostra carregando (use 1000). Enquanto espera, guarda o lugar sem aparecer. Padrão: 0. */
+  delay?: number | undefined;
 }
 
 /** Girador: o círculo do logo, com o arco dando a volta. Para o carregamento de uma tela, a Countify usa Skeleton (blocos cinza), não girador. */
 export function Loader(props: LoaderProps) {
   const messages = useMessages();
-  const { size = "md", color = "accent", label = messages.loading, className, style, classNames, styles, ...rest } = useComponentProps("Loader", {}, props);
+  const { size = "md", color = "accent", label = messages.loading, delay = 0, className, style, classNames, styles, ...rest } = useComponentProps("Loader", {}, props);
   const getStyles = useStyles("Loader", classes, { className, style, classNames, styles });
+  const pronto = useDelay(delay);
   return (
     <span
       {...(label === false ? { "aria-hidden": true } : { role: "status", "aria-label": label })}
       {...rest}
+      data-waiting={!pronto || undefined}
       {...getStyles("root", {
         "--loader-size": `var(--cf-icon-size-${size})`,
         "--loader-color": color === "currentColor" ? "currentColor" : colorVar(color),

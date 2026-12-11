@@ -1,3 +1,4 @@
+import { useDelay } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { skeletonStat, type Responsive } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef } from "react";
@@ -26,6 +27,11 @@ export interface SkeletonLoaderProps
   animate?: boolean | undefined;
   /** O que o leitor de tela anuncia. Padrão: "Carregando" do provider. */
   label?: string | undefined;
+  /**
+   * Espera (ms) antes de mostrar os blocos: o que chega em menos de 1 s não pisca um carregando. Enquanto espera, a área
+   * fica do tamanho dos blocos (a tela não pula), invisível, com aria-busy. 0 mostra na hora. Padrão: 1000.
+   */
+  delay?: number | undefined;
 }
 
 // larguras das células da tabela, por coluna: variam para não parecer uma grade de tijolos
@@ -41,12 +47,13 @@ const linhas = (n: number, animate: boolean) =>
  */
 export function SkeletonLoader(props: SkeletonLoaderProps) {
   const messages = useMessages();
-  const { variant = "text", count, cols = 1, columns = 4, animate = true, label = messages.loading, className, style, classNames, styles, ...rest } =
+  const { variant = "text", count, cols = 1, columns = 4, animate = true, label = messages.loading, delay = 1000, className, style, classNames, styles, ...rest } =
     useComponentProps("SkeletonLoader", {}, props);
   const getStyles = useStyles("SkeletonLoader", classes, { className, style, classNames, styles });
   const n = count ?? PADRAO[variant];
   const vezes = Array.from({ length: n }, (_, i) => i);
-  const status = { role: "status", "aria-busy": true, "aria-label": label, ...rest, "data-variant": variant } as const;
+  const pronto = useDelay(delay);
+  const status = { role: "status", "aria-busy": true, "aria-label": label, ...rest, "data-variant": variant, "data-waiting": !pronto || undefined } as const;
 
   if (variant === "text") return <div {...status} {...getStyles("root")}>{linhas(n, animate)}</div>;
 

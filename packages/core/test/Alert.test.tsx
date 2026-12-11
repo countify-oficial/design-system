@@ -53,6 +53,19 @@ describe("Alert, Notification e EmptyState", () => {
     const { container } = render(<EmptyState title="Nenhuma análise salva" description="Salve uma análise para ver aqui."><Button variant="dashed">+ Nova análise</Button></EmptyState>);
     expect(screen.getByText("Nenhuma análise salva").tagName).toBe("P");
     expect(screen.getByRole("button", { name: "+ Nova análise" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await semViolacoes(container);
+  });
+
+  it("EmptyState variant=error: alert, ícone de alerta, título padrão e Tentar de novo antes das ações", async () => {
+    const onRetry = vi.fn();
+    const { container } = render(<EmptyState variant="error" description="As vendas de hoje ficaram de fora." onRetry={onRetry}><Button variant="subtle">Ver avisos</Button></EmptyState>);
+    const a = screen.getByRole("alert");
+    expect(a.querySelector("svg")).not.toBeNull();
+    expect(screen.getByText("Esta parte não carregou").tagName).toBe("P");
+    expect(Array.from(a.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Tentar de novo", "Ver avisos"]);
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
     await semViolacoes(container);
   });
 });

@@ -6,7 +6,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const NoTexto: Story = { name: "No texto", render: (a) => <Text>Para comparar períodos, <Anchor {...a} />.</Text> };
-export const Sublinhado: Story = { render: (a) => <Stack><Anchor {...a} underline="hover">hover</Anchor><Anchor {...a} underline="always">sempre</Anchor><Anchor {...a} underline="never">nunca</Anchor></Stack> };
+export const Sublinhado: Story = {
+  parameters: { docs: { description: { story: "No texto, sempre sublinhado (padrão), como no Primer: o link não depende só da cor. Na navegação (menu, abas, caminho, botão com cara de link), hover ou never." } } },
+  render: (a) => <Stack><Anchor {...a} underline="always">sempre (padrão)</Anchor><Anchor {...a} underline="hover">hover</Anchor><Anchor {...a} underline="never">nunca</Anchor></Stack>,
+};
 export const ComoBotao: Story = {
   name: "Como botão (component=\"button\")",
   render: () => <Text>Sem conta? <Anchor component="button" type="button" onClick={() => undefined}>Criar conta</Anchor> ou <Anchor href="#entrar">entrar</Anchor>.</Text>,

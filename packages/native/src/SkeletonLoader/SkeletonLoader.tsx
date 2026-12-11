@@ -1,3 +1,4 @@
+import { useDelay } from "@countify-oficial/hooks";
 import { useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import { borderWidth, controlHeight, listRowHeight, skeletonStat, space, type Responsive } from "@countify-oficial/tokens";
 import { View, type StyleProp, type ViewStyle } from "react-native";
@@ -23,6 +24,11 @@ export interface SkeletonLoaderProps {
   animate?: boolean | undefined;
   /** O que o leitor de tela anuncia. Padrão: "Carregando" do provider. */
   label?: string | undefined;
+  /**
+   * Espera (ms) antes de mostrar os blocos: o que chega em menos de 1 s não pisca um carregando. Enquanto espera, a área
+   * fica do tamanho dos blocos (a tela não pula), invisível, com busy. 0 mostra na hora. Padrão: 1000.
+   */
+  delay?: number | undefined;
   style?: StyleProp<ViewStyle>;
   testID?: string | undefined;
 }
@@ -37,10 +43,13 @@ const linhas = (n: number, animate: boolean) =>
 /** O "Carregando" da Countify pronto: blocos cinza no formato do conteúdo, sem girador. */
 export function SkeletonLoader(props: SkeletonLoaderProps) {
   const messages = useMessages();
-  const { variant = "text", count, cols = 1, columns = 4, animate = true, label = messages.loading, style, testID } = useComponentProps("SkeletonLoader", {}, props);
+  const { variant = "text", count, cols = 1, columns = 4, animate = true, label = messages.loading, delay = 1000, style: estilo, testID } = useComponentProps("SkeletonLoader", {}, props);
   const { colors: c } = useCountifyTheme();
   const n = count ?? PADRAO[variant];
   const vezes = Array.from({ length: n }, (_, i) => i);
+  const pronto = useDelay(delay);
+  // o delay: opacidade 0, e não sumir, para guardar o lugar e o leitor de tela continuar achando o busy
+  const style = [estilo, !pronto && { opacity: 0 }];
   const status = { accessible: true, accessibilityLabel: label, accessibilityState: { busy: true }, testID } as const;
 
   if (variant === "text") return <View {...status} style={[{ gap: space[2] }, style]}>{linhas(n, animate)}</View>;

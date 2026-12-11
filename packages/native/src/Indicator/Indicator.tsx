@@ -5,7 +5,7 @@ import { Text as RNText, View, type StyleProp, type ViewProps, type ViewStyle } 
 import { useThemeStyle } from "../styles";
 
 export interface IndicatorProps extends ViewProps {
-  /** Texto do indicador (uma contagem). Sem ele, uma bolinha. */
+  /** Texto do indicador (uma contagem). Sem ele, uma bolinha. Contagem que não carregou: esconda o indicador (disabled), nunca "0". */
   label?: ReactNode;
   /** Canto. Padrão: top-end. */
   position?: "top-end" | "top-start" | "bottom-end" | "bottom-start" | undefined;

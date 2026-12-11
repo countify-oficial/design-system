@@ -102,6 +102,8 @@ describe("Burger, Breadcrumbs e NavLink", () => {
       </Breadcrumbs>,
     );
     const nav = screen.getByRole("navigation", { name: "Caminho" });
+    // o Anchor é sublinhado no texto; o caminho (navegação) tira pelo CSS do Breadcrumbs
+    expect(nav.querySelector("a")?.getAttribute("data-underline")).toBe("always");
     expect(nav.querySelectorAll("li[aria-hidden]")).toHaveLength(2);
     expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe(
       "Dispositivos",

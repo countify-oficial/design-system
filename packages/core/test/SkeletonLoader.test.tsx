@@ -1,12 +1,33 @@
 import { CountifyProvider } from "@countify-oficial/provider";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SkeletonLoader } from "../src";
 import { semViolacoes } from "./setup";
 
 const blocos = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>('[aria-hidden="true"]'));
 
+afterEach(() => vi.useRealTimers());
+
 describe("SkeletonLoader", () => {
+  it("delay: espera 1 s invisível (guarda o lugar, com status e aria-busy) e só então aparece; delay={0} na hora", () => {
+    vi.useFakeTimers();
+    render(<><SkeletonLoader variant="list" data-testid="a" /><SkeletonLoader delay={0} data-testid="b" /></>);
+    const s = screen.getByTestId("a");
+    expect(s.getAttribute("role")).toBe("status");
+    expect(s.getAttribute("aria-busy")).toBe("true");
+    expect(s.hasAttribute("data-waiting")).toBe(true);
+    expect(blocos(s)).toHaveLength(9);
+    expect(screen.getByTestId("b").hasAttribute("data-waiting")).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
+    expect(s.hasAttribute("data-waiting")).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(s.hasAttribute("data-waiting")).toBe(false);
+  });
+
   it("text: 3 linhas, a última mais curta; anuncia 'Carregando' e aria-busy", async () => {
     const { container } = render(<SkeletonLoader />);
     const s = screen.getByRole("status", { name: "Carregando" });

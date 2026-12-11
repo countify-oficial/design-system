@@ -1,4 +1,4 @@
-import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, TagsInput, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
+import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, Stack, TagsInput, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 
@@ -41,14 +41,14 @@ const colunasCategoria: DataTableColumn<Categoria>[] = [
   },
   { key: "pecas", title: "Peças", numeric: true, sortable: true },
   { key: "expositores", title: "Expositores", numeric: true, sortable: true },
-  { key: "porExpositor", title: "Venda por expositor", numeric: true, sortable: true, render: (c) => (c.porExpositor === null ? "—" : reais(c.porExpositor, 2)) },
+  { key: "porExpositor", title: "Venda por expositor", numeric: true, sortable: true, render: (c) => (c.porExpositor === null ? null : reais(c.porExpositor, 2)) },
   {
     key: "vsMedia",
     title: "vs. média",
     numeric: true,
     sortable: true,
     render: (c) =>
-      c.vsMedia === null ? "—" : (
+      c.vsMedia === null ? null : (
         <Text component="span" inherit color={c.vsMedia >= 1 ? "up" : "down"}>
           {c.vsMedia >= 1 ? "▲" : "▼"} <NumberFormatter value={c.vsMedia} decimalScale={1} fixedDecimalScale suffix="×" />
         </Text>
@@ -64,7 +64,8 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tabela pronta: recebe colunas e linhas e resolve ordenação, seleção com barra de ações, paginação, carregando e vazio. " +
+          "Tabela pronta: recebe colunas e linhas e resolve ordenação, seleção com barra de ações, paginação, carregando, vazio e falha. " +
+          "Como no Primer: célula vazia fica em branco, número à direita com algarismos de largura igual (numeric), começa ordenada pela primeira coluna ordenável, 20 linhas por página (paginated) e três densidades. " +
           'Em espaço estreito, narrowLayout="list" põe cada linha numa ficha. No app do celular, a identidade usa lista (NavLink, DataList), com os campos juntos na linha.',
       },
     },
@@ -264,6 +265,25 @@ export const CabecalhoFixo: Story = {
 export const Carregando: Story = {
   name: "Carregando",
   render: () => <DataTable columns={colunasLoja} rows={[]} getRowId={(l) => l.id} aria-label="Estabelecimentos" loading pageSize={5} selectable />,
+};
+
+export const Densidade: Story = {
+  name: "Densidade (condensed, normal e spacious)",
+  render: () => (
+    <Stack gap={6}>
+      {(["condensed", "normal", "spacious"] as const).map((d) => (
+        <Stack key={d} gap={2}>
+          <Text size="sm" color="text2">density=&quot;{d}&quot;</Text>
+          <DataTable columns={colunasCategoria.slice(0, 4)} rows={categorias.slice(0, 3)} getRowId={(c) => c.nome} aria-label={`Por categoria, ${d}`} density={d} />
+        </Stack>
+      ))}
+    </Stack>
+  ),
+};
+
+export const Falha: Story = {
+  name: "Falha ao carregar (error, com Tentar de novo)",
+  render: () => <DataTable columns={colunasLoja} rows={[]} getRowId={(l) => l.id} aria-label="Estabelecimentos" error onRetry={() => undefined} />,
 };
 
 export const Vazia: Story = { name: "Vazia (texto padrão)", render: () => <DataTable columns={colunasLoja} rows={[]} getRowId={(l) => l.id} aria-label="Estabelecimentos" /> };
