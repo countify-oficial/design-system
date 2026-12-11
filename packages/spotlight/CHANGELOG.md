@@ -1,5 +1,14 @@
 # @countify-oficial/spotlight
 
+## 0.21.0
+
+### Patch Changes
+
+- Updated dependencies [cb7c374]
+- Updated dependencies [ef1489f]
+  - @countify-oficial/core@0.21.0
+  - @countify-oficial/provider@0.15.0
+
 ## 0.20.0
 
 ### Patch Changes

@@ -1,5 +1,28 @@
 # @countify-oficial/core
 
+## 0.21.0
+
+### Minor Changes
+
+- cb7c374: Cantos e espaços como o GitHub (decisão do dono em 11/12/2026). Letra e cores não mudam.
+  
+  - `radius` 3/6/6/12/12 (era 8/12/16/20/24) e `radiusFull` (`--cf-radius-full`) para o selo em pílula (`Badge`).
+  - Botão e campo 32/36/40/44/48 (campo md 40) e recuo 8/12/12/16/16, iguais na densidade normal e na compacta.
+  - Margem do computador 24 (era 32).
+  - Caixa de marcar com canto 3; campo usa o recuo do seu tamanho; rótulo a 4 da caixa; `Section` e `Accordion separated`
+    com 16; `AuthLayout` com recuo md.
+  - Toque de 44 mantido no botão de ícone (web: área em volta no toque; celular: o `ActionIcon` fica com 44 e o `Button`
+    ganha `hitSlop`).
+- ef1489f: Quatro padrões do GitHub Primer. Carregando só depois de 1 s: `delay` (ms) no `SkeletonLoader` (padrão 1000), no `Skeleton` e no `Loader` (padrão 0); enquanto espera, guarda o lugar invisível e segue com `aria-busy`; os blocos do `loading` da `DataTable` também esperam 1 s; hook novo `useDelay`. DataTable (web): célula vazia em branco (sem "—"), começa ordenada pela primeira coluna `sortable` (crescente; `defaultSort={null}` começa sem ordem), `paginated` liga 20 por página (com `pageSizeOptions`, 20 se for uma delas), `density` ("condensed" | "normal" | "spacious", também na `Table`), `error` e `onRetry` mostram a falha no corpo. Falha numa parte da tela: `EmptyState variant="error"` com `onRetry` ("Tentar de novo") e mensagem nova `loadFailed` ("Esta parte não carregou"). `Anchor` sublinhado por padrão (`underline="always"`); o `Breadcrumbs` tira o sublinhado dos links do caminho. Badge e Indicator: contagem indisponível não aparece (nunca "0").
+
+### Patch Changes
+
+- Updated dependencies [cb7c374]
+- Updated dependencies [ef1489f]
+  - @countify-oficial/tokens@0.12.0
+  - @countify-oficial/hooks@0.3.0
+  - @countify-oficial/provider@0.15.0
+
 ## 0.20.2
 
 ### Patch Changes

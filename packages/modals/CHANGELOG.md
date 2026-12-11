@@ -1,5 +1,15 @@
 # @countify-oficial/modals
 
+## 0.21.0
+
+### Patch Changes
+
+- Updated dependencies [cb7c374]
+- Updated dependencies [ef1489f]
+  - @countify-oficial/tokens@0.12.0
+  - @countify-oficial/core@0.21.0
+  - @countify-oficial/provider@0.15.0
+
 ## 0.20.2
 
 ### Patch Changes
