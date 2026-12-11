@@ -9,6 +9,8 @@ afterEach(cleanup);
 if (typeof window !== "undefined") {
   // o jsdom não rola a página
   (Element.prototype as Partial<Element>).scrollIntoView ??= () => undefined;
+  // nem captura o ponteiro (o arrasto da folha do Drawer)
+  (Element.prototype as Partial<Element>).setPointerCapture ??= () => undefined;
   // o jsdom também não tem ResizeObserver: este avisa uma vez, ao começar a observar
   // o tipo diz que sempre existe; no jsdom não existe
   (window as Partial<Window & typeof globalThis>).ResizeObserver ??= class {

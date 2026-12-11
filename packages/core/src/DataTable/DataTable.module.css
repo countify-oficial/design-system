@@ -6,13 +6,15 @@
 }
 
 /* coluna da caixa de marcar: só a largura da caixa */
+/* a largura de um fio (1px), e não 0: o Safari lê largura 0 como "automática" e a coluna da caixa ganhava parte da sobra, com um vão
+   diferente em cada tabela antes da primeira coluna (dono, 11/12/2026) */
 .check {
-  width: 0;
+  width: var(--cf-border-thin);
 }
 
 /* coluna da seta que abre a linha: só a largura do botão de 44, sem somar o recuo de cima e de baixo à linha */
 .root .expand {
-  width: 0;
+  width: var(--cf-border-thin);
   padding-block: 0;
   padding-inline: var(--cf-space-1);
 }

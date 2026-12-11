@@ -1,7 +1,8 @@
 import { useId, useMediaQuery } from "@countify-oficial/hooks";
 import { useComponentProps } from "@countify-oficial/provider";
 import { breakpoints, type Responsive } from "@countify-oficial/tokens";
-import type { ComponentPropsWithRef, CSSProperties, MouseEvent } from "react";
+import { useMergeRefs } from "@floating-ui/react";
+import { useRef, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { FocusTrap } from "../FocusTrap/FocusTrap";
 import { keyboardInset } from "../keyboardInset";
@@ -29,7 +30,7 @@ const entrada: Record<DrawerPosition, TransitionName> = { bottom: "slide-up", ri
 export function Drawer(props: DrawerProps) {
   const {
     opened, onClose, title, withCloseButton = true, closeButtonLabel, closeOnEscape = true, closeOnClickOutside = true, lockScroll = true, returnFocus = true, footer,
-    position = { base: "bottom", sm: "right" }, size, children, id, className, style, classNames, styles, ...rest
+    position = { base: "bottom", sm: "right" }, size, children, id, ref, className, style, classNames, styles, ...rest
   } = useComponentProps("Drawer", {}, props);
   const getStyles = useStyles("Drawer", classes, { className, style, classNames, styles });
   const base = useId(id);
@@ -40,6 +41,31 @@ export function Drawer(props: DrawerProps) {
   useCloseOnEscape(opened, () => {
     if (closeOnEscape) onClose();
   });
+  // arrastar a alça ou o cabeçalho para baixo fecha a folha; o deslocamento vai direto no elemento (sem render por pixel)
+  const folha = useRef<HTMLElement>(null);
+  const refDaFolha = useMergeRefs([folha, ref]);
+  const inicio = useRef<number | null>(null);
+  const soltar = (e: PointerEvent) => {
+    const el = folha.current;
+    if (inicio.current === null || !el) return;
+    const desceu = e.clientY - inicio.current;
+    inicio.current = null;
+    // passou de um quarto da folha: fecha (a saída continua de onde o dedo largou); menos que isso, volta ao lugar
+    if (e.type === "pointerup" && desceu > el.offsetHeight / 4) onClose();
+    else el.style.translate = "";
+  };
+  const arrasto = {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if ((e.target as Element).closest("button")) return;
+      inicio.current = e.clientY;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (inicio.current !== null && folha.current) folha.current.style.translate = `0 ${Math.max(0, e.clientY - inicio.current)}px`;
+    },
+    onPointerUp: soltar,
+    onPointerCancel: soltar,
+  };
   const largura = typeof size === "number" ? `${size}px` : size;
   return (
     <Portal>
@@ -63,11 +89,13 @@ export function Drawer(props: DrawerProps) {
                 aria-modal
                 aria-labelledby={title !== undefined ? `${base}-title` : undefined}
                 {...rest}
+                ref={refDaFolha}
                 {...getStyles("content")}
                 style={{ ...getStyles("content").style, ...s }}
               >
+                {agora === "bottom" && <div aria-hidden className={classes["handle"]} {...arrasto} />}
                 {(title !== undefined || withCloseButton) && (
-                  <div {...getStyles("header")}>
+                  <div {...getStyles("header")} {...(agora === "bottom" && arrasto)}>
                     {title !== undefined && <h2 id={`${base}-title`} {...getStyles("title")}>{title}</h2>}
                     {withCloseButton && <CloseButton aria-label={closeButtonLabel} color="text2" onClick={onClose} {...getStyles("close")} />}
                   </div>

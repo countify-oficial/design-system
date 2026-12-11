@@ -1,6 +1,6 @@
 import { useControllableState, useReducedMotion } from "@countify-oficial/hooks";
 import { autoUpdate, flip, offset, shift, size, useFloating, useTransitionStyles, type Placement, type UseFloatingReturn } from "@floating-ui/react";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { duration, resolveSpacing, type Spacing } from "@countify-oficial/tokens";
 
 export interface FloatingOptions {
@@ -13,19 +13,28 @@ export interface FloatingOptions {
   offset?: Spacing | undefined;
   /** "target" iguala a largura do alvo; ou um número (px) ou valor CSS ("20rem"). Padrão: a do conteúdo. */
   width?: number | string | undefined;
+  /** Fecha sozinho pouco depois de o cursor sair do alvo e do conteúdo (o teclado segue fechando com Esc). Padrão: false. */
+  closeOnMouseLeave?: boolean | undefined;
 }
+
+/** A folga para o cursor atravessar do alvo ao conteúdo sem fechar (ms). */
+const FOLGA_DO_CURSOR = 300;
+
+type Cursor = { onMouseEnter?: unknown; onMouseLeave?: unknown };
 
 export interface PopoverBase extends UseFloatingReturn {
   aberto: boolean;
   setAberto: (aberto: boolean) => void;
   animacao: { isMounted: boolean; styles: CSSProperties };
   larguraFixa: CSSProperties;
+  /** Põe no alvo e no conteúdo os ouvintes do closeOnMouseLeave (desligado, devolve as props como vieram). */
+  comCursor: <P extends object>(props: P) => P;
 }
 
 /** Posição (Floating UI), estado aberto e animação com as durações dos tokens. */
 // nodeId: o nó na árvore do Floating UI (Menu e Menu.Sub), para o submenu não fechar o menu de fora.
 // fallbackPlacements: os lados que o flip tenta depois do pedido (o Menu.Sub: na tela estreita, embaixo do item)
-export function usePopoverBase({ opened, defaultOpened, onChange, position = "bottom", offset: distancia = "sm", width, nodeId, fallbackPlacements }: FloatingOptions & { nodeId?: string | undefined; fallbackPlacements?: Placement[] | undefined }): PopoverBase {
+export function usePopoverBase({ opened, defaultOpened, onChange, position = "bottom", offset: distancia = "sm", width, closeOnMouseLeave, nodeId, fallbackPlacements }: FloatingOptions & { nodeId?: string | undefined; fallbackPlacements?: Placement[] | undefined }): PopoverBase {
   const [aberto, setAberto] = useControllableState({ value: opened, defaultValue: defaultOpened ?? false, onChange });
   const flutuante = useFloating({
     nodeId,
@@ -56,5 +65,24 @@ export function usePopoverBase({ opened, defaultOpened, onChange, position = "bo
     initial: { opacity: 0, transform: "scale(0.98)" },
   });
   const larguraFixa: CSSProperties = width !== undefined && width !== "target" ? { width: typeof width === "number" ? `${width}px` : width } : {};
-  return { aberto, setAberto, ...flutuante, animacao, larguraFixa };
+  const espera = useRef<number>(undefined);
+  const ficar = () => window.clearTimeout(espera.current);
+  useEffect(() => () => window.clearTimeout(espera.current), []);
+  const chamar = (f: unknown, e: unknown) => typeof f === "function" && (f as (e: unknown) => void)(e);
+  const comCursor = <P extends object>(props: P): P =>
+    closeOnMouseLeave
+      ? {
+          ...props,
+          onMouseEnter: (e: unknown) => {
+            chamar((props as Cursor).onMouseEnter, e);
+            ficar();
+          },
+          onMouseLeave: (e: unknown) => {
+            chamar((props as Cursor).onMouseLeave, e);
+            ficar();
+            espera.current = window.setTimeout(() => setAberto(false), FOLGA_DO_CURSOR);
+          },
+        }
+      : props;
+  return { aberto, setAberto, ...flutuante, animacao, larguraFixa, comCursor };
 }

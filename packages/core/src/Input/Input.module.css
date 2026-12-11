@@ -61,6 +61,8 @@
    mouse na linha e fica forte no próprio campo. Sem mouse (toque), o contorno fica sempre, para achar onde digitar. */
 .root[data-variant="cell"] {
   background-color: transparent;
+  /* o texto do campo começa onde começa o título da coluna: o recuo de dentro sai para fora (dono, 11/12/2026) */
+  margin-inline-start: calc(-1 * var(--input-padding-x));
 }
 
 @media (hover: hover) {

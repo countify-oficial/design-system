@@ -99,7 +99,7 @@ function PageHeaderMore(props: PageHeaderMoreProps) {
   const getStyles = useStyles("PageHeader", classes, { className, style, classNames, styles }, "more");
   const rotulo = nome ?? messages.moreActions;
   const menu = (alvo: ReactNode) => (
-    <Menu position="bottom-end">
+    <Menu position="bottom-end" closeOnMouseLeave>
       <Menu.Target>{alvo as ReactElement<Record<string, unknown>>}</Menu.Target>
       <Menu.Dropdown>{children}</Menu.Dropdown>
     </Menu>

@@ -109,7 +109,7 @@ export function MenuTarget({ children }: { children: Alvo }) {
   // Shift+F10 abre pelo keydown; o navegador ainda pode mandar o contextmenu dele depois, que não deve mover o menu
   const abertoPorTecla = useRef(false);
   if (!c.contexto)
-    return cloneElement(children, c.getReferenceProps({ ...children.props, ref }));
+    return cloneElement(children, c.getReferenceProps(c.comCursor({ ...children.props, ref })));
   const p = children.props;
   return cloneElement(children, {
     ref,
@@ -172,7 +172,7 @@ export function MenuDropdown(
         <div
           ref={c.refs.setFloating}
           {...c.getFloatingProps({
-            ...rest,
+            ...c.comCursor(rest),
             id: c.id,
             // Tab e Shift+Tab fecham o menu e os submenus; o foco volta ao botão (APG: o menu não fica na ordem do Tab)
             onKeyDown: (e: KeyboardEvent) => {
