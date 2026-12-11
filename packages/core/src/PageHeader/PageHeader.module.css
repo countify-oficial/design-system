@@ -39,6 +39,20 @@
   min-width: 0;
 }
 
+/* o título com o "i" a 4 dele; o "i" não aumenta a linha */
+.heading {
+  grid-area: title;
+  display: flex;
+  flex: 1 1 min-content;
+  align-items: center;
+  gap: var(--cf-space-1);
+  min-width: 0;
+}
+
+.heading > .title {
+  flex: 0 1 auto;
+}
+
 .actions {
   grid-area: actions;
   display: flex;

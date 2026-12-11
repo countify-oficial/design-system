@@ -136,7 +136,7 @@ export function PopoverDropdown(props: PopoverDropdownProps) {
   return withinPortal ? <FloatingPortal>{caixa}</FloatingPortal> : caixa;
 }
 
-/** Conteúdo que abre ao clicar num alvo, posicionado junto dele (ajuda "?", filtros curtos). */
+/** Conteúdo que abre ao clicar num alvo, posicionado junto dele (ajuda "i", filtros curtos). */
 function PopoverRoot(props: PopoverProps) {
   const {
     trapFocus = false,

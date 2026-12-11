@@ -19,9 +19,9 @@ export interface StatCardOwnProps
   unit?: ReactNode;
   /** A linha de apoio, embaixo do número ("79 peças"). */
   description?: ReactNode;
-  /** A explicação que o "?" ao lado do rótulo mostra. Sem ela, não há "?". */
+  /** A explicação que o "i" ao lado do rótulo mostra. Sem ela, não há "i". */
   help?: ReactNode;
-  /** Nome do "?" para o leitor de tela. Padrão: "Ajuda" do provider e o rótulo, quando o rótulo é texto. */
+  /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o rótulo, quando o rótulo é texto. */
   helpLabel?: string | undefined;
   /** Um gráfico pequeno no pé do cartão (o Sparkline do @countify-oficial/charts, por exemplo). */
   chart?: ReactNode;
@@ -30,7 +30,7 @@ export interface StatCardOwnProps
 export type StatCardProps<C extends ElementType = "div"> = PolymorphicProps<C, StatCardOwnProps>;
 
 /**
- * Cartão de indicador (mockup W-Hoje e W-Indicadores): rótulo com o "?" opcional, o número com prefixo e unidade, a
+ * Cartão de indicador (mockup W-Hoje e W-Indicadores): rótulo com o "i" opcional, o número com prefixo e unidade, a
  * linha de apoio e a variação com seta. `component="a"` deixa o cartão inteiro clicável.
  */
 export function StatCard<C extends ElementType = "div">(props: StatCardProps<C>) {

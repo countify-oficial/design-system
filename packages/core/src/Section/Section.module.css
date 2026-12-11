@@ -1,5 +1,5 @@
-/* Seção das telas do mockup (W-Hoje, W-Grupo): título de 20 com o "?" a 4, o que vai à direita, e 12 até o conteúdo.
-   O cabeçalho tem 44 de altura mínima para o "?" e a ação caberem sem mexer no alinhamento. */
+/* Seção das telas do mockup (W-Hoje, W-Grupo): título de 20 com o "i" a 4, o que vai à direita, e 12 até o conteúdo.
+   O cabeçalho tem 44 de altura mínima para o "i" e a ação caberem sem mexer no alinhamento. */
 .root {
   display: flex;
   flex-direction: column;

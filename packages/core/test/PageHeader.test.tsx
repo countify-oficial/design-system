@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Button, FilterChip, HelpTip, Menu, PageHeader, Section } from "../src";
+import { Button, Checkbox, FilterChip, HelpTip, Menu, PageHeader, Section, Switch, TextInput } from "../src";
 import { semViolacoes } from "./setup";
 
 describe("PageHeader, Section, HelpTip e FilterChip", () => {
@@ -29,7 +29,33 @@ describe("PageHeader, Section, HelpTip e FilterChip", () => {
     await semViolacoes(container);
   });
 
-  it("Section: região com o nome do título, o ? e o que vai à direita", async () => {
+  it("o \"i\" ao lado do título, do rótulo do campo, da chave e da caixa: abre a explicação e não liga a chave", async () => {
+    const user = userEvent.setup();
+    const aoMudar = vi.fn();
+    const { container } = render(
+      <>
+        <PageHeader title="Grupos" help="Agrupam as empresas.">
+          <Button>Novo</Button>
+        </PageHeader>
+        <TextInput label="Nome" help="Aparece nas listas." required />
+        <Switch label="Ativo" help="Desligado, some das escolhas." onChange={aoMudar} />
+        <Checkbox label="Empresa ativa" help="Desmarque se fechou." />
+      </>,
+    );
+    expect(screen.getByRole("heading", { level: 1, name: "Grupos" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Nome" })).toBeTruthy();
+    expect(screen.queryByText("Agrupam as empresas.")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Ajuda: Grupos" }));
+    expect(await screen.findByText("Agrupam as empresas.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Ajuda: Ativo" }));
+    expect(await screen.findByText("Desligado, some das escolhas.")).toBeTruthy();
+    expect(aoMudar).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Ajuda: Nome" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ajuda: Empresa ativa" })).toBeTruthy();
+    await semViolacoes(container);
+  });
+
+  it("Section: região com o nome do título, o i e o que vai à direita", async () => {
     const { container } = render(
       <Section title="Impressoras" help="As impressoras ligadas a este computador." aside={<Button variant="outline">Acrescentar</Button>}>
         <p>conteúdo</p>

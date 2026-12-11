@@ -1,5 +1,12 @@
 # @countify-oficial/charts
 
+## 0.16.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @countify-oficial/core@0.16.0
+
 ## 0.15.0
 
 ### Patch Changes
