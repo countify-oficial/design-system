@@ -6,7 +6,7 @@ import { toneVars, useStyles, type StylesApiProps } from "../styles";
 import classes from "./Indicator.module.css";
 
 export interface IndicatorOwnProps extends StylesApiProps<"root" | "indicator"> {
-  /** Texto do indicador (uma contagem). Sem ele, uma bolinha. */
+  /** Texto do indicador (uma contagem). Sem ele, uma bolinha. Contagem que não carregou: esconda o indicador (disabled), nunca "0". */
   label?: ReactNode;
   /** Canto. Padrão: top-end. */
   position?: "top-end" | "top-start" | "bottom-end" | "bottom-start" | undefined;

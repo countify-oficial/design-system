@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -46,13 +46,13 @@ const pegos = (filtro: RegExp) =>
   ["Table/Table.module.css", "DataTable/DataTable.module.css"].flatMap((a) => seletores(a, filtro)).flatMap((sel) => [...document.querySelectorAll(sel)]);
 
 describe("DataTable", () => {
-  it("cabeçalho de linha, números no formato do idioma, vazio vira traço, legenda e axe", async () => {
+  it("cabeçalho de linha, números no formato do idioma, vazio em branco, legenda e axe", async () => {
     const { container } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} caption="Hoje" />);
     expect(screen.getByRole("table", { name: "Hoje" })).toBeTruthy();
-    expect(nomes()).toEqual(["Lume Jardins", "Ávila Centro", "Brisa", "Lume Orla"]);
     const jardins = screen.getByRole("row", { name: /^Lume Jardins/ });
     expect(within(jardins).getByRole("cell", { name: "1.520" }).hasAttribute("data-numeric")).toBe(true);
-    expect(within(screen.getByRole("row", { name: /^Brisa/ })).getByRole("cell", { name: "—" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Vendas" }).hasAttribute("data-numeric")).toBe(true);
+    expect(within(screen.getByRole("row", { name: /^Brisa/ })).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Maceió", ""]);
     expect(screen.getByRole("columnheader", { name: "Cidade" }).hasAttribute("aria-sort")).toBe(false);
     await semViolacoes(container);
   });
@@ -73,9 +73,24 @@ describe("DataTable", () => {
     expect(container.querySelector("tfoot")).toBeNull();
   });
 
+  it("começa ordenada pela primeira coluna ordenável, crescente; defaultSort escolhe outra ou nenhuma; manual não", () => {
+    render(<DataTable columns={colunas} rows={lojas} getRowId={id} />);
+    expect(screen.getByRole("columnheader", { name: "Loja" }).getAttribute("aria-sort")).toBe("ascending");
+    expect(nomes()).toEqual(["Ávila Centro", "Brisa", "Lume Jardins", "Lume Orla"]);
+    cleanup();
+    render(<DataTable columns={colunas} rows={lojas} getRowId={id} defaultSort={{ key: "vendas", direction: "descending" }} />);
+    expect(nomes()).toEqual(["Lume Jardins", "Lume Orla", "Ávila Centro", "Brisa"]);
+    cleanup();
+    render(<DataTable columns={colunas} rows={lojas} getRowId={id} defaultSort={null} />);
+    expect(nomes()).toEqual(["Lume Jardins", "Ávila Centro", "Brisa", "Lume Orla"]);
+    cleanup();
+    render(<DataTable columns={colunas} rows={lojas} getRowId={id} manual />);
+    expect(screen.getByRole("columnheader", { name: "Loja" }).getAttribute("aria-sort")).toBe("none");
+  });
+
   it("ordena ao clicar: texto em pt-BR (Á com o A), números de verdade, vazios no fim nos dois sentidos", () => {
     const onSortChange = vi.fn();
-    render(<DataTable columns={colunas} rows={lojas} getRowId={id} onSortChange={onSortChange} />);
+    render(<DataTable columns={colunas} rows={lojas} getRowId={id} onSortChange={onSortChange} defaultSort={null} />);
     const loja = screen.getByRole("columnheader", { name: "Loja" });
     expect(loja.getAttribute("aria-sort")).toBe("none");
     fireEvent.click(screen.getByRole("button", { name: "Loja" }));
@@ -104,7 +119,7 @@ describe("DataTable", () => {
 
   it("paginação no cliente: corta, mostra o intervalo e volta à 1 ao ordenar", () => {
     const onPageChange = vi.fn();
-    render(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSize={3} onPageChange={onPageChange} />);
+    render(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSize={3} onPageChange={onPageChange} defaultSort={null} />);
     expect(nomes()).toEqual(["Lume Jardins", "Ávila Centro", "Brisa"]);
     expect(screen.getByText("1–3 de 4")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Página 2" }));
@@ -113,6 +128,43 @@ describe("DataTable", () => {
     fireEvent.click(screen.getByRole("button", { name: "Loja" }));
     expect(onPageChange).toHaveBeenLastCalledWith(1);
     expect(nomes()).toEqual(["Ávila Centro", "Brisa", "Lume Jardins"]);
+  });
+
+  it("paginated: 20 por página sem o app dizer; com pageSizeOptions, 20 se for uma delas", () => {
+    const muitas = Array.from({ length: 45 }, (_, i) => ({ id: String(i + 1), nome: `Loja ${String(i + 1)}`, cidade: "Fortaleza", vendas: i }));
+    render(<DataTable columns={colunas} rows={muitas} getRowId={id} paginated aria-label="Lojas" />);
+    expect(screen.getByText("1–20 de 45")).toBeTruthy();
+    cleanup();
+    render(<DataTable columns={colunas} rows={muitas} getRowId={id} pageSizeOptions={[10, 20, 50]} aria-label="Lojas" />);
+    expect(screen.getByText("1–20 de 45")).toBeTruthy();
+  });
+
+  it("density: só o recuo vertical das células; verticalSpacing manda mais", () => {
+    const { rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" density="condensed" />);
+    const tabela = () => screen.getByRole("table");
+    expect(tabela().style.getPropertyValue("--table-vertical-spacing")).toBe("var(--cf-space-2)");
+    rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" density="spacious" />);
+    expect(tabela().style.getPropertyValue("--table-vertical-spacing")).toBe("var(--cf-space-4)");
+    rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" />);
+    expect(tabela().style.getPropertyValue("--table-vertical-spacing")).toBe("");
+    rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" density="spacious" verticalSpacing={1} />);
+    expect(tabela().style.getPropertyValue("--table-vertical-spacing")).toBe("var(--cf-space-1)");
+  });
+
+  it("error: no corpo, a parte que não carregou (alert) com Tentar de novo; sem total nem paginação", async () => {
+    const onRetry = vi.fn();
+    const comTotal = colunas.map((c) => ({ ...c, total: { nome: "Total", vendas: 3270 }[c.key] }));
+    const { container, rerender } = render(<DataTable columns={comTotal} rows={lojas} getRowId={id} pageSize={2} error onRetry={onRetry} aria-label="Lojas" />);
+    const alerta = screen.getByRole("alert");
+    expect(alerta.textContent).toContain("Esta parte não carregou");
+    expect(screen.queryAllByRole("rowheader")).toHaveLength(0);
+    expect(container.querySelector("tfoot")).toBeNull();
+    expect(screen.queryByRole("navigation")).toBeNull();
+    fireEvent.click(within(alerta).getByRole("button", { name: "Tentar de novo" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    await semViolacoes(container);
+    rerender(<DataTable columns={colunas} rows={[]} getRowId={id} error="Sem conexão com a loja" aria-label="Lojas" />);
+    expect(screen.getByRole("cell", { name: "Sem conexão com a loja" })).toBeTruthy();
   });
 
   it("sem paginação quando cabe numa página", () => {
@@ -274,9 +326,9 @@ describe("DataTable", () => {
     const fixa = pegos(/data-sticky-first-column/);
     expect(fixa.length).toBeGreaterThan(0);
     expect(fixa.filter((e) => interna().contains(e))).toEqual([]);
-    // listras: a 1ª e a 3ª linha de dados (Lume Jardins e Brisa), a do detalhe fica de fora e não inverte as seguintes
+    // listras: a 1ª e a 3ª linha de dados (Ávila Centro e Lume Jardins, em ordem), a do detalhe fica de fora e não inverte as seguintes
     const listradas = new Set(pegos(/data-striped/).map((c) => c.closest("tr")));
-    expect([...listradas].map((tr) => tr?.querySelector("th")?.textContent)).toEqual(["Lume Jardins", "Brisa"]);
+    expect([...listradas].map((tr) => tr?.querySelector("th")?.textContent)).toEqual(["Ávila Centro", "Lume Jardins"]);
     const veu = pegos(/data-highlight-on-hover/);
     expect(veu.filter((e) => interna().contains(e) || e.closest("[data-detail]"))).toEqual([]);
 
@@ -288,7 +340,7 @@ describe("DataTable", () => {
 
   it("linha que abre: a chave é o id, não a posição, ao ordenar e ao trocar de página; controlado", async () => {
     const user = userEvent.setup();
-    const { rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSize={2} expandedRowContent={(l) => `Itens de ${l.nome}`} />);
+    const { rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSize={2} defaultSort={null} expandedRowContent={(l) => `Itens de ${l.nome}`} />);
     await user.click(screen.getByRole("button", { name: "Detalhes de Lume Jardins" }));
     await user.click(screen.getByRole("button", { name: "Loja" }));
     // Lume Jardins foi para a página 2: na 1, nenhuma aberta

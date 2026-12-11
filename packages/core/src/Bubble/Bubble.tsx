@@ -33,7 +33,7 @@ export function Bubble(props: BubbleProps) {
       {error && (
         <div {...getStyles("error")}>
           {messages.notSent}
-          {onRetry && <Anchor component="button" type="button" onClick={onRetry}>{messages.retry}</Anchor>}
+          {onRetry && <Anchor component="button" type="button" underline="hover" onClick={onRetry}>{messages.retry}</Anchor>}
         </div>
       )}
     </div>

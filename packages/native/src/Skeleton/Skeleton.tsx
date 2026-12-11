@@ -1,4 +1,4 @@
-import { useReducedMotion } from "@countify-oficial/hooks";
+import { useDelay, useReducedMotion } from "@countify-oficial/hooks";
 import { useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import { duration, radius as cantos, space, state, type Size } from "@countify-oficial/tokens";
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,6 +18,9 @@ export interface SkeletonProps {
   radius?: Size | undefined;
   /** Pulsa. Padrão: true (para com "reduzir movimento"). */
   animate?: boolean | undefined;
+  /** Espera (ms) antes de aparecer: abaixo de 1 s não se mostra carregando. Enquanto espera, guarda o lugar sem
+   * aparecer; a contagem recomeça quando visible volta a true. Padrão: 0 (o SkeletonLoader já espera 1 s). */
+  delay?: number | undefined;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string | undefined;
@@ -25,12 +28,13 @@ export interface SkeletonProps {
 
 /** Bloco cinza no lugar do conteúdo que ainda carrega. */
 export function Skeleton(props: SkeletonProps) {
-  const { visible = true, height = space[4], width = "100%", circle, radius, animate = true, children, style, testID } = useComponentProps("Skeleton", {}, props);
+  const { visible = true, height = space[4], width = "100%", circle, radius, animate = true, delay = 0, children, style, testID } = useComponentProps("Skeleton", {}, props);
   const { colors: c } = useCountifyTheme();
   const tema = useThemeStyle("Skeleton");
   const reduzir = useReducedMotion();
   const [opacidade] = useState(() => new Animated.Value(1));
-  const pulsar = visible && animate && !reduzir;
+  const pronto = useDelay(visible ? delay : 0);
+  const pulsar = visible && pronto && animate && !reduzir;
   useEffect(() => {
     if (!pulsar) return;
     const meia = duration.pulse / 2;
@@ -53,6 +57,7 @@ export function Skeleton(props: SkeletonProps) {
       style={[
         { height, width: circle ? height : width, backgroundColor: c.chip, borderRadius: circle && lado ? lado / 2 : radius ? cantos[radius] : space[1] },
         pulsar && { opacity: opacidade },
+        !pronto && { opacity: 0 },
         tema,
         style,
       ]}

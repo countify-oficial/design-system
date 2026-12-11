@@ -23,3 +23,9 @@
     opacity: var(--cf-pulse-opacity);
   }
 }
+
+/* o delay: guarda o lugar, sem aparecer */
+.root[data-waiting] {
+  opacity: 0;
+  animation: none;
+}

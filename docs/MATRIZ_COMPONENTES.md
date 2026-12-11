@@ -56,7 +56,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
 | Icon | ok | ok | adaptado | os da Countify e, com outro nome, os do Tabler (`variant` outline ou filled), no traço do token; no celular, `react-native-svg` (`SvgXml`) com o mesmo desenho; a cor padrão vem do botão em volta (`ContentColor`), porque o React Native não herda cor; os do Tabler na web descem um a um, quando aparecem, e no celular vão no bundle |
-| Loader | ok | ok | adaptado | na web, o círculo do logo com o arco dando a volta; no celular, o girador do sistema (`ActivityIndicator`): pequeno até md, grande em lg e xl |
+| Loader | ok | ok | adaptado | na web, o círculo do logo com o arco dando a volta; no celular, o girador do sistema (`ActivityIndicator`): pequeno até md, grande em lg e xl. `delay` (ms, padrão 0) nos dois: guarda o lugar invisível até o tempo passar (num carregamento de tela, 1000, regra do Primer) |
 | Button | ok | ok | adaptado | no celular é um `Pressable`, com `hitSlop` até o toque de 44 (botão de 36 ou 40); ao tocar, opacidade 0,8 em vez do véu do hover; numa coluna ocupa a largura toda; `variant="link"` sem sublinhado (não há hover nem foco de teclado no toque) |
 | Button.Group | ok | ok | adaptado | na web, `role="group"` com `aria-label`; no celular, `View` com `role="group"` e o nome em `accessibilityLabel`; cantos e borda pelo lugar de cada botão no grupo. Botão dividido: o último botão (a seta, com `aria-label`) dentro de um Menu.Target, sem componente próprio; serve nas duas plataformas |
 | ActionIcon | ok | ok | adaptado | no celular o nome vai em `accessibilityLabel` (na web, `aria-label`) e o botão fica com 44 (o alvo do `Pressable`); na web, o sm tem 36 e ganha a área de 44 em volta só no toque |
@@ -75,20 +75,20 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | QrCode | ok | ok | N/A | no app do celular, a câmera é do próprio aparelho: o QR é de quem lê |
 | Card | ok | ok | adaptado | igual ao Paper; o `Card.Section` sabe se é o primeiro ou o último pelo `Card` (não há `:first-child`) |
 | Divider | ok | ok | ok | |
-| Badge | ok | ok | ok | |
+| Badge | ok | ok | ok | contagem indisponível (não carregou) não aparece: nunca "0" no lugar (Primer) |
 | ThemeIcon | ok | ok | adaptado | no celular passa a cor ao ícone por `ContentColor` |
 | Avatar | ok | ok | adaptado | no celular a foto é uma `Image` (`uri`) |
-| Indicator | ok | ok | ok | |
+| Indicator | ok | ok | ok | contagem indisponível: `disabled`, nunca "0" (Primer) |
 | Kbd | ok | ok | ok | no celular serve a teclado físico (tablet) |
-| Skeleton | ok | ok | adaptado | no celular pulsa com `Animated`; para com "reduzir movimento" |
-| SkeletonLoader | ok | ok | ok | não existe no Mantine: as formas do "Carregando" da Countify prontas (texto, cartões de número, lista, cartão, ficha com rótulo e caixa do campo, tabela com cabeçalho e `columns` colunas) |
+| Skeleton | ok | ok | adaptado | no celular pulsa com `Animated`; para com "reduzir movimento". `delay` (ms, padrão 0): guarda o lugar invisível (opacidade 0) e recomeça a contar quando `visible` volta |
+| SkeletonLoader | ok | ok | ok | não existe no Mantine: as formas do "Carregando" da Countify prontas (texto, cartões de número, lista, cartão, ficha com rótulo e caixa do campo, tabela com cabeçalho e `columns` colunas). `delay` padrão 1000 nos dois (Primer: abaixo de 1 s não se mostra carregando): a área guarda a altura dos blocos com opacidade 0 e segue com o status e `aria-busy` (web) / `busy` (celular) |
 | SkeletonMask | ok | ok | N/A | não existe no Mantine: o conteúdo de verdade vira os blocos do "Carregando" no mesmo lugar e tamanho, sem clique, foco nem leitura (`inert`), com `aria-busy` e o status "Carregando". Funciona pelo CSS em cascata, que o React Native não tem: no celular, `Skeleton visible` em volta de cada bloco ou o SkeletonLoader |
 | Progress | ok | ok | ok | |
 | RingProgress | ok | ok | adaptado | no celular, `react-native-svg` |
 | SemiCircleProgress | ok | ok | adaptado | no celular, `react-native-svg` |
 | Alert | ok | ok | adaptado | no celular, `accessibilityLiveRegion` (Android) e papel `alert`; o contêiner não agrupa, para o botão de fechar continuar alcançável |
 | Notification | ok | ok | adaptado | igual ao Alert; a fila e a posição na tela ficam em `@countify-oficial/notifications` |
-| EmptyState | ok | ok | ok | |
+| EmptyState | ok | ok | ok | `variant="error"` nos dois ("degraded experiences" do Primer): esta parte não carregou, o resto da tela segue; ícone de alerta em texto 2, título padrão `messages.loadFailed`, `onRetry` põe o "Tentar de novo"; papel `alert` (web `role`, celular `accessibilityRole`) |
 | Announcement | ok | ok | adaptado | a novidade que fica até ser dispensada ("Nova versão do agente"), num cartão com o ThemeIcon. Na web, região com o nome do título; ao dispensar, o foco vai para o próximo focável (ou o anterior) e `storageKey` lembra a dispensa no `localStorage`. No celular, sem `storageKey`: o app guarda a dispensa no armazenamento dele e passa `opened`; o contêiner não agrupa, para o × continuar alcançável |
 | HelpTip | ok | ok | adaptado | no celular a explicação abre numa folha (painel de 380 a partir de 768), sem `position`; fecha no botão, no véu ou no voltar do Android |
 
@@ -102,7 +102,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Highlight | ok | ok | ok | |
 | Blockquote | ok | ok | ok | |
 | List | ok | ok | adaptado | no celular, marcadores e números desenhados em Text |
-| Anchor | ok | ok | adaptado | no celular abre o endereço pelo sistema (`Linking`); sem hover, o sublinhado é sempre ou nunca |
+| Anchor | ok | ok | adaptado | no celular abre o endereço pelo sistema (`Linking`); sem hover, o sublinhado é sempre ou nunca. Padrão `underline="always"` nos dois (Primer: link em texto corrido sublinhado, fino e um pouco abaixo da letra na web); navegação sem sublinhado: o `Breadcrumbs` tira o do Anchor (fica o do hover), o botão-link do `Bubble` usa `hover` |
 | Typography | ok | ok | N/A | estiliza HTML comum; o React Native não tem HTML |
 
 ### Dados
@@ -119,10 +119,10 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Attachment | ok | ok | adaptado | não existe no Mantine (protótipo de 04/12/2026): fica no core, não no dropzone, porque serve a qualquer lista de documentos e ao celular (o dropzone não existe lá). Botões com o nome do arquivo no rótulo; o erro é `role="alert"`. No celular, o nome abre por `Pressable` (onOpen ou `Linking` com href) e a lista é `accessibilityRole="list"` |
 | FileIcon | ok | ok | ok | não existe no Mantine (protótipo de 04/12/2026): o tipo sai da extensão ou do MIME (`fileKind` no provider, o mesmo nas duas plataformas); decorativo sem `label` |
 | OverflowList | ok | ok | ok | conta pelos itens (`maxVisible`), não mede a largura |
-| Table | ok | ok | N/A | a identidade troca a tabela por lista no celular (`X-DocNavegacao`: "Lista com mais de dois números → Tabela") |
+| Table | ok | ok | N/A | a identidade troca a tabela por lista no celular (`X-DocNavegacao`: "Lista com mais de dois números → Tabela"). `density` (condensed, normal, spacious: recuo vertical de 8, 12 e 16; `verticalSpacing` manda mais) só na web |
 | DataGrid | ok | ok | N/A | planilha de edição em massa (teclado, colar do Excel, 10.000 linhas): a identidade não tem planilha no celular, onde a tabela já vira lista; ajuste de estoque e preço no celular é tela de item (lista + formulário) |
 | DataList | ok | ok | ok | |
-| DataTable | ok | ok | N/A | é a `Table` pronta; na web estreita, `narrowLayout="list"` vira fichas. No app do celular, as mesmas linhas viram lista (`M-Lojas`, `M-Usuarios`, `M-Indicadores`), não cartões com as colunas: cada linha junta os campos em texto ("Ribeirão Preto · SP", "38% · 31 peças"), escolhidos por tela, sem cabeçalho que ordena, sem caixa de marcar e com "Ver todos" no lugar da paginação. Monte com `NavLink` (a linha de 64) ou `DataList`, e `EmptyState` e `Skeleton`. Linha que abre (`expandedRowContent`, seta com `aria-expanded` e detalhe na largura toda; em lista, embaixo da ficha) e linhas por página (`pageSizeOptions`, "1–25 de 412"; no celular da web, contagem e setas numa linha e o seletor no fim): só na web, porque no app do celular a lista abre a tela do item e termina em "Ver todos", sem páginas |
+| DataTable | ok | ok | N/A | é a `Table` pronta; na web estreita, `narrowLayout="list"` vira fichas. No app do celular, as mesmas linhas viram lista (`M-Lojas`, `M-Usuarios`, `M-Indicadores`), não cartões com as colunas: cada linha junta os campos em texto ("Ribeirão Preto · SP", "38% · 31 peças"), escolhidos por tela, sem cabeçalho que ordena, sem caixa de marcar e com "Ver todos" no lugar da paginação. Monte com `NavLink` (a linha de 64) ou `DataList`, e `EmptyState` e `Skeleton`. Padrões do Primer, só na web: célula vazia em branco (sem "—"); `numeric` alinha à direita com o cabeçalho e algarismos de largura igual; começa ordenada pela primeira coluna `sortable`, crescente (`defaultSort` escolhe outra, `null` nenhuma; em `manual`, não); `paginated` liga 20 por página (com `pageSizeOptions` sem tamanho, 20 se for uma delas); `density`; `error` (+ `onRetry`) põe o EmptyState de falha no corpo no lugar de "Nada para mostrar"; os blocos de `loading` esperam 1 s. Linha que abre (`expandedRowContent`, seta com `aria-expanded` e detalhe na largura toda; em lista, embaixo da ficha) e linhas por página (`pageSizeOptions`, "1–25 de 412"; no celular da web, contagem e setas numa linha e o seletor no fim): só na web, porque no app do celular a lista abre a tela do item e termina em "Ver todos", sem páginas |
 | Timeline | ok | ok | ok | |
 | ChangeList | ok | ok | adaptado | não existe no Mantine: o "o que mudou no cadastro" (histórico, auditoria), uma `ol` com quem, quando e os campos. Na web, tabela Campo \| Antes \| Depois com `<del>`/`<ins>`; em espaço estreito (container < 600) cada campo vira um par, o nome em cima e antes → depois embaixo. No celular, sempre os pares; o leitor de tela lê cada par como "Campo, Antes: …, Depois: …" (quando os valores são texto), porque não anuncia o risco |
 | NotificationList | ok | ok | adaptado | a lista dos Avisos (W-Avisos e M-Avisos), agrupada por dia (`groupByDay` do provider, nas duas plataformas). Na web, uma parada no Tab e setas, Home e End entre os avisos; o escolhido com `aria-current`. No celular, cada dia num cartão com linhas separadas pela divisória (M-Avisos), sem setas (não há teclado); o toque avisa o app, que abre o detalhe |

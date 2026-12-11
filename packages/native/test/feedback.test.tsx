@@ -1,6 +1,6 @@
 import { CountifyProvider } from "@countify-oficial/provider";
 import { colors } from "@countify-oficial/tokens";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet, Text, type ViewStyle } from "react-native";
 import {
   Alert, Announcement, Avatar, Badge, Button, Card, Divider, EmptyState, Icon, Indicator, Kbd, Notification, Paper, Progress, RingProgress,
@@ -94,6 +94,20 @@ describe("Skeleton, SkeletonLoader e progresso (React Native)", () => {
     expect(blocosDe(ficha.container).map((b) => estilo(b).height)).toEqual([12, 40, 12, 40]);
   });
 
+  it("delay: SkeletonLoader espera 1 s com opacidade 0 (guarda o lugar, segue ocupado); Skeleton e Loader com delay também", async () => {
+    jest.useFakeTimers();
+    await render(<><SkeletonLoader testID="sl" animate={false} /><Skeleton testID="s" delay={500} animate={false} /><SkeletonLoader testID="na-hora" delay={0} /></>);
+    const opacidade = (id: string) => (StyleSheet.flatten(screen.getByTestId(id, { includeHiddenElements: true }).props.style as ViewStyle) as ViewStyle | undefined)?.opacity;
+    expect(screen.getByTestId("sl")).toBeBusy();
+    expect(opacidade("sl")).toBe(0);
+    expect(opacidade("s")).toBe(0);
+    expect(opacidade("na-hora")).toBeUndefined();
+    await act(() => jest.advanceTimersByTime(1000));
+    expect(opacidade("sl")).toBeUndefined();
+    expect(opacidade("s")).toBeUndefined();
+    jest.useRealTimers();
+  });
+
   it("Progress: papel progressbar com valor limitado e meta", async () => {
     await render(<Progress value={130} marker={80} accessibilityLabel="Meta do mês" />);
     const p = screen.getByRole("progressbar", { name: "Meta do mês" });
@@ -136,6 +150,15 @@ describe("Alert, Notification e EmptyState (React Native)", () => {
   it("EmptyState centralizado", async () => {
     await render(<EmptyState title="Nenhuma análise salva" description="Salve uma análise." />);
     expect(screen.getByText("Nenhuma análise salva")).toHaveStyle({ textAlign: "center", fontSize: 17 });
+  });
+
+  it("EmptyState variant=error: alert, título padrão e Tentar de novo", async () => {
+    const tentar = jest.fn();
+    await render(<EmptyState testID="e" variant="error" onRetry={tentar} />);
+    expect(screen.getByTestId("e").props).toMatchObject({ accessibilityRole: "alert" });
+    expect(screen.getByText("Esta parte não carregou")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(tentar).toHaveBeenCalled();
   });
 });
 

@@ -135,7 +135,7 @@ export { StatCard, type StatCardOwnProps, type StatCardProps } from "./StatCard/
 export type { StatDiffProps } from "./StatCard/StatDiff";
 export { Stepper, StepperCompleted, StepperStep, type StepperProps, type StepperStepProps } from "./Stepper/Stepper";
 export { Switch, SwitchGroup, SwitchItem, type SwitchGroupProps, type SwitchProps } from "./Switch/Switch";
-export { Table, TableCaption, TableScrollContainer, TableTbody, TableTd, TableTfoot, TableTh, TableThead, TableTr, type TableProps, type TableScrollContainerProps, type TableTdProps, type TableThProps } from "./Table/Table";
+export { Table, TableCaption, TableScrollContainer, TableTbody, TableTd, TableTfoot, TableTh, TableThead, TableTr, type TableDensity, type TableProps, type TableScrollContainerProps, type TableTdProps, type TableThProps } from "./Table/Table";
 export { TableOfContents, type TableOfContentsLink, type TableOfContentsProps } from "./TableOfContents/TableOfContents";
 export { Tabs, TabsList, TabsPanel, TabsTab, type TabsListProps, type TabsPanelProps, type TabsProps, type TabsTabProps, type TabsVariant } from "./Tabs/Tabs";
 export { TagsInput, type TagsInputProps } from "./TagsInput/TagsInput";

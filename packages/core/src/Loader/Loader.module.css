@@ -30,3 +30,8 @@
     transform: rotate(360deg);
   }
 }
+
+/* o delay: guarda o lugar, sem aparecer */
+.root[data-waiting] {
+  opacity: 0;
+}

@@ -153,6 +153,8 @@ export interface CountifyMessages {
   unsavedChanges: string;
   /** DataTable sem linhas */
   emptyTable: string;
+  /** EmptyState variant="error" e DataTable com error: a parte da tela que não carregou */
+  loadFailed: string;
   /** NotificationList: grupo de ontem (o de hoje é `today`), aviso não lido e lista vazia */
   yesterday: string;
   unread: string;
@@ -301,6 +303,7 @@ export const defaultMessages: CountifyMessages = {
   filters: (n) => (n > 0 ? `Filtros (${n})` : "Filtros"),
   unsavedChanges: "Alterações não salvas",
   emptyTable: "Nada para mostrar",
+  loadFailed: "Esta parte não carregou",
   yesterday: "ontem",
   unread: "não lido",
   noNotifications: "Nenhum aviso",

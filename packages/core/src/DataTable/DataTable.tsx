@@ -11,7 +11,7 @@ import { Pagination } from "../Pagination/Pagination";
 import { Select } from "../Select/Select";
 import { Skeleton } from "../Skeleton/Skeleton";
 import { useStyles, type StylesApiProps } from "../styles";
-import { Table } from "../Table/Table";
+import { Table, type TableDensity } from "../Table/Table";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./DataTable.module.css";
@@ -21,11 +21,11 @@ export interface DataTableColumn<T> {
   key: string;
   /** Título no cabeçalho. */
   title: ReactNode;
-  /** Coluna de número: cabeçalho e célula à direita; sem `render`, o número sai no formato do idioma (1.102). */
+  /** Coluna de número: cabeçalho e célula à direita, algarismos de largura igual (tabular-nums); sem `render`, o número sai no formato do idioma (1.102). */
   numeric?: boolean | undefined;
   /** Largura da coluna (número em px ou valor CSS). */
   width?: CSSProperties["width"];
-  /** Conteúdo da célula. Padrão: `row[key]`; vazio (null, undefined ou "") vira "—", como no mockup. */
+  /** Conteúdo da célula. Padrão: `row[key]`; vazio (null, undefined ou "") fica em branco (Primer: sem traço). */
   render?: ((row: T) => ReactNode) | undefined;
   /** Célula da linha de total, no pé da tabela (na primeira coluna, o nome: "Total"). O app soma; a linha aparece quando alguma coluna tem total. */
   total?: ReactNode;
@@ -65,14 +65,16 @@ export interface DataTableProps<T>
 
   /** Ordenação atual (controlado); null é sem ordenação. */
   sort?: DataTableSort | null | undefined;
-  /** Ordenação inicial (não controlado). */
+  /** Ordenação inicial (não controlado). Padrão: a primeira coluna `sortable`, crescente (fora de `manual`); null começa sem ordem. */
   defaultSort?: DataTableSort | null | undefined;
   /** Clique num cabeçalho ordenável. */
   onSortChange?: ((sort: DataTableSort | null) => void) | undefined;
 
-  /** Linhas por página: liga a paginação (controlado, com `onPageSizeChange`). Sem ela nem `defaultPageSize`/`pageSizeOptions`, todas as linhas aparecem. */
+  /** Linhas por página: liga a paginação (controlado, com `onPageSizeChange`). Sem ela nem `paginated`/`defaultPageSize`/`pageSizeOptions`, todas as linhas aparecem. */
   pageSize?: number | undefined;
-  /** Linhas por página no começo (não controlado). Padrão: a primeira de `pageSizeOptions`. */
+  /** Liga a paginação com o tamanho padrão (20 por página), sem o app escolher o número. */
+  paginated?: boolean | undefined;
+  /** Linhas por página no começo (não controlado). Padrão: 20 (se `pageSizeOptions` não tiver 20, a primeira delas). */
   defaultPageSize?: number | undefined;
   /**
    * Opções do seletor "Linhas por página" no rodapé ([25, 50, 100]); com elas, o rodapé aparece mesmo com uma página só.
@@ -107,10 +109,17 @@ export interface DataTableProps<T>
   /** Botões da barra de ações que sobe com a seleção ("2 selecionadas · Mover · Excluir"). Sem eles, não há barra. */
   actions?: ReactNode;
 
-  /** Carregando: blocos do Skeleton no lugar das linhas (uma página, ou 5) e `aria-busy` na tabela. */
+  /** Carregando: blocos do Skeleton no lugar das linhas (uma página, ou 5) e `aria-busy` na tabela. Os blocos esperam 1 s para aparecer, como o SkeletonLoader; até lá, as linhas guardam a altura em branco. */
   loading?: boolean | undefined;
   /** O que aparece sem linhas. Padrão: EmptyState com `messages.emptyTable` ("Nada para mostrar"). */
   emptyState?: ReactNode;
+  /**
+   * Os dados não carregaram: no corpo, no lugar das linhas, o EmptyState variant="error" ("Esta parte não carregou");
+   * o resto da tela segue. true usa o padrão; um nó (um EmptyState variant="error" com título próprio) o substitui.
+   */
+  error?: ReactNode;
+  /** Com `error` (true): o botão "Tentar de novo" no estado de falha. */
+  onRetry?: (() => void) | undefined;
   /**
    * O que aparece embaixo da linha aberta (os itens da nota, as parcelas do título): liga a coluna da seta no começo.
    * O detalhe ocupa a parte visível da tabela e fica no lugar ao rolar para o lado; em lista (`narrowLayout="list"`),
@@ -146,31 +155,38 @@ export interface DataTableProps<T>
   striped?: boolean | undefined;
   /** Véu na linha sob o mouse (sempre ligado com `onRowClick`). */
   highlightOnHover?: boolean | undefined;
-  /** Espaço acima e abaixo das células (padrão 3 = 12). */
+  /** Espaço acima e abaixo das células (padrão 3 = 12). Manda mais que `density`. */
   verticalSpacing?: Spacing | undefined;
+  /** Altura das linhas: condensed, normal ou spacious (só o recuo vertical). Padrão: normal. */
+  density?: TableDensity | undefined;
   /** Altura máxima da moldura; mais linhas rolam dentro dela. */
   maxHeight?: CSSProperties["maxHeight"];
 }
 
 const ler = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
 const vazio = (v: unknown) => v === null || v === undefined || v === "";
+// Primer: página padrão de 20 linhas
+const POR_PAGINA = 20;
 
-/** Tabela pronta: colunas e linhas, com ordenação, seleção com barra de ações, paginação e os estados de carregando e vazio. */
+/** Tabela pronta: colunas e linhas, com ordenação, seleção com barra de ações, paginação e os estados de carregando, vazio e falha. */
 export function DataTable<T>(props: DataTableProps<T>) {
   const { locale, messages } = useCountifyTheme();
   const {
     columns, rows, getRowId, getRowLabel, caption, "aria-label": ariaLabel,
     sort, defaultSort, onSortChange,
-    pageSize, defaultPageSize, pageSizeOptions, onPageSizeChange, page, defaultPage, onPageChange, total, manual,
+    pageSize, paginated, defaultPageSize, pageSizeOptions, onPageSizeChange, page, defaultPage, onPageChange, total, manual,
     selectable, selectedIds, defaultSelectedIds, onSelectedIdsChange, actions,
     expandedRowContent, expandedRowIds, defaultExpandedRowIds, onExpandedRowIdsChange, getExpandLabel,
-    loading, emptyState, onRowClick,
-    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, maxHeight, narrowLayout = "scroll", narrowTitle,
+    loading, emptyState, error, onRetry, onRowClick,
+    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, density, maxHeight, narrowLayout = "scroll", narrowTitle,
     className, style, classNames, styles, ...rest
   } = useComponentProps("DataTable", {}, props);
   const getStyles = useStyles("DataTable", classes, { className, style, classNames, styles });
 
-  const [ordem, setOrdem] = useControllableState<DataTableSort | null>({ value: sort, defaultValue: defaultSort ?? null, onChange: onSortChange });
+  // sem ordem pedida, a primeira coluna ordenável começa crescente; no manual, quem ordena é o servidor
+  const ordenavel = manual ? undefined : columns.find((c) => c.sortable);
+  const ordemInicial = defaultSort === undefined && ordenavel ? { key: ordenavel.key, direction: "ascending" as const } : (defaultSort ?? null);
+  const [ordem, setOrdem] = useControllableState<DataTableSort | null>({ value: sort, defaultValue: ordemInicial, onChange: onSortChange });
   const ordenadas = useMemo(() => {
     const coluna = ordem && !manual ? columns.find((c) => c.key === ordem.key) : undefined;
     if (!ordem || !coluna) return rows;
@@ -187,7 +203,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
   }, [rows, columns, ordem, manual, locale]);
 
   const [porPagina, setPorPagina] = useControllableState<number | undefined>({
-    value: pageSize, defaultValue: defaultPageSize ?? pageSizeOptions?.[0], onChange: (n) => n && onPageSizeChange?.(n),
+    value: pageSize,
+    defaultValue: defaultPageSize ?? (pageSizeOptions ? (pageSizeOptions.includes(POR_PAGINA) ? POR_PAGINA : pageSizeOptions[0]) : paginated ? POR_PAGINA : undefined),
+    onChange: (n) => n && onPageSizeChange?.(n),
   });
   const linhas = total ?? rows.length;
   const paginas = porPagina ? Math.max(1, Math.ceil(linhas / porPagina)) : 1;
@@ -231,7 +249,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const conteudo = (coluna: DataTableColumn<T>, row: T): ReactNode => {
     if (coluna.render) return coluna.render(row);
     const v = ler(row, coluna.key);
-    if (vazio(v)) return "—";
+    if (vazio(v)) return null;
     return typeof v === "number" ? formatNumber(v, { locale }) : (v as ReactNode);
   };
   const abrir = onRowClick
@@ -293,6 +311,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
           striped={striped}
           highlightOnHover={highlightOnHover || !!onRowClick}
           verticalSpacing={verticalSpacing}
+          density={density}
         >
           {caption !== undefined && <Table.Caption>{caption}</Table.Caption>}
           <Table.Thead {...papel("rowgroup")}>
@@ -329,15 +348,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   {expandedRowContent && <Table.Td {...papel("cell")} data-row-expand {...getStyles("expand")} />}
                   {columns.map((c) => (
                     <Table.Td key={c.key} {...papel("cell")} {...estreita(c)}>
-                      <Skeleton />
+                      <Skeleton delay={1000} />
                     </Table.Td>
                   ))}
                 </Table.Tr>
               ))
-            ) : visiveis.length === 0 ? (
+            ) : error || visiveis.length === 0 ? (
               <Table.Tr {...papel("row")}>
                 <Table.Td colSpan={colunasNoTotal} {...papel("cell")} data-empty {...getStyles("empty")}>
-                  {emptyState ?? <EmptyState title={messages.emptyTable} />}
+                  {error === true ? <EmptyState variant="error" onRetry={onRetry} /> : error || (emptyState ?? <EmptyState title={messages.emptyTable} />)}
                 </Table.Td>
               </Table.Tr>
             ) : (
@@ -399,7 +418,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               })
             )}
           </Table.Tbody>
-          {!loading && visiveis.length > 0 && columns.some((c) => c.total !== undefined) && (
+          {!loading && !error && visiveis.length > 0 && columns.some((c) => c.total !== undefined) && (
             <Table.Tfoot {...papel("rowgroup")}>
               <Table.Tr {...papel("row")}>
                 {selectable && <Table.Td {...papel("cell")} data-row-select {...getStyles("total")} />}
@@ -417,7 +436,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
           )}
         </Table>
       </Table.ScrollContainer>
-      {porPagina !== undefined && (paginas > 1 || (pageSizeOptions !== undefined && linhas > 0)) && (
+      {!error && porPagina !== undefined && (paginas > 1 || (pageSizeOptions !== undefined && linhas > 0)) && (
         <div {...getStyles("footer")}>
           {pageSizeOptions && (
             <Select

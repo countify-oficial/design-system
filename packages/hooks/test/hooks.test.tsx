@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { matchesMediaQuery, useClipboard, useControllableState, useDebounce, useDisclosure, useFileDrop, useId, useMediaQuery } from "../src/index";
+import { matchesMediaQuery, useClipboard, useControllableState, useDebounce, useDelay, useDisclosure, useFileDrop, useId, useMediaQuery } from "../src/index";
 
 afterEach(() => vi.useRealTimers());
 
@@ -57,6 +57,35 @@ describe("useDisclosure", () => {
     act(() => result.current[1].toggle());
     expect(result.current[0]).toBe(false);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useDelay", () => {
+  it("false até o tempo passar; com 0, true na hora", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useDelay(1000));
+    expect(result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current).toBe(true);
+    expect(renderHook(() => useDelay(0)).result.current).toBe(true);
+  });
+
+  it("de 0 para um tempo, recomeça a contar", () => {
+    vi.useFakeTimers();
+    const { result, rerender } = renderHook(({ ms }) => useDelay(ms), { initialProps: { ms: 500 } });
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    rerender({ ms: 0 });
+    expect(result.current).toBe(true);
+    rerender({ ms: 500 });
+    expect(result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current).toBe(true);
   });
 });
 

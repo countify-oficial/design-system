@@ -29,7 +29,7 @@ describe("Blockquote, List, Anchor e Typography", () => {
     const { container } = render(<p>Veja as <Anchor href="/analises">análises</Anchor></p>);
     const a = screen.getByRole("link", { name: "análises" });
     expect(a.style.getPropertyValue("--text-color")).toBe("var(--cf-color-accent)");
-    expect([a.dataset["underline"], a.hasAttribute("data-inherit")]).toEqual(["hover", true]);
+    expect([a.dataset["underline"], a.hasAttribute("data-inherit")]).toEqual(["always", true]);
     await semViolacoes(container);
   });
 
@@ -37,7 +37,7 @@ describe("Blockquote, List, Anchor e Typography", () => {
     const abrir = vi.fn();
     const { container } = render(<p>Sem conta? <Anchor component="button" type="button" onClick={abrir}>Criar conta</Anchor></p>);
     const b = screen.getByRole("button", { name: "Criar conta" });
-    expect([b.tagName, b.getAttribute("type"), b.dataset["underline"]]).toEqual(["BUTTON", "button", "hover"]);
+    expect([b.tagName, b.getAttribute("type"), b.dataset["underline"]]).toEqual(["BUTTON", "button", "always"]);
     expect(b.className).toMatch(/root/);
     b.click();
     expect(abrir).toHaveBeenCalledOnce();
