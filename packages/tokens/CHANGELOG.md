@@ -1,5 +1,11 @@
 # @countify-oficial/tokens
 
+## 0.13.0
+
+### Minor Changes
+
+- 7ea6ceb: Switch mais delicado: trilho de 36 × 20 e bolinha de 14 (era 52 × 32 e 24). A área de clique passa a cobrir o trilho inteiro também no Safari, onde só um canto respondia.
+
 ## 0.12.0
 
 ### Minor Changes
