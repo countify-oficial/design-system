@@ -107,6 +107,10 @@ describe("densidade compacta", () => {
     // menor que a escala normal, nunca maior
     for (const k of Object.keys(fontSize) as (keyof typeof fontSize)[]) expect(compactDensity.fontSize[k]).toBeLessThanOrEqual(fontSize[k]);
   });
+  it("em tela comum a borda grossa tem pixels inteiros", () => {
+    expect(createCssVariables()).toMatch(/@media \(max-resolution: 1\.99dppx\) \{\s*:root \{\s*--cf-border-thick: 2px;/);
+  });
+
   it("o CSS redefine as variáveis dentro da media da janela pequena", () => {
     const css = createCssVariables();
     const bloco = css.slice(css.indexOf(`@media ${compactDensity.media}`));

@@ -14,7 +14,7 @@ describe("CountifyProvider (React Native)", () => {
   it("auto segue o modo do aparelho", async () => {
     modoDoAparelho.mockReturnValue("dark");
     await render(<CountifyProvider><Modo /></CountifyProvider>);
-    expect(screen.getByText("dark #0B1120")).toBeOnTheScreen();
+    expect(screen.getByText("dark #070B13")).toBeOnTheScreen();
   });
 
   it("modo forçado vale mais que o do aparelho", async () => {

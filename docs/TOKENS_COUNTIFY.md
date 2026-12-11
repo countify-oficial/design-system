@@ -27,7 +27,7 @@ Origem: **cores** (índices da lista `MODOS[modo]["cores"]`). Contraste mínimo 
 
 | Token | Claro | Escuro | Papel (cores.py) |
 |---|---|---|---|
-| bg | #F4F6FA | #0B1120 | fundo |
+| bg | #F4F6FA | #070B13 | fundo |
 | text | #182A42 | #F8FAFC | texto |
 | accent | #225BA5 | #8CBAF2 | destaque |
 | accentHover | #184680 | #B9D4F6 | hover |
@@ -35,14 +35,14 @@ Origem: **cores** (índices da lista `MODOS[modo]["cores"]`). Contraste mínimo 
 | down | #B42318 | #FDA4AF | queda |
 | card | #FFFFFF | #111827 | cartão |
 | nav | #FFFFFF | #111827 | menu |
-| divider | #EEF2F6 | #253044 | divisória |
+| divider | #D0D5DD | #334155 | divisória |
 | border | #D0D5DD | #475569 | borda |
 | text2 | #475569 | #94A3B8 | texto2 |
 | text3 | #667085 | #94A3B8 | texto3 |
 | label | #334155 | #CBD5E1 | rótulo |
 | hatch | #CBD5E1 | #475569 | hachura |
 | accentTint | #EBF2FC | #172F50 | tinta-destaque |
-| field | #FFFFFF | #172033 | superfície 2 |
+| field | #FFFFFF | #1F283C | superfície 2 |
 | chip | #E8EDF3 | #22334A | chip |
 | borderStrong | #CBD5E1 | #475569 | borda+ |
 | controlBorder | #667085 | #94A3B8 | contorno de controle (item 40) |
@@ -50,6 +50,11 @@ Origem: **cores** (índices da lista `MODOS[modo]["cores"]`). Contraste mínimo 
 | sheet | #F4F6FA | #111827 | folha |
 | upTint | #E9F7F0 | #16372F | tinta-verde |
 | button / onButton | #225BA5 / #FFFFFF | #225BA5 / #FFFFFF | `botao`, `botao_txt` |
+
+Aprovado em 11/12/2026 (fora da tabela `MODOS`): no escuro, `bg` #070B13 (o Marinho da marca mais escuro, no mesmo
+tom), `card`, `nav` e `sheet` no Marinho #111827, `field` #1F283C, `divider` e `fieldBorder` #334155; no claro, `divider`
+e `fieldBorder` #D0D5DD. Motivo: o cartão e a tabela se perdiam no fundo. Para que serve cada papel: página
+"Fundamentos/Cores" da documentação.
 
 Cores do logo (**marca**): quadrado #225BA5 / #8CBAF2, anel #FFFFFF / #111827, arco #8CBAF2 / #225BA5,
 letras #111827 / #F8FAFC. O avatar usa as letras na cor do anel.
