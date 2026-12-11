@@ -41,7 +41,7 @@ describe("PageHeader, Section, HelpTip e FilterChip (React Native)", () => {
 
   it("Section: título de 20, o ? com o nome do título, o texto à direita e o conteúdo", async () => {
     await render(<Section testID="s" title="Impressoras" help="As impressoras ligadas a este computador." aside="3 ligadas"><Text>conteúdo</Text></Section>);
-    expect(screen.getByTestId("s")).toHaveStyle({ gap: 12 });
+    expect(screen.getByTestId("s")).toHaveStyle({ gap: 16 });
     expect(screen.getByRole("header", { name: "Impressoras" })).toHaveStyle({ fontSize: 20 });
     expect(screen.getByRole("button", { name: "Ajuda: Impressoras" })).toBeOnTheScreen();
     expect(screen.getByText("3 ligadas")).toHaveStyle({ color: l.text2, fontSize: 13, fontVariant: ["tabular-nums"] });
@@ -88,7 +88,7 @@ describe("PageHeader, Section, HelpTip e FilterChip (React Native)", () => {
       </Menu>,
     );
     const chip = screen.getByRole("button", { name: "Marca · Lume" });
-    expect(chip).toHaveStyle({ minHeight: 44, paddingHorizontal: 12, gap: 8, borderRadius: 12, backgroundColor: l.accentTint, borderColor: l.accent, borderWidth: 1.5 });
+    expect(chip).toHaveStyle({ minHeight: 44, paddingHorizontal: 12, gap: 8, borderRadius: 6, backgroundColor: l.accentTint, borderColor: l.accent, borderWidth: 1.5 });
     expect(screen.getByText("Marca · Lume")).toHaveStyle({ color: l.accent, fontSize: 15 });
     await fireEvent.press(chip);
     // o expanded do Menu soma-se ao selected do chip, não o apaga

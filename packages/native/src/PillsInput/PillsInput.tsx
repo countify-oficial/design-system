@@ -1,5 +1,5 @@
 import { hasContent, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
-import { controlFontSize, controlHeight, focusRing, fontSize, lineHeightPx, nativeFontFamily, radius, space, state, borderWidth, touchTarget, type Size } from "@countify-oficial/tokens";
+import { controlFontSize, controlHeight, controlPaddingX, focusRing, fontSize, lineHeightPx, nativeFontFamily, radius, space, state, borderWidth, touchTarget, type Size } from "@countify-oficial/tokens";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Text as RNText, TextInput as RNTextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 
@@ -51,20 +51,20 @@ function PillsInputRoot(props: PillsInputProps) {
   const borda = focado || error ? focusRing.width : variant === "outline" ? borderWidth.thin : 0;
   const letra = { fontSize: fontSize.sm, lineHeight: lineHeightPx(fontSize.sm), fontFamily: nativeFontFamily[400] };
   return (
-    <View style={[{ gap: space[2] }, style]}>
+    <View style={[{ gap: space[1] }, style]}>
       {hasContent(label) && <RNText style={[letra, { color: c.text2 }]}>{label}{required && <RNText accessibilityLabel={messages.required} style={{ color: c.down }}> *</RNText>}</RNText>}
       <Campo value={{ rotulo: typeof label === "string" ? label : undefined, setFocado, desligado: !!disabled }}>
         <View
           style={[
             {
-              flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[1], minHeight: controlHeight.input[size], paddingVertical: space[1], paddingHorizontal: space[4] - borda,
+              flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[1], minHeight: controlHeight.input[size], paddingVertical: space[1], paddingHorizontal: controlPaddingX[size] - borda,
               borderRadius: radius.sm, backgroundColor: c.field, borderWidth: borda, borderColor: focado ? c.accent : error ? c.down : c.fieldBorder,
             },
             disabled && { opacity: state.disabledOpacity },
           ]}
         >
           {children}
-          {rightSection !== undefined && <View style={{ marginLeft: "auto", marginRight: -space[3] }}>{rightSection}</View>}
+          {rightSection !== undefined && <View style={{ marginLeft: "auto", marginRight: space[1] - controlPaddingX[size] }}>{rightSection}</View>}
         </View>
       </Campo>
       {hasContent(description) && <RNText style={[letra, { color: c.text2 }]}>{description}</RNText>}

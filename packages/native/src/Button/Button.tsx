@@ -1,6 +1,6 @@
 import { useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import {
-  controlFontSize, controlHeight, controlPaddingX, nativeFontFamily, radius as cantos, space, state, borderWidth,
+  controlFontSize, controlHeight, controlPaddingX, nativeFontFamily, radius as cantos, space, state, borderWidth, touchTarget,
   type Responsive, type Size,
 } from "@countify-oficial/tokens";
 import { Children, createContext, useContext, type ElementType, type ReactNode } from "react";
@@ -91,6 +91,8 @@ function ButtonRoot<C extends ElementType = typeof Pressable>(props: ButtonProps
         component={component as ElementType}
         disabled={disabled || loading}
         accessibilityState={{ busy: !!loading }}
+        // botão de 36 ou 40 (11/12/2026): o toque continua pegando 44
+        hitSlop={Math.max(0, (touchTarget - controlHeight.button[t]) / 2)}
         {...rest}
         style={pressableStyle(style, ({ pressed }) => [
           {

@@ -11,9 +11,9 @@ describe("campos de texto (React Native)", () => {
     const campo = screen.getByLabelText("E-mail");
     const caixa = campo.parent;
     if (!caixa) throw new Error("sem caixa");
-    expect(caixa).toHaveStyle({ minHeight: 48, borderRadius: 12, backgroundColor: l.field, borderWidth: 0, paddingHorizontal: 16 });
+    expect(caixa).toHaveStyle({ minHeight: 40, borderRadius: 6, backgroundColor: l.field, borderWidth: 0, paddingHorizontal: 12 });
     await fireEvent(campo, "focus");
-    expect(caixa).toHaveStyle({ borderWidth: 2, borderColor: l.accent, paddingHorizontal: 14 });
+    expect(caixa).toHaveStyle({ borderWidth: 2, borderColor: l.accent, paddingHorizontal: 10 });
     expect(screen.getByText("O de acesso")).toHaveStyle({ color: l.text2, fontSize: 15 });
   });
 

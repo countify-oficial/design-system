@@ -131,7 +131,7 @@ function AccordionRoot(props: AccordionProps) {
     <AccordionContext value={{ abertos, alternar, variante: variant }}>
       <View
         style={[
-          variant === "separated" ? { gap: space[3] } : { borderRadius: radius.md, backgroundColor: c.card, borderWidth: borderWidth.thin, borderColor: c.divider, overflow: "hidden" },
+          variant === "separated" ? { gap: space[4] } : { borderRadius: radius.md, backgroundColor: c.card, borderWidth: borderWidth.thin, borderColor: c.divider, overflow: "hidden" },
           tema,
           style,
         ]}

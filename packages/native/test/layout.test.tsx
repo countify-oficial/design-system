@@ -43,11 +43,11 @@ describe("Space, AspectRatio e Container (React Native)", () => {
     expect(screen.getByTestId("b")).toHaveStyle({ aspectRatio: 16 / 9 });
   });
 
-  it("Container: margem 20 no celular e 32 a partir de 768", async () => {
+  it("Container: margem 20 no celular e 24 a partir de 768", async () => {
     await render(<Container testID="c" />);
     expect(screen.getByTestId("c")).toHaveStyle({ paddingHorizontal: 20 });
     await larguraDaTela(800);
-    expect(screen.getByTestId("c")).toHaveStyle({ paddingHorizontal: 32 });
+    expect(screen.getByTestId("c")).toHaveStyle({ paddingHorizontal: 24 });
   });
 });
 
