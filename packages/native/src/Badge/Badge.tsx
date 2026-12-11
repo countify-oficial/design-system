@@ -1,5 +1,5 @@
 import { useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
-import { borderWidth, fontSize, nativeFontFamily, radius, space, tones, type Tone } from "@countify-oficial/tokens";
+import { borderWidth, fontSize, nativeFontFamily, radiusFull, space, tones, type Tone } from "@countify-oficial/tokens";
 import type { ElementType, ReactNode } from "react";
 import { Text as RNText, View, type StyleProp, type ViewStyle } from "react-native";
 import { ContentColor } from "../contentColor";
@@ -38,9 +38,9 @@ export function Badge<C extends ElementType = typeof View>(props: BadgeProps<C>)
         {...rest}
         style={[
           { flexDirection: "row", alignItems: "center", justifyContent: "center", alignSelf: "flex-start", gap: space[1] },
-          !ponto && { minWidth: space[6], height: space[6], paddingHorizontal: space[2], borderRadius: radius.xs },
+          !ponto && { minWidth: space[6], height: space[6], paddingHorizontal: space[2], borderRadius: radiusFull },
           variant === "light" && { backgroundColor: c[tom.tint] },
-          variant === "filled" && { backgroundColor: c[tom.fill], borderRadius: radius.sm },
+          variant === "filled" && { backgroundColor: c[tom.fill] },
           variant === "outline" && { borderWidth: borderWidth.thin, borderColor: c[tom.c] },
           ponto && { gap: space[2] },
           tema,

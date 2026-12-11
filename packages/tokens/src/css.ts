@@ -4,7 +4,7 @@ import { colors, palette, type ColorScheme } from "./colors.js";
 import { iconGrid } from "./icons.js";
 import {
   appShell, avatarSize, calendar, chart, controlFontSize, spotlightTriggerWidth, spotlightWidth, controlHeight, controlPaddingX, duration, easing, focusRing, fontFamily, fontSize, fontWeight, gutter,
-  compactDensity, compactRowHeight, contentWidth, dialogWidth, headings, iconSize, lineHeight, listRowHeight, overlineTracking, loaderStroke, radius, raisedShadow, shadows, sheetHandle, sidePanelWidth, screenHeaderHeight, shortWindow, pageTitleTracking, helpIconSize, filterChipChevronSize, switchSize, space, spacing, state,
+  compactDensity, compactRowHeight, contentWidth, dialogWidth, headings, iconSize, lineHeight, listRowHeight, overlineTracking, loaderStroke, radius, radiusFull, raisedShadow, shadows, sheetHandle, sidePanelWidth, screenHeaderHeight, shortWindow, pageTitleTracking, helpIconSize, filterChipChevronSize, switchSize, space, spacing, state,
   borderWidth, touchTarget, transition, zIndex,
 } from "./scales.js";
 
@@ -64,6 +64,7 @@ export function createCssVariables(): string {
     ...each("spacing", spacing, "px"),
     ...each("gutter", gutter, "px"),
     ...each("radius", radius, "px"),
+    decl("radius-full", `${radiusFull}px`),
     decl("touch-target", `${touchTarget}px`),
     ...each("button-height", controlHeight.button, "px"),
     ...each("input-height", controlHeight.input, "px"),

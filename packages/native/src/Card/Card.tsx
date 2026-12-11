@@ -13,7 +13,7 @@ export interface CardOwnProps {
   gap?: Spacing | undefined;
   /** Elevação. Padrão: xs (o anel). */
   shadow?: Size | undefined;
-  /** Canto. Padrão: md (16). */
+  /** Canto. Padrão: md (6). */
   radius?: Size | undefined;
   style?: StyleProp<ViewStyle>;
 }
@@ -68,5 +68,5 @@ function CardRoot<C extends ElementType = typeof View>(props: CardProps<C>) {
   );
 }
 
-/** Cartão da Countify: recuo de 16, canto de 16 e o anel. Card.Section encosta nas bordas. */
+/** Cartão da Countify: recuo de 16, canto de 6 e o anel. Card.Section encosta nas bordas. */
 export const Card = Object.assign(CardRoot, { Section: CardSection });

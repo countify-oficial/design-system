@@ -1,5 +1,5 @@
 import { hasContent, useCountifyTheme, useMessages } from "@countify-oficial/provider";
-import { controlFontSize, controlHeight, fontSize, lineHeightPx, nativeFontFamily, radius, space, state, borderWidth, focusRing, type Size } from "@countify-oficial/tokens";
+import { controlFontSize, controlHeight, controlPaddingX, fontSize, lineHeightPx, nativeFontFamily, radius, space, state, borderWidth, focusRing, type Size } from "@countify-oficial/tokens";
 import type { ReactNode } from "react";
 import { Text as RNText, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
 import { ContentColor } from "../contentColor";
@@ -27,7 +27,7 @@ export function ChoiceField({
   const letra = { fontSize: fontSize.sm, lineHeight: lineHeightPx(fontSize.sm), fontFamily: nativeFontFamily[400] };
   const borda = error ? focusRing.width : variant === "outline" ? borderWidth.thin : 0;
   return (
-    <View style={[{ gap: space[2] }, style]}>
+    <View style={[{ gap: space[1] }, style]}>
       {hasContent(label) && (
         <RNText style={[letra, { color: c.text2 }]}>
           {label}
@@ -44,7 +44,7 @@ export function ChoiceField({
           onPress={onPress}
           style={({ pressed }) => [
             {
-              flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space[1], minHeight: controlHeight.input[size], paddingHorizontal: space[4] - borda,
+              flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space[1], minHeight: controlHeight.input[size], paddingHorizontal: controlPaddingX[size] - borda,
               paddingVertical: space[1], borderRadius: radius.sm, backgroundColor: c.field, borderWidth: borda, borderColor: error ? c.down : c.fieldBorder,
             },
             pressed && { opacity: state.pressedOpacity },

@@ -10,7 +10,8 @@
   min-width: var(--cf-space-6);
   height: var(--cf-space-6);
   padding-inline: var(--cf-space-2);
-  border-radius: var(--cf-radius-xs);
+  /* selo em pílula: escolha do dono em 11/12/2026 */
+  border-radius: var(--cf-radius-full);
   font-family: var(--cf-font-sans);
   font-size: var(--cf-font-size-xs);
   font-weight: var(--cf-font-weight-medium);
@@ -28,7 +29,6 @@
 }
 
 .root[data-variant="filled"] {
-  border-radius: var(--cf-radius-sm);
   background-color: var(--tone-fill);
   color: var(--cf-color-bg);
   font-weight: var(--cf-font-weight-bold);

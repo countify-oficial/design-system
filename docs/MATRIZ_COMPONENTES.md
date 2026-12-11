@@ -57,9 +57,9 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 |---|---|---|---|---|
 | Icon | ok | ok | adaptado | os da Countify e, com outro nome, os do Tabler (`variant` outline ou filled), no traço do token; no celular, `react-native-svg` (`SvgXml`) com o mesmo desenho; a cor padrão vem do botão em volta (`ContentColor`), porque o React Native não herda cor; os do Tabler na web descem um a um, quando aparecem, e no celular vão no bundle |
 | Loader | ok | ok | adaptado | na web, o círculo do logo com o arco dando a volta; no celular, o girador do sistema (`ActivityIndicator`): pequeno até md, grande em lg e xl. `delay` (ms, padrão 0) nos dois: guarda o lugar invisível até o tempo passar (num carregamento de tela, 1000, regra do Primer) |
-| Button | ok | ok | adaptado | no celular é um `Pressable`; ao tocar, opacidade 0,8 em vez do véu do hover; numa coluna ocupa a largura toda; `variant="link"` sem sublinhado (não há hover nem foco de teclado no toque) |
+| Button | ok | ok | adaptado | no celular é um `Pressable`, com `hitSlop` até o toque de 44 (botão de 36 ou 40); ao tocar, opacidade 0,8 em vez do véu do hover; numa coluna ocupa a largura toda; `variant="link"` sem sublinhado (não há hover nem foco de teclado no toque) |
 | Button.Group | ok | ok | adaptado | na web, `role="group"` com `aria-label`; no celular, `View` com `role="group"` e o nome em `accessibilityLabel`; cantos e borda pelo lugar de cada botão no grupo. Botão dividido: o último botão (a seta, com `aria-label`) dentro de um Menu.Target, sem componente próprio; serve nas duas plataformas |
-| ActionIcon | ok | ok | adaptado | no celular o nome vai em `accessibilityLabel` (na web, `aria-label`) |
+| ActionIcon | ok | ok | adaptado | no celular o nome vai em `accessibilityLabel` (na web, `aria-label`) e o botão fica com 44 (o alvo do `Pressable`); na web, o sm tem 36 e ganha a área de 44 em volta só no toque |
 | CloseButton | ok | ok | adaptado | igual ao ActionIcon |
 | CopyButton | ok | ok | adaptado | no celular copia pelo `expo-clipboard` |
 | FileButton | ok | ok | N/A | o React Native não tem seletor de arquivo; o app usa o `expo-document-picker` ou o `expo-image-picker` |

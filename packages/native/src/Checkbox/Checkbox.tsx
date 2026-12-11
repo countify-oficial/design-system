@@ -1,6 +1,6 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { hasContent, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
-import { borderWidth, fontSize, iconSize, lineHeightPx, nativeFontFamily, space, state, type Size } from "@countify-oficial/tokens";
+import { borderWidth, fontSize, iconSize, lineHeightPx, nativeFontFamily, radius, space, state, type Size } from "@countify-oficial/tokens";
 import { createContext, useContext, type ReactNode } from "react";
 import { Text as RNText, View, type StyleProp, type ViewStyle } from "react-native";
 import { ContentColor } from "../contentColor";
@@ -54,7 +54,7 @@ export function CaixaDeMarcar({ estado, size = "md", disabled }: { estado: "all"
     <ContentColor value={c.bg}>
       <View
         style={[
-          { width: lado, height: lado, marginTop: (lineHeightPx(fontSize.md) - lado) / 2, borderRadius: space[1], borderWidth: borderWidth.thick, alignItems: "center", justifyContent: "center", borderColor: cheio ? c.accent : c.controlBorder, backgroundColor: cheio ? c.accent : c.field },
+          { width: lado, height: lado, marginTop: (lineHeightPx(fontSize.md) - lado) / 2, borderRadius: radius.xs, borderWidth: borderWidth.thick, alignItems: "center", justifyContent: "center", borderColor: cheio ? c.accent : c.controlBorder, backgroundColor: cheio ? c.accent : c.field },
           disabled && { opacity: state.disabledOpacity },
         ]}
       >

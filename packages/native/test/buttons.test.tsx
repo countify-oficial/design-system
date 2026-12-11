@@ -39,21 +39,21 @@ describe("Icon e Loader (React Native)", () => {
 });
 
 describe("Button (React Native)", () => {
-  it("filled: 52 de altura no celular, texto branco em negrito, cor passa para o ícone", async () => {
+  it("filled: 40 de altura no celular, texto branco em negrito, cor passa para o ícone", async () => {
     const aoTocar = jest.fn();
     await render(<Button onPress={aoTocar} leftSection={<Text testID="t">+</Text>}>Salvar</Button>);
     const b = screen.getByRole("button", { name: /Salvar/ });
-    expect(b).toHaveStyle({ minHeight: 52, paddingHorizontal: 20, borderRadius: 12, backgroundColor: colors.light.button });
+    expect(b).toHaveStyle({ minHeight: 40, paddingHorizontal: 12, borderRadius: 6, backgroundColor: colors.light.button });
     expect(screen.getByText("Salvar")).toHaveStyle({ color: colors.light.onButton, fontFamily: "Roboto_700Bold", fontSize: 17 });
     expect(screen.getByTestId("t")).toHaveStyle({ color: colors.light.onButton });
     await fireEvent.press(b);
     expect(aoTocar).toHaveBeenCalledTimes(1);
   });
 
-  it("a partir de 768 vira sm (44)", async () => {
+  it("a partir de 768 vira sm (36)", async () => {
     await larguraDaTela(800);
     await render(<Button>Salvar</Button>);
-    expect(screen.getByRole("button")).toHaveStyle({ minHeight: 44, paddingHorizontal: 16 });
+    expect(screen.getByRole("button")).toHaveStyle({ minHeight: 36, paddingHorizontal: 12 });
   });
 
   it("outline, subtle down e dashed", async () => {
@@ -86,10 +86,11 @@ describe("Button (React Native)", () => {
 });
 
 describe("Button link e Button.Group (React Native)", () => {
-  it("link: texto na cor do papel, sem fundo nem borda, alvo de 44", async () => {
+  it("link: texto na cor do papel, sem fundo nem borda, 36 com toque de 44", async () => {
     await render(<Button variant="link" size="sm">Esqueci a senha</Button>);
     const b = screen.getByRole("button", { name: "Esqueci a senha" });
-    expect(b).toHaveStyle({ minHeight: 44 });
+    expect(b).toHaveStyle({ minHeight: 36 });
+    expect(b).toHaveProp("hitSlop", 4);
     expect(b).not.toHaveStyle({ borderWidth: 1 });
     expect(b).not.toHaveStyle({ backgroundColor: colors.light.button });
     expect(screen.getByText("Esqueci a senha")).toHaveStyle({ color: colors.light.accent, fontFamily: "Roboto_500Medium" });
@@ -107,7 +108,7 @@ describe("Button link e Button.Group (React Native)", () => {
     expect(g.props.role).toBe("group");
     expect(g).toHaveStyle({ flexDirection: "row" });
     const [dia, semana, mes] = ["Dia", "Semana", "Mês"].map((n) => screen.getByRole("button", { name: n }));
-    expect(dia).toHaveStyle({ borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRadius: 12 });
+    expect(dia).toHaveStyle({ borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRadius: 6 });
     expect(dia).not.toHaveStyle({ marginLeft: -1 });
     expect(semana).toHaveStyle({ marginLeft: -1, borderTopLeftRadius: 0, borderTopRightRadius: 0 });
     expect(mes).toHaveStyle({ marginLeft: -1, borderBottomLeftRadius: 0 });
@@ -130,9 +131,9 @@ describe("Button link e Button.Group (React Native)", () => {
 });
 
 describe("ActionIcon, CloseButton, Toggle e CopyButton (React Native)", () => {
-  it("ActionIcon: 44 × 44 com nome; default tem cartão e anel", async () => {
+  it("ActionIcon: 36 com alvo de 44 e nome; default tem cartão e anel", async () => {
     await render(<ActionIcon accessibilityLabel="Editar painel" variant="default"><Icon name="edit" /></ActionIcon>);
-    expect(screen.getByRole("button", { name: "Editar painel" })).toHaveStyle({ width: 44, height: 44, backgroundColor: colors.light.card, borderColor: colors.light.divider });
+    expect(screen.getByRole("button", { name: "Editar painel" })).toHaveStyle({ width: 36, height: 36, minWidth: 44, minHeight: 44, backgroundColor: colors.light.card, borderColor: colors.light.divider });
   });
 
   it("CloseButton com o nome do provider", async () => {

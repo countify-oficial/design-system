@@ -40,18 +40,24 @@ export type Spacing = Size | keyof typeof space | 0;
 /** O valor em px de um Spacing. */
 export const resolveSpacing = (s: Spacing): number => (s === 0 ? 0 : typeof s === "number" ? space[s] : spacing[s]);
 /** Margem lateral da tela. */
-export const gutter = { mobile: 20, desktop: 32 } as const;
-/** Retângulo arredondado, nunca pílula: 8 segmento, 12 controles, 16 cartões, 20 dia escolhido, 24 topo da folha. */
-export const radius: BySize = { xs: 8, sm: 12, md: 16, lg: 20, xl: 24 };
+export const gutter = { mobile: 20, desktop: 24 } as const;
+/**
+ * Cantos como o GitHub (decisão do dono em 11/12/2026): 3 caixa de marcar e detalhes pequenos, 6 campos, botões e
+ * cartões, 12 painéis grandes e topo da folha. Pílula só no selo (`radiusFull`).
+ */
+export const radius: BySize = { xs: 3, sm: 6, md: 6, lg: 12, xl: 12 };
+/** Pílula: só o selo (Badge), escolha do dono em 11/12/2026. */
+export const radiusFull = 9999;
 
-// ---------- tamanhos dos componentes (prop size). Nada que se toca abaixo de 44.
+// ---------- tamanhos dos componentes (prop size). Botão de ícone e linhas: 44 de toque. Campo e botão md: 40, como o
+// GitHub, por decisão do dono em 11/12/2026.
 export const touchTarget = 44;
 export const controlHeight = {
-  button: { xs: 44, sm: 44, md: 52, lg: 56, xl: 64 },
-  input: { xs: 44, sm: 44, md: 48, lg: 52, xl: 56 },
+  button: { xs: 32, sm: 36, md: 40, lg: 44, xl: 48 },
+  input: { xs: 32, sm: 36, md: 40, lg: 44, xl: 48 },
 } as const satisfies Record<string, BySize>;
 export const controlFontSize: BySize = { xs: 13, sm: 15, md: 17, lg: 17, xl: 20 };
-export const controlPaddingX: BySize = { xs: 12, sm: 16, md: 20, lg: 24, xl: 28 };
+export const controlPaddingX: BySize = { xs: 8, sm: 12, md: 12, lg: 16, xl: 16 };
 export const iconSize: BySize = { xs: 16, sm: 18, md: 22, lg: 28, xl: 32 };
 export const avatarSize: BySize = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 };
 export const listRowHeight = 64;
@@ -63,8 +69,8 @@ export const compactRowHeight = 56;
  * Densidade compacta (aprovada pelo dono em 15/11/2026): no computador com janela pequena (notebook de 1366 × 768),
  * letras, controles, linhas e margem menores, para a tela caber sem rolar. Vale sozinha pela `media`: em monitor grande
  * fica a escala normal; no celular (abaixo de 768) e na tela de toque (tablet, dobrável), nunca. A fonte mínima continua
- * 13; com mouse, os controles podem ficar abaixo de 44. Aprovados: texto 15/14/13, seção 17, título da página e número 24, botão e campo sm/md 36/40,
- * botão de ícone 36, linha de lista 48 e margem 24. Os demais degraus seguem a mesma proporção.
+ * 13; com mouse, os controles podem ficar abaixo de 44. Aprovados: texto 15/14/13, seção 17, título da página e número 24, botão e campo sm/md 36/40
+ * (desde 11/12/2026 iguais aos da escala normal), botão de ícone 36, linha de lista 48 e margem 24. Os demais degraus seguem a mesma proporção.
  */
 export const compactDensity = {
   media: "(min-width: 768px) and (max-width: 1600px) and (pointer: fine), (min-width: 768px) and (max-height: 860px) and (pointer: fine)",
@@ -75,7 +81,7 @@ export const compactDensity = {
     input: { xs: 32, sm: 36, md: 40, lg: 44, xl: 48 },
   },
   controlFontSize: { xs: 13, sm: 14, md: 15, lg: 15, xl: 17 },
-  controlPaddingX: { xs: 10, sm: 12, md: 16, lg: 20, xl: 24 },
+  controlPaddingX: { xs: 8, sm: 12, md: 12, lg: 16, xl: 16 },
   touchTarget: 36,
   listRowHeight: 48,
   compactRowHeight: 44,

@@ -33,7 +33,7 @@ export function Section(props: SectionProps) {
   const messages = useMessages();
   const nomeDaAjuda = helpLabel ?? (typeof title === "string" ? `${messages.help}: ${title}` : messages.help);
   return (
-    <View testID={testID} style={[{ gap: space[3] }, tema, style]}>
+    <View testID={testID} style={[{ gap: space[4] }, tema, style]}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: space[3], minHeight: touchTarget }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[1], flexShrink: 1 }}>
           <Title order={order} size="section" style={{ flexShrink: 1 }}>{title}</Title>

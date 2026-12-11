@@ -24,14 +24,14 @@ describe("véus e janelas (React Native)", () => {
     const fechar = jest.fn();
     await render(<Modal opened onClose={fechar} title="Excluir análise?" testID="m"><Text>Sai de Salvas.</Text></Modal>);
     expect(screen.getByRole("header", { name: "Excluir análise?" })).toBeOnTheScreen();
-    expect(screen.getByTestId("m")).toHaveStyle({ maxWidth: 440, padding: 24, borderRadius: 16 });
+    expect(screen.getByTestId("m")).toHaveStyle({ maxWidth: 440, padding: 24, borderRadius: 6 });
     await fireEvent.press(screen.getByRole("button", { name: "Fechar" }));
     expect(fechar).toHaveBeenCalled();
   });
 
-  it("Drawer: folha no celular (topo de 24) e painel de 380 no tablet", async () => {
+  it("Drawer: folha no celular (topo de 12) e painel de 380 no tablet", async () => {
     await render(<Drawer opened onClose={() => undefined} title="Período" testID="d"><Text>Hoje</Text></Drawer>);
-    expect(screen.getByTestId("d")).toHaveStyle({ borderTopLeftRadius: 24, backgroundColor: l.sheet });
+    expect(screen.getByTestId("d")).toHaveStyle({ borderTopLeftRadius: 12, backgroundColor: l.sheet });
     await larguraDaTela(800);
     expect(screen.getByTestId("d")).toHaveStyle({ width: 380 });
   });
