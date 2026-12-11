@@ -56,6 +56,7 @@ interface Contexto {
   getFloatingProps: (p?: Record<string, unknown>) => Record<string, unknown>;
   animacao: { isMounted: boolean; styles: CSSProperties };
   larguraFixa: CSSProperties;
+  comCursor: <P extends object>(props: P) => P;
   trapFocus: boolean;
   returnFocus: boolean;
   withinPortal: boolean;
@@ -78,9 +79,9 @@ export function PopoverTarget({
 }: {
   children: ReactElement<Record<string, unknown> & { ref?: Ref<unknown> }>;
 }) {
-  const { refs, getReferenceProps } = usePopoverContext();
+  const { refs, getReferenceProps, comCursor } = usePopoverContext();
   const ref = useMergeRefs([refs.setReference, children.props.ref]);
-  return cloneElement(children, getReferenceProps({ ...children.props, ref }));
+  return cloneElement(children, getReferenceProps(comCursor({ ...children.props, ref })));
 }
 
 export type PopoverDropdownProps = StylesApiProps<"dropdown"> &
@@ -95,6 +96,7 @@ export function PopoverDropdown(props: PopoverDropdownProps) {
     getFloatingProps,
     animacao,
     larguraFixa,
+    comCursor,
     trapFocus,
     returnFocus,
     withinPortal,
@@ -122,7 +124,7 @@ export function PopoverDropdown(props: PopoverDropdownProps) {
     >
       <div
         ref={refs.setFloating}
-        {...getFloatingProps({ ...rest, id })}
+        {...getFloatingProps(comCursor({ ...rest, id }))}
         className={classe}
         style={{
           ...floatingStyles,
@@ -171,6 +173,7 @@ function PopoverRoot(props: PopoverProps) {
         getFloatingProps,
         animacao: p.animacao,
         larguraFixa: p.larguraFixa,
+        comCursor: p.comCursor,
         trapFocus,
         returnFocus,
         withinPortal,

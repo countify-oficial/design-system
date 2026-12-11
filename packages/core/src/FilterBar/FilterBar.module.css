@@ -2,7 +2,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cf-space-2);
+  /* entre as linhas, mais que entre os filtros: a de baixo não cola na de cima (pedido do dono em 11/12/2026) */
+  gap: var(--cf-space-3) var(--cf-space-2);
 }
 
 /* abaixo de 600, a busca ocupa a linha toda */
@@ -15,4 +16,41 @@
   .search {
     flex: 1 1 var(--cf-app-shell-sidebar-width);
   }
+}
+
+/* com ações ("Adicionar"): a busca e elas dividem a primeira linha em qualquer largura (a busca encolhe antes de o
+   botão descer), alinhadas pelo meio; os filtros, ou o botão que os abre, ficam na de baixo */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-2);
+  order: 1;
+  margin-inline-start: auto;
+}
+
+.root[data-with-actions] > * {
+  order: 3;
+}
+
+.root[data-with-actions] > .search {
+  order: 0;
+  flex: 1 1 0;
+  min-width: calc(0.5 * var(--cf-app-shell-sidebar-width));
+  max-width: calc(1.5 * var(--cf-app-shell-sidebar-width));
+}
+
+.root[data-with-actions] > .actions {
+  order: 1;
+}
+
+.break {
+  order: 2;
+  flex-basis: 100%;
+  height: 0;
+  /* a quebra não soma um vão: tira o dela */
+  margin-block-end: calc(-1 * var(--cf-space-3));
+}
+
+.root[data-with-actions] > .break {
+  order: 2;
 }

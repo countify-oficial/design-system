@@ -31,7 +31,19 @@
 }
 
 .root[data-active] {
+  position: relative;
   background-color: var(--cf-color-accent-tint);
+}
+
+/* o traço à esquerda diz qual é a tela aberta (pedido do dono em 11/12/2026); recolhido, o destaque do ícone basta */
+.root[data-active]:not([data-collapsed])::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--cf-space-2);
+  inset-inline-start: calc(-1 * var(--cf-space-2));
+  width: var(--cf-space-1);
+  border-radius: var(--cf-radius-full);
+  background-color: var(--cf-color-accent);
 }
 
 @media (hover: hover) {

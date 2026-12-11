@@ -1,13 +1,14 @@
 import { useMediaQuery } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
-import { useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { useMergeRefs } from "@floating-ui/react";
+import { Children, useEffect, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { Button } from "../Button/Button";
 import { Drawer } from "../Drawer/Drawer";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./FilterBar.module.css";
 
-export interface FilterBarProps extends StylesApiProps<"root" | "search">, Omit<ComponentPropsWithRef<"div">, "className" | "style"> {
+export interface FilterBarProps extends StylesApiProps<"root" | "search" | "actions" | "break">, Omit<ComponentPropsWithRef<"div">, "className" | "style"> {
   /** A busca, sempre à vista: um SearchInput. */
   search?: ReactNode;
   /** Os filtros, em linha: FilterChip. Abaixo de 600, vão para a folha. */
@@ -18,27 +19,49 @@ export interface FilterBarProps extends StylesApiProps<"root" | "search">, Omit<
   count?: number | undefined;
   /** Tira todos os filtros. O botão só aparece com ela e com algum filtro aplicado. */
   onClear?: (() => void) | undefined;
+  /** O que fica à direita da busca ("Adicionar"). Com ele, a busca e as ações ficam na primeira linha e os filtros na de baixo. */
+  actions?: ReactNode;
   /** O botão que fecha a folha ("Ver 12 lojas"). Padrão: "Aplicar" do provider. */
   applyLabel?: ReactNode;
 }
 
-/** Busca e filtros de uma lista: em linha no computador; abaixo de 600, um botão abre os filtros numa folha. Os filtros valem na hora. */
+/** Busca e filtros de uma lista: em linha quando a barra tem 600 ou mais de largura; abaixo disso, um botão abre os filtros numa folha. Os filtros valem na hora. */
 export function FilterBar(props: FilterBarProps) {
   const messages = useMessages();
-  const { search, children, sheet, count = 0, onClear, applyLabel, className, style, classNames, styles, ...rest } = useComponentProps("FilterBar", {}, props);
+  const { search, children, sheet, actions, count = 0, onClear, applyLabel, ref, className, style, classNames, styles, ...rest } = useComponentProps("FilterBar", {}, props);
   const getStyles = useStyles("FilterBar", classes, { className, style, classNames, styles });
-  const estreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
+  // estreita é a barra, não a janela: numa tela ao lado de outra (ou num painel) ela cabe menos que a janela diz.
+  // Sem ResizeObserver (e antes da primeira medida), vale a janela
+  const janelaEstreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
+  const [raiz, setRaiz] = useState<HTMLDivElement | null>(null);
+  const [largura, setLargura] = useState<number>();
+  useEffect(() => {
+    if (!raiz || typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(([e]) => setLargura((e as Partial<ResizeObserverEntry> | undefined)?.contentRect?.width));
+    observador.observe(raiz);
+    return () => observador.disconnect();
+  }, [raiz]);
+  const estreita = largura === undefined ? janelaEstreita : largura < breakpoints.xs;
+  const refs = useMergeRefs([setRaiz, ref]);
   const [aberta, setAberta] = useState(false);
   const limpar = onClear && count > 0;
+  // só a busca, sem filtro nenhum: na tela estreita não há o que abrir, então o botão "Filtros" não aparece
+  const temFiltros = sheet !== undefined || Children.toArray(children).length > 0;
   return (
-    <div {...rest} {...getStyles("root")}>
+    <div {...rest} ref={refs} data-with-actions={actions !== undefined || undefined} {...getStyles("root")}>
       {search !== undefined && <div {...getStyles("search")}>{search}</div>}
-      {estreita ? (
+      {!temFiltros ? null : estreita ? (
         <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setAberta(true)}>{messages.filters(count)}</Button>
       ) : (
         <>
           {children}
           {limpar && <Button variant="subtle" size="sm" onClick={onClear}>{messages.clear}</Button>}
+        </>
+      )}
+      {actions !== undefined && (
+        <>
+          <div {...getStyles("actions")}>{actions}</div>
+          <div aria-hidden {...getStyles("break")} />
         </>
       )}
       <Drawer
