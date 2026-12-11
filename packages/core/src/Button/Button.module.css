@@ -115,6 +115,12 @@
   opacity: var(--cf-disabled-opacity);
 }
 
+/* aprovado em 11/12/2026: o cheio desabilitado mantém o fundo e só o texto apaga; transparente, ao lado de um cheio ativo (Salvar com ⋯), parecia defeito de cor */
+.root[data-variant="filled"]:is([data-disabled], [aria-disabled="true"]):not([data-loading]) {
+  opacity: 1;
+  color: color-mix(in srgb, var(--_on) 45%, transparent);
+}
+
 .root[data-loading] {
   cursor: progress;
 }

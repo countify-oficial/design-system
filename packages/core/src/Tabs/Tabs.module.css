@@ -27,9 +27,13 @@
   background-color: var(--cf-color-card);
 }
 
+/* a fileira rola, e quem rola corta o que passa da borda: a folga guarda o contorno de foco do chip */
 .list[data-variant="chips"] {
+  --tabs-ring: calc(var(--cf-focus-ring-width) + var(--cf-focus-ring-offset));
   gap: var(--cf-space-2);
-  max-width: 100%;
+  max-width: calc(100% + 2 * var(--tabs-ring));
+  margin: calc(-1 * var(--tabs-ring));
+  padding: var(--tabs-ring);
   overflow-x: auto;
   scrollbar-width: none;
 }
