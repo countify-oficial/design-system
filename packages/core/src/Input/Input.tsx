@@ -102,7 +102,7 @@ export function Input<C extends ElementType = "input">(props: InputProps<C>) {
       })}
     >
       {leftSection !== undefined && <span data-position="left" data-pointer-events={leftSectionPointerEvents} {...getStyles("section")}>{leftSection}</span>}
-      <Component aria-invalid={error || undefined} disabled={disabled} {...rest} {...getStyles("input")} />
+      <Component aria-invalid={error || undefined} disabled={disabled} {...(variant === "cell" ? { placeholder: " " } : {})} {...rest} {...getStyles("input")} />
       {rightSection !== undefined && <span data-position="right" data-pointer-events={rightSectionPointerEvents} {...getStyles("section")}>{rightSection}</span>}
     </div>
   );
