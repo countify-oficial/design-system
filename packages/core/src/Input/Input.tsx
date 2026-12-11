@@ -98,6 +98,7 @@ export function Input<C extends ElementType = "input">(props: InputProps<C>) {
         "--input-height": `var(--cf-input-height-${size})`,
         "--input-fz": `var(--cf-control-font-size-${size})`,
         "--input-radius": `var(--cf-radius-${radius})`,
+        "--input-padding-x": `var(--cf-control-padding-x-${size})`,
       })}
     >
       {leftSection !== undefined && <span data-position="left" data-pointer-events={leftSectionPointerEvents} {...getStyles("section")}>{leftSection}</span>}

@@ -1,9 +1,9 @@
-/* "Campo e busca" do mockup: rótulo sempre visível, campo de 48 no fundo de campo, canto de 12, sem contorno (filled).
+/* "Campo e busca" do mockup: rótulo sempre visível, campo de 40 no fundo de campo, canto de 6, sem contorno (filled).
    outline acrescenta o anel da borda (0.1.0), para campo sobre cartão. Foco e erro: anel de 2 (0.1.0). */
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--cf-space-2);
+  gap: var(--cf-space-1);
   min-width: 0;
   font-family: var(--cf-font-sans);
   line-height: var(--cf-line-height);
@@ -38,7 +38,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: var(--input-height);
-  padding-inline: var(--cf-space-4);
+  padding-inline: var(--input-padding-x);
   border-radius: var(--input-radius);
   background-color: var(--cf-color-field);
   color: var(--cf-color-text2);
@@ -157,9 +157,10 @@
   color: var(--cf-color-text2);
 }
 
-/* um ActionIcon de 44 no canto encosta na borda, como o da 0.1.0; o resto (o Loader, um ícone) fica no recuo normal */
+/* um ActionIcon sm no canto fica à mesma distância da borda em cima, embaixo e do lado; o resto (o Loader, um ícone)
+   fica no recuo normal */
 .section[data-position="right"]:has(> button, > [role="button"]) {
-  margin-inline-end: calc(-1 * var(--cf-space-3));
+  margin-inline-end: calc((var(--input-height) - var(--cf-button-height-sm)) / 2 - var(--input-padding-x));
 }
 
 .section[data-pointer-events="none"] {
@@ -175,19 +176,19 @@
 .section[data-position="right"][data-pointer-events="none"] {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: calc(var(--cf-space-4) - var(--cf-space-3));
+  inset-inline-end: calc(var(--input-padding-x) - var(--cf-space-1));
   margin-inline-end: 0;
 }
 
 .root:has(> .section[data-position="right"][data-pointer-events="none"]) > .input {
-  margin-inline-end: calc(-1 * var(--cf-space-4));
-  padding-inline-end: calc(var(--cf-space-4) + var(--cf-icon-size-md));
+  margin-inline-end: calc(-1 * var(--input-padding-x));
+  padding-inline-end: calc(var(--input-padding-x) + var(--cf-icon-size-md));
 }
 
 /* O select vai também até a borda esquerda: a caixa inteira abre a lista. */
 .root > select.input:first-child {
-  margin-inline-start: calc(-1 * var(--cf-space-4));
-  padding-inline-start: var(--cf-space-4);
+  margin-inline-start: calc(-1 * var(--input-padding-x));
+  padding-inline-start: var(--input-padding-x);
 }
 
 /* o iPhone aproxima a tela ao focar um campo com letra menor que 16 */

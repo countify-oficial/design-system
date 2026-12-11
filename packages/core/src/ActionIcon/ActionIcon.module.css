@@ -32,3 +32,16 @@
 .root[data-loading] {
   cursor: progress;
 }
+
+/* no toque, o botão menor que o alvo (36 no sm) ganha em volta a área de 44 */
+@media (pointer: coarse) {
+  .root {
+    position: relative;
+  }
+
+  .root::before {
+    content: "";
+    position: absolute;
+    inset: calc((var(--ai-size) - var(--cf-touch-target)) / 2);
+  }
+}

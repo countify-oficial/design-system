@@ -54,7 +54,7 @@ describe("imagem e números (React Native)", () => {
       </>,
     );
     const img = screen.getByLabelText("Fachada");
-    expect(img).toHaveStyle({ borderRadius: 16 });
+    expect(img).toHaveStyle({ borderRadius: 6 });
     await fireEvent(img, "error", {});
     expect(screen.getByLabelText("Fachada").props.source).toEqual({ uri: "https://x/vazio.png" });
     expect(screen.getByTestId("c")).toHaveStyle({ width: 28, backgroundColor: "rgb(10, 20, 30)" });

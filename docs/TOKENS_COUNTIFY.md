@@ -89,12 +89,14 @@ Códigos em fonte de largura fixa (**decisões**); a família não está definid
 
 Origem: **guia**, "Espaçamento". Múltiplos de 4: 4, 8, 12, 16, 20, 24, 32. Margem lateral 20 no celular e 32 no
 computador. Entre chips 8, entre cartões 12, dentro do cartão 16. Computador: grade de 12 colunas (**app** §1.1).
+Desde 11/12/2026 (item 51): margem do computador 24 e 16 entre cartões.
 Áreas seguras do celular no mockup: 48 no topo e 36 embaixo (**interfaces** §4); no app valem as do aparelho.
 
 ## Cantos (raios)
 
 Origem: **guia**, "Cantos": 8 segmento · 12 botões, campos e chips · 16 cartões e listas · 20 dia escolhido no
-calendário · 24 topo da folha. Retângulo arredondado, nunca pílula.
+calendário · 24 topo da folha. Retângulo arredondado, nunca pílula. **Substituído em 11/12/2026** pelos cantos do
+GitHub (item 51): 3 · 6 · 6 · 12 · 12, e o selo em pílula.
 
 ## Elevação
 
@@ -106,6 +108,7 @@ Origem: **guia**, "Elevação". São três, não uma escala:
 ## Área de toque e alturas
 
 Origem: **guia**, "Área de toque": 44 mínimo (ícone, chip) · 48 campo · 52 botão principal · 64 linha de lista.
+Desde 11/12/2026 (item 51): campo e botão md com 40; o toque de 44 continua no botão de ícone e nas linhas.
 Painel lateral no computador: 380 de largura (**mockup**, telas W- com folha aberta, como W-OutraData e W-Montar).
 
 ## Pontos de quebra
@@ -135,7 +138,8 @@ git, com o CSS da 0.1.0 que elas usam: `git show 45541ec:legacy/ui/docs/proposta
    #F1A43E sobre #442800. **Informação** usa o `accent`, como o Notice da 0.1.0.
 3. **Tamanhos xs–xl** (`controlHeight`, `controlFontSize`, `controlPaddingX`, `iconSize`, `avatarSize`): nada que se
    toca abaixo de 44. Botão 44/44/52/56/64, campo 44/44/48/52/56, letra 13/15/17/17/20, recuo 12/16/20/24/28, ícone
-   16/18/22/28/32, avatar 24/32/40/48/64. Espaço, cantos e letra xs–xl só dão nome a valores da identidade.
+   16/18/22/28/32, avatar 24/32/40/48/64. Espaço, cantos e letra xs–xl só dão nome a valores da identidade. Altura e
+   recuo mudaram em 11/12/2026 (item 51).
 4. **Sombras** (`shadows`, `raisedShadow`): xs, sm e md são só o anel; lg e xl são a sombra da identidade
    (0 16px 40px), com o anel. No escuro, rgba(0, 0, 0, 0.35) (identidade); no claro, rgba(24, 42, 66, 0.16), a cor do
    texto a 16%. No React Native: raio 20 (metade do desfoque) e elevation 16 no Android.
@@ -340,7 +344,7 @@ Valores que a identidade já usa, agora com nome nos tokens:
 50. **Peças do ERP no design system** (pedido em 03/12/2026: "nada só no ERP"):
     - `contentWidth` (`Container size`): sm 560 (bloco de campos), md 720 (ficha de uma coluna), lg 1120 (ficha com
       coluna lateral), xl 1320 (página). Dentro do `AppShell.Main`, o `Container` não repete a margem.
-    - `AuthLayout`: cartão `dialogWidth − space 5` (420) ou `contentWidth.md` (`wide`), recuo `xl`, marca com `space 4`
+    - `AuthLayout`: cartão `dialogWidth − space 5` (420) ou `contentWidth.md` (`wide`), recuo `md` (era `xl`; 11/12/2026), marca com `space 4`
       embaixo; rodapé de 44 no fundo `nav`, com a divisória em cima e itens a `space 3`, à direita.
     - `AppShell.User`: avatar `sm`, nome `sm` médio e empresa `xs` na `text2`, recuo `space 2` × `space 3`; recolhido, só o avatar.
     - `AppShell.More`: aba "Mais" com o ícone `menu`, que abre a gaveta; um link de dentro a fecha.
@@ -351,3 +355,17 @@ Valores que a identidade já usa, agora com nome nos tokens:
     - `Button variant="link"` sem recuo dos lados; título com foco do programa (`tabIndex -1`) sem anel.
     - `Spotlight` por cima de outra janela aberta; o cabeçalho do `Modal` e do `Drawer` não é mais `<header>`.
     - `tokens/base.css` (opcional): `body` sem margem, no fundo `bg`.
+51. **Cantos e espaços como o GitHub** (decisão do dono em 11/12/2026, "opção C"; letra e cores não mudam):
+    - `radius`: xs 3 (caixa de marcar e detalhes pequenos), sm 6 (campos e botões), md 6 (cartões, listas, Modal), lg 12,
+      xl 12 (topo da folha). `radiusFull` (`--cf-radius-full`, 9999) só no selo (`Badge`), que vira pílula. O dia
+      escolhido do calendário continua círculo.
+    - `controlHeight` (botão e campo): 32/36/40/44/48, na escala normal e na compacta: o campo tem 40 em todo computador
+      e no celular. `controlPaddingX`: 8/12/12/16/16 nas duas; o campo usa o recuo do seu tamanho (12 no md).
+    - O toque de 44 continua no botão de ícone e nas linhas: na web, o `ActionIcon` menor ganha a área de 44 em volta
+      só no toque (`pointer: coarse`); no celular, o `ActionIcon` fica com 44 e o `Button` de 36 ou 40 ganha `hitSlop`
+      até 44. O `ActionIcon` sm dentro do campo fica a 2 da borda.
+    - `gutter.desktop` 24 (era 32); a compacta já era 24.
+    - Rótulo → caixa do campo: `space 1` (4). Cartão: recuo e espaço entre itens 16 (o padrão do `Card` já era esse;
+      o `AuthLayout` passou de `xl` para `md`). Entre cartões e campos, 16: `Section` (título → conteúdo, era 12) e o
+      `Accordion separated` (era 12); `Stack`, `Group`, `SimpleGrid` e `Fieldset` já usavam 16.
+    - Cabeçalho da página → conteúdo: 24. O design system não põe margem no `PageHeader`; a tela usa `Stack gap="lg"`.

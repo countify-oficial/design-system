@@ -12,7 +12,7 @@ const l = colors.light;
 describe("Paper, Card e Divider (React Native)", () => {
   it("Paper: o anel vira borda fina; lg ganha sombra", async () => {
     await render(<><Paper testID="a" withBorder /><Paper testID="b" shadow="lg" /></>);
-    expect(screen.getByTestId("a")).toHaveStyle({ backgroundColor: l.card, borderRadius: 16, borderWidth: 1, borderColor: l.divider });
+    expect(screen.getByTestId("a")).toHaveStyle({ backgroundColor: l.card, borderRadius: 6, borderWidth: 1, borderColor: l.divider });
     expect(screen.getByTestId("b")).toHaveStyle({ shadowOffset: { width: 0, height: 16 }, elevation: 16 });
   });
 
@@ -32,16 +32,16 @@ describe("Paper, Card e Divider (React Native)", () => {
 describe("Badge, ThemeIcon, Avatar, Indicator e Kbd (React Native)", () => {
   it("Badge light gray, filled down e dot up", async () => {
     await render(<><Badge testID="a">parcial</Badge><Badge variant="filled" color="down" testID="b">3</Badge><Badge variant="dot" color="up">Online</Badge></>);
-    expect(screen.getByTestId("a")).toHaveStyle({ backgroundColor: l.chip, height: 24, borderRadius: 8 });
+    expect(screen.getByTestId("a")).toHaveStyle({ backgroundColor: l.chip, height: 24, borderRadius: 9999 });
     expect(screen.getByText("parcial")).toHaveStyle({ color: l.label, fontSize: 13 });
-    expect(screen.getByTestId("b")).toHaveStyle({ backgroundColor: l.down, borderRadius: 12 });
+    expect(screen.getByTestId("b")).toHaveStyle({ backgroundColor: l.down, borderRadius: 9999 });
     expect(screen.getByText("3")).toHaveStyle({ color: l.bg, fontFamily: "Roboto_700Bold" });
     expect(screen.getByText("Online")).toHaveStyle({ color: l.up, fontSize: 15 });
   });
 
   it("ThemeIcon passa a cor ao ícone", async () => {
     await render(<ThemeIcon testID="t" color="up"><Text testID="x">+</Text></ThemeIcon>);
-    expect(screen.getByTestId("t", { includeHiddenElements: true })).toHaveStyle({ width: 40, height: 40, borderRadius: 12, backgroundColor: l.upTint });
+    expect(screen.getByTestId("t", { includeHiddenElements: true })).toHaveStyle({ width: 40, height: 40, borderRadius: 6, backgroundColor: l.upTint });
   });
 
   it("Avatar: iniciais com o nome; foto que falha volta às iniciais", async () => {
@@ -81,7 +81,7 @@ describe("Skeleton, SkeletonLoader e progresso (React Native)", () => {
     expect(blocos.map((b) => [estilo(b).width, estilo(b).height])).toEqual([[96, 16], [140, 32], [112, 16]]);
   });
 
-  it("SkeletonLoader: table tem o cabeçalho mais baixo e uma linha por count; form, rótulo e caixa de 48", async () => {
+  it("SkeletonLoader: table tem o cabeçalho mais baixo e uma linha por count; form, rótulo e caixa de 40", async () => {
     const estilo = (n: { props: { style?: unknown } }) => StyleSheet.flatten(n.props.style as ViewStyle | undefined) ?? {};
     const blocosDe = (c: { queryAll: (f: (n: { type: unknown; props: { style?: unknown } }) => boolean) => { props: { style?: unknown } }[] }) =>
       c.queryAll((n) => typeof n.type === "string" && estilo(n).backgroundColor === l.chip);
@@ -91,7 +91,7 @@ describe("Skeleton, SkeletonLoader e progresso (React Native)", () => {
     expect(t.slice(0, 3).map((b) => estilo(b).height)).toEqual([12, 12, 12]);
     await tabela.unmount();
     const ficha = await render(<SkeletonLoader variant="form" count={2} animate={false} />);
-    expect(blocosDe(ficha.container).map((b) => estilo(b).height)).toEqual([12, 48, 12, 48]);
+    expect(blocosDe(ficha.container).map((b) => estilo(b).height)).toEqual([12, 40, 12, 40]);
   });
 
   it("Progress: papel progressbar com valor limitado e meta", async () => {
@@ -121,7 +121,7 @@ describe("Alert, Notification e EmptyState (React Native)", () => {
 
   it("Notification: cores invertidas e sombra", async () => {
     await render(<CountifyProvider defaultColorScheme="dark"><Notification testID="n" title="Análise salva" /></CountifyProvider>);
-    expect(screen.getByTestId("n")).toHaveStyle({ backgroundColor: colors.dark.text, minHeight: 48 });
+    expect(screen.getByTestId("n")).toHaveStyle({ backgroundColor: colors.dark.text, minHeight: 40 });
     expect(screen.getByText("Análise salva")).toHaveStyle({ color: colors.dark.bg });
   });
 
@@ -147,7 +147,7 @@ describe("Announcement (React Native)", () => {
         A 1.2.0 conta pessoas em duas portas.
       </Announcement>,
     );
-    expect(screen.getByTestId("a")).toHaveStyle({ backgroundColor: l.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: l.divider });
+    expect(screen.getByTestId("a")).toHaveStyle({ backgroundColor: l.card, borderRadius: 6, padding: 16, borderWidth: 1, borderColor: l.divider });
     expect(screen.getByText("Nova versão do agente")).toHaveStyle({ fontFamily: "Roboto_500Medium", color: l.text, fontSize: 17 });
     expect(screen.getByText("A 1.2.0 conta pessoas em duas portas.")).toHaveStyle({ color: l.text2, fontSize: 15 });
     expect(screen.getByRole("button", { name: "Ver o que mudou" })).toBeTruthy();

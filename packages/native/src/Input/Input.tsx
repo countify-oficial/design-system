@@ -1,7 +1,7 @@
 import { useId } from "@countify-oficial/hooks";
 import { hasContent, useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import {
-  controlFontSize, controlHeight, focusRing, fontSize, lineHeightPx, nativeFontFamily, radius as cantos, space, state, borderWidth, type Size,
+  controlFontSize, controlHeight, controlPaddingX, focusRing, fontSize, lineHeightPx, nativeFontFamily, radius as cantos, space, state, borderWidth, type Size,
 } from "@countify-oficial/tokens";
 import { useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { Text as RNText, TextInput as RNTextInput, View, type StyleProp, type TextInputProps as RNTextInputProps, type TextStyle, type ViewStyle } from "react-native";
@@ -53,7 +53,7 @@ export function InputBase(props: InputBaseProps) {
   const letra = { fontSize: fontSize.sm, lineHeight: lineHeightPx(fontSize.sm), fontFamily: nativeFontFamily[400] };
   const multilinha = rows !== undefined;
   return (
-    <View style={[{ gap: space[2] }, style]}>
+    <View style={[{ gap: space[1] }, style]}>
       {hasContent(label) && (
         <RNText nativeID={`${base}-label`} style={[letra, { color: c.text2 }]}>
           {label}
@@ -65,7 +65,7 @@ export function InputBase(props: InputBaseProps) {
           style={[
             {
               flexDirection: "row", alignItems: multilinha ? "flex-start" : "center", gap: space[3], minHeight: controlHeight.input[size],
-              paddingHorizontal: space[4] - borda, borderRadius: cantos[radius], backgroundColor: c.field, borderWidth: borda, borderColor: corBorda,
+              paddingHorizontal: controlPaddingX[size] - borda, borderRadius: cantos[radius], backgroundColor: c.field, borderWidth: borda, borderColor: corBorda,
             },
             disabled && { opacity: state.disabledOpacity },
             tema,
@@ -97,7 +97,7 @@ export function InputBase(props: InputBaseProps) {
               inputStyle,
             ]}
           />
-          {rightSection !== undefined && <View style={{ marginRight: -space[3] }}>{rightSection}</View>}
+          {rightSection !== undefined && <View style={{ marginRight: space[1] - controlPaddingX[size] }}>{rightSection}</View>}
         </View>
       </ContentColor>
       {hasContent(description) && <RNText style={[letra, { color: c.text2 }]}>{description}</RNText>}

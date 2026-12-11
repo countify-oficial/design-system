@@ -24,7 +24,7 @@ export function AuthLayout(props: AuthLayoutProps) {
     <div {...rest} {...getStyles("root")}>
       <div {...getStyles("main")}>
         <div data-wide={wide || undefined} {...getStyles("card")}>
-          <Card component="main" padding="xl">
+          <Card component="main" padding="md">
             <Stack gap="xl">
               {logo !== undefined && <div {...getStyles("logo")}>{logo}</div>}
               {children}
