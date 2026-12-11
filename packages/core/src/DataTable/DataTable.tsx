@@ -1,7 +1,7 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { formatNumber, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
-import { Fragment, useId, useMemo, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ActionBar } from "../ActionBar/ActionBar";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { CheckboxItem as Checkbox } from "../Checkbox/Checkbox";
@@ -274,6 +274,26 @@ export function DataTable<T>(props: DataTableProps<T>) {
       onChange={alternarPagina}
     />
   );
+  // a barra de ações é fixa na tela: fica no meio da tabela, e não da janela (que inclui o menu lateral)
+  const meio = useRef<HTMLSpanElement>(null);
+  const [centro, setCentro] = useState<number>();
+  const comBarra = actions !== undefined && escolhidas.length > 0;
+  useEffect(() => {
+    const el = meio.current;
+    if (!comBarra || !el) return;
+    const medir = () => {
+      const r = el.getBoundingClientRect();
+      setCentro(r.left + r.width / 2);
+    };
+    medir();
+    const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(medir);
+    observador?.observe(el);
+    window.addEventListener("resize", medir);
+    return () => {
+      observador?.disconnect();
+      window.removeEventListener("resize", medir);
+    };
+  }, [comBarra]);
   const colunasNoTotal = columns.length + (selectable ? 1 : 0) + (expandedRowContent ? 1 : 0);
 
   return (
@@ -461,11 +481,12 @@ export function DataTable<T>(props: DataTableProps<T>) {
       )}
       {selectable && (
         <>
+          <span ref={meio} aria-hidden className={classes.middle} />
           <VisuallyHidden role="status">{escolhidas.length > 0 ? messages.selectedCount(escolhidas.length) : ""}</VisuallyHidden>
           {actions !== undefined && (
-            <ActionBar opened={escolhidas.length > 0} aria-label={messages.selectionActions}>
+            <ActionBar opened={escolhidas.length > 0} aria-label={messages.selectionActions} style={centro === undefined ? undefined : { left: centro }}>
               {/* ao sair, a barra some sem o "0 selecionadas" */}
-              {escolhidas.length > 0 && messages.selectedCount(escolhidas.length)}
+              {escolhidas.length > 0 && <span className={classes.selectedCount}>{messages.selectedCount(escolhidas.length)}</span>}
               {actions}
             </ActionBar>
           )}

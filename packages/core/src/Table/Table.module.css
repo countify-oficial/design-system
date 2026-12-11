@@ -29,6 +29,8 @@
 }
 
 .thead .th {
+  /* na tabela compacta (verticalSpacing xs) o cabeçalho ficava espremido: nunca menos que 8 em cima e embaixo */
+  padding-block: max(var(--table-vertical-spacing, var(--cf-space-3)), var(--cf-space-2));
   background-color: var(--cf-color-card);
   border-bottom: var(--cf-border-thin) solid var(--cf-color-divider);
   color: var(--cf-color-text2);

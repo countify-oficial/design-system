@@ -1,4 +1,4 @@
-/* a caixa do mockup ("Lista com caixas"): 22, na cor de destaque. Desenhada aqui porque a nativa muda em cada navegador */
+/* a caixa do mockup ("Lista com caixas"), na cor de destaque; o lado padrão é 16 (o 22 do mockup ficou grosseiro). Desenhada aqui porque a nativa muda em cada navegador */
 .root {
   display: flex;
   align-items: flex-start;
