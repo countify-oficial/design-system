@@ -172,6 +172,11 @@ export interface CountifyMessages {
   eventCount: (n: number) => string;
   moreEvents: (n: number, dia: string) => string;
   noEvents: string;
+  /** DateLanes: setas do período e o período de uma barra aberta de um lado ("a partir de 20/12/2026", "até 24/12/2026") */
+  previousPeriod: string;
+  nextPeriod: string;
+  fromDate: (dia: string) => string;
+  untilDate: (dia: string) => string;
   /** ChangeList: cabeçalhos da tabela (Valor: o de um cadastro novo, sem antes), valor vazio, botão de abrir e recolher e o resumo ("Ana Lima alterou 3 campos") */
   changeField: string;
   changeBefore: string;
@@ -317,6 +322,10 @@ export const defaultMessages: CountifyMessages = {
   eventCount: (n) => (n === 1 ? "1 evento" : `${n} eventos`),
   moreEvents: (n, dia) => (n === 1 ? `mais 1 evento em ${dia}` : `mais ${n} eventos em ${dia}`),
   noEvents: "Nenhum evento",
+  previousPeriod: "Período anterior",
+  nextPeriod: "Próximo período",
+  fromDate: (dia) => `a partir de ${dia}`,
+  untilDate: (dia) => `até ${dia}`,
   changeField: "Campo",
   changeBefore: "Antes",
   changeAfter: "Depois",

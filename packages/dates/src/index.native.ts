@@ -1,4 +1,6 @@
 export { Calendar, type CalendarProps } from "./Calendar.native";
+export { DateLanes, type DateLanesProps } from "./DateLanes.native";
+export { formatPeriod, type DateLane, type DateLanesBar, type DateLanesBaseProps, type DateLanesMark } from "./useDateLanes";
 export { EventCalendar, type EventCalendarProps } from "./EventCalendar.native";
 export type { CalendarEvent, EventCalendarBaseProps } from "./useEventCalendar";
 export { DateInput, DatePicker, DateTimePicker, TimeInput, type DateFieldProps, type DateInputProps, type DatePickerProps, type DatePreset, type DateTimePickerProps, type TimeInputProps } from "./Pickers.native";
