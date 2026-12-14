@@ -529,7 +529,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   );
 }
 
-/** As linhas que cabem na janela abaixo do topo da moldura `el`, com o cabeçalho, o rodapé das páginas e a margem de baixo do `main`. */
+/** As linhas que cabem na janela abaixo do topo da moldura `el`, com o cabeçalho, o rodapé das páginas e as margens de baixo até o `main`. */
 function linhasQueCabem(el: HTMLElement): number {
   const tabela = el.querySelector(":scope > table");
   const corpo = tabela instanceof HTMLTableElement ? tabela.tBodies[0] : undefined;
@@ -545,8 +545,13 @@ function linhasQueCabem(el: HTMLElement): number {
   const estilo = raiz ? getComputedStyle(raiz) : undefined;
   const vao = parseFloat(estilo?.rowGap ?? "") || 0;
   const paginas = raiz?.querySelector<HTMLElement>(":scope > [data-pages]")?.offsetHeight || parseFloat(estilo?.getPropertyValue("--cf-touch-target") ?? "") || 0;
-  const principal = el.closest("main");
-  const embaixo = principal ? parseFloat(getComputedStyle(principal).paddingBottom) || 0 : 0;
+  // a margem e a borda de baixo de quem envolve a tabela (o cartão, a página), até o `main`
+  let embaixo = 0;
+  for (let pai = raiz?.parentElement; pai && pai !== document.body; pai = pai.parentElement) {
+    const e = getComputedStyle(pai);
+    embaixo += (parseFloat(e.paddingBottom) || 0) + (parseFloat(e.borderBottomWidth) || 0);
+    if (pai.tagName === "MAIN") break;
+  }
   // o que não é linha do corpo: cabeçalho, total, bordas e o espaço da barra de rolagem
   const resto = el.offsetHeight - corpo.getBoundingClientRect().height;
   const topo = el.getBoundingClientRect().top + window.scrollY;
