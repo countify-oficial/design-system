@@ -1,5 +1,18 @@
 # @countify-oficial/native
 
+## 0.24.0
+
+### Patch Changes
+
+- e91987c: `Splash`: a abertura de um programa, com a marca no meio da tela desenhada pelo traço forma a forma (`pathLength={1}`, `data-step`) e preenchida; o grupo `data-spin` gira enquanto a carga continuar; `message` abaixo da marca; `delay` como o do `Loader`. Tokens novos: `duration.step` (80), `duration.trace` (440), `duration.spinSlow` (1200) e `easing.draw`. O `AppShell` entra suave (`duration.slow`).
+  
+  O `logo` do `AuthLayout` entra como bloco: sem a sobra de 4 px da linha de texto embaixo do desenho.
+- Updated dependencies [e91987c]
+- Updated dependencies [38e0623]
+- Updated dependencies [58a5d48]
+  - @countify-oficial/tokens@0.14.0
+  - @countify-oficial/provider@0.16.0
+
 ## 0.23.0
 
 ### Minor Changes

@@ -1,5 +1,21 @@
 # @countify-oficial/dates
 
+## 0.24.0
+
+### Minor Changes
+
+- 58a5d48: `DateLanes` (novo, web e React Native): raias com nome sobre os dias, com períodos em barras (light, outline ou dashed, cortadas nas bordas do que está à vista) e acontecimentos em pontos (os do mesmo dia juntos; o texto embaixo quando há folga, senão na dica do ponto), a linha "Hoje" e as setas que trocam o período; `formatPeriod` ("10 a 31 de dezembro"). Textos novos no provider: `previousPeriod`, `nextPeriod`, `fromDate` e `untilDate`.
+
+### Patch Changes
+
+- 38e0623: Linha aberta de tabela (revisão de design da tela Preço): `Section size="subsection"` com o título no peso do texto (token `headings.subsection`, 17 e 15 no notebook) e mais perto do conteúdo; o detalhe da DataTable é um grupo com o nome da seta para o leitor de tela; a linha aberta não acende mais o contorno dos campos `cell` das tabelas de dentro; o botão do calendário do DateInput diz de que campo é ("Escolher data: Início").
+- Updated dependencies [e91987c]
+- Updated dependencies [38e0623]
+- Updated dependencies [58a5d48]
+  - @countify-oficial/tokens@0.14.0
+  - @countify-oficial/core@0.24.0
+  - @countify-oficial/provider@0.16.0
+
 ## 0.23.1
 
 ### Patch Changes

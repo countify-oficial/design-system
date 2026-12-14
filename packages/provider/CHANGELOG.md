@@ -1,5 +1,17 @@
 # @countify-oficial/provider
 
+## 0.16.0
+
+### Minor Changes
+
+- 58a5d48: `DateLanes` (novo, web e React Native): raias com nome sobre os dias, com períodos em barras (light, outline ou dashed, cortadas nas bordas do que está à vista) e acontecimentos em pontos (os do mesmo dia juntos; o texto embaixo quando há folga, senão na dica do ponto), a linha "Hoje" e as setas que trocam o período; `formatPeriod` ("10 a 31 de dezembro"). Textos novos no provider: `previousPeriod`, `nextPeriod`, `fromDate` e `untilDate`.
+
+### Patch Changes
+
+- Updated dependencies [e91987c]
+- Updated dependencies [38e0623]
+  - @countify-oficial/tokens@0.14.0
+
 ## 0.15.1
 
 ### Patch Changes
