@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Splash } from "../src";
 import { semViolacoes } from "./setup";
@@ -15,7 +15,9 @@ const marca = (
 describe("Splash", () => {
   it("anuncia 'Carregando' dentro do status e esconde a marca do leitor de tela", async () => {
     const { container } = render(<Splash>{marca}</Splash>);
-    expect(screen.getByRole("status").textContent).toBe("Carregando");
+    // o texto entra depois da região: o leitor de tela anuncia o que muda dentro dela
+    expect(screen.getByRole("status").textContent).toBe("");
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Carregando"));
     expect(screen.queryByRole("img", { name: "Marca" })).toBeNull();
     await semViolacoes(container);
   });

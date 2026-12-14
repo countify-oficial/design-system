@@ -1,6 +1,7 @@
 import { useDelay } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode } from "react";
+import { ANUNCIO } from "../anuncio";
 import { useStyles, type StylesApiProps } from "../styles";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./Splash.module.css";
@@ -27,6 +28,7 @@ export function Splash(props: SplashProps) {
   const { children, label = messages.loading, message, delay = 0, className, style, classNames, styles, ...rest } = useComponentProps("Splash", {}, props);
   const getStyles = useStyles("Splash", classes, { className, style, classNames, styles });
   const pronto = useDelay(delay);
+  const anuncia = useDelay(Math.max(delay, ANUNCIO));
   const marca = useRef<HTMLDivElement>(null);
   // o passo de cada forma vai numa variável: o CSS ainda não lê número de atributo em todo navegador (attr() no Safari)
   useLayoutEffect(() => {
@@ -40,7 +42,7 @@ export function Splash(props: SplashProps) {
   return (
     <div role="status" {...rest} data-waiting={!pronto || undefined} {...getStyles("root")}>
       {/* o texto entra quando a abertura aparece: o leitor de tela anuncia o que muda dentro da região viva */}
-      <VisuallyHidden>{pronto && label}</VisuallyHidden>
+      <VisuallyHidden>{anuncia && label}</VisuallyHidden>
       <div ref={marca} aria-hidden {...getStyles("mark")}>
         {children}
       </div>
