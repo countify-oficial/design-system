@@ -155,7 +155,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | MaskInput | ok | ok | ok | a máscara (`applyMask`) é a mesma nas duas plataformas |
 | PhoneInput | ok | ok | ok | Brasil, com DDD; fixo e celular |
 | OneTimeCodeInput | ok | ok | N/A | no app do celular, o `PinInput` já recebe o código do SMS |
-| PinInput | ok | ok | adaptado | em espaço estreito as caixas encolhem; no celular a primeira caixa recebe o código do SMS (`oneTimeCode`, `sms-otp`) |
+| PinInput | ok | ok | adaptado | em espaço estreito as caixas encolhem, também com `centered` (no meio, para as telas de entrada); `groupSize` põe um traço a cada N caixas (123–456); no celular a primeira caixa recebe o código do SMS (`oneTimeCode`, `sms-otp`) |
 | Fieldset | ok | ok | adaptado | no celular `disabled` bloqueia o toque no grupo (não há `<fieldset>`) |
 
 ### Escolhas

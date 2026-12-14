@@ -44,4 +44,18 @@ describe("PinInput", () => {
     render(<PinInput fullWidth label="Código" />);
     expect(screen.getByRole("group", { name: "Código" }).hasAttribute("data-full-width")).toBe(true);
   });
+
+  it("groupSize põe um traço entre os grupos, fora do valor e do leitor de tela; centered marca o grupo", async () => {
+    const pronto = vi.fn();
+    render(<PinInput length={6} groupSize={3} centered label="Código" name="codigo" onComplete={pronto} />);
+    const grupo = screen.getByRole("group", { name: "Código" });
+    expect(grupo.hasAttribute("data-centered")).toBe(true);
+    const tracos = grupo.querySelectorAll('[aria-hidden="true"]');
+    expect(tracos).toHaveLength(1);
+    expect(tracos[0]?.previousElementSibling).toBe(screen.getByLabelText("Código, 3 de 6"));
+    await userEvent.click(screen.getByLabelText("Código, 1 de 6"));
+    await userEvent.paste("123456");
+    expect(pronto).toHaveBeenCalledWith("123456");
+    expect(grupo.querySelector<HTMLInputElement>('input[type="hidden"]')?.value).toBe("123456");
+  });
 });

@@ -81,6 +81,14 @@ describe("campos de texto (React Native)", () => {
     expect(pronto).toHaveBeenCalledWith("1234");
   });
 
+  it("PinInput: groupSize põe um traço entre os grupos, fora do valor", async () => {
+    const pronto = jest.fn();
+    await render(<PinInput length={6} groupSize={3} centered onComplete={pronto} />);
+    expect(screen.getAllByText("–")).toHaveLength(1);
+    await fireEvent.changeText(screen.getByLabelText("Código, 1 de 6"), "123456");
+    expect(pronto).toHaveBeenCalledWith("123456");
+  });
+
   it("Fieldset: legenda como título; disabled bloqueia o toque", async () => {
     await render(<Fieldset legend="Endereço" disabled><Text>dentro</Text></Fieldset>);
     expect(screen.getByRole("header", { name: "Endereço" })).toBeOnTheScreen();
