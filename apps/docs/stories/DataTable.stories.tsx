@@ -1,4 +1,5 @@
 import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, Stack, TagsInput, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
+import { DateInput } from "@countify-oficial/dates";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 
@@ -191,7 +192,9 @@ export const CampoComoCelula: Story = {
       columns={[
         { key: "codigo", title: "Código de barras", render: (r) => <TagsInput aria-label={`Códigos de ${r.produto}`} variant="cell" size="sm" defaultValue={[r.codigo]} /> },
         { key: "produto", title: "Produto" },
-        { key: "quantidade", title: "Quantidade", width: 160, render: (r) => <NumberInput aria-label={`Quantidade de ${r.produto}`} variant="cell" size="sm" defaultValue={r.quantidade} /> },
+        { key: "quantidade", title: "Quantidade", numeric: true, width: 160, render: (r) => <NumberInput aria-label={`Quantidade de ${r.produto}`} variant="cell" size="sm" defaultValue={r.quantidade} /> },
+        // o calendário só aparece na linha sob o mouse; a 2ª linha, desabilitada, fica vazia
+        { key: "entrega", title: "Entrega", render: (r) => <DateInput aria-label={`Entrega de ${r.produto}`} variant="cell" size="sm" disabled={r.id === "2"} defaultValue={r.id === "1" ? new Date(2026, 11, 20) : null} /> },
       ]}
       rows={itensDoPedido}
       getRowId={(r) => r.id}

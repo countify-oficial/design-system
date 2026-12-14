@@ -178,6 +178,7 @@ export function DateInput(props: DateInputProps) {
   return (
     <MaskInput
       {...(campo as Omit<MaskInputProps, "mask">)}
+      classNames={{ ...p.classNames, input: [classes["data"], p.classNames?.input].filter(Boolean).join(" ") }}
       disabled={disabled}
       mask="99/99/9999"
       inputMode="numeric"

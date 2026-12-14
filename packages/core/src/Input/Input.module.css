@@ -125,6 +125,33 @@
   background-color: var(--cf-color-field);
 }
 
+/* na coluna de número o valor fica à direita, debaixo do título, que a tabela alinha à direita (dono, 14/12/2026).
+   Desfaz o recuo da esquerda e leva o de dentro para fora pela direita; relativo, não alarga a coluna. */
+:global(td[data-numeric]) .root[data-variant="cell"] {
+  position: relative;
+  inset-inline-start: calc(2 * var(--input-padding-x));
+}
+
+:global(td[data-numeric]) .root[data-variant="cell"] > .input {
+  text-align: end;
+}
+
+/* o botão do canto (o calendário da data) aparece só onde se vai mexer: na linha sob o mouse ou no campo com foco.
+   Parada, a coluna mostra só as datas, como numa planilha; o campo desabilitado ou só de leitura não mostra o botão. */
+.root[data-variant="cell"]:is([data-disabled], [data-readonly]) > .section[data-position="right"] {
+  visibility: hidden;
+}
+
+@media (hover: hover) {
+  .root[data-variant="cell"]:not(:focus-within) > .section[data-position="right"] {
+    visibility: hidden;
+  }
+
+  :global(tr):hover .root[data-variant="cell"]:not([data-disabled]):not([data-readonly]) > .section[data-position="right"] {
+    visibility: visible;
+  }
+}
+
 /* só leitura: sem o fundo de campo, a borda da divisória e o texto apagado */
 .root[data-readonly] {
   background-color: transparent;
