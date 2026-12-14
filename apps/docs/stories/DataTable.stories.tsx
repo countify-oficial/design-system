@@ -476,3 +476,24 @@ export const LinhasPorPagina: Story = {
     />
   ),
 };
+
+export const CabeNaJanela: Story = {
+  name: 'As linhas que cabem na janela (pageSize="fit")',
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "codigoBarras", title: "Código de barras" },
+        { key: "produto", title: "Produto", sortable: true },
+        { key: "descricao", title: "Descrição", hideWhenNarrow: true },
+        { key: "estoque", title: "Estoque", numeric: true, sortable: true },
+      ]}
+      rows={produtos}
+      getRowId={(p) => p.codigoBarras}
+      getRowLabel={(p) => p.produto}
+      aria-label="Produtos"
+      narrowLayout="list"
+      pageSize="fit"
+    />
+  ),
+};

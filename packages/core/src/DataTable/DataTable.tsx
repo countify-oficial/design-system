@@ -1,7 +1,7 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { formatNumber, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ActionBar } from "../ActionBar/ActionBar";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
 import { CheckboxItem as Checkbox } from "../Checkbox/Checkbox";
@@ -70,8 +70,13 @@ export interface DataTableProps<T>
   /** Clique num cabeçalho ordenável. */
   onSortChange?: ((sort: DataTableSort | null) => void) | undefined;
 
-  /** Linhas por página: liga a paginação (controlado, com `onPageSizeChange`). Sem ela nem `paginated`/`defaultPageSize`/`pageSizeOptions`, todas as linhas aparecem. */
-  pageSize?: number | undefined;
+  /**
+   * Linhas por página: liga a paginação (controlado, com `onPageSizeChange`). Sem ela nem `paginated`/`defaultPageSize`/`pageSizeOptions`, todas as linhas aparecem.
+   * `"fit"`: as linhas que cabem na janela, sem rolar a página (a conta refaz ao mudar o tamanho da janela; no mínimo 5; em lista
+   * no celular, 20). Sem seletor de linhas por página. O número vai para `onPageSizeChange` assim que é medido, mesmo sem mudar:
+   * em `manual`, busque a primeira página só depois dele.
+   */
+  pageSize?: number | "fit" | undefined;
   /** Liga a paginação com o tamanho padrão (20 por página), sem o app escolher o número. */
   paginated?: boolean | undefined;
   /** Linhas por página no começo (não controlado). Padrão: 20 (se `pageSizeOptions` não tiver 20, a primeira delas). */
@@ -167,6 +172,8 @@ const ler = (row: unknown, key: string): unknown => (row as Record<string, unkno
 const vazio = (v: unknown) => v === null || v === undefined || v === "";
 // Primer: página padrão de 20 linhas
 const POR_PAGINA = 20;
+// com pageSize="fit", nem numa janela baixa a página fica com menos que isto
+const MINIMO_QUE_CABE = 5;
 
 /** Tabela pronta: colunas e linhas, com ordenação, seleção com barra de ações, paginação e os estados de carregando, vazio e falha. */
 export function DataTable<T>(props: DataTableProps<T>) {
@@ -202,8 +209,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
     });
   }, [rows, columns, ordem, manual, locale]);
 
+  const ajustar = pageSize === "fit";
+  const [cabem, setCabem] = useState<number>();
   const [porPagina, setPorPagina] = useControllableState<number | undefined>({
-    value: pageSize,
+    value: ajustar ? (cabem ?? POR_PAGINA) : pageSize,
     defaultValue: defaultPageSize ?? (pageSizeOptions ? (pageSizeOptions.includes(POR_PAGINA) ? POR_PAGINA : pageSizeOptions[0]) : paginated ? POR_PAGINA : undefined),
     onChange: (n) => n && onPageSizeChange?.(n),
   });
@@ -220,6 +229,30 @@ export function DataTable<T>(props: DataTableProps<T>) {
     // a primeira linha que estava à vista continua na página
     setPagina(Math.floor(((pagina - 1) * porPagina) / n) + 1);
   };
+
+  // pageSize="fit": a moldura da tabela mede as linhas que cabem entre o topo dela e o fim da janela
+  const moldura = useRef<HTMLDivElement>(null);
+  const atual = useRef({ porPagina, pagina, medido: false, onPageSizeChange, setPagina });
+  useLayoutEffect(() => {
+    atual.current = { ...atual.current, porPagina, pagina, onPageSizeChange, setPagina };
+  });
+  const linhasNoCorpo = loading ? -1 : visiveis.length;
+  useLayoutEffect(() => {
+    const el = moldura.current;
+    if (!ajustar || !el) return;
+    const medir = () => {
+      const n = linhasQueCabem(el);
+      const a = atual.current;
+      if (a.medido && n === a.porPagina) return;
+      setCabem(n);
+      if (a.medido && a.porPagina) a.setPagina(Math.floor(((a.pagina - 1) * a.porPagina) / n) + 1);
+      a.medido = true;
+      a.onPageSizeChange?.(n);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [ajustar, linhasNoCorpo]);
 
   // coluna de números começa do maior para o menor (como o Faturamento do W-Indicadores); texto, de A a Z
   const ordenar = (key: string) => {
@@ -298,7 +331,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
 
   return (
     <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} data-expandable={expandedRowContent ? true : undefined} {...getStyles("root")}>
-      <Table.ScrollContainer maxHeight={maxHeight}>
+      <Table.ScrollContainer ref={moldura} maxHeight={maxHeight}>
         {emLista && (selectable || ordenaveis.length > 0) && (
           <div {...getStyles("narrowBar")}>
             {selectable && todas()}
@@ -457,8 +490,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
         </Table>
       </Table.ScrollContainer>
       {!error && porPagina !== undefined && (paginas > 1 || (pageSizeOptions !== undefined && linhas > 0)) && (
-        <div {...getStyles("footer")}>
-          {pageSizeOptions && (
+        <div data-pages {...getStyles("footer")}>
+          {pageSizeOptions && !ajustar && (
             <Select
               label={messages.rowsPerPage}
               size="sm"
@@ -494,4 +527,28 @@ export function DataTable<T>(props: DataTableProps<T>) {
       )}
     </div>
   );
+}
+
+/** As linhas que cabem na janela abaixo do topo da moldura `el`, com o cabeçalho, o rodapé das páginas e a margem de baixo do `main`. */
+function linhasQueCabem(el: HTMLElement): number {
+  const tabela = el.querySelector(":scope > table");
+  const corpo = tabela instanceof HTMLTableElement ? tabela.tBodies[0] : undefined;
+  const cabecalho = tabela instanceof HTMLTableElement ? tabela.tHead : null;
+  // em lista (celular), cada linha vira uma ficha de altura própria: a página fica com o tamanho padrão
+  if (!corpo || !cabecalho || getComputedStyle(cabecalho).display === "none") return POR_PAGINA;
+  const alturas = [...corpo.rows].filter((r) => !r.hasAttribute("data-detail") && !r.querySelector("[data-empty]")).map((r) => r.getBoundingClientRect().height);
+  // sem linhas ainda (vazia ou com falha), a do cabeçalho é a medida mais perto
+  const linha = Math.max(0, ...alturas) || cabecalho.getBoundingClientRect().height;
+  // sem medida (escondida, ou fora do navegador): o padrão
+  if (!linha) return POR_PAGINA;
+  const raiz = el.parentElement;
+  const estilo = raiz ? getComputedStyle(raiz) : undefined;
+  const vao = parseFloat(estilo?.rowGap ?? "") || 0;
+  const paginas = raiz?.querySelector<HTMLElement>(":scope > [data-pages]")?.offsetHeight || parseFloat(estilo?.getPropertyValue("--cf-touch-target") ?? "") || 0;
+  const principal = el.closest("main");
+  const embaixo = principal ? parseFloat(getComputedStyle(principal).paddingBottom) || 0 : 0;
+  // o que não é linha do corpo: cabeçalho, total, bordas e o espaço da barra de rolagem
+  const resto = el.offsetHeight - corpo.getBoundingClientRect().height;
+  const topo = el.getBoundingClientRect().top + window.scrollY;
+  return Math.max(MINIMO_QUE_CABE, Math.floor((window.innerHeight - topo - resto - vao - paginas - embaixo) / linha));
 }
