@@ -82,7 +82,8 @@ describe("variáveis CSS", () => {
 
   it("reduzir movimento zera todas as durações", () => {
     const reduz = css.slice(css.indexOf("prefers-reduced-motion"));
-    for (const k of Object.keys(duration)) expect(reduz).toContain(`--cf-duration-${k}: 0ms;`);
+    // no CSS a chave vira kebab: spinSlow → spin-slow
+    for (const k of Object.keys(duration)) expect(reduz).toContain(`--cf-duration-${k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())}: 0ms;`);
   });
 });
 

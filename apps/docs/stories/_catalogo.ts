@@ -112,6 +112,7 @@ export const descricoes: Record<string, string> = {
   "Feedback/Progress": "Barra de progresso, simples ou em partes.",
   "Feedback/Skeleton": "Bloco cinza no lugar do conteúdo enquanto carrega.",
   "Feedback/SkeletonMask": "Transforma uma tela inteira em blocos de carregamento.",
+  "Feedback/Splash": "Abertura do programa: a marca desenhada pelo traço.",
   "Feedback/ThemeIcon": "Ícone dentro de um quadrado colorido.",
   "Navegação/Breadcrumbs": "A trilha do caminho até a página.",
   "Navegação/Burger": "Botão de abrir e fechar o menu.",
