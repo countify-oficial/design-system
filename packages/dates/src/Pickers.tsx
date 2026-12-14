@@ -189,7 +189,7 @@ export function DateInput(props: DateInputProps) {
       rightSection={
         <Popover opened={aberto && !disabled} onChange={setAberto} position="bottom-end" trapFocus>
           <Popover.Target>
-            <ActionIcon aria-label={messages.chooseDate} color="text2" disabled={disabled}>
+            <ActionIcon aria-label={[messages.chooseDate, nomeDe(p.label, p["aria-label"])].filter(Boolean).join(": ")} color="text2" disabled={disabled}>
               <Icon name="calendar" />
             </ActionIcon>
           </Popover.Target>

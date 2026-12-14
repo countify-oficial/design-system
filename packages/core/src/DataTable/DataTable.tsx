@@ -429,7 +429,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     {aberta && (
                       <Table.Tr {...papel("row")} data-detail>
                         <Table.Td id={detalheId} colSpan={colunasNoTotal} {...papel("cell")} {...getStyles("detail")}>
-                          <div className={classes["detailBody"]}>{expandedRowContent(row)}</div>
+                          <div className={classes["detailBody"]} role="group" aria-label={getExpandLabel?.(row) ?? messages.expandRow(nome)}>{expandedRowContent(row)}</div>
                         </Table.Td>
                       </Table.Tr>
                     )}

@@ -284,7 +284,9 @@ describe("DataTable", () => {
     expect(abrir).not.toHaveBeenCalled();
     expect(onExpandedRowIdsChange).toHaveBeenLastCalledWith(["1"]);
     expect(seta.getAttribute("aria-expanded")).toBe("true");
-    const detalhe = screen.getByRole("cell", { name: "Itens de Lume Jardins" });
+    const detalhe = screen.getByText("Itens de Lume Jardins").closest("td") as HTMLElement;
+    // o leitor de tela anuncia o detalhe como um grupo com o nome da seta
+    expect(screen.getByRole("group", { name: "Itens da Lume Jardins" }).closest("td")).toBe(detalhe);
     expect(detalhe.id).toBe(seta.getAttribute("aria-controls"));
     // a caixa, a seta e as três colunas
     expect(detalhe.getAttribute("colspan")).toBe("5");
@@ -294,9 +296,9 @@ describe("DataTable", () => {
 
     screen.getByRole("button", { name: "Itens da Brisa" }).focus();
     await user.keyboard("{Enter}");
-    expect(screen.getByRole("cell", { name: "Itens de Brisa" })).toBeTruthy();
+    expect(screen.getByText("Itens de Brisa")).toBeTruthy();
     await user.keyboard(" ");
-    expect(screen.queryByRole("cell", { name: "Itens de Brisa" })).toBeNull();
+    expect(screen.queryByText("Itens de Brisa")).toBeNull();
     expect(onExpandedRowIdsChange).toHaveBeenLastCalledWith(["1"]);
   });
 
@@ -345,21 +347,21 @@ describe("DataTable", () => {
     await user.click(screen.getByRole("button", { name: "Loja" }));
     // Lume Jardins foi para a página 2: na 1, nenhuma aberta
     expect(nomes()).toEqual(["Ávila Centro", "Brisa"]);
-    expect(screen.queryByRole("cell", { name: /^Itens de/ })).toBeNull();
+    expect(screen.queryByText(/^Itens de/)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Página 2" }));
-    expect(screen.getByRole("cell", { name: "Itens de Lume Jardins" }).closest("tr")?.previousElementSibling?.textContent).toContain("Lume Jardins");
+    expect(screen.getByText("Itens de Lume Jardins").closest("tr")?.previousElementSibling?.textContent).toContain("Lume Jardins");
 
     rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} expandedRowContent={(l) => `Itens de ${l.nome}`} expandedRowIds={["4"]} onExpandedRowIdsChange={() => undefined} />);
-    expect(screen.getAllByRole("cell", { name: /^Itens de/ }).map((c) => c.textContent)).toEqual(["Itens de Lume Orla"]);
+    expect(screen.getAllByText(/^Itens de/).map((c) => c.textContent)).toEqual(["Itens de Lume Orla"]);
     await user.click(screen.getByRole("button", { name: "Detalhes de Brisa" }));
-    expect(screen.getAllByRole("cell", { name: /^Itens de/ })).toHaveLength(1);
+    expect(screen.getAllByText(/^Itens de/)).toHaveLength(1);
   });
 
   it("linha que abre em lista: a seta na ficha e o detalhe embaixo dela, com papéis de tabela", async () => {
     const user = userEvent.setup();
     const { container } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" expandedRowContent={(l) => `Itens de ${l.nome}`} />);
     await user.click(screen.getByRole("button", { name: "Detalhes de Brisa" }));
-    const detalhe = screen.getByRole("cell", { name: "Itens de Brisa" });
+    const detalhe = screen.getByText("Itens de Brisa").closest("td") as HTMLElement;
     expect(detalhe.closest("tr")?.getAttribute("role")).toBe("row");
     expect(detalhe.closest("tr")?.hasAttribute("data-detail")).toBe(true);
     await semViolacoes(container);
