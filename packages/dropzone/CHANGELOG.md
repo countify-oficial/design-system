@@ -1,5 +1,12 @@
 # @countify-oficial/dropzone
 
+## 0.23.0
+
+### Patch Changes
+
+- Updated dependencies [fb3651a]
+  - @countify-oficial/core@0.23.0
+
 ## 0.22.0
 
 ### Patch Changes
