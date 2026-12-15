@@ -367,7 +367,7 @@ describe("DataTable", () => {
     await semViolacoes(container);
   });
 
-  it('pageSize="fit": as linhas que cabem na janela, refeitas ao mudar o tamanho; avisa o número; sem seletor; no mínimo 5', () => {
+  it('pageSize="fit": as linhas que cabem na janela, refeitas ao mudar o tamanho; avisa o número; sem seletor; no mínimo 3', () => {
     // a moldura começa a 100 da janela; cabeçalho e linhas de 40; bordas 2; o rodapé das páginas, 36
     const caixa = (r: Partial<DOMRect>) => ({ top: 0, height: 0, ...r }) as DOMRect;
     const retangulo = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -397,7 +397,7 @@ describe("DataTable", () => {
       expect(onPageSizeChange).toHaveBeenLastCalledWith(6);
       window.innerHeight = 200;
       fireEvent(window, new Event("resize"));
-      expect(screen.getAllByRole("rowheader")).toHaveLength(5);
+      expect(screen.getAllByRole("rowheader")).toHaveLength(3);
     } finally {
       window.innerHeight = janela;
       retangulo.mockRestore();

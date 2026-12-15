@@ -72,7 +72,7 @@ export interface DataTableProps<T>
 
   /**
    * Linhas por página: liga a paginação (controlado, com `onPageSizeChange`). Sem ela nem `paginated`/`defaultPageSize`/`pageSizeOptions`, todas as linhas aparecem.
-   * `"fit"`: as linhas que cabem na janela, sem rolar a página (a conta refaz ao mudar o tamanho da janela; no mínimo 5; em lista
+   * `"fit"`: as linhas que cabem na janela, sem rolar a página (a conta refaz ao mudar o tamanho da janela; no mínimo 3; em lista
    * no celular, 20). Sem seletor de linhas por página. O número vai para `onPageSizeChange` assim que é medido, mesmo sem mudar:
    * em `manual`, busque a primeira página só depois dele.
    */
@@ -173,7 +173,7 @@ const vazio = (v: unknown) => v === null || v === undefined || v === "";
 // Primer: página padrão de 20 linhas
 const POR_PAGINA = 20;
 // com pageSize="fit", nem numa janela baixa a página fica com menos que isto
-const MINIMO_QUE_CABE = 5;
+const MINIMO_QUE_CABE = 3;
 
 /** Tabela pronta: colunas e linhas, com ordenação, seleção com barra de ações, paginação e os estados de carregando, vazio e falha. */
 export function DataTable<T>(props: DataTableProps<T>) {
