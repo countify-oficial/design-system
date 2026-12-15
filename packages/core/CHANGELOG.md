@@ -1,5 +1,20 @@
 # @countify-oficial/core
 
+## 0.25.0
+
+### Minor Changes
+
+- bbd69e5: Select, MultiSelect e Autocomplete: `filter={false}` para opções que já vêm filtradas do servidor, e `onSearchChange` (Select e MultiSelect) com o texto da busca. A escolhida que sai da lista da busca de agora continua com o nome.
+  
+  Select com busca: a primeira tecla troca o nome da escolhida pela busca, em vez de somar, também no Safari (que às vezes desfaz a seleção do clique).
+- 02669c1: DataTable: `pageSize="fit"` põe na página as linhas que cabem na janela, sem rolar a página; refaz a conta ao mudar o tamanho da janela e avisa o número em `onPageSizeChange` (em `manual`, para buscar no servidor).
+  
+  Na tabela com seleção, a régua da barra de ações saiu do fluxo: ela ganhava o vão da coluna e a página com `fit` passava uns pixels do fim da janela.
+
+### Patch Changes
+
+- 39dd915: Tabela: quando a barra de rolagem horizontal fica por cima do conteúdo (macOS, celular), a área de rolagem reserva um espaço embaixo para ela não cobrir a última linha.
+
 ## 0.24.1
 
 ### Patch Changes
