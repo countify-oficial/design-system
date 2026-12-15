@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { MultiSelect, Pill, PillsInput, TagsInput } from "../src";
@@ -95,5 +96,31 @@ describe("TagsInput", () => {
     expect(aoMudar.mock.calls.filter((c) => c[0] !== "tecla")).toEqual([[["Acessórios"]]]);
     // o onKeyDown de inputProps também roda
     expect(aoMudar.mock.calls.some((c) => c[0] === "tecla")).toBe(true);
+  });
+});
+
+describe("MultiSelect com busca no servidor", () => {
+  it("avisa a busca, não filtra de novo e guarda o rótulo da escolhida que saiu da lista", async () => {
+    const user = userEvent.setup();
+    const buscou = vi.fn();
+    const lojas = [{ value: "1", label: "Loja Centro" }];
+    const achadas = [{ value: "2", label: "Loja Iguatemi" }];
+    function Campo() {
+      const [busca, setBusca] = useState("");
+      const [valor, setValor] = useState(["1"]);
+      return (
+        <MultiSelect label="Lojas" data={busca ? achadas : lojas} value={valor} onChange={setValor} filter={false}
+          onSearchChange={(b) => { buscou(b); setBusca(b); }} />
+      );
+    }
+    render(<Campo />);
+    await user.type(screen.getByRole("combobox"), "xyz");
+    expect(buscou).toHaveBeenLastCalledWith("xyz");
+    // "xyz" não casa com o rótulo, mas o servidor achou: aparece assim mesmo
+    await user.click(screen.getByRole("option", { name: "Loja Iguatemi" }));
+    expect(buscou).toHaveBeenLastCalledWith("");
+    // as etiquetas: a que veio da busca e a que já estava, com o nome mesmo fora da lista de agora
+    expect(screen.getByRole("button", { name: "Remover Loja Centro" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remover Loja Iguatemi" })).toBeTruthy();
   });
 });
