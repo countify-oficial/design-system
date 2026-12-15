@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { matchesMediaQuery, useClipboard, useControllableState, useDebounce, useDelay, useDisclosure, useFileDrop, useId, useMediaQuery } from "../src/index";
+import { matchesMediaQuery, useClipboard, useIdle, useControllableState, useDebounce, useDelay, useDisclosure, useFileDrop, useId, useMediaQuery } from "../src/index";
 
 afterEach(() => vi.useRealTimers());
 
@@ -222,5 +222,59 @@ describe("useFileDrop", () => {
     expect(area.dataset["over"]).toBe("fora");
     expect(fireEvent.drop(area, dados())).toBe(false);
     expect(aoSoltar).not.toHaveBeenCalled();
+  });
+});
+
+describe("useIdle", () => {
+  it("fica ocioso sem atividade no prazo e volta com a próxima", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useIdle(1000));
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(result.current).toBe(false);
+    act(() => {
+      fireEvent.keyDown(window);
+    });
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(result.current).toBe(true);
+    act(() => {
+      fireEvent.pointerDown(window);
+    });
+    expect(result.current).toBe(false);
+  });
+
+  it("com shareKey, a atividade de outra janela conta", () => {
+    vi.useFakeTimers();
+    localStorage.removeItem("t.atividade");
+    const { result } = renderHook(() => useIdle(1000, { shareKey: "t.atividade" }));
+    act(() => {
+      vi.advanceTimersByTime(800);
+    });
+    // outra janela mexeu agora
+    localStorage.setItem("t.atividade", String(Date.now()));
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(result.current).toBe(true);
+  });
+
+  it("0 desliga", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useIdle(0));
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(result.current).toBe(false);
   });
 });

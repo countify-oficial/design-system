@@ -1,5 +1,13 @@
 # @countify-oficial/core
 
+## 0.25.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @countify-oficial/hooks@0.4.0
+  - @countify-oficial/provider@0.16.1
+
 ## 0.25.0
 
 ### Minor Changes

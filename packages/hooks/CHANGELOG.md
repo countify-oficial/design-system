@@ -1,5 +1,11 @@
 # @countify-oficial/hooks
 
+## 0.4.0
+
+### Minor Changes
+
+- `useIdle(ms, { shareKey })`: true quando ninguém mexe há `ms`; com `shareKey`, a atividade de outra janela da mesma origem conta. Para bloquear a tela de um computador compartilhado.
+
 ## 0.3.0
 
 ### Minor Changes
