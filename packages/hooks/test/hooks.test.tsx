@@ -248,6 +248,11 @@ describe("useIdle", () => {
       fireEvent.pointerDown(window);
     });
     expect(result.current).toBe(false);
+    // parado de novo: o prazo volta a contar depois da primeira ociosidade
+    act(() => {
+      vi.advanceTimersByTime(2100);
+    });
+    expect(result.current).toBe(true);
   });
 
   it("com shareKey, a atividade de outra janela conta", () => {

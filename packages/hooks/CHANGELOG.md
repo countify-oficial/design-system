@@ -1,5 +1,11 @@
 # @countify-oficial/hooks
 
+## 0.4.1
+
+### Patch Changes
+
+- useIdle volta a contar o prazo depois da primeira ociosidade e ignora horário futuro na chave compartilhada.
+
 ## 0.4.0
 
 ### Minor Changes

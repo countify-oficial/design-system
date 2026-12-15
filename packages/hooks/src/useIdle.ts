@@ -13,7 +13,8 @@ const EVENTOS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart",
 function lerCompartilhado(chave: string | undefined): number {
   if (!chave) return 0;
   try {
-    return Number(localStorage.getItem(chave)) || 0;
+    // valor no futuro adiaria a ociosidade para sempre
+    return Math.min(Number(localStorage.getItem(chave)) || 0, Date.now());
   } catch {
     return 0;
   }
@@ -33,7 +34,8 @@ export function useIdle(ms: number, { shareKey }: IdleOptions = {}): boolean {
     const conferir = () => {
       const parado = Date.now() - Math.max(ultima, lerCompartilhado(shareKey));
       if (parado >= ms) setOcioso(true);
-      else relogio = setTimeout(conferir, ms - parado);
+      // segue conferindo depois de ocioso: a atividade seguinte zera e o prazo precisa voltar a contar
+      relogio = setTimeout(conferir, parado >= ms ? ms : ms - parado);
     };
     const mexeu = () => {
       ultima = Date.now();
