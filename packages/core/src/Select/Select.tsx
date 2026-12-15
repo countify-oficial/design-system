@@ -37,20 +37,12 @@ export type SelectProps = PolymorphicProps<
   }
 >;
 
-/** Já e de novo no quadro seguinte: o Safari desfaz a seleção feita no foco quando o botão do mouse sobe. Se já se
- * digitou algo nesse meio-tempo, fica como está. */
-function selecionarTudo(campo: HTMLInputElement) {
-  campo.select();
-  const antes = campo.value;
-  requestAnimationFrame(() => campo.value === antes && campo.select());
-}
-
 /** Escolhe um valor de uma lista; com searchable, filtra digitando. Setas, Enter e Esc funcionam. */
 export function Select(props: SelectProps) {
   const messages = useMessages();
   const {
     data, value, defaultValue, onChange, searchable, clearable, allowDeselect = true, nothingFoundMessage = messages.nothingFound, limit, onSearchChange, filter = true, maxDropdownHeight, withCheckIcon,
-    renderOption, disabled, onBlur, onClick, onFocus, ...rest
+    renderOption, disabled, onBlur, onClick, onFocus, onKeyDown, ...rest
   } = useComponentProps("Select", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
   const itens = useMemo(() => allItems(grupos), [grupos]);
@@ -92,13 +84,17 @@ export function Select(props: SelectProps) {
           }}
           onClick={(e: React.MouseEvent<HTMLInputElement>) => {
             setAberto(!aberto);
-            // com busca, o texto do escolhido fica selecionado: a primeira tecla o troca pela busca, em vez de somar
-            if (searchable) selecionarTudo(e.currentTarget);
+            if (searchable) e.currentTarget.select();
             onClick?.(e);
           }}
           onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
-            if (searchable) selecionarTudo(e.currentTarget);
+            if (searchable) e.currentTarget.select();
             onFocus?.(e);
+          }}
+          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+            // a primeira tecla troca o nome do escolhido pela busca, em vez de somar; o Safari às vezes desfaz a seleção do foco
+            if (searchable && busca === null && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) e.currentTarget.select();
+            onKeyDown?.(e);
           }}
           onBlur={(e: React.FocusEvent<HTMLInputElement>) => {
             setBusca(null);

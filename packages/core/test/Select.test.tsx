@@ -85,6 +85,16 @@ describe("Select", () => {
     expect(screen.getByRole("option", { name: "Fortaleza" })).toBeTruthy();
   });
 
+  it("searchable: mesmo se a seleção do clique se perder (Safari), a primeira tecla troca o nome pela busca", async () => {
+    const user = userEvent.setup();
+    render(<Select label="Cidade" data={cidades} searchable defaultValue="Sobral" />);
+    const campo = screen.getByRole<HTMLInputElement>("combobox", { name: "Cidade" });
+    await user.click(campo);
+    campo.setSelectionRange(6, 6);
+    await user.keyboard("Fo");
+    expect(campo.value).toBe("Fo");
+  });
+
   it("escolher a escolhida tira a escolha (allowDeselect)", async () => {
     const user = userEvent.setup();
     const aoMudar = vi.fn();
