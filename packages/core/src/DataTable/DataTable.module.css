@@ -1,5 +1,6 @@
 /* a moldura e as células são as da Table; aqui só o que a DataTable acrescenta */
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--cf-space-3);
@@ -298,8 +299,11 @@
   white-space: nowrap;
 }
 
-/* régua sem altura, da largura da tabela: dela sai o meio onde a barra de ações fica */
+/* régua sem altura, da largura da tabela: dela sai o meio onde a barra de ações fica. Fora do fluxo: no fluxo, ela ganhava o vão
+   da coluna e a página com pageSize="fit" passava do fim da janela */
 .middle {
-  display: block;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
   height: 0;
 }
