@@ -274,6 +274,17 @@ describe("useIdle", () => {
     expect(result.current).toBe(true);
   });
 
+  it("horário no futuro na chave compartilhada não segura a ociosidade", () => {
+    vi.useFakeTimers();
+    localStorage.setItem("t.futuro", String(Date.now() + 1e9));
+    const { result } = renderHook(() => useIdle(1000, { shareKey: "t.futuro" }));
+    localStorage.setItem("t.futuro", String(Date.now() + 1e9));
+    act(() => {
+      vi.advanceTimersByTime(1100);
+    });
+    expect(result.current).toBe(true);
+  });
+
   it("0 desliga", () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useIdle(0));

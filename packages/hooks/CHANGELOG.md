@@ -1,5 +1,11 @@
 # @countify-oficial/hooks
 
+## 0.4.2
+
+### Patch Changes
+
+- useIdle descarta horário no futuro na chave compartilhada em vez de tratá-lo como agora.
+
 ## 0.4.1
 
 ### Patch Changes

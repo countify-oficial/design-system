@@ -13,8 +13,9 @@ const EVENTOS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart",
 function lerCompartilhado(chave: string | undefined): number {
   if (!chave) return 0;
   try {
-    // valor no futuro adiaria a ociosidade para sempre
-    return Math.min(Number(localStorage.getItem(chave)) || 0, Date.now());
+    const valor = Number(localStorage.getItem(chave));
+    // horário no futuro (relógio errado ou valor forjado) não conta: adiaria a ociosidade para sempre
+    return Number.isFinite(valor) && valor > 0 && valor <= Date.now() ? valor : 0;
   } catch {
     return 0;
   }
