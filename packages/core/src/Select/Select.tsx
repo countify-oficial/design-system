@@ -37,6 +37,14 @@ export type SelectProps = PolymorphicProps<
   }
 >;
 
+/** Já e de novo no quadro seguinte: o Safari desfaz a seleção feita no foco quando o botão do mouse sobe. Se já se
+ * digitou algo nesse meio-tempo, fica como está. */
+function selecionarTudo(campo: HTMLInputElement) {
+  campo.select();
+  const antes = campo.value;
+  requestAnimationFrame(() => campo.value === antes && campo.select());
+}
+
 /** Escolhe um valor de uma lista; com searchable, filtra digitando. Setas, Enter e Esc funcionam. */
 export function Select(props: SelectProps) {
   const messages = useMessages();
@@ -85,11 +93,11 @@ export function Select(props: SelectProps) {
           onClick={(e: React.MouseEvent<HTMLInputElement>) => {
             setAberto(!aberto);
             // com busca, o texto do escolhido fica selecionado: a primeira tecla o troca pela busca, em vez de somar
-            if (searchable) e.currentTarget.select();
+            if (searchable) selecionarTudo(e.currentTarget);
             onClick?.(e);
           }}
           onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
-            if (searchable) e.currentTarget.select();
+            if (searchable) selecionarTudo(e.currentTarget);
             onFocus?.(e);
           }}
           onBlur={(e: React.FocusEvent<HTMLInputElement>) => {
