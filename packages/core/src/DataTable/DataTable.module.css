@@ -182,6 +182,11 @@
   inline-size: auto;
 }
 
+/* na ficha, o valor do campo encosta na direita, como os outros valores; o campo empilhado (stackWhenNarrow) segue à esquerda */
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) input:not([type="checkbox"], [type="radio"]) {
+  text-align: end;
+}
+
 .root[data-list] > * > table > * > tr {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

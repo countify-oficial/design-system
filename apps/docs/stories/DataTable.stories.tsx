@@ -171,7 +171,8 @@ export const EmListaQuandoAsColunasNaoCabem: Story = {
         key: String(i),
         title: t,
         width: 120,
-        render: (l: { id: string }) => `${t} ${l.id}`,
+        render: (l: { id: string }) =>
+          t === "Vendas" ? <NumberInput aria-label={`Vendas da loja ${l.id}`} variant="cell" size="sm" defaultValue={Number(l.id) * 100} /> : `${t} ${l.id}`,
       }))}
       rows={[{ id: "1" }, { id: "2" }, { id: "3" }]}
       getRowId={(l) => l.id}
