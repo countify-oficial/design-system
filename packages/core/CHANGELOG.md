@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.25.4
+
+### Patch Changes
+
+- c20befb: DataTable em lista: o valor dos campos da ficha encosta na direita, como os outros valores (o campo empilhado, `stackWhenNarrow`, segue à esquerda).
+
 ## 0.25.3
 
 ### Patch Changes
