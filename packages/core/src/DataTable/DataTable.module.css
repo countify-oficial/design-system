@@ -147,6 +147,14 @@
   display: none;
 }
 
+/* Na coluna com `width`, o campo da célula não impõe largura: a largura natural do <input> (o atributo size, uns 20
+   caracteres) entrava na medida da tabela e passava por cima do `width` (16/12/2026: a ficha de taxas do ERP cortava a
+   última coluna). Com largura 0, o campo cresce (flex: 1) até o que a coluna lhe dá. Nas colunas sem `width`, segue a
+   largura natural, que reparte o espaço entre elas; na ficha do celular também (lá não há coluna). */
+.root > * > table > tbody > tr > [data-fixed-width] input:not([type="checkbox"], [type="radio"]) {
+  inline-size: 0;
+}
+
 .root[data-narrow="list"] > :has(> table) {
   container-type: inline-size;
 }
@@ -172,6 +180,10 @@
 
   .root[data-narrow="list"] > * > table > thead {
     display: none;
+  }
+
+  .root[data-narrow="list"] > * > table > tbody > tr > [data-fixed-width] input:not([type="checkbox"], [type="radio"]) {
+    inline-size: auto;
   }
 
   .root[data-narrow="list"] > * > table > * > tr {

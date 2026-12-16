@@ -459,4 +459,18 @@ describe("DataTable", () => {
     rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSizeOptions={[2, 10]} pageSize={4} onPageSizeChange={() => undefined} />);
     expect(screen.getByRole<HTMLInputElement>("combobox", { name: "Linhas por página" }).value).toBe("4");
   });
+
+  it("coluna com width: a largura vale como mínimo e o campo da célula não a alarga; a sem width não muda", () => {
+    const [nome] = colunas;
+    const comLargura: DataTableColumn<Loja>[] = [...(nome ? [nome] : []), { key: "cidade", title: "Cidade", width: 96, render: (l) => <input aria-label={`Cidade de ${l.nome}`} defaultValue={l.cidade} /> }];
+    render(<DataTable columns={comLargura} rows={lojas.slice(0, 1)} getRowId={id} />);
+    const th = screen.getByRole("columnheader", { name: "Cidade" });
+    expect([th.style.width, th.style.minWidth]).toEqual(["96px", "96px"]);
+    expect(screen.getByLabelText("Cidade de Lume Jardins").closest("td")?.hasAttribute("data-fixed-width")).toBe(true);
+    expect(screen.getByRole("rowheader").hasAttribute("data-fixed-width")).toBe(false);
+    // a regra que zera a largura natural do <input> nessas células; na ficha do celular ela volta (lá não há coluna)
+    const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
+    expect(css).toMatch(/\[data-fixed-width\] input:not\(\[type="checkbox"\], \[type="radio"\]\) \{\s+inline-size: 0;/);
+    expect(css).toMatch(/\[data-fixed-width\] input:not\(\[type="checkbox"\], \[type="radio"\]\) \{\s+inline-size: auto;/);
+  });
 });

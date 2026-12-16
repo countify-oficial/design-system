@@ -295,7 +295,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
   // em lista, o CSS troca o display das partes da tabela, o que apagaria o significado delas para o leitor de tela
   const papel = (role: string) => (emLista ? { role } : {});
   const dica = (c: DataTableColumn<T>) => emLista && <span aria-hidden {...getStyles("cellLabel")}>{c.title}</span>;
-  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined, "data-stack-narrow": c.stackWhenNarrow || undefined });
+  // data-fixed-width: a coluna com `width` manda na largura do campo da célula (ver o CSS)
+  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined, "data-stack-narrow": c.stackWhenNarrow || undefined, "data-fixed-width": c.width !== undefined || undefined });
   const tituloNaLista = emLista && narrowTitle !== undefined;
   const ordenaveis = columns.filter((c) => c.sortable);
   const todas = () => (
@@ -384,7 +385,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   key={c.key}
                   {...papel("columnheader")}
                   numeric={c.numeric}
-                  style={c.width === undefined ? undefined : { width: c.width }}
+                  style={c.width === undefined ? undefined : { width: c.width, minWidth: c.width }}
                   sort={c.sortable ? (ordem?.key === c.key ? ordem.direction : "none") : undefined}
                   onSort={c.sortable ? () => ordenar(c.key) : undefined}
                 >
