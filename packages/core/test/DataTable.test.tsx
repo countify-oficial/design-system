@@ -251,6 +251,34 @@ describe("DataTable", () => {
     expect(screen.getByRole("cell", { name: "Nenhuma loja" })).toBeTruthy();
   });
 
+  it("em lista: vira lista abaixo de 600 px ou quando as colunas não cabem; em lista, vale a última largura medida da tabela", () => {
+    const medidas = { moldura: 1000, tabela: 1000 };
+    const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => medidas.moldura);
+    const conteudo = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(() => medidas.tabela);
+    const tabela = (narrowLayout: "list" | "scroll") => <DataTable columns={colunas} rows={lojas} getRowId={id} narrowLayout={narrowLayout} aria-label="Lojas" />;
+    const { container, rerender } = render(tabela("list"));
+    const raiz = () => container.firstElementChild?.hasAttribute("data-list");
+    expect(raiz()).toBe(false);
+    medidas.tabela = 1200;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
+    // em lista a tabela não se mede: a ficha com 900 não a devolve para tabela numa moldura de 1000
+    medidas.tabela = 900;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
+    medidas.moldura = 1300;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(false);
+    medidas.moldura = 599;
+    medidas.tabela = 599;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
+    rerender(tabela("scroll"));
+    expect(raiz()).toBe(false);
+    largura.mockRestore();
+    conteudo.mockRestore();
+  });
+
   it("em lista: papéis de tabela, nome da coluna na célula, ordenar e selecionar todas em cima", async () => {
     const { container } = render(
       <DataTable columns={colunas.map((c) => ({ ...c, hideWhenNarrow: c.key === "cidade" }))} rows={lojas} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />,
@@ -335,7 +363,7 @@ describe("DataTable", () => {
     expect(veu.filter((e) => interna().contains(e) || e.closest("[data-detail]"))).toEqual([]);
 
     rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" narrowLayout="list" expandedRowContent={itens} defaultExpandedRowIds={["1"]} />);
-    const lista = pegos(/data-narrow="list"\]/);
+    const lista = pegos(/data-list\]/);
     expect(lista.length).toBeGreaterThan(0);
     expect(lista.filter((e) => interna().contains(e))).toEqual([]);
   });
