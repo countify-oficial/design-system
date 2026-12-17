@@ -27,7 +27,7 @@ export interface TransitionProps {
 }
 
 // as mesmas curvas do CSS: ease-out, ease-in-out e linear
-const curvas = { out: Easing.bezier(0, 0, 0.58, 1), inOut: Easing.bezier(0.42, 0, 0.58, 1), linear: Easing.bezier(0, 0, 1, 1) };
+const curvas = { out: Easing.bezier(0, 0, 0.58, 1), inOut: Easing.bezier(0.42, 0, 0.58, 1), linear: Easing.bezier(0, 0, 1, 1), draw: Easing.bezier(0.65, 0, 0.35, 1) };
 
 /** Anima a entrada e a saída dos filhos (Animated, no thread nativo) com as durações dos tokens. */
 export function Transition({

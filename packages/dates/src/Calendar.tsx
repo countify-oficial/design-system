@@ -123,14 +123,14 @@ const setasDoMes = (c: ReturnType<typeof useCalendar>) => ({
   proximo: { label: c.messages.nextMonth, disabled: !c.podeDepois, onPress: () => c.irMes(1) },
 });
 
-interface Seta {
+export interface Seta {
   label: string;
   disabled: boolean;
   onPress: () => void;
 }
 
 /** As setas e o título no meio; com onTitulo, o título é o botão que sobe de nível (aria-live anuncia o que está à vista). */
-function Header({ titulo, tituloLabel, onTitulo, anterior, proximo }: { titulo: string; tituloLabel?: string | undefined; onTitulo?: (() => void) | undefined; anterior: Seta; proximo: Seta }) {
+export function Header({ titulo, tituloLabel, onTitulo, anterior, proximo }: { titulo: string; tituloLabel?: string | undefined; onTitulo?: (() => void) | undefined; anterior: Seta; proximo: Seta }) {
   return (
     <div className={classes["header"]}>
       <ActionIcon aria-label={anterior.label} radius="xl" disabled={anterior.disabled} onClick={anterior.onPress}>

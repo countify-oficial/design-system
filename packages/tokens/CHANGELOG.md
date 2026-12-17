@@ -1,5 +1,14 @@
 # @countify-oficial/tokens
 
+## 0.14.0
+
+### Minor Changes
+
+- e91987c: `Splash`: a abertura de um programa, com a marca no meio da tela desenhada pelo traço forma a forma (`pathLength={1}`, `data-step`) e preenchida; o grupo `data-spin` gira enquanto a carga continuar; `message` abaixo da marca; `delay` como o do `Loader`. Tokens novos: `duration.step` (80), `duration.trace` (440), `duration.spinSlow` (1200) e `easing.draw`. O `AppShell` entra suave (`duration.slow`).
+  
+  O `logo` do `AuthLayout` entra como bloco: sem a sobra de 4 px da linha de texto embaixo do desenho.
+- 38e0623: Linha aberta de tabela (revisão de design da tela Preço): `Section size="subsection"` com o título no peso do texto (token `headings.subsection`, 17 e 15 no notebook) e mais perto do conteúdo; o detalhe da DataTable é um grupo com o nome da seta para o leitor de tela; a linha aberta não acende mais o contorno dos campos `cell` das tabelas de dentro; o botão do calendário do DateInput diz de que campo é ("Escolher data: Início").
+
 ## 0.13.2
 
 ### Patch Changes
