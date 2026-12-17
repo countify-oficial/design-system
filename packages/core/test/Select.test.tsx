@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Autocomplete, Button, ComboboxPopover, filterCombobox, Mentions, parseComboboxData, Select, TextInput } from "../src";
@@ -84,6 +85,16 @@ describe("Select", () => {
     expect(screen.getByRole("option", { name: "Fortaleza" })).toBeTruthy();
   });
 
+  it("searchable: mesmo se a seleção do clique se perder (Safari), a primeira tecla troca o nome pela busca", async () => {
+    const user = userEvent.setup();
+    render(<Select label="Cidade" data={cidades} searchable defaultValue="Sobral" />);
+    const campo = screen.getByRole<HTMLInputElement>("combobox", { name: "Cidade" });
+    await user.click(campo);
+    campo.setSelectionRange(6, 6);
+    await user.keyboard("Fo");
+    expect(campo.value).toBe("Fo");
+  });
+
   it("escolher a escolhida tira a escolha (allowDeselect)", async () => {
     const user = userEvent.setup();
     const aoMudar = vi.fn();
@@ -160,5 +171,29 @@ describe("Autocomplete e ComboboxPopover", () => {
     await user.keyboard("{ArrowDown}{Enter}");
     expect(aoMudar).toHaveBeenLastCalledWith("Sobral", { value: "Sobral", label: "Sobral" });
     await waitFor(() => expect(screen.queryByRole("combobox", { name: "Buscar" })).toBeNull());
+  });
+});
+
+describe("Select com busca no servidor", () => {
+  it("avisa a busca, não filtra de novo e mantém o nome da escolhida fora da lista", async () => {
+    const user = userEvent.setup();
+    const mudou = vi.fn();
+    function Campo() {
+      const [busca, setBusca] = useState("");
+      const [valor, setValor] = useState<string | null>("1");
+      const data = busca ? [{ value: "2", label: "Rede Norte" }] : [{ value: "1", label: "Rede Sul" }];
+      return (
+        <Select label="Grupo" searchable filter={false} data={data} value={valor} onSearchChange={setBusca}
+          onChange={(v, item) => { mudou(item?.label); setValor(v); }} />
+      );
+    }
+    render(<Campo />);
+    const campo = screen.getByRole("combobox", { name: "Grupo" });
+    expect((campo as HTMLInputElement).value).toBe("Rede Sul");
+    await user.click(campo);
+    await user.keyboard("zz");
+    await user.click(screen.getByRole("option", { name: "Rede Norte" }));
+    expect(mudou).toHaveBeenCalledWith("Rede Norte");
+    expect((campo as HTMLInputElement).value).toBe("Rede Norte");
   });
 });

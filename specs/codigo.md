@@ -1,4 +1,4 @@
-# Arquitetura
+# Organização do código
 
 ```
 packages/
@@ -12,7 +12,8 @@ packages/
   eslint-config/   @countify-oficial/eslint-config: regras comuns (privado)
 apps/
   docs/            Storybook da web (privado); desktop-demo e mobile-demo vêm depois
-docs/              TOKENS_COUNTIFY.md, MATRIZ_COMPONENTES.md, ARQUITETURA.md, CONTRIBUINDO.md
+docs/              TOKENS_COUNTIFY.md e MATRIZ_COMPONENTES.md (o código e o Storybook leem de lá)
+specs/             a base: regras, segurança (OWASP ASVS), organização e como criar um componente
 ```
 
 ## Tokens

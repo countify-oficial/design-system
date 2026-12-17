@@ -7,6 +7,8 @@
   color: var(--cf-color-text);
   font-family: var(--cf-font-sans);
   line-height: var(--cf-line-height);
+  /* a chegada do programa (depois da abertura, o Splash): entra suave, sem o pulo da troca seca */
+  animation: aparecer var(--cf-duration-slow) var(--cf-easing-out);
 }
 
 .header {

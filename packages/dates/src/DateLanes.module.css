@@ -1,0 +1,189 @@
+/* Raias sobre os dias: nomes à esquerda, eixo dos dias em cima, barras e pontos nas raias, linha de hoje por cima */
+.root {
+  gap: var(--cf-space-3);
+  min-width: 0;
+}
+
+.body {
+  display: flex;
+  gap: var(--cf-space-3);
+  min-width: 0;
+}
+
+.labels {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  max-inline-size: 30%;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+}
+
+.axis {
+  position: relative;
+  height: var(--cf-space-6);
+}
+
+.label,
+.lane {
+  --lane-height: calc(var(--cf-space-8) + var(--cf-space-2));
+}
+
+.label[data-marks],
+.lane[data-marks] {
+  --lane-height: calc(var(--cf-space-8) + var(--cf-space-6));
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  height: var(--lane-height);
+  overflow: hidden;
+}
+
+.tracks {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.lane {
+  /* as barras passam por cima da linha de hoje, que não risca o texto */
+  position: relative;
+  z-index: 1;
+  height: var(--lane-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+}
+
+.bar {
+  position: absolute;
+  top: var(--cf-space-1);
+  bottom: var(--cf-space-1);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: var(--cf-space-1);
+  padding-inline: var(--cf-space-2);
+  overflow: hidden;
+  border-radius: var(--cf-radius-sm);
+  background-color: var(--tone-tint);
+  color: var(--tone-c);
+  font-size: var(--cf-font-size-sm);
+  font-weight: var(--cf-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar[data-variant="outline"] {
+  box-shadow: inset 0 0 0 var(--cf-border-thin) var(--tone-c);
+}
+
+/* o que ainda não vale: contorno tracejado */
+.bar[data-variant="dashed"] {
+  border: var(--cf-border-thin) dashed var(--tone-c);
+}
+
+.bar[data-cut-start] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.bar[data-cut-end] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.barText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mark {
+  position: absolute;
+  top: var(--cf-space-2);
+  width: 0;
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  left: calc(var(--cf-space-1) * -1);
+  width: var(--cf-space-2);
+  height: var(--cf-space-2);
+  border-radius: 50%;
+  background-color: var(--tone-c);
+  outline: none;
+}
+
+/* o ponto sem texto é um botão só para a dica: alvo maior que o desenho */
+button.dot {
+  padding: 0;
+  border: 0;
+  cursor: default;
+}
+
+button.dot::before {
+  position: absolute;
+  inset: calc(var(--cf-space-2) * -1);
+  content: "";
+}
+
+.dot:focus-visible {
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: var(--cf-focus-ring-offset);
+}
+
+/* o texto começa ao lado da linha do dia (e da de hoje), sem passar por ela */
+.markText {
+  position: absolute;
+  top: var(--cf-space-3);
+  left: var(--cf-space-2);
+  display: flex;
+  flex-direction: column;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.mark[data-end] .markText {
+  right: var(--cf-space-2);
+  left: auto;
+  align-items: flex-end;
+}
+
+.today {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: var(--cf-border-thick) solid var(--cf-color-accent);
+  pointer-events: none;
+}
+
+.todayText {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-50%);
+  padding-inline: var(--cf-space-2);
+  border-radius: var(--cf-radius-full);
+  background-color: var(--cf-color-accent);
+  color: var(--cf-color-on-button);
+  font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-bold);
+  white-space: nowrap;
+}

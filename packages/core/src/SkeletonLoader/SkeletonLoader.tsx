@@ -6,7 +6,9 @@ import { Card } from "../Card/Card";
 import { Paper } from "../Paper/Paper";
 import { SimpleGrid } from "../SimpleGrid/SimpleGrid";
 import { Skeleton } from "../Skeleton/Skeleton";
+import { ANUNCIO } from "../anuncio";
 import { useStyles, type StylesApiProps } from "../styles";
+import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./SkeletonLoader.module.css";
 
 /** text: linhas de texto; stat: cartões de número; list: linhas de lista com avatar; card: cartão com título e texto;
@@ -29,7 +31,7 @@ export interface SkeletonLoaderProps
   label?: string | undefined;
   /**
    * Espera (ms) antes de mostrar os blocos: o que chega em menos de 1 s não pisca um carregando. Enquanto espera, a área
-   * fica do tamanho dos blocos (a tela não pula), invisível, com aria-busy. 0 mostra na hora. Padrão: 1000.
+   * fica do tamanho dos blocos (a tela não pula), invisível e calada. 0 mostra na hora. Padrão: 1000.
    */
   delay?: number | undefined;
 }
@@ -53,9 +55,12 @@ export function SkeletonLoader(props: SkeletonLoaderProps) {
   const n = count ?? PADRAO[variant];
   const vezes = Array.from({ length: n }, (_, i) => i);
   const pronto = useDelay(delay);
-  const status = { role: "status", "aria-busy": true, "aria-label": label, ...rest, "data-variant": variant, "data-waiting": !pronto || undefined } as const;
+  // o texto entra com os blocos: o leitor de tela anuncia o que muda dentro da região (aria-busy nela calaria o aviso)
+  const anuncia = useDelay(Math.max(delay, ANUNCIO));
+  const status = { role: "status", "aria-label": label, ...rest, "data-variant": variant, "data-waiting": !pronto || undefined } as const;
+  const aviso = <VisuallyHidden>{anuncia && label}</VisuallyHidden>;
 
-  if (variant === "text") return <div {...status} {...getStyles("root")}>{linhas(n, animate)}</div>;
+  if (variant === "text") return <div {...status} {...getStyles("root")}>{linhas(n, animate)}{aviso}</div>;
 
   if (variant === "list") {
     return (
@@ -69,6 +74,7 @@ export function SkeletonLoader(props: SkeletonLoaderProps) {
             </div>
           </div>
         ))}
+        {aviso}
       </Paper>
     );
   }
@@ -84,6 +90,7 @@ export function SkeletonLoader(props: SkeletonLoaderProps) {
             ))}
           </div>
         ))}
+        {aviso}
       </Paper>
     );
   }
@@ -97,6 +104,7 @@ export function SkeletonLoader(props: SkeletonLoaderProps) {
             <Skeleton height="var(--cf-input-height-md)" radius="sm" animate={animate} />
           </div>
         ))}
+        {aviso}
       </SimpleGrid>
     );
   }
@@ -117,6 +125,7 @@ export function SkeletonLoader(props: SkeletonLoaderProps) {
           </Card>
         ),
       )}
+      {aviso}
     </SimpleGrid>
   );
 }

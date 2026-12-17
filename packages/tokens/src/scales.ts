@@ -25,6 +25,8 @@ export const headings = {
   /** título das telas internas no celular */
   screenTitle: { fontSize: 22, lineHeight: 1.2, fontWeight: 700 },
   section: { fontSize: 20, lineHeight: 1.25, fontWeight: 700 },
+  /** título de uma parte dentro de outra (a linha aberta de uma tabela, um cartão): o peso do texto, em negrito */
+  subsection: { fontSize: 17, lineHeight: 1.3, fontWeight: 700 },
   /** número de indicador, com algarismos de mesma largura */
   number: { fontSize: 28, lineHeight: 1.15, fontWeight: 700 },
   /** rótulo de seção e eixo de gráfico, em maiúsculas (espaço entre letras: overlineTracking) */
@@ -76,7 +78,7 @@ export const compactRowHeight = 56;
 export const compactDensity = {
   media: "(min-width: 768px) and (max-width: 1600px) and (pointer: fine), (min-width: 768px) and (max-height: 860px) and (pointer: fine)",
   fontSize: { xs: 13, sm: 14, md: 15, lg: 18, xl: 20 },
-  headings: { pageTitle: 24, screenTitle: 20, section: 17, number: 24 },
+  headings: { pageTitle: 24, screenTitle: 20, section: 17, subsection: 15, number: 24 },
   controlHeight: {
     button: { xs: 32, sm: 36, md: 40, lg: 44, xl: 48 },
     input: { xs: 32, sm: 36, md: 40, lg: 44, xl: 48 },
@@ -217,8 +219,8 @@ export const zIndex = { base: 0, sticky: 10, app: 100, overlay: 200, dropdown: 3
 
 // ---------- movimento (em ms). Com "reduzir movimento" ligado, tudo vira 0.
 // notification: o aviso rápido some sozinho em 4 s (0.1.0, Toast)
-export const duration = { fast: 120, base: 150, slow: 200, spin: 800, pulse: 1400, notification: 4000 } as const;
-export const easing = { out: "ease-out", inOut: "ease-in-out", linear: "linear" } as const;
+export const duration = { fast: 120, base: 150, slow: 200, spin: 800, spinSlow: 1200, step: 80, trace: 440, pulse: 1400, notification: 4000 } as const;
+export const easing = { out: "ease-out", inOut: "ease-in-out", linear: "linear", draw: "cubic-bezier(0.65, 0, 0.35, 1)" } as const;
 /** Quanto o Transition desloca (slide, em px) e de quanto cresce (scale); aprovado em 13/11/2026. */
 export const transition = { slide: space[2], scale: 0.95 } as const;
 

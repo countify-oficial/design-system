@@ -309,7 +309,7 @@ describe("DateInput e TimeInput", () => {
     const aoMudar = vi.fn();
     render(<DateInput label="Dia" onChange={aoMudar} />);
     const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Dia" });
-    await user.click(screen.getByRole("button", { name: "Escolher data" }));
+    await user.click(screen.getByRole("button", { name: "Escolher data: Dia" }));
     await user.click(dia(5));
     expect(aoMudar).toHaveBeenLastCalledWith(new Date(2026, 10, 5));
     expect(campo.value).toBe("05/11/2026");
@@ -318,7 +318,7 @@ describe("DateInput e TimeInput", () => {
   it("DateInput: defaultMonth chega ao calendário", async () => {
     const user = userEvent.setup();
     render(<DateInput label="Dia" defaultMonth={new Date(2026, 0, 20)} />);
-    await user.click(screen.getByRole("button", { name: "Escolher data" }));
+    await user.click(screen.getByRole("button", { name: "Escolher data: Dia" }));
     expect(screen.getByRole("grid", { name: "Janeiro de 2026" })).toBeTruthy();
   });
 
