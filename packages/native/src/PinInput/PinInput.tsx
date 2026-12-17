@@ -1,8 +1,8 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import { controlHeight, focusRing, fontSize, nativeMonoFontFamily, radius, space, state, borderWidth, type Size } from "@countify-oficial/tokens";
-import { useRef, useState, type ComponentRef } from "react";
-import { TextInput as RNTextInput, View, type StyleProp, type ViewStyle } from "react-native";
+import { Fragment, useRef, useState, type ComponentRef } from "react";
+import { Text, TextInput as RNTextInput, View, type StyleProp, type ViewStyle } from "react-native";
 
 export interface PinInputProps {
   length?: number | undefined;
@@ -19,13 +19,17 @@ export interface PinInputProps {
   error?: boolean | undefined;
   disabled?: boolean | undefined;
   autoFocus?: boolean | undefined;
+  /** As caixas no meio da largura (telas de entrada). */
+  centered?: boolean | undefined;
+  /** Um traço a cada tantas caixas, só para ler: com 3, o código de 6 fica 123–456. */
+  groupSize?: number | undefined;
   style?: StyleProp<ViewStyle>;
 }
 
 /** Código em caixas: avança sozinho, volta ao apagar e aceita colar (o SMS preenche no iOS). */
 export function PinInput(props: PinInputProps) {
   const {
-    length = 4, type = "number", mask, value, defaultValue, onChange, onComplete, label = "Código", size = "md", variant = "filled", error, disabled, autoFocus, style,
+    length = 4, type = "number", mask, value, defaultValue, onChange, onComplete, label = "Código", size = "md", variant = "filled", error, disabled, autoFocus, centered, groupSize, style,
   } = useComponentProps("PinInput", {}, props);
   const { colors: c } = useCountifyTheme();
   const [codigo, setCodigo] = useControllableState({ value, defaultValue: defaultValue ?? "", onChange });
@@ -50,12 +54,17 @@ export function PinInput(props: PinInputProps) {
   };
   const lado = controlHeight.input[size];
   return (
-    <View accessibilityRole="none" accessibilityLabel={label} style={[{ flexDirection: "row", gap: space[2] }, style]}>
+    <View accessibilityRole="none" accessibilityLabel={label} style={[{ flexDirection: "row", gap: space[2], justifyContent: centered ? "center" : "flex-start" }, style]}>
       {Array.from({ length }, (_, i) => {
         const borda = foco === i || error ? focusRing.width : variant === "outline" ? borderWidth.thin : 0;
         return (
+          <Fragment key={i}>
+          {groupSize !== undefined && i > 0 && i % groupSize === 0 && (
+            <Text accessible={false} importantForAccessibility="no" style={{ alignSelf: "center", color: c.text2, fontSize: fontSize.xl }}>
+              –
+            </Text>
+          )}
           <RNTextInput
-            key={i}
             ref={(el) => {
               campos.current[i] = el;
             }}
@@ -91,6 +100,7 @@ export function PinInput(props: PinInputProps) {
               disabled && { opacity: state.disabledOpacity },
             ]}
           />
+          </Fragment>
         );
       })}
     </View>

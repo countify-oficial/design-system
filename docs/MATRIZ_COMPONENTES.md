@@ -82,6 +82,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Kbd | ok | ok | ok | no celular serve a teclado físico (tablet) |
 | Skeleton | ok | ok | adaptado | no celular pulsa com `Animated`; para com "reduzir movimento". `delay` (ms, padrão 0): guarda o lugar invisível (opacidade 0) e recomeça a contar quando `visible` volta |
 | SkeletonLoader | ok | ok | ok | não existe no Mantine: as formas do "Carregando" da Countify prontas (texto, cartões de número, lista, cartão, ficha com rótulo e caixa do campo, tabela com cabeçalho e `columns` colunas). `delay` padrão 1000 nos dois (Primer: abaixo de 1 s não se mostra carregando): a área guarda a altura dos blocos com opacidade 0 e segue com o status e `aria-busy` (web) / `busy` (celular) |
+| Splash | ok | ok | N/A | não existe no Mantine: a abertura de um programa, com a marca (o SVG do programa) no meio da tela, desenhada pelo traço forma a forma (`pathLength={1}`, `data-step`) e preenchida; o grupo `data-spin` gira enquanto a carga continuar; `message` abaixo da marca; `delay` como o do Loader; o status anuncia o texto quando aparece. O desenho é CSS em cascata no SVG, que o React Native não tem: no celular a abertura é a do sistema (splash screen) |
 | SkeletonMask | ok | ok | N/A | não existe no Mantine: o conteúdo de verdade vira os blocos do "Carregando" no mesmo lugar e tamanho, sem clique, foco nem leitura (`inert`), com `aria-busy` e o status "Carregando". Funciona pelo CSS em cascata, que o React Native não tem: no celular, `Skeleton visible` em volta de cada bloco ou o SkeletonLoader |
 | Progress | ok | ok | ok | |
 | RingProgress | ok | ok | adaptado | no celular, `react-native-svg` |
@@ -155,7 +156,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | MaskInput | ok | ok | ok | a máscara (`applyMask`) é a mesma nas duas plataformas |
 | PhoneInput | ok | ok | ok | Brasil, com DDD; fixo e celular |
 | OneTimeCodeInput | ok | ok | N/A | no app do celular, o `PinInput` já recebe o código do SMS |
-| PinInput | ok | ok | adaptado | em espaço estreito as caixas encolhem; no celular a primeira caixa recebe o código do SMS (`oneTimeCode`, `sms-otp`) |
+| PinInput | ok | ok | adaptado | em espaço estreito as caixas encolhem, também com `centered` (no meio, para as telas de entrada); `groupSize` põe um traço a cada N caixas (123–456); no celular a primeira caixa recebe o código do SMS (`oneTimeCode`, `sms-otp`) |
 | Fieldset | ok | ok | adaptado | no celular `disabled` bloqueia o toque no grupo (não há `<fieldset>`) |
 
 ### Escolhas

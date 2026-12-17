@@ -3,6 +3,11 @@
   gap: var(--cf-space-2);
 }
 
+/* no meio: o grupo continua da largura toda, então as caixas ainda encolhem no espaço estreito */
+.root[data-centered] {
+  justify-content: center;
+}
+
 .input {
   box-sizing: border-box;
   /* em espaço estreito (cartão no celular) as caixas encolhem na largura em vez de passar da borda */
@@ -20,6 +25,15 @@
   font-weight: var(--cf-font-weight-bold);
   text-align: center;
   text-transform: uppercase;
+}
+
+/* o traço entre os grupos não encolhe: quem encolhe são as caixas */
+.separator {
+  flex: none;
+  align-self: center;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xl);
+  user-select: none;
 }
 
 /* fullWidth: as caixas dividem a largura, e o grupo não passa da borda */

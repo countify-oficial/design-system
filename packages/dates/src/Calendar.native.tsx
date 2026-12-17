@@ -20,14 +20,14 @@ export function Calendar(props: CalendarProps) {
   return <LevelView l={l} style={p.style} />;
 }
 
-interface Seta {
+export interface Seta {
   label: string;
   disabled: boolean;
   onPress: () => void;
 }
 
 /** As setas e o título no meio; com onTitulo, o título é o botão que sobe de nível. */
-function Header({ titulo, tituloLabel, onTitulo, anterior, proximo }: { titulo: string; tituloLabel?: string | undefined; onTitulo?: (() => void) | undefined; anterior: Seta; proximo: Seta }) {
+export function Header({ titulo, tituloLabel, onTitulo, anterior, proximo }: { titulo: string; tituloLabel?: string | undefined; onTitulo?: (() => void) | undefined; anterior: Seta; proximo: Seta }) {
   const { colors: cor } = useCountifyTheme();
   const texto = <Text accessibilityLiveRegion="polite" style={{ color: cor.text, fontSize: fontSize.md, fontFamily: nativeFontFamily[700] }}>{titulo}</Text>;
   return (

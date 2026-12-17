@@ -36,4 +36,29 @@ describe("Table", () => {
     rerender(<Table><Table.Tbody><Table.Tr><Table.Td>1</Table.Td></Table.Tr></Table.Tbody></Table>);
     expect(screen.getByRole("table").style.getPropertyValue("--table-vertical-spacing")).toBe("");
   });
+
+  it("a barra de lado que fica sobre o conteúdo ganha uma faixa; a que ocupa espaço, não; sem rolagem, nada", () => {
+    const medidas = (scrollWidth: number, offsetHeight: number) => {
+      const el = document.createElement("div");
+      Object.defineProperties(el, { scrollWidth: { value: scrollWidth }, clientWidth: { value: 300 }, offsetHeight: { value: offsetHeight }, clientHeight: { value: 200 } });
+      return el;
+    };
+    for (const [scrollWidth, offsetHeight, faixa] of [[600, 200, true], [600, 215, false], [300, 200, false]] as const) {
+      let alvo: HTMLDivElement | null = null;
+      const { unmount } = render(
+        <Table.ScrollContainer
+          aria-label="Lojas"
+          ref={(el) => {
+            alvo = el;
+            if (el) for (const k of ["scrollWidth", "clientWidth", "offsetHeight", "clientHeight"] as const) Object.defineProperty(el, k, { configurable: true, value: medidas(scrollWidth, offsetHeight)[k] });
+          }}
+        >
+          <Table><Table.Tbody><Table.Tr><Table.Td>Jardins</Table.Td></Table.Tr></Table.Tbody></Table>
+        </Table.ScrollContainer>,
+      );
+      expect(alvo).not.toBeNull();
+      expect(screen.getByLabelText("Lojas").hasAttribute("data-overlay-scrollbar"), `${scrollWidth} ${offsetHeight}`).toBe(faixa);
+      unmount();
+    }
+  });
 });
