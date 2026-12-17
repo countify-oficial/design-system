@@ -1,5 +1,17 @@
 # @countify-oficial/core
 
+## 0.25.4
+
+### Patch Changes
+
+- c20befb: DataTable em lista: o valor dos campos da ficha encosta na direita, como os outros valores (o campo empilhado, `stackWhenNarrow`, segue à esquerda).
+
+## 0.25.3
+
+### Patch Changes
+
+- 59949c4: DataTable com `narrowLayout="list"`: vira lista também quando as colunas não cabem na moldura, e não só abaixo de 600 px. A raiz ganha `data-list` enquanto está em lista.
+
 ## 0.25.2
 
 ### Patch Changes
