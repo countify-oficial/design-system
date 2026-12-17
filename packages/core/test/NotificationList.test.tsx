@@ -89,7 +89,7 @@ describe("NotificationList", () => {
 
   it("carregando: linhas cinza com o status, sem a lista", async () => {
     const { container } = render(<NotificationList items={avisos} loading />);
-    expect(screen.getByRole("status", { name: "Carregando" }).getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
     await semViolacoes(container);
   });

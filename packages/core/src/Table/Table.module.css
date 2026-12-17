@@ -6,6 +6,11 @@
   overflow-y: hidden;
 }
 
+/* a barra de lado que fica sobre o conteúdo (Mac, celular) ganha uma faixa só dela, sem cobrir a última linha */
+.scroll[data-overlay-scrollbar] {
+  padding-bottom: var(--cf-space-3);
+}
+
 .scroll[data-max-height] {
   overflow-y: auto;
   max-height: var(--table-max-height);

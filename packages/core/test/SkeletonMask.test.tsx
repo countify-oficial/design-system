@@ -1,5 +1,5 @@
 import { CountifyProvider } from "@countify-oficial/provider";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,18 +31,20 @@ describe("SkeletonMask", () => {
     const { container } = render(<SkeletonMask visible><Formulario /></SkeletonMask>);
     const involucro = container.firstElementChild as HTMLElement;
     expect([involucro.getAttribute("aria-busy"), involucro.hasAttribute("inert"), involucro.hasAttribute("data-animate")]).toEqual(["true", true, true]);
-    expect(screen.getByRole("status").textContent).toBe("Carregando");
+    // o texto entra depois da região: o leitor de tela anuncia o que muda dentro dela
+    expect(screen.getByRole("status").textContent).toBe("");
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Carregando"));
     expect(involucro.contains(screen.getByRole("status"))).toBe(false);
     expect(involucro.querySelector("button")?.textContent).toBe("Salvar");
     await semViolacoes(container);
   });
 
-  it("label, animate={false} e o texto do provider", () => {
+  it("label, animate={false} e o texto do provider", async () => {
     const { rerender } = render(<CountifyProvider messages={{ loading: "Loading" }}><SkeletonMask visible animate={false}><p>1.284</p></SkeletonMask></CountifyProvider>);
-    expect(screen.getByRole("status").textContent).toBe("Loading");
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Loading"));
     expect(screen.getByText("1.284").parentElement?.hasAttribute("data-animate")).toBe(false);
     rerender(<SkeletonMask visible label="Carregando vendas"><p>1.284</p></SkeletonMask>);
-    expect(screen.getByRole("status").textContent).toBe("Carregando vendas");
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Carregando vendas"));
   });
 
   it("sem visible: involucro simples; os filhos recebem clique e texto", async () => {

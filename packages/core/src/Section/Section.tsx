@@ -11,6 +11,8 @@ export interface SectionProps
   title: ReactNode;
   /** Nível do título (h2 a h6). Padrão: 2. */
   order?: 2 | 3 | 4 | 5 | 6 | undefined;
+  /** "subsection": título no peso do texto, para a seção dentro de outra (a linha aberta de uma tabela). Padrão: "section". */
+  size?: "section" | "subsection" | undefined;
   /** A explicação que o "i" ao lado do título mostra. Sem ela, não há "i". */
   help?: ReactNode;
   /** Nome do "i" para o leitor de tela. Padrão: "Ajuda" do provider e o título, quando o título é texto. */
@@ -23,16 +25,16 @@ export interface SectionProps
 
 /** Seção de uma página: título de 20 com o "i" de ajuda, o que vai à direita e o conteúdo. */
 export function Section(props: SectionProps) {
-  const { title, order = 2, help, helpLabel, aside, children, className, style, classNames, styles, ...rest } = useComponentProps("Section", {}, props);
+  const { title, order = 2, size = "section", help, helpLabel, aside, children, className, style, classNames, styles, ...rest } = useComponentProps("Section", {}, props);
   const getStyles = useStyles("Section", classes, { className, style, classNames, styles });
   const messages = useMessages();
   const id = useId();
   const nomeDaAjuda = helpLabel ?? (typeof title === "string" ? `${messages.help}: ${title}` : messages.help);
   return (
-    <section aria-labelledby={id} {...rest} {...getStyles("root")}>
+    <section aria-labelledby={id} data-size={size} {...rest} {...getStyles("root")}>
       <div {...getStyles("header")}>
         <div {...getStyles("heading")}>
-          <Title order={order} size="section" id={id} {...getStyles("title")}>
+          <Title order={order} size={size} id={id} {...getStyles("title")}>
             {title}
           </Title>
           {help !== undefined && help !== null && help !== false && <HelpTip label={nomeDaAjuda}>{help}</HelpTip>}
