@@ -3,3 +3,4 @@ export { useMediaQuery } from "./useMediaQuery";
 export { useClipboard } from "./useClipboard";
 export { useReducedMotion } from "./useReducedMotion";
 export { useFileDrop, type FileDropOptions } from "./useFileDrop";
+export { useIdle, type IdleOptions } from "./useIdle";
