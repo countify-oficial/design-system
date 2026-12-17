@@ -147,7 +147,7 @@ export interface DataTableProps<T>
   /** Primeira coluna fixa ao rolar para o lado. */
   stickyFirstColumn?: boolean | undefined;
   /**
-   * Com menos de 600 de espaço (da tabela, não da janela): "scroll" rola para o lado; "list" põe cada linha numa ficha,
+   * Com menos de 600 de espaço (da tabela, não da janela) ou quando as colunas não cabem nele: "scroll" rola para o lado; "list" põe cada linha numa ficha,
    * com o nome da coluna ao lado do valor, e a ordenação e o "selecionar todas" em cima. Padrão: scroll.
    */
   narrowLayout?: "scroll" | "list" | undefined;
@@ -329,6 +329,38 @@ export function DataTable<T>(props: DataTableProps<T>) {
     };
   }, [comBarra]);
   const colunasNoTotal = columns.length + (selectable ? 1 : 0) + (expandedRowContent ? 1 : 0);
+  // narrowLayout="list": vira lista (data-list) com a moldura abaixo de 600 px ou quando as colunas não cabem nela. A largura da
+  // tabela só se mede fora da lista; em lista vale a última medida (trocar de modo só para medir mexia na altura e na rolagem da página)
+  const regua = useRef<HTMLSpanElement>(null);
+  const larguraDaTabela = useRef(0);
+  const decidirLista = () => {
+    const el = moldura.current;
+    const raiz = el?.parentElement;
+    if (!el || !raiz) return;
+    if (!raiz.hasAttribute("data-list")) larguraDaTabela.current = el.scrollWidth;
+    raiz.toggleAttribute("data-list", el.clientWidth < 600 || larguraDaTabela.current > el.clientWidth);
+  };
+  useLayoutEffect(() => {
+    if (emLista) decidirLista();
+  });
+  useLayoutEffect(() => {
+    const el = regua.current;
+    const raiz = moldura.current?.parentElement;
+    if (!emLista || !el) return;
+    // a régua não tem altura: a troca de modo não a mexe. Decide no quadro seguinte: dentro do observador, a troca mudava a altura
+    // do que outros observadores vigiam ("ResizeObserver loop" no Safari)
+    let quadro = 0;
+    const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(decidirLista);
+    });
+    observador?.observe(el);
+    return () => {
+      cancelAnimationFrame(quadro);
+      observador?.disconnect();
+      raiz?.removeAttribute("data-list");
+    };
+  }, [emLista]);
 
   return (
     <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} data-expandable={expandedRowContent ? true : undefined} {...getStyles("root")}>
@@ -513,6 +545,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <Pagination total={paginas} value={pagina} onChange={setPagina} />
         </div>
       )}
+      {emLista && <span ref={regua} aria-hidden className={classes.middle} />}
       {selectable && (
         <>
           <span ref={meio} aria-hidden className={classes.middle} />
