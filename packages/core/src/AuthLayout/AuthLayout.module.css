@@ -22,6 +22,8 @@
 }
 
 .logo {
+  /* o logo (img ou svg) entra como bloco: sem a sobra da linha de texto embaixo */
+  display: flex;
   padding-bottom: var(--cf-space-4);
 }
 

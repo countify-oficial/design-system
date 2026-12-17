@@ -127,6 +127,7 @@ export { SkeletonMask, type SkeletonMaskProps } from "./SkeletonMask/SkeletonMas
 export { AlphaSlider, HueSlider, RangeSlider, Slider, type AlphaSliderProps, type HueSliderProps, type RangeSliderProps, type SliderProps } from "./Slider/Slider";
 export type { SliderCommonProps, SliderMark, SliderPart } from "./Slider/SliderBase";
 export { Space, type SpaceProps } from "./Space/Space";
+export { Splash, type SplashProps } from "./Splash/Splash";
 export { SplitView, SplitViewPane, type SplitSide, type SplitViewPaneProps, type SplitViewProps } from "./SplitView/SplitView";
 export { Splitter, SplitterPanel, type SplitterPanelProps, type SplitterProps } from "./Splitter/Splitter";
 export { Spoiler, type SpoilerProps } from "./Spoiler/Spoiler";

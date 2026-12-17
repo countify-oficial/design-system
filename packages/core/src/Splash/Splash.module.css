@@ -1,0 +1,99 @@
+/* A marca no meio da tela, desenhada forma a forma: cada uma começa no seu passo (--_i, posto pelo componente) e o traço
+   corre a forma inteira (pathLength 1 = a forma toda, sem medir); nas cheias, a cor entra cruzada com o fim do traço.
+   Depois do último passo, o grupo com data-spin gira, como o Loader (o círculo do logo), enquanto a carga continuar. O
+   desenho só começa quando a abertura aparece (depois do delay), e ela entra suave: cortada cedo, vira um vulto, e não
+   um desenho pela metade. Com "reduzir movimento", as durações viram 0: a marca pronta e parada. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-space-6);
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  /* a tela inteira do programa, antes do AppShell: o fundo, a letra e a cor dele */
+  background-color: var(--cf-color-bg);
+  color: var(--cf-color-text);
+  font-family: var(--cf-font-sans);
+  line-height: var(--cf-line-height);
+  padding: max(var(--cf-spacing-md), env(safe-area-inset-top)) max(var(--cf-spacing-md), env(safe-area-inset-right)) max(var(--cf-spacing-md), env(safe-area-inset-bottom)) max(var(--cf-spacing-md), env(safe-area-inset-left));
+}
+
+/* o delay: a tela fica vazia */
+.root[data-waiting] {
+  visibility: hidden;
+}
+
+.root:not([data-waiting]) {
+  animation: aparecer var(--cf-duration-slow) var(--cf-easing-out);
+}
+
+/* a marca nunca passa da largura da tela: o desenho encolhe dentro do SVG (num celular estreito) */
+.mark {
+  max-width: 100%;
+}
+
+.mark > svg {
+  max-width: 100%;
+}
+
+.mark :where([pathLength]) {
+  --_at: calc(var(--_i, 0) * var(--cf-duration-step));
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linejoin: round;
+}
+
+.mark :where([pathLength]:not([fill="none"])) {
+  fill-opacity: 0;
+}
+
+.root:not([data-waiting]) .mark :where([pathLength]) {
+  animation: tracar var(--cf-duration-trace) var(--cf-easing-draw) var(--_at) forwards;
+}
+
+.root:not([data-waiting]) .mark :where([pathLength]:not([fill="none"])) {
+  animation:
+    tracar var(--cf-duration-trace) var(--cf-easing-draw) var(--_at) forwards,
+    encher var(--cf-duration-slow) var(--cf-easing-out) calc(var(--_at) + var(--cf-duration-trace) - var(--cf-duration-fast)) forwards;
+}
+
+.mark :where([data-spin]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.root:not([data-waiting]) .mark :where([data-spin]) {
+  animation: girar var(--cf-duration-spin-slow) linear calc(var(--_last, 0) * var(--cf-duration-step) + var(--cf-duration-trace) + var(--cf-duration-slow)) infinite;
+}
+
+.message {
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-sm);
+  text-align: center;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tracar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes encher {
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

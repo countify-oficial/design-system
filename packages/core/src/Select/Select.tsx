@@ -4,6 +4,7 @@ import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { Combobox } from "../Combobox/Combobox";
 import { ComboboxOptions } from "../Combobox/Options";
+import { useVistos } from "../Combobox/vistos";
 import { Icon } from "../Icon/Icon";
 import { InputBase, type InputBaseOwnProps } from "../Input/Input";
 import type { PolymorphicProps } from "../polymorphic";
@@ -25,6 +26,10 @@ export type SelectProps = PolymorphicProps<
     nothingFoundMessage?: ReactNode;
     /** Quantas opções mostrar no máximo. */
     limit?: number | undefined;
+    /** O texto digitado na busca, a cada mudança ("" ao escolher ou sair). Para buscar as opções no servidor. */
+    onSearchChange?: ((busca: string) => void) | undefined;
+    /** false: as opções já vêm filtradas (do servidor) e o campo não filtra de novo. Padrão: true. */
+    filter?: boolean | undefined;
     maxDropdownHeight?: number | string | undefined;
     withCheckIcon?: boolean | undefined;
     /** Como desenhar cada opção na lista (o campo mostra o rótulo). Padrão: o rótulo. */
@@ -36,18 +41,23 @@ export type SelectProps = PolymorphicProps<
 export function Select(props: SelectProps) {
   const messages = useMessages();
   const {
-    data, value, defaultValue, onChange, searchable, clearable, allowDeselect = true, nothingFoundMessage = messages.nothingFound, limit, maxDropdownHeight, withCheckIcon, renderOption,
-    disabled, onBlur, onClick, onFocus, ...rest
+    data, value, defaultValue, onChange, searchable, clearable, allowDeselect = true, nothingFoundMessage = messages.nothingFound, limit, onSearchChange, filter = true, maxDropdownHeight, withCheckIcon,
+    renderOption, disabled, onBlur, onClick, onFocus, onKeyDown, ...rest
   } = useComponentProps("Select", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
   const itens = useMemo(() => allItems(grupos), [grupos]);
+  const vistos = useVistos(itens);
   const [valor, setValor] = useControllableState<string | null>({
-    value, defaultValue: defaultValue ?? null, onChange: (v) => onChange?.(v, itens.find((i) => i.value === v) ?? null),
+    value, defaultValue: defaultValue ?? null, onChange: (v) => onChange?.(v, (v !== null && vistos.get(v)) || null),
   });
-  const [busca, setBusca] = useState<string | null>(null);
+  const [busca, setBuscaLocal] = useState<string | null>(null);
+  const setBusca = (b: string | null) => {
+    setBuscaLocal(b);
+    if (b !== busca) onSearchChange?.(b ?? "");
+  };
   const [aberto, setAberto] = useState(false);
-  const escolhido = itens.find((i) => i.value === valor);
-  const visiveis = filterCombobox(grupos, searchable ? (busca ?? "") : "", limit);
+  const escolhido = valor === null ? undefined : vistos.get(valor);
+  const visiveis = filterCombobox(grupos, searchable && filter ? (busca ?? "") : "", limit);
   return (
     <Combobox
       opened={aberto && !disabled}
@@ -74,13 +84,17 @@ export function Select(props: SelectProps) {
           }}
           onClick={(e: React.MouseEvent<HTMLInputElement>) => {
             setAberto(!aberto);
-            // com busca, o texto do escolhido fica selecionado: a primeira tecla o troca pela busca, em vez de somar
             if (searchable) e.currentTarget.select();
             onClick?.(e);
           }}
           onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
             if (searchable) e.currentTarget.select();
             onFocus?.(e);
+          }}
+          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+            // a primeira tecla troca o nome do escolhido pela busca, em vez de somar; o Safari às vezes desfaz a seleção do foco
+            if (searchable && busca === null && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) e.currentTarget.select();
+            onKeyDown?.(e);
           }}
           onBlur={(e: React.FocusEvent<HTMLInputElement>) => {
             setBusca(null);

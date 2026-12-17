@@ -1,11 +1,11 @@
 import { useControllableState, useId } from "@countify-oficial/hooks";
 import { useComponentProps } from "@countify-oficial/provider";
 import type { Size } from "@countify-oficial/tokens";
-import { useState, type ClipboardEvent, type ComponentPropsWithRef, type KeyboardEvent } from "react";
+import { Fragment, useState, type ClipboardEvent, type ComponentPropsWithRef, type KeyboardEvent } from "react";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./PinInput.module.css";
 
-export interface PinInputProps extends StylesApiProps<"root" | "input">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "onChange" | "defaultValue"> {
+export interface PinInputProps extends StylesApiProps<"root" | "input" | "separator">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "onChange" | "defaultValue"> {
   /** Quantas caixas. Padrão: 4. */
   length?: number | undefined;
   /** number: só algarismos; alphanumeric: letras e algarismos. Padrão: number. */
@@ -31,13 +31,17 @@ export interface PinInputProps extends StylesApiProps<"root" | "input">, Omit<Co
   name?: string | undefined;
   /** As caixas dividem a largura toda, alinhadas com o rótulo e a borda (a altura não muda). */
   fullWidth?: boolean | undefined;
+  /** As caixas no meio da largura (telas de entrada); em espaço estreito continuam encolhendo. */
+  centered?: boolean | undefined;
+  /** Um traço a cada tantas caixas, só para ler: com 3, o código de 6 fica 123–456. O valor não leva o traço. */
+  groupSize?: number | undefined;
 }
 
 /** Código em caixas (verificação por SMS, código da câmera): avança sozinho, volta com Backspace e aceita colar. */
 export function PinInput(props: PinInputProps) {
   const {
     length = 4, type = "number", mask, value, defaultValue, onChange, onComplete, label = "Código", size = "md", variant = "filled",
-    error, disabled, autoFocus, name, fullWidth, id, className, style, classNames, styles, ...rest
+    error, disabled, autoFocus, name, fullWidth, centered, groupSize, id, className, style, classNames, styles, ...rest
   } = useComponentProps("PinInput", {}, props);
   const getStyles = useStyles("PinInput", classes, { className, style, classNames, styles });
   const base = useId(id);
@@ -74,10 +78,15 @@ export function PinInput(props: PinInputProps) {
     else if (e.key === "ArrowRight") focar(i + 1);
   };
   return (
-    <div ref={setGrupo} role="group" aria-label={label} {...rest} data-variant={variant} data-error={error || undefined} data-full-width={fullWidth || undefined} {...getStyles("root", { "--pin-size": `var(--cf-input-height-${size})` })}>
+    <div ref={setGrupo} role="group" aria-label={label} {...rest} data-variant={variant} data-error={error || undefined} data-full-width={fullWidth || undefined} data-centered={centered || undefined} {...getStyles("root", { "--pin-size": `var(--cf-input-height-${size})` })}>
       {Array.from({ length }, (_, i) => (
+        <Fragment key={i}>
+        {groupSize !== undefined && i > 0 && i % groupSize === 0 && (
+          <span aria-hidden="true" {...getStyles("separator")}>
+            –
+          </span>
+        )}
         <input
-          key={i}
           id={i === 0 ? base : undefined}
           aria-label={`${label}, ${i + 1} de ${length}`}
           aria-invalid={error || undefined}
@@ -99,6 +108,7 @@ export function PinInput(props: PinInputProps) {
           onFocus={(e) => e.currentTarget.select()}
           {...getStyles("input")}
         />
+        </Fragment>
       ))}
       {name !== undefined && <input type="hidden" name={name} value={codigo.replace(/\s/g, "")} />}
     </div>

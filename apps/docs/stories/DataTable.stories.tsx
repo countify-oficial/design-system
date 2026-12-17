@@ -1,4 +1,5 @@
 import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, Stack, TagsInput, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
+import { DateInput } from "@countify-oficial/dates";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 
@@ -66,7 +67,7 @@ const meta = {
         component:
           "Tabela pronta: recebe colunas e linhas e resolve ordenação, seleção com barra de ações, paginação, carregando, vazio e falha. " +
           "Como no Primer: célula vazia fica em branco, número à direita com algarismos de largura igual (numeric), começa ordenada pela primeira coluna ordenável, 20 linhas por página (paginated) e três densidades. " +
-          'Em espaço estreito, narrowLayout="list" põe cada linha numa ficha. No app do celular, a identidade usa lista (NavLink, DataList), com os campos juntos na linha.',
+          'Em espaço estreito ou quando as colunas não cabem, narrowLayout="list" põe cada linha numa ficha. No app do celular, a identidade usa lista (NavLink, DataList), com os campos juntos na linha.',
       },
     },
   },
@@ -147,7 +148,7 @@ function Selecao() {
 export const Selecionavel: Story = { name: "Seleção, barra de ações, paginação e linha clicável (W-Lojas)", render: () => <Selecao /> };
 
 export const EmLista: Story = {
-  name: "Em lista quando falta espaço (narrowLayout, abaixo de 600)",
+  name: "Em lista quando falta espaço (narrowLayout: abaixo de 600 px ou quando as colunas não cabem)",
   render: () => (
     <DataTable
       columns={colunasLoja.map((c) => (c.key === "grupos" ? { ...c, hideWhenNarrow: true } : c))}
@@ -157,6 +158,26 @@ export const EmLista: Story = {
       narrowLayout="list"
       pageSize={5}
       selectable
+    />
+  ),
+};
+
+// oito colunas de 120 (com o recuo, uns 1.200): cabem em 1.440 e não numa moldura de 900, embora ela tenha mais de 600
+export const EmListaQuandoAsColunasNaoCabem: Story = {
+  name: "Em lista quando as colunas não cabem (moldura acima de 600)",
+  render: () => (
+    <DataTable
+      columns={["Loja", "Cidade", "Bairro", "Gerente", "Telefone", "Abertura", "Área", "Vendas"].map((t, i) => ({
+        key: String(i),
+        title: t,
+        width: 120,
+        render: (l: { id: string }) =>
+          t === "Vendas" ? <NumberInput aria-label={`Vendas da loja ${l.id}`} variant="cell" size="sm" defaultValue={Number(l.id) * 100} /> : `${t} ${l.id}`,
+      }))}
+      rows={[{ id: "1" }, { id: "2" }, { id: "3" }]}
+      getRowId={(l) => l.id}
+      aria-label="Lojas com muitas colunas"
+      narrowLayout="list"
     />
   ),
 };
@@ -191,7 +212,9 @@ export const CampoComoCelula: Story = {
       columns={[
         { key: "codigo", title: "Código de barras", render: (r) => <TagsInput aria-label={`Códigos de ${r.produto}`} variant="cell" size="sm" defaultValue={[r.codigo]} /> },
         { key: "produto", title: "Produto" },
-        { key: "quantidade", title: "Quantidade", width: 160, render: (r) => <NumberInput aria-label={`Quantidade de ${r.produto}`} variant="cell" size="sm" defaultValue={r.quantidade} /> },
+        { key: "quantidade", title: "Quantidade", numeric: true, width: 160, render: (r) => <NumberInput aria-label={`Quantidade de ${r.produto}`} variant="cell" size="sm" defaultValue={r.quantidade} /> },
+        // o calendário só aparece na linha sob o mouse; a 2ª linha, desabilitada, fica vazia
+        { key: "entrega", title: "Entrega", render: (r) => <DateInput aria-label={`Entrega de ${r.produto}`} variant="cell" size="sm" disabled={r.id === "2"} defaultValue={r.id === "1" ? new Date(2026, 11, 20) : null} /> },
       ]}
       rows={itensDoPedido}
       getRowId={(r) => r.id}
@@ -470,6 +493,27 @@ export const LinhasPorPagina: Story = {
       pageSizeOptions={[25, 50, 100]}
       maxHeight={420}
       stickyHeader
+    />
+  ),
+};
+
+export const CabeNaJanela: Story = {
+  name: 'As linhas que cabem na janela (pageSize="fit")',
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "codigoBarras", title: "Código de barras" },
+        { key: "produto", title: "Produto", sortable: true },
+        { key: "descricao", title: "Descrição", hideWhenNarrow: true },
+        { key: "estoque", title: "Estoque", numeric: true, sortable: true },
+      ]}
+      rows={produtos}
+      getRowId={(p) => p.codigoBarras}
+      getRowLabel={(p) => p.produto}
+      aria-label="Produtos"
+      narrowLayout="list"
+      pageSize="fit"
     />
   ),
 };
