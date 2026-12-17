@@ -14,11 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publicar:
+  # Montar e publicar em jobs separados, como no modelo do GitHub: no mesmo job o
+  # deploy-pages às vezes não acha o artefato recém-enviado (3 de 5 falharam em dez/2026).
+  montar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -31,5 +30,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/docs/dist
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
