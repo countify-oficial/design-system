@@ -38,3 +38,13 @@
   font-size: var(--cf-font-size-xs);
   font-variant-numeric: tabular-nums;
 }
+
+/* a seção dentro de outra: título no peso do texto e mais perto do conteúdo; o cabeçalho só tem a altura do "i" e da
+   ação quando há um deles */
+.root[data-size="subsection"] {
+  gap: var(--cf-space-3);
+}
+
+.root[data-size="subsection"] > .header:not(:has(button, .aside)) {
+  min-height: 0;
+}

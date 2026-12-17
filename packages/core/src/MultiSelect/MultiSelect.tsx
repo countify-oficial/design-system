@@ -4,6 +4,7 @@ import { useMemo, useState, type ComponentPropsWithRef, type KeyboardEvent, type
 import { CloseButton } from "../CloseButton/CloseButton";
 import { Combobox } from "../Combobox/Combobox";
 import { ComboboxOptions } from "../Combobox/Options";
+import { useVistos } from "../Combobox/vistos";
 import { Icon } from "../Icon/Icon";
 import { Pill } from "../Pill/Pill";
 import { PillsInput, type PillsInputProps } from "../PillsInput/PillsInput";
@@ -23,6 +24,10 @@ export interface MultiSelectProps extends Omit<PillsInputProps, "onChange" | "de
   nothingFoundMessage?: ReactNode;
   placeholder?: string | undefined;
   limit?: number | undefined;
+  /** O texto digitado na busca, a cada mudança ("" ao escolher). Para buscar as opções no servidor. */
+  onSearchChange?: ((busca: string) => void) | undefined;
+  /** false: as opções já vêm filtradas (do servidor) e o campo não filtra de novo. Padrão: true. */
+  filter?: boolean | undefined;
   maxDropdownHeight?: number | string | undefined;
   /** Props do campo de texto. */
   inputProps?: ComponentPropsWithRef<"input"> | undefined;
@@ -33,12 +38,17 @@ export function MultiSelect(props: MultiSelectProps) {
   const messages = useMessages();
   const {
     data, value, defaultValue, onChange, searchable = true, clearable, maxValues, hidePickedOptions, nothingFoundMessage = messages.nothingFound, placeholder, limit,
-    maxDropdownHeight, inputProps, disabled, onClick, ...rest
+    onSearchChange, filter = true, maxDropdownHeight, inputProps, disabled, onClick, ...rest
   } = useComponentProps("MultiSelect", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
   const itens = useMemo(() => allItems(grupos), [grupos]);
   const [valores, setValores] = useControllableState<string[]>({ value, defaultValue: defaultValue ?? [], onChange });
-  const [busca, setBusca] = useState("");
+  const vistos = useVistos(itens);
+  const [busca, setBuscaLocal] = useState("");
+  const setBusca = (b: string) => {
+    setBuscaLocal(b);
+    if (b !== busca) onSearchChange?.(b);
+  };
   const [aberto, setAberto] = useState(false);
   const escolher = (v: string) => {
     if (valores.includes(v)) setValores(valores.filter((x) => x !== v));
@@ -46,7 +56,7 @@ export function MultiSelect(props: MultiSelectProps) {
     setBusca("");
   };
   const base = hidePickedOptions ? grupos.map((g) => ({ ...g, items: g.items.filter((i) => !valores.includes(i.value)) })) : grupos;
-  const visiveis = filterCombobox(base, searchable ? busca : "", limit);
+  const visiveis = filterCombobox(base, searchable && filter ? busca : "", limit);
   return (
     <Combobox opened={aberto && !disabled} onOpenedChange={setAberto} maxDropdownHeight={maxDropdownHeight} disabled={disabled} onOptionSubmit={escolher}>
       <Combobox.Anchor>
@@ -60,7 +70,7 @@ export function MultiSelect(props: MultiSelectProps) {
           rightSection={clearable && valores.length > 0 ? <CloseButton aria-label={messages.clear} color="text2" onClick={() => setValores([])} /> : <Icon name="chevron-down" />}
         >
           {valores.map((v) => (
-            <Pill key={v} withRemoveButton disabled={disabled} onRemove={() => setValores(valores.filter((x) => x !== v))}>{itens.find((i) => i.value === v)?.label ?? v}</Pill>
+            <Pill key={v} withRemoveButton disabled={disabled} onRemove={() => setValores(valores.filter((x) => x !== v))}>{vistos.get(v)?.label ?? v}</Pill>
           ))}
           <Combobox.Target>
             <PillsInput.Field

@@ -145,7 +145,7 @@ git, com o CSS da 0.1.0 que elas usam: `git show 45541ec:legacy/ui/docs/proposta
    texto a 16%. No React Native: raio 20 (metade do desfoque) e elevation 16 no Android.
 5. **Letra de largura fixa** (`fontFamily.mono`): Roboto Mono 400 e 500, com a do sistema de reserva.
 6. **Camadas** (`zIndex`): base 0, sticky 10, app 100, overlay 200, dropdown 300, notification 400, tooltip 500, max 9999.
-7. **Movimento** (`duration`, `easing`): fast 120, base 150, slow 200, spin 800, pulse 1400 ms (as da 0.1.0); com
+7. **Movimento** (`duration`, `easing`): fast 120, base 150, slow 200, spin 800, pulse 1400 ms (as da 0.1.0); spinSlow 1200, step 80 e trace 440, e `easing.draw` (item 52); com
    "reduzir movimento", tudo vira 0.
 
 ## Aprovado em 13/11/2026 (passo 3)
@@ -369,3 +369,9 @@ Valores que a identidade já usa, agora com nome nos tokens:
       o `AuthLayout` passou de `xl` para `md`). Entre cartões e campos, 16: `Section` (título → conteúdo, era 12) e o
       `Accordion separated` (era 12); `Stack`, `Group`, `SimpleGrid` e `Fieldset` já usavam 16.
     - Cabeçalho da página → conteúdo: 24. O design system não põe margem no `PageHeader`; a tela usa `Stack gap="lg"`.
+52. **Abertura com a marca desenhada** (pedido do dono em 14/12/2026, para a abertura do ERP: "desenho do traço"):
+    revisto pela equipe de design no mesmo dia. Cada forma começa no seu passo (`duration.step` 80) e traça em
+    `duration.trace` 440, com `easing.draw` (cubic-bezier(0.65, 0, 0.35, 1)); a cor entra em `duration.slow`, cruzada
+    com os últimos `duration.fast` do traço. Se a carga continuar, o grupo `data-spin` gira uma volta a cada
+    `duration.spinSlow` 1200 (o Loader, 800, num símbolo grande parece aflito). A abertura entra em `duration.slow`, e o
+    `AppShell` também, na chegada. Com "reduzir movimento", a marca aparece pronta e parada.
