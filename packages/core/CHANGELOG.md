@@ -1,5 +1,46 @@
 # @countify-oficial/core
 
+## 0.25.4
+
+### Patch Changes
+
+- c20befb: DataTable em lista: o valor dos campos da ficha encosta na direita, como os outros valores (o campo empilhado, `stackWhenNarrow`, segue à esquerda).
+
+## 0.25.3
+
+### Patch Changes
+
+- 59949c4: DataTable com `narrowLayout="list"`: vira lista também quando as colunas não cabem na moldura, e não só abaixo de 600 px. A raiz ganha `data-list` enquanto está em lista.
+
+## 0.25.2
+
+### Patch Changes
+
+- 07cd516: DataTable: a coluna com `width` manda na largura do campo da célula (`variant="cell"`). A largura natural do `<input>` (uns 20 caracteres) passava por cima do `width` e alargava a tabela além do cartão; agora o campo cresce só até a largura da coluna, e o `width` vale também como mínimo. Colunas sem `width` e a ficha do celular (`narrowLayout="list"`) não mudam.
+
+## 0.25.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @countify-oficial/hooks@0.4.0
+  - @countify-oficial/provider@0.16.1
+
+## 0.25.0
+
+### Minor Changes
+
+- bbd69e5: Select, MultiSelect e Autocomplete: `filter={false}` para opções que já vêm filtradas do servidor, e `onSearchChange` (Select e MultiSelect) com o texto da busca. A escolhida que sai da lista da busca de agora continua com o nome.
+  
+  Select com busca: a primeira tecla troca o nome da escolhida pela busca, em vez de somar, também no Safari (que às vezes desfaz a seleção do clique).
+- 02669c1: DataTable: `pageSize="fit"` põe na página as linhas que cabem na janela, sem rolar a página; refaz a conta ao mudar o tamanho da janela e avisa o número em `onPageSizeChange` (em `manual`, para buscar no servidor).
+  
+  Na tabela com seleção, a régua da barra de ações saiu do fluxo: ela ganhava o vão da coluna e a página com `fit` passava uns pixels do fim da janela.
+
+### Patch Changes
+
+- 39dd915: Tabela: quando a barra de rolagem horizontal fica por cima do conteúdo (macOS, celular), a área de rolagem reserva um espaço embaixo para ela não cobrir a última linha.
+
 ## 0.24.1
 
 ### Patch Changes

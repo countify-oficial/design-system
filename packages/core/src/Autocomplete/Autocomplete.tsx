@@ -17,17 +17,19 @@ export type AutocompleteProps = PolymorphicProps<
     /** Chamado ao escolher uma sugestão. */
     onOptionSubmit?: ((value: string) => void) | undefined;
     limit?: number | undefined;
+    /** false: as sugestões já vêm filtradas (do servidor) e o campo não filtra de novo. Padrão: true. */
+    filter?: boolean | undefined;
     maxDropdownHeight?: number | string | undefined;
   }
 >;
 
 /** Campo de texto livre com sugestões que aparecem ao digitar (o texto não precisa ser uma delas). */
 export function Autocomplete(props: AutocompleteProps) {
-  const { data, value, defaultValue, onChange, onOptionSubmit, limit, maxDropdownHeight, disabled, onFocus, ...rest } = useComponentProps("Autocomplete", {}, props);
+  const { data, value, defaultValue, onChange, onOptionSubmit, limit, filter = true, maxDropdownHeight, disabled, onFocus, ...rest } = useComponentProps("Autocomplete", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
   const [texto, setTexto] = useControllableState({ value, defaultValue: defaultValue ?? "", onChange });
   const [aberto, setAberto] = useState(false);
-  const visiveis = filterCombobox(grupos, texto, limit);
+  const visiveis = filterCombobox(grupos, filter ? texto : "", limit);
   return (
     <Combobox
       opened={aberto && visiveis.length > 0 && !disabled}

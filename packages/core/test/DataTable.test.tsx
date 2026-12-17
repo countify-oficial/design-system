@@ -251,6 +251,34 @@ describe("DataTable", () => {
     expect(screen.getByRole("cell", { name: "Nenhuma loja" })).toBeTruthy();
   });
 
+  it("em lista: vira lista abaixo de 600 px ou quando as colunas não cabem; em lista, vale a última largura medida da tabela", () => {
+    const medidas = { moldura: 1000, tabela: 1000 };
+    const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => medidas.moldura);
+    const conteudo = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(() => medidas.tabela);
+    const tabela = (narrowLayout: "list" | "scroll") => <DataTable columns={colunas} rows={lojas} getRowId={id} narrowLayout={narrowLayout} aria-label="Lojas" />;
+    const { container, rerender } = render(tabela("list"));
+    const raiz = () => container.firstElementChild?.hasAttribute("data-list");
+    expect(raiz()).toBe(false);
+    medidas.tabela = 1200;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
+    // em lista a tabela não se mede: a ficha com 900 não a devolve para tabela numa moldura de 1000
+    medidas.tabela = 900;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
+    medidas.moldura = 1300;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(false);
+    medidas.moldura = 599;
+    medidas.tabela = 599;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
+    rerender(tabela("scroll"));
+    expect(raiz()).toBe(false);
+    largura.mockRestore();
+    conteudo.mockRestore();
+  });
+
   it("em lista: papéis de tabela, nome da coluna na célula, ordenar e selecionar todas em cima", async () => {
     const { container } = render(
       <DataTable columns={colunas.map((c) => ({ ...c, hideWhenNarrow: c.key === "cidade" }))} rows={lojas} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />,
@@ -335,7 +363,7 @@ describe("DataTable", () => {
     expect(veu.filter((e) => interna().contains(e) || e.closest("[data-detail]"))).toEqual([]);
 
     rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} aria-label="Lojas" narrowLayout="list" expandedRowContent={itens} defaultExpandedRowIds={["1"]} />);
-    const lista = pegos(/data-narrow="list"\]/);
+    const lista = pegos(/data-list\]/);
     expect(lista.length).toBeGreaterThan(0);
     expect(lista.filter((e) => interna().contains(e))).toEqual([]);
   });
@@ -365,6 +393,44 @@ describe("DataTable", () => {
     expect(detalhe.closest("tr")?.getAttribute("role")).toBe("row");
     expect(detalhe.closest("tr")?.hasAttribute("data-detail")).toBe(true);
     await semViolacoes(container);
+  });
+
+  it('pageSize="fit": as linhas que cabem na janela, refeitas ao mudar o tamanho; avisa o número; sem seletor; no mínimo 3', () => {
+    // a moldura começa a 100 da janela; cabeçalho e linhas de 40; bordas 2; o rodapé das páginas, 36
+    const caixa = (r: Partial<DOMRect>) => ({ top: 0, height: 0, ...r }) as DOMRect;
+    const retangulo = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this instanceof HTMLTableSectionElement && this.tagName === "TBODY") return caixa({ height: this.rows.length * 40 });
+      if (this instanceof HTMLTableRowElement || this.tagName === "THEAD") return caixa({ height: 40 });
+      if (this.querySelector(":scope > table")) return caixa({ top: 100 });
+      return caixa({});
+    });
+    const altura = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      const corpo = this.querySelector(":scope > table > tbody");
+      if (corpo instanceof HTMLTableSectionElement) return 42 + corpo.rows.length * 40;
+      return this.hasAttribute("data-pages") ? 36 : 0;
+    });
+    const janela = window.innerHeight;
+    try {
+      window.innerHeight = 800;
+      const muitas = Array.from({ length: 100 }, (_, i) => ({ id: String(i + 1), nome: `Loja ${String(i + 1)}`, cidade: "Fortaleza", vendas: i }));
+      const onPageSizeChange = vi.fn();
+      render(<DataTable columns={colunas} rows={muitas} getRowId={id} pageSize="fit" pageSizeOptions={[25, 50]} onPageSizeChange={onPageSizeChange} defaultSort={null} aria-label="Lojas" />);
+      // (800 − 100 − 42 − 36) / 40 = 15,5
+      expect(screen.getAllByRole("rowheader")).toHaveLength(15);
+      expect(onPageSizeChange).toHaveBeenLastCalledWith(15);
+      expect(screen.queryByRole("combobox", { name: "Linhas por página" })).toBeNull();
+      window.innerHeight = 420;
+      fireEvent(window, new Event("resize"));
+      expect(screen.getAllByRole("rowheader")).toHaveLength(6);
+      expect(onPageSizeChange).toHaveBeenLastCalledWith(6);
+      window.innerHeight = 200;
+      fireEvent(window, new Event("resize"));
+      expect(screen.getAllByRole("rowheader")).toHaveLength(3);
+    } finally {
+      window.innerHeight = janela;
+      retangulo.mockRestore();
+      altura.mockRestore();
+    }
   });
 
   it("linhas por página: seletor, contagem com números em pt-BR e a página da primeira linha à vista", async () => {
@@ -420,5 +486,19 @@ describe("DataTable", () => {
     expect(screen.getByText("1–4 de 4")).toBeTruthy();
     rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} pageSizeOptions={[2, 10]} pageSize={4} onPageSizeChange={() => undefined} />);
     expect(screen.getByRole<HTMLInputElement>("combobox", { name: "Linhas por página" }).value).toBe("4");
+  });
+
+  it("coluna com width: a largura vale como mínimo e o campo da célula não a alarga; a sem width não muda", () => {
+    const [nome] = colunas;
+    const comLargura: DataTableColumn<Loja>[] = [...(nome ? [nome] : []), { key: "cidade", title: "Cidade", width: 96, render: (l) => <input aria-label={`Cidade de ${l.nome}`} defaultValue={l.cidade} /> }];
+    render(<DataTable columns={comLargura} rows={lojas.slice(0, 1)} getRowId={id} />);
+    const th = screen.getByRole("columnheader", { name: "Cidade" });
+    expect([th.style.width, th.style.minWidth]).toEqual(["96px", "96px"]);
+    expect(screen.getByLabelText("Cidade de Lume Jardins").closest("td")?.hasAttribute("data-fixed-width")).toBe(true);
+    expect(screen.getByRole("rowheader").hasAttribute("data-fixed-width")).toBe(false);
+    // a regra que zera a largura natural do <input> nessas células; na ficha do celular ela volta (lá não há coluna)
+    const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
+    expect(css).toMatch(/\[data-fixed-width\] input:not\(\[type="checkbox"\], \[type="radio"\]\) \{\s+inline-size: 0;/);
+    expect(css).toMatch(/\[data-fixed-width\] input:not\(\[type="checkbox"\], \[type="radio"\]\) \{\s+inline-size: auto;/);
   });
 });
