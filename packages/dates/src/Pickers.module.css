@@ -50,6 +50,12 @@ button.preset {
   outline-offset: var(--cf-focus-ring-offset);
 }
 
+/* o campo pede a largura de uma data, não a de 20 letras do navegador: na tabela a coluna fica do tamanho da data;
+   no formulário o campo continua a ocupar a linha (flex: 1) */
+.data {
+  inline-size: 11ch;
+}
+
 /* cada dia é um alvo de toque de 44 */
 .calendar {
   width: calc(7 * var(--cf-touch-target));

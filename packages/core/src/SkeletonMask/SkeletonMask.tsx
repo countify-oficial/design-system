@@ -1,5 +1,7 @@
+import { useDelay } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { ANUNCIO } from "../anuncio";
 import { useStyles, type StylesApiProps } from "../styles";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./SkeletonMask.module.css";
@@ -26,6 +28,7 @@ export function SkeletonMask(props: SkeletonMaskProps) {
   const { visible, animate = true, label = messages.loading, children, className, style, classNames, styles, ...rest } =
     useComponentProps("SkeletonMask", {}, props);
   const getStyles = useStyles("SkeletonMask", classes, { className, style, classNames, styles });
+  const anuncia = useDelay(visible ? ANUNCIO : 0);
   return (
     <>
       <div
@@ -38,7 +41,7 @@ export function SkeletonMask(props: SkeletonMaskProps) {
       >
         {children}
       </div>
-      {visible && <VisuallyHidden role="status">{label}</VisuallyHidden>}
+      {visible && <VisuallyHidden role="status">{anuncia && label}</VisuallyHidden>}
     </>
   );
 }

@@ -9,13 +9,15 @@ const blocos = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>(
 afterEach(() => vi.useRealTimers());
 
 describe("SkeletonLoader", () => {
-  it("delay: espera 1 s invisível (guarda o lugar, com status e aria-busy) e só então aparece; delay={0} na hora", () => {
+  it("delay: espera 1 s invisível e calado (guarda o lugar, com o status) e só então aparece e anuncia; delay={0} na hora", () => {
     vi.useFakeTimers();
     render(<><SkeletonLoader variant="list" data-testid="a" /><SkeletonLoader delay={0} data-testid="b" /></>);
     const s = screen.getByTestId("a");
     expect(s.getAttribute("role")).toBe("status");
-    expect(s.getAttribute("aria-busy")).toBe("true");
+    // aria-busy na região viva faria o leitor de tela calar o aviso
+    expect(s.hasAttribute("aria-busy")).toBe(false);
     expect(s.hasAttribute("data-waiting")).toBe(true);
+    expect(s.textContent).toBe("");
     expect(blocos(s)).toHaveLength(9);
     expect(screen.getByTestId("b").hasAttribute("data-waiting")).toBe(false);
     act(() => {
@@ -26,12 +28,23 @@ describe("SkeletonLoader", () => {
       vi.advanceTimersByTime(1);
     });
     expect(s.hasAttribute("data-waiting")).toBe(false);
+    expect(s.textContent).toBe("Carregando");
   });
 
-  it("text: 3 linhas, a última mais curta; anuncia 'Carregando' e aria-busy", async () => {
+  it("delay={0}: o texto entra um instante depois da região, para o leitor de tela anunciar", () => {
+    vi.useFakeTimers();
+    render(<SkeletonLoader delay={0} />);
+    const s = screen.getByRole("status", { name: "Carregando" });
+    expect(s.textContent).toBe("");
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(s.textContent).toBe("Carregando");
+  });
+
+  it("text: 3 linhas, a última mais curta; anuncia 'Carregando'", async () => {
     const { container } = render(<SkeletonLoader />);
     const s = screen.getByRole("status", { name: "Carregando" });
-    expect(s.getAttribute("aria-busy")).toBe("true");
     expect(blocos(s).map((b) => b.style.getPropertyValue("--sk-width"))).toEqual(["100%", "100%", "60%"]);
     await semViolacoes(container);
   });

@@ -1,6 +1,6 @@
 import { useComponentProps } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
-import type { ComponentPropsWithRef, CSSProperties, MouseEvent } from "react";
+import { useCallback, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type Ref } from "react";
 import { Icon } from "../Icon/Icon";
 import { spacingVar, useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
@@ -88,13 +88,58 @@ export interface TableScrollContainerProps extends StylesApiProps, Omit<Componen
   maxHeight?: CSSProperties["maxHeight"];
 }
 
+/**
+ * Se a barra de rolagem de lado fica sobre o conteúdo (a do Mac e a dos celulares não ocupa espaço) e está à vista: ela
+ * cobriria a última linha, e a moldura reserva uma faixa só para ela (dono, 14/12/2026). A barra que ocupa espaço
+ * (Windows) já tem a dela.
+ */
+function gravarRef<T>(ref: Ref<T> | undefined, el: T | null) {
+  if (typeof ref === "function") ref(el);
+  else if (ref) ref.current = el;
+}
+
+function useBarraSobreposta(refDeFora: Ref<HTMLDivElement> | undefined) {
+  const [sobreposta, setSobreposta] = useState(false);
+  const ref = useCallback(
+    (el: HTMLDivElement | null) => {
+      gravarRef(refDeFora, el);
+      if (!el || typeof ResizeObserver === "undefined") return;
+      const medir = () => {
+        const s = getComputedStyle(el);
+        // a altura da barra: o que falta do conteúdo visível, tirando as bordas (o recuo conta dos dois lados)
+        const barra = el.offsetHeight - el.clientHeight - parseFloat(s.borderTopWidth || "0") - parseFloat(s.borderBottomWidth || "0");
+        setSobreposta(el.scrollWidth > el.clientWidth && barra < 1);
+      };
+      const observador = new ResizeObserver(medir);
+      const observarFilhos = () => {
+        for (const filho of Array.from(el.children)) observador.observe(filho);
+        medir();
+      };
+      observador.observe(el);
+      observarFilhos();
+      // o esqueleto dá lugar à tabela: o filho novo também se mede
+      const filhos = typeof MutationObserver === "undefined" ? null : new MutationObserver(observarFilhos);
+      filhos?.observe(el, { childList: true });
+      return () => {
+        observador.disconnect();
+        filhos?.disconnect();
+        gravarRef(refDeFora, null);
+      };
+    },
+    [refDeFora],
+  );
+  return { ref, sobreposta };
+}
+
 /** Moldura da tabela: cartão com anel, rola para os lados (e para baixo, com maxHeight). */
 export function TableScrollContainer(props: TableScrollContainerProps) {
-  const { maxHeight, className, style, classNames, styles, ...rest } = useComponentProps("TableScrollContainer", {}, props);
+  const { maxHeight, className, style, classNames, styles, ref: refDeFora, ...rest } = useComponentProps("TableScrollContainer", {}, props);
   const getStyles = useStyles("TableScrollContainer", { root: classes["scroll"] ?? "" }, { className, style, classNames, styles });
+  const { ref, sobreposta } = useBarraSobreposta(refDeFora);
+  const estilo = getStyles("root", { "--table-max-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight });
   // área que rola precisa entrar no Tab (WCAG 2.1.1; regra scrollable-region-focusable do axe)
   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-  return <div tabIndex={0} data-max-height={maxHeight !== undefined || undefined} {...rest} {...getStyles("root", { "--table-max-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight })} />;
+  return <div tabIndex={0} ref={ref} data-max-height={maxHeight !== undefined || undefined} data-overlay-scrollbar={sobreposta || undefined} {...rest} {...estilo} />;
 }
 
 function TableRoot(props: TableProps) {

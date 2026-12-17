@@ -178,6 +178,7 @@ export function DateInput(props: DateInputProps) {
   return (
     <MaskInput
       {...(campo as Omit<MaskInputProps, "mask">)}
+      classNames={{ ...p.classNames, input: [classes["data"], p.classNames?.input].filter(Boolean).join(" ") }}
       disabled={disabled}
       mask="99/99/9999"
       inputMode="numeric"
@@ -188,7 +189,7 @@ export function DateInput(props: DateInputProps) {
       rightSection={
         <Popover opened={aberto && !disabled} onChange={setAberto} position="bottom-end" trapFocus>
           <Popover.Target>
-            <ActionIcon aria-label={messages.chooseDate} color="text2" disabled={disabled}>
+            <ActionIcon aria-label={[messages.chooseDate, nomeDe(p.label, p["aria-label"])].filter(Boolean).join(": ")} color="text2" disabled={disabled}>
               <Icon name="calendar" />
             </ActionIcon>
           </Popover.Target>
