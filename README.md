@@ -33,7 +33,8 @@ As versões publicadas estão no `CHANGELOG.md` de cada pacote; core, native e a
 props, está em https://countify-oficial.github.io/design-system/ e é publicado a cada merge na `main`.
 
 A origem de cada token está em [docs/TOKENS_COUNTIFY.md](docs/TOKENS_COUNTIFY.md); a organização do repositório em
-[docs/ARQUITETURA.md](docs/ARQUITETURA.md); como contribuir em [docs/CONTRIBUINDO.md](docs/CONTRIBUINDO.md).
+[specs/codigo.md](specs/codigo.md); como contribuir em [specs/componentes.md](specs/componentes.md). As regras do projeto, com a
+segurança pelo OWASP ASVS, começam em [specs/project.md](specs/project.md).
 
 ## Usar os tokens
 
