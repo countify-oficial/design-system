@@ -28,6 +28,8 @@ Regras curtas para qualquer pessoa ou agente de IA que mexa neste repositório. 
 
 14. **O código se divide por função desde o começo, não por tamanho.** Cada componente tem a sua pasta (`src/<Componente>/`), com o seu estilo, a sua história e o seu teste; componente que faz duas coisas vira dois, e a peça que dois usam mora num só e o outro importa. O limite (600 linhas é sinal; 800, o teto por arquivo sem contar os testes; 80, o teto por função) só avisa que a divisão falhou: não se divide só para encurtar nem se junta para economizar arquivo. Confere-se: na revisão, cada arquivo trata de uma função só, e o nome dele diz qual.
 
+15. **Norma e referência.** O código de cada assunto se divide pelas partes da norma oficial dele e, onde a norma não diz, pela estrutura de uma referência consagrada: aqui, o Primer do GitHub ([codigo.md](codigo.md), "Referência de estrutura"; decisão do dono, 17/12/2026). A referência é só estudo: não se copia código dela, respeita-se a licença, e os nomes são os nossos, em português. Se a norma e a referência divergirem, vale a norma. Confere-se: na revisão, a pasta nova diz qual parte da norma ou da referência segue.
+
 ## Quem decide
 
 [codigo.md](codigo.md) e [componentes.md](componentes.md) decidem organização e como se faz; [`docs/TOKENS_COUNTIFY.md`](../docs/TOKENS_COUNTIFY.md), a identidade; o ASVS decide o que é exigido de segurança, salvo exceção de [project.md](project.md). Persistindo a dúvida, pergunte ao dono.

@@ -94,3 +94,7 @@ o modo e os textos. Componentes leem com `useComponentProps(nome, padrão, props
 - **Lint do celular**: o `native` usa `@countify-oficial/eslint-config/native`, sem as regras de acessibilidade do DOM
   (jsx-a11y); a acessibilidade do celular é conferida nos testes.
 - **Movimento**: as durações vêm dos tokens; com "reduzir movimento" (`useReducedMotion`), viram 0 nas duas plataformas.
+
+## Referência de estrutura
+
+Os componentes e os tokens seguem as normas de acessibilidade (WAI-ARIA Authoring Practices e WCAG 2.2) e, onde elas não dizem, a estrutura do **Primer**, o design system do GitHub (constituição, regra 15; decisão do dono, 17/12/2026): a divisão dos componentes, as props e os tokens. Já era a referência de cantos e espaços desde 11/12/2026. A referência é só estudo (licença MIT): não se copia código dela, e os nomes são os nossos. Se a norma de acessibilidade e o Primer divergirem, vale a norma.
