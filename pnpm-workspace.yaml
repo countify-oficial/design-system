@@ -5,3 +5,7 @@ packages:
 # só estes podem rodar script na instalação
 onlyBuiltDependencies:
   - esbuild
+
+# correções de segurança em dependência indireta (prazos em specs/standards.md)
+overrides:
+  "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"

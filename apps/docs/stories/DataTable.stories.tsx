@@ -67,7 +67,7 @@ const meta = {
         component:
           "Tabela pronta: recebe colunas e linhas e resolve ordenação, seleção com barra de ações, paginação, carregando, vazio e falha. " +
           "Como no Primer: célula vazia fica em branco, número à direita com algarismos de largura igual (numeric), começa ordenada pela primeira coluna ordenável, 20 linhas por página (paginated) e três densidades. " +
-          'Em espaço estreito, narrowLayout="list" põe cada linha numa ficha. No app do celular, a identidade usa lista (NavLink, DataList), com os campos juntos na linha.',
+          'Em espaço estreito ou quando as colunas não cabem, narrowLayout="list" põe cada linha numa ficha. No app do celular, a identidade usa lista (NavLink, DataList), com os campos juntos na linha.',
       },
     },
   },
@@ -148,7 +148,7 @@ function Selecao() {
 export const Selecionavel: Story = { name: "Seleção, barra de ações, paginação e linha clicável (W-Lojas)", render: () => <Selecao /> };
 
 export const EmLista: Story = {
-  name: "Em lista quando falta espaço (narrowLayout, abaixo de 600)",
+  name: "Em lista quando falta espaço (narrowLayout: abaixo de 600 px ou quando as colunas não cabem)",
   render: () => (
     <DataTable
       columns={colunasLoja.map((c) => (c.key === "grupos" ? { ...c, hideWhenNarrow: true } : c))}
@@ -158,6 +158,26 @@ export const EmLista: Story = {
       narrowLayout="list"
       pageSize={5}
       selectable
+    />
+  ),
+};
+
+// oito colunas de 120 (com o recuo, uns 1.200): cabem em 1.440 e não numa moldura de 900, embora ela tenha mais de 600
+export const EmListaQuandoAsColunasNaoCabem: Story = {
+  name: "Em lista quando as colunas não cabem (moldura acima de 600)",
+  render: () => (
+    <DataTable
+      columns={["Loja", "Cidade", "Bairro", "Gerente", "Telefone", "Abertura", "Área", "Vendas"].map((t, i) => ({
+        key: String(i),
+        title: t,
+        width: 120,
+        render: (l: { id: string }) =>
+          t === "Vendas" ? <NumberInput aria-label={`Vendas da loja ${l.id}`} variant="cell" size="sm" defaultValue={Number(l.id) * 100} /> : `${t} ${l.id}`,
+      }))}
+      rows={[{ id: "1" }, { id: "2" }, { id: "3" }]}
+      getRowId={(l) => l.id}
+      aria-label="Lojas com muitas colunas"
+      narrowLayout="list"
     />
   ),
 };
