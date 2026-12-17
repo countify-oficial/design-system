@@ -24,6 +24,10 @@ Regras curtas para qualquer pessoa ou agente de IA que mexa neste repositório. 
 12. O repositório é público: nada de interno de outros projetos nem logo (cada app guarda o seu).
 13. Regra que parecer errada não se ignora: propõe-se a mudança no documento. Pedido que conflite com esta base é avisado **antes** de codificar.
 
+## Divisão do código
+
+14. **O código se divide por função desde o começo, não por tamanho.** Cada componente tem a sua pasta (`src/<Componente>/`), com o seu estilo, a sua história e o seu teste; componente que faz duas coisas vira dois, e a peça que dois usam mora num só e o outro importa. O limite (600 linhas é sinal; 800, o teto por arquivo sem contar os testes; 80, o teto por função) só avisa que a divisão falhou: não se divide só para encurtar nem se junta para economizar arquivo. Confere-se: na revisão, cada arquivo trata de uma função só, e o nome dele diz qual.
+
 ## Quem decide
 
 [codigo.md](codigo.md) e [componentes.md](componentes.md) decidem organização e como se faz; [`docs/TOKENS_COUNTIFY.md`](../docs/TOKENS_COUNTIFY.md), a identidade; o ASVS decide o que é exigido de segurança, salvo exceção de [project.md](project.md). Persistindo a dúvida, pergunte ao dono.
