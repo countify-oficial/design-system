@@ -1,5 +1,23 @@
 # @countify-oficial/core
 
+## 0.25.4
+
+### Patch Changes
+
+- c20befb: DataTable em lista: o valor dos campos da ficha encosta na direita, como os outros valores (o campo empilhado, `stackWhenNarrow`, segue à esquerda).
+
+## 0.25.3
+
+### Patch Changes
+
+- 59949c4: DataTable com `narrowLayout="list"`: vira lista também quando as colunas não cabem na moldura, e não só abaixo de 600 px. A raiz ganha `data-list` enquanto está em lista.
+
+## 0.25.2
+
+### Patch Changes
+
+- 07cd516: DataTable: a coluna com `width` manda na largura do campo da célula (`variant="cell"`). A largura natural do `<input>` (uns 20 caracteres) passava por cima do `width` e alargava a tabela além do cartão; agora o campo cresce só até a largura da coluna, e o `width` vale também como mínimo. Colunas sem `width` e a ficha do celular (`narrowLayout="list"`) não mudam.
+
 ## 0.25.1
 
 ### Patch Changes
