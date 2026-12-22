@@ -1,4 +1,4 @@
-import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, Stack, TagsInput, Text, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
+import { Button, DataTable, EmptyState, Group, Icon, NumberFormatter, NumberInput, Progress, Select, Stack, TagsInput, Text, TextInput, type DataTableColumn, type DataTableSort } from "@countify-oficial/core";
 import { DateInput } from "@countify-oficial/dates";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
@@ -220,6 +220,30 @@ export const CampoComoCelula: Story = {
       getRowId={(r) => r.id}
       aria-label="Itens do pedido"
       verticalSpacing="xs"
+    />
+  ),
+};
+
+// na ficha, o campo de célula com seção à direita (a seta do Select, o calendário) não corta o valor
+interface RegraFiscal { id: string; destinatario: string; regime: string; cfop: string; inicio: Date }
+const regrasFiscais: RegraFiscal[] = [
+  { id: "1", destinatario: "Não contribuinte", regime: "Simples Nacional", cfop: "5102", inicio: new Date(2026, 0, 1) },
+  { id: "2", destinatario: "Contribuinte", regime: "Lucro presumido", cfop: "6102", inicio: new Date(2026, 6, 1) },
+];
+export const EmListaComCampoDeCelula: Story = {
+  name: "Em lista: Select e data como célula (variant=\"cell\") em coluna com width",
+  render: () => (
+    <DataTable
+      columns={[
+        { key: "destinatario", title: "Destinatário", width: 165, render: (r) => <Select aria-label={`Destinatário da regra ${r.id}`} variant="cell" size="sm" clearable data={["Contribuinte", "Não contribuinte"]} defaultValue={r.destinatario} /> },
+        { key: "regime", title: "Regime", width: 165, render: (r) => <Select aria-label={`Regime da regra ${r.id}`} variant="cell" size="sm" data={["Simples Nacional", "Lucro presumido", "Lucro real"]} defaultValue={r.regime} /> },
+        { key: "cfop", title: "CFOP", width: 75, render: (r) => <TextInput aria-label={`CFOP da regra ${r.id}`} variant="cell" size="sm" defaultValue={r.cfop} /> },
+        { key: "inicio", title: "Vale de", width: 145, render: (r) => <DateInput aria-label={`Início da regra ${r.id}`} variant="cell" size="sm" defaultValue={r.inicio} /> },
+      ]}
+      rows={regrasFiscais}
+      getRowId={(r) => r.id}
+      aria-label="Regras fiscais"
+      narrowLayout="list"
     />
   ),
 };
