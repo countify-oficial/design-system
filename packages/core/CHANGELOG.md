@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.25.6
+
+### Patch Changes
+
+- 27709a3: DataTable em lista (ficha): o campo da célula que não cabe ao lado do nome da coluna desce para a linha de baixo e ocupa o espaço que sobra, em vez de cortar o valor (Select e data com `variant="cell"` no celular). A tabela larga não muda.
+
 ## 0.25.5
 
 ### Patch Changes
