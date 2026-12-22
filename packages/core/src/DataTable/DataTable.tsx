@@ -329,16 +329,27 @@ export function DataTable<T>(props: DataTableProps<T>) {
     };
   }, [comBarra]);
   const colunasNoTotal = columns.length + (selectable ? 1 : 0) + (expandedRowContent ? 1 : 0);
-  // narrowLayout="list": vira lista (data-list) com a moldura abaixo de 600 px ou quando as colunas não cabem nela. A largura da
-  // tabela só se mede fora da lista; em lista vale a última medida (trocar de modo só para medir mexia na altura e na rolagem da página)
+  // narrowLayout="list": vira lista (data-list) com a moldura abaixo de 600 px ou quando as colunas não cabem nela. Em lista, a tabela
+  // se mede de novo fora dela no mesmo quadro (nada se pinta): uma medida antiga, mais larga, a deixava em lista para sempre. Enquanto
+  // mede, a altura da raiz e a rolagem da moldura ficam presas, para a página não perder a rolagem
   const regua = useRef<HTMLSpanElement>(null);
-  const larguraDaTabela = useRef(0);
   const decidirLista = () => {
     const el = moldura.current;
     const raiz = el?.parentElement;
     if (!el || !raiz) return;
-    if (!raiz.hasAttribute("data-list")) larguraDaTabela.current = el.scrollWidth;
-    raiz.toggleAttribute("data-list", el.clientWidth < 600 || larguraDaTabela.current > el.clientWidth);
+    const emFicha = raiz.hasAttribute("data-list");
+    if (emFicha && el.clientWidth < 600) return;
+    const altura = raiz.style.getPropertyValue("min-height");
+    const topo = el.scrollTop;
+    if (emFicha) {
+      raiz.style.setProperty("min-height", `${raiz.offsetHeight}px`);
+      raiz.removeAttribute("data-list");
+    }
+    raiz.toggleAttribute("data-list", el.clientWidth < 600 || el.scrollWidth > el.clientWidth);
+    if (emFicha) {
+      raiz.style.setProperty("min-height", altura);
+      el.scrollTop = topo;
+    }
   };
   useLayoutEffect(() => {
     if (emLista) decidirLista();

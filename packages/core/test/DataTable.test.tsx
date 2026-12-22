@@ -251,10 +251,15 @@ describe("DataTable", () => {
     expect(screen.getByRole("cell", { name: "Nenhuma loja" })).toBeTruthy();
   });
 
-  it("em lista: vira lista abaixo de 600 px ou quando as colunas não cabem; em lista, vale a última largura medida da tabela", () => {
+  it("em lista: vira lista abaixo de 600 px ou quando as colunas não cabem; em lista, mede de novo a tabela fora da lista", () => {
     const medidas = { moldura: 1000, tabela: 1000 };
     const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => medidas.moldura);
-    const conteudo = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(() => medidas.tabela);
+    // em lista, as células se empilham e o conteúdo cabe na moldura: só fora dela se lê a largura das colunas
+    const conteudo = vi
+      .spyOn(HTMLElement.prototype, "scrollWidth", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return this.parentElement?.hasAttribute("data-list") ? medidas.moldura : medidas.tabela;
+      });
     const tabela = (narrowLayout: "list" | "scroll") => <DataTable columns={colunas} rows={lojas} getRowId={id} narrowLayout={narrowLayout} aria-label="Lojas" />;
     const { container, rerender } = render(tabela("list"));
     const raiz = () => container.firstElementChild?.hasAttribute("data-list");
@@ -262,10 +267,17 @@ describe("DataTable", () => {
     medidas.tabela = 1200;
     rerender(tabela("list"));
     expect(raiz()).toBe(true);
-    // em lista a tabela não se mede: a ficha com 900 não a devolve para tabela numa moldura de 1000
+    // a primeira medida larga (fonte carregando, linhas de exemplo) não a prende em lista: com 900 numa moldura de 1000, volta a tabela
     medidas.tabela = 900;
     rerender(tabela("list"));
+    expect(raiz()).toBe(false);
+    medidas.tabela = 1200;
+    rerender(tabela("list"));
     expect(raiz()).toBe(true);
+    // continua em lista e devolve a altura que prendeu para medir
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
+    expect((container.firstElementChild as HTMLElement).style.minHeight).toBe("");
     medidas.moldura = 1300;
     rerender(tabela("list"));
     expect(raiz()).toBe(false);
