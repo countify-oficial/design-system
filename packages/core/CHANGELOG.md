@@ -1,5 +1,11 @@
 # @countify-oficial/core
 
+## 0.25.5
+
+### Patch Changes
+
+- f7827c7: DataTable com `narrowLayout="list"`: em lista, mede de novo a largura das colunas e volta a tabela quando elas cabem. Antes, uma medida larga passageira (fonte carregando, linhas de exemplo) a deixava em lista para sempre.
+
 ## 0.25.4
 
 ### Patch Changes
