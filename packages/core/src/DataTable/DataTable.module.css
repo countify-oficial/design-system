@@ -182,6 +182,17 @@
   inline-size: auto;
 }
 
+/* na ficha, o campo que não cabe ao lado do nome da coluna desce para a linha de baixo em vez de cortar o valor (22/12/2026:
+   no celular, o Select e a data mostravam "Simples Naci" e "01/01/202"); na linha dele, ocupa o espaço que sobra */
+.root.root.root[data-list] > * > table > tbody > tr > :is(th, td):not([data-stack-narrow], .detail):has(input:not([type="checkbox"], [type="radio"])) {
+  flex-wrap: wrap;
+  row-gap: var(--cf-space-1);
+}
+
+.root.root.root[data-list] > * > table > tbody > tr > :is(th, td):not([data-stack-narrow], .detail):has(input:not([type="checkbox"], [type="radio"])) > :not(.cellLabel) {
+  flex-grow: 1;
+}
+
 /* na ficha, o valor do campo encosta na direita, como os outros valores; o campo empilhado (stackWhenNarrow) segue à esquerda */
 .root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) input:not([type="checkbox"], [type="radio"]) {
   text-align: end;
