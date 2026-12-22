@@ -291,6 +291,24 @@ describe("DataTable", () => {
     conteudo.mockRestore();
   });
 
+  it("em lista: a célula com campo deixa o campo descer para a linha de baixo, em vez de cortar o valor", () => {
+    const campo = (nome: string) => (l: Loja) => <input aria-label={`${nome} de ${l.nome}`} defaultValue={l.cidade} />;
+    const comCampo: DataTableColumn<Loja>[] = [
+      { key: "nome", title: "Loja" },
+      { key: "cidade", title: "Cidade", width: 165, render: campo("Cidade") },
+      { key: "uf", title: "UF", stackWhenNarrow: true, render: campo("UF") },
+      { key: "vendas", title: "Vendas", numeric: true },
+    ];
+    // no jsdom a moldura mede 0: a tabela vira lista
+    const { container } = render(<DataTable columns={comCampo} rows={lojas.slice(0, 1)} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />);
+    expect(container.firstElementChild?.hasAttribute("data-list")).toBe(true);
+    // só a célula do campo; a do texto, a empilhada (stackWhenNarrow) e a da caixa de marcar não mudam
+    expect(pegos(/\[type="radio"\]\)\)$/)).toEqual([screen.getByLabelText("Cidade de Lume Jardins").closest("td")]);
+    const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
+    expect(css).toMatch(/\[type="radio"\]\)\) \{\s+flex-wrap: wrap;/);
+    expect(css).toMatch(/\[type="radio"\]\)\) > :not\(\.cellLabel\) \{\s+flex-grow: 1;/);
+  });
+
   it("em lista: papéis de tabela, nome da coluna na célula, ordenar e selecionar todas em cima", async () => {
     const { container } = render(
       <DataTable columns={colunas.map((c) => ({ ...c, hideWhenNarrow: c.key === "cidade" }))} rows={lojas} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />,
