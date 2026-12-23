@@ -12,7 +12,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--cf-space-3);
+  /* o respiro só aparece quando o valor passa de uma linha: a linha simples cabe na altura mínima */
+  box-sizing: border-box;
   min-height: var(--cf-input-height-md);
+  padding-block: var(--cf-space-2);
   border-top: var(--cf-border-thin) solid var(--cf-color-divider);
 }
 
