@@ -155,6 +155,13 @@
   inline-size: 0;
 }
 
+/* o texto de uma linha (Text truncate) também não: o nome comprido alargava a coluna, e a tabela virava lista num monitor
+   de 1920 (23/12/2026). Conta 0 na medida e ocupa a largura da coluna, com o "…" */
+.root > * > table > tbody > tr > [data-fixed-width] [data-truncate] {
+  inline-size: 0;
+  min-inline-size: 100%;
+}
+
 /* data-list: a DataTable o põe (narrowLayout="list") quando a moldura tem menos de 600 px ou as colunas não cabem nela */
 .root[data-list] > * > .narrowBar {
   display: flex;
@@ -182,14 +189,22 @@
   inline-size: auto;
 }
 
-/* na ficha, o campo que não cabe ao lado do nome da coluna desce para a linha de baixo em vez de cortar o valor (22/12/2026:
-   no celular, o Select e a data mostravam "Simples Naci" e "01/01/202"); na linha dele, ocupa o espaço que sobra */
-.root.root.root[data-list] > * > table > tbody > tr > :is(th, td):not([data-stack-narrow], .detail):has(input:not([type="checkbox"], [type="radio"])) {
+/* na ficha há altura: o texto de uma linha aparece inteiro, em quantas linhas precisar */
+.root[data-list] > * > table > tbody > tr > :not(.detail) [data-truncate] {
+  inline-size: auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* na ficha, o campo ou o texto de uma linha que não cabe ao lado do nome da coluna desce para a linha de baixo em vez de
+   cortar o valor (22/12/2026: no celular, o Select e a data mostravam "Simples Naci" e "01/01/202"); na linha dele, ocupa o espaço que sobra */
+.root.root.root[data-list] > * > table > tbody > tr > :is(th, td):not([data-stack-narrow], .detail):has(input:not([type="checkbox"], [type="radio"]), [data-truncate]) {
   flex-wrap: wrap;
   row-gap: var(--cf-space-1);
 }
 
-.root.root.root[data-list] > * > table > tbody > tr > :is(th, td):not([data-stack-narrow], .detail):has(input:not([type="checkbox"], [type="radio"])) > :not(.cellLabel) {
+.root.root.root[data-list] > * > table > tbody > tr > :is(th, td):not([data-stack-narrow], .detail):has(input:not([type="checkbox"], [type="radio"]), [data-truncate]) > :not(.cellLabel) {
   flex-grow: 1;
 }
 
