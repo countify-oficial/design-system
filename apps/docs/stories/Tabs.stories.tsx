@@ -67,6 +67,20 @@ export const Chips: Story = {
   ),
 };
 
+export const Sublinhadas: Story = {
+  name: "Sublinhadas (line), coladas numa lista",
+  render: () => (
+    <Tabs variant="line" defaultValue="dia">
+      <Tabs.List aria-label="Período">
+        <Tabs.Tab value="dia">Dia</Tabs.Tab>
+        <Tabs.Tab value="semana">Semana</Tabs.Tab>
+        <Tabs.Tab value="mes">Mês</Tabs.Tab>
+      </Tabs.List>
+      <Paineis />
+    </Tabs>
+  ),
+};
+
 export const Vertical: Story = {
   name: "Vertical (pills ao lado do conteúdo)",
   render: () => (
