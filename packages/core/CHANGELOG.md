@@ -1,5 +1,24 @@
 # @countify-oficial/core
 
+## 0.26.0
+
+### Minor Changes
+
+- 3741b52: `DataTable`: a coluna aceita `wrap`, e o texto dela quebra em linhas em vez de alargar a tabela (o motivo de uma recusa, uma observação). Com `width`, a largura vale como mínimo.
+- 3fe4617: `DataTable` em lista (`narrowLayout="list"`): o leitor de tela ouve o nome de cada coluna (antes, na tela estreita, só os valores); a célula vazia, ou com "—", some; a coluna com `topWhenNarrow` (o ⋯ das ações) fica na linha do nome; e a caixa que marca a página diz isso por escrito. `FilterBar`: `actions={null}` não conta como ação. `Modal`: uma linha acima do rodapé quando o meio rola. `Button`: no toque, a área de 44 de altura também nos tamanhos menores. `AppShell`: na barra de baixo, o nome comprido termina em "…".
+- f80618b: `RecordList` (novo): registros em duas linhas, em grupos, para ficar ao lado do detalhe, com o aberto em destaque, caixas de marcar e a barra dos marcados no alto ou embaixo. `MasterDetail variant="panel"`: a lista e o item num cartão só, até a base da janela, cada lado com a rolagem dele e a barra de ações (`footer`) presa embaixo do item; com menos de 768 de área, um de cada vez.
+- f80618b: `SplitButton` (novo): a ação mais comum e, colado nela, o ⋯ com as outras, com a divisória curta do `PageHeader.More`, que agora o usa.
+- 3fb08ab: `Tabs variant="line"`: abas sublinhadas, alinhadas ao texto de cima e coladas numa lista. `ActionList flush`: sem o recuo dos lados, alinhada ao resto do conteúdo.
+
+### Patch Changes
+
+- b1b830b: Celular estreito. Campo de tabela (`variant="cell"`): o balão do erro quebra a linha e fica dentro da janela, também perto da borda, na última linha e com a tabela rolada, sem aumentar a altura da linha. `Tabs`: a fileira que rola mostra inteira a aba aberta, também a que já abre pelo valor inicial. `Alert`: a palavra comprida sem espaço quebra em vez de alargar a página.
+- 8d14f40: `DataList`: o valor com mais de uma linha ganha espaço em cima e embaixo, em vez de encostar na borda do par. O par de uma linha continua com a mesma altura.
+- f80618b: `FilterBar`: na barra estreita, o botão "Filtros" fica ao lado da busca, e não numa linha só dele; só com `sheet`, sem filtros em linha, o botão aparece em qualquer largura (antes, os filtros sumiam na tela larga). `DataTable`: `wrap` vale também para a primeira coluna.
+- ca18f08: `DataTable` com `narrowLayout="list"` e campo `variant="cell"`: na lista, todos os valores terminam na mesma linha, com o ícone do campo (seta, calendário, limpar) num lugar próprio à direita. Antes, cada valor parava num lugar, conforme o ícone. A lista sem campo de célula não muda.
+- 420038d: AppShell: com o menu recolhido e a tela baixa, os itens fora de vista não fazem mais a página rolar.
+- 3dc23b6: `DataTable`: na coluna com `width`, o `Text truncate` comprido corta com "…" em vez de alargar a coluna (a tabela com `narrowLayout="list"` virava lista num monitor largo). Em lista, esse texto quebra e aparece inteiro.
+
 ## 0.25.6
 
 ### Patch Changes
