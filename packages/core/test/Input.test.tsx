@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Icon, Input, TagsInput, Textarea, TextInput } from "../src";
@@ -42,6 +42,22 @@ describe("Input e TextInput", () => {
     );
     expect((screen.getByRole("textbox", { name: "Referência" }).parentElement as HTMLElement).dataset["variant"]).toBe("cell");
     expect(document.querySelectorAll('[data-variant="cell"]')).toHaveLength(2);
+  });
+
+  it("cell com erro: o balão se prende à janela ao passar o mouse, e a primeira medida só acontece aí", async () => {
+    render(<TextInput aria-label="Preço" variant="cell" defaultValue="0" error="Tem de ser maior que zero" />);
+    const balao = screen.getByRole("alert");
+    expect(balao.style.getPropertyValue("--error-x")).toBe("");
+    fireEvent.pointerEnter(balao.parentElement as HTMLElement);
+    await waitFor(() => expect(balao.style.getPropertyValue("--error-x")).toBe("8px")); // no jsdom o campo está em 0,0: volta 8 px para dentro
+    expect(balao.style.getPropertyValue("--error-y")).toBe("-4px"); // 4 px acima do campo
+  });
+
+  it("cell com erro que chega com o campo em foco: já nasce no lugar", async () => {
+    const { rerender } = render(<TextInput aria-label="Preço" variant="cell" defaultValue="0" />);
+    screen.getByRole("textbox").focus();
+    rerender(<TextInput aria-label="Preço" variant="cell" defaultValue="0" error="Tem de ser maior que zero" />);
+    await waitFor(() => expect(screen.getByRole("alert").style.getPropertyValue("--error-x")).toBe("8px"));
   });
 
   it("digita e chama onChange; disabled desliga", async () => {

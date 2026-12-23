@@ -58,38 +58,47 @@
 }
 
 /* no campo de tabela a linha não cresce com o erro (dono, 11/12/2026): no campo vazio a mensagem fica dentro dele; com
-   texto, fica a borda vermelha e a mensagem aparece numa bolha em cima, ao passar o mouse ou focar. Em cima e não
-   embaixo: a moldura da tabela cortaria a da última linha. */
+   texto, fica a borda vermelha e a mensagem aparece numa bolha em cima, ao passar o mouse ou focar. Fixa na janela, para a
+   moldura da tabela não a cortar; o lugar vem do useCellError. */
 .wrapper:has([data-variant="cell"]) {
   position: relative;
 }
 
 .wrapper:has([data-variant="cell"]) > .error {
-  position: absolute;
-  inset-block-end: calc(100% + var(--cf-space-1));
-  inset-inline-start: 0;
+  position: fixed;
+  top: var(--error-y, 0);
+  left: var(--error-x, 0);
   z-index: var(--cf-z-dropdown);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(20rem, 100vw - 2 * var(--cf-space-2));
+  overflow-wrap: anywhere;
+  white-space: normal; /* a célula da tabela não quebra a linha, e o balão herdaria */
+  text-align: start;
   padding: var(--cf-space-1) var(--cf-space-2);
   border-radius: var(--cf-radius-xs);
   background-color: var(--cf-color-card);
   box-shadow: var(--cf-shadow-lg);
-  white-space: nowrap;
   pointer-events: none;
   opacity: 0;
 }
 
-.wrapper:has([data-variant="cell"]):is(:hover, :focus-within) > .error {
+.wrapper:has([data-variant="cell"]):is(:hover, :focus-within) > .error:not([data-away]) {
   opacity: 1;
 }
 
 .wrapper:has([data-variant="cell"] :placeholder-shown) > .error {
+  position: absolute;
   inset-block: 0;
+  inset-inline: 0 auto;
   z-index: auto;
   display: flex;
+  max-width: none;
   align-items: center;
   padding: 0;
   background-color: transparent;
   box-shadow: none;
+  white-space: nowrap;
   opacity: 1;
 }
 
