@@ -46,13 +46,16 @@ export function FilterBar(props: FilterBarProps) {
   const [aberta, setAberta] = useState(false);
   const limpar = onClear && count > 0;
   // só a busca, sem filtro nenhum: na tela estreita não há o que abrir, então o botão "Filtros" não aparece
-  const temFiltros = sheet !== undefined || Children.toArray(children).length > 0;
+  const emLinha = Children.toArray(children).length > 0;
+  const temFiltros = sheet !== undefined || emLinha;
+  // só a folha, sem filtros em linha: o botão que a abre fica em qualquer largura
+  const comBotao = temFiltros && (estreita || !emLinha);
   return (
-    <div {...rest} ref={refs} data-with-actions={hasContent(actions) || undefined} {...getStyles("root")}>
+    <div {...rest} ref={refs} data-with-actions={hasContent(actions) || undefined} data-narrow={comBotao || undefined} {...getStyles("root")}>
       {search !== undefined && <div {...getStyles("search")}>{search}</div>}
-      {!temFiltros ? null : estreita ? (
+      {comBotao ? (
         <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setAberta(true)}>{messages.filters(count)}</Button>
-      ) : (
+      ) : temFiltros && (
         <>
           {children}
           {limpar && <Button variant="subtle" size="sm" onClick={onClear}>{messages.clear}</Button>}
@@ -65,7 +68,7 @@ export function FilterBar(props: FilterBarProps) {
         </>
       )}
       <Drawer
-        opened={estreita && aberta}
+        opened={comBotao && aberta}
         onClose={() => setAberta(false)}
         title={messages.filters(0)}
         footer={

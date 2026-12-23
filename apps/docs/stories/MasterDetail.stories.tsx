@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, MasterDetail, NavLink, PageHeader, SearchInput, TextInput } from "@countify-oficial/core";
+import { Button, Card, EmptyState, Group, MasterDetail, NavLink, PageHeader, RecordList, SearchInput, Text, TextInput, Title } from "@countify-oficial/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -49,3 +49,26 @@ function ComCabecalho() {
   );
 }
 export const ComListHeader: Story = { name: "Com listHeader: busca e botão acima da lista; os cartões começam juntos", render: () => <ComCabecalho /> };
+
+function Painel() {
+  const [aberta, setAberta] = useState<string | null>(null);
+  const [nome, cidade] = lojas.find(([n]) => n === aberta) ?? lojas[0];
+  return (
+    <MasterDetail
+      variant="panel"
+      opened={aberta !== null}
+      onBack={() => setAberta(null)}
+      backLabel="Lojas"
+      title={nome}
+      detailKey={nome}
+      detailLabel={nome}
+      listHeader={<SearchInput aria-label="Buscar loja" placeholder="Buscar loja" />}
+      list={<RecordList aria-label="Lojas" active={nome} onOpen={setAberta} groups={[{ id: "todas", items: lojas.map(([n, c]) => ({ id: n, title: n, description: c })) }]} />}
+      footer={<Group justify="flex-end"><Button size="sm">Conferir</Button></Group>}
+    >
+      <Title order={2} size="section">{nome}</Title>
+      <Text color="text2">{cidade}</Text>
+    </MasterDetail>
+  );
+}
+export const EmPainel: Story = { name: "Painel (panel): num cartão só, até a base da janela, com a barra embaixo do item", render: () => <Painel /> };

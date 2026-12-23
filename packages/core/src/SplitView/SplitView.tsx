@@ -1,6 +1,7 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
+import { useAlturaAteABase } from "../alturaAteABase";
 import { cx, useStyles, type StylesApiProps } from "../styles";
 import classes from "./SplitView.module.css";
 
@@ -62,30 +63,7 @@ function SplitViewRoot(props: SplitViewProps) {
   const [caixa, setCaixa] = useState<{ top: number; left: number; width: number; bottom: number } | null>(null);
   const mostra = !!preview || alvo !== null;
   // dividida, a área tem a altura da janela (do começo dela até a base) e cada tela rola sozinha, onde o mouse estiver
-  const [altura, setAltura] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const el = raiz.current;
-    if (!dividida || !el) {
-      setAltura(null);
-      return;
-    }
-    // até a base da janela, menos o recuo de baixo do pai (a margem da página); não depende do tamanho das telas
-    const abaixo = el.parentElement ? parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0 : 0;
-    const medir = () => setAltura(Math.max(200, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - abaixo));
-    medir();
-    window.addEventListener("resize", medir);
-    // o que vem acima muda de altura (a barra de rolagem das abas, um aviso): a página cresce ou o vizinho de cima muda
-    // shortcut: só vê os vizinhos de cima que já existiam ao dividir; um aviso novo que some depois só conta no resize
-    const ro = new ResizeObserver(medir);
-    ro.observe(document.documentElement);
-    for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
-      for (let v = a.previousElementSibling; v; v = v.previousElementSibling) ro.observe(v);
-    }
-    return () => {
-      window.removeEventListener("resize", medir);
-      ro.disconnect();
-    };
-  }, [dividida]);
+  const altura = useAlturaAteABase(raiz, dividida, 200);
   useLayoutEffect(() => {
     const el = raiz.current;
     const r = el?.getBoundingClientRect();
