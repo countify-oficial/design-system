@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { Button, DataTable, type DataTableColumn } from "../src";
+import { Button, DataTable, Text, type DataTableColumn } from "../src";
 import { semViolacoes } from "./setup";
 
 interface Loja {
@@ -291,22 +291,23 @@ describe("DataTable", () => {
     conteudo.mockRestore();
   });
 
-  it("em lista: a célula com campo deixa o campo descer para a linha de baixo, em vez de cortar o valor", () => {
+  it("em lista: o campo e o texto de uma linha descem para a linha de baixo, em vez de cortar o valor", () => {
     const campo = (nome: string) => (l: Loja) => <input aria-label={`${nome} de ${l.nome}`} defaultValue={l.cidade} />;
     const comCampo: DataTableColumn<Loja>[] = [
       { key: "nome", title: "Loja" },
       { key: "cidade", title: "Cidade", width: 165, render: campo("Cidade") },
       { key: "uf", title: "UF", stackWhenNarrow: true, render: campo("UF") },
+      { key: "apelido", title: "Apelido", render: (l) => <Text truncate>Apelido de {l.nome}</Text> },
       { key: "vendas", title: "Vendas", numeric: true },
     ];
     // no jsdom a moldura mede 0: a tabela vira lista
     const { container } = render(<DataTable columns={comCampo} rows={lojas.slice(0, 1)} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />);
     expect(container.firstElementChild?.hasAttribute("data-list")).toBe(true);
-    // só a célula do campo; a do texto, a empilhada (stackWhenNarrow) e a da caixa de marcar não mudam
-    expect(pegos(/\[type="radio"\]\)\)$/)).toEqual([screen.getByLabelText("Cidade de Lume Jardins").closest("td")]);
+    // só a célula do campo e a do `Text truncate`; as outras, a empilhada (stackWhenNarrow) e a da caixa de marcar não mudam
+    expect(pegos(/\[type="radio"\]\), \[data-truncate\]\)$/)).toEqual([screen.getByLabelText("Cidade de Lume Jardins").closest("td"), screen.getByText("Apelido de Lume Jardins").closest("td")]);
     const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
-    expect(css).toMatch(/\[type="radio"\]\)\) \{\s+flex-wrap: wrap;/);
-    expect(css).toMatch(/\[type="radio"\]\)\) > :not\(\.cellLabel\) \{\s+flex-grow: 1;/);
+    expect(css).toMatch(/\[type="radio"\]\), \[data-truncate\]\) \{\s+flex-wrap: wrap;/);
+    expect(css).toMatch(/\[type="radio"\]\), \[data-truncate\]\) > :not\(\.cellLabel\) \{\s+flex-grow: 1;/);
   });
 
   it("em lista: papéis de tabela, nome da coluna na célula, ordenar e selecionar todas em cima", async () => {
@@ -530,5 +531,8 @@ describe("DataTable", () => {
     const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
     expect(css).toMatch(/\[data-fixed-width\] input:not\(\[type="checkbox"\], \[type="radio"\]\) \{\s+inline-size: 0;/);
     expect(css).toMatch(/\[data-fixed-width\] input:not\(\[type="checkbox"\], \[type="radio"\]\) \{\s+inline-size: auto;/);
+    // o mesmo com o texto de uma linha: na tabela não alarga a coluna; na ficha, quebra e aparece inteiro
+    expect(css).toMatch(/\[data-fixed-width\] \[data-truncate\] \{\s+inline-size: 0;\s+min-inline-size: 100%;/);
+    expect(css).toMatch(/\.root\[data-list\][^{]+\[data-truncate\] \{[^}]+white-space: normal;/);
   });
 });
