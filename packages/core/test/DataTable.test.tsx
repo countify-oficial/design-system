@@ -553,4 +553,12 @@ describe("DataTable", () => {
     expect(css).toMatch(/\[data-fixed-width\] \[data-truncate\] \{\s+inline-size: 0;\s+min-inline-size: 100%;/);
     expect(css).toMatch(/\.root\[data-list\][^{]+\[data-truncate\] \{[^}]+white-space: normal;/);
   });
+
+  it("coluna com wrap: só as células dela quebram a linha", () => {
+    render(<DataTable columns={colunas.map((c) => (c.key === "cidade" ? { ...c, wrap: true } : c))} rows={lojas.slice(0, 1)} getRowId={id} />);
+    const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
+    expect(css).toMatch(/tbody > tr > \[data-wrap\] \{\s+white-space: normal;/);
+    const quebram = document.querySelectorAll("[data-wrap]");
+    expect([...quebram].map((c) => c.textContent)).toEqual([lojas[0]?.cidade]);
+  });
 });

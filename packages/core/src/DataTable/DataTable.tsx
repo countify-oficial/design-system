@@ -25,6 +25,8 @@ export interface DataTableColumn<T> {
   numeric?: boolean | undefined;
   /** Largura da coluna (número em px ou valor CSS). */
   width?: CSSProperties["width"];
+  /** O texto da célula quebra em linhas em vez de alargar a tabela (um motivo, uma observação). Com `width`, ela é a largura mínima. */
+  wrap?: boolean | undefined;
   /** Conteúdo da célula. Padrão: `row[key]`; vazio (null, undefined ou "") fica em branco (Primer: sem traço). */
   render?: ((row: T) => ReactNode) | undefined;
   /** Célula da linha de total, no pé da tabela (na primeira coluna, o nome: "Total"). O app soma; a linha aparece quando alguma coluna tem total. */
@@ -296,7 +298,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const papel = (role: string) => (emLista ? { role } : {});
   const dica = (c: DataTableColumn<T>) => emLista && <span aria-hidden {...getStyles("cellLabel")}>{c.title}</span>;
   // data-fixed-width: a coluna com `width` manda na largura do campo da célula (ver o CSS)
-  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined, "data-stack-narrow": c.stackWhenNarrow || undefined, "data-fixed-width": c.width !== undefined || undefined });
+  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined, "data-stack-narrow": c.stackWhenNarrow || undefined, "data-fixed-width": c.width !== undefined || undefined, "data-wrap": c.wrap || undefined });
   const tituloNaLista = emLista && narrowTitle !== undefined;
   const ordenaveis = columns.filter((c) => c.sortable);
   const todas = () => (
