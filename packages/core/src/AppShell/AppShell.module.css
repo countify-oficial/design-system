@@ -122,6 +122,8 @@ button.sidebarLogo {
 }
 
 .sidebarMenu {
+  /* o texto escondido do item fica preso aqui: sem isto, o do menu recolhido faria a página rolar */
+  position: relative;
   flex: 1;
   min-height: 0;
   /* só rola na vertical: abrindo e fechando, os nomes passam da largura e a barra de rolagem do lado apareceria */
