@@ -213,6 +213,77 @@
   text-align: end;
 }
 
+/* na ficha com campo de célula, todo valor termina na mesma linha e o ícone do campo (a seta, o calendário, o limpar) fica
+   depois dela, num lugar da mesma largura, mesmo escondido (23/12/2026: cada valor parava num lugar). Sem campo de célula, o
+   valor vai até a borda, como sempre. A medida é da tabela, e não herdada: a tabela do detalhe tem a dela. */
+.root[data-list] > * > table {
+  --dt-icon-slot: 0;
+}
+
+.root[data-list] > * > table:has(> tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input) {
+  --dt-icon-slot: calc(var(--cf-icon-size-md) + 3 * var(--cf-space-1));
+}
+
+/* o que não cabe ao lado do nome da coluna desce, encostado no fim */
+.root.root.root[data-list] > * > table:has(> tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input) > tbody > tr > td:not([data-stack-narrow], .detail):not(:has(input)):has(> .cellLabel) {
+  flex-wrap: wrap;
+  row-gap: var(--cf-space-1);
+  justify-content: flex-end;
+  padding-inline-end: var(--dt-icon-slot);
+}
+
+.root.root.root[data-list] > * > table:has(> tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input) > tbody > tr > td:not([data-stack-narrow], .detail):not(:has(input)) > .cellLabel {
+  margin-inline-end: auto;
+}
+
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) > :has([data-variant="cell"]) {
+  min-inline-size: 0;
+}
+
+/* o texto embaixo do campo, na mesma célula */
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) :has(> [data-variant="cell"] > input) ~ * {
+  padding-inline-end: var(--dt-icon-slot);
+}
+
+/* a caixa vai até a borda da ficha (com width: 100%, o recuo negativo da esquerda a fazia parar 12 antes) */
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"]:has(> input) {
+  inset-inline-start: 0;
+  width: auto;
+  padding-inline-end: 0;
+}
+
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input {
+  margin-inline-end: 0;
+  padding-inline-end: 0;
+}
+
+/* no celular pequeno o valor comprido usa também o recuo da esquerda ("Simples Nacional" cortava a última letra) */
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input:first-child {
+  margin-inline-start: calc(-1 * var(--input-padding-x));
+  padding-inline-start: var(--cf-space-1);
+}
+
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input:is(:has(+ [data-pointer-events="none"]), :last-child) {
+  padding-inline-end: var(--dt-icon-slot);
+}
+
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input + [data-position="right"] {
+  inset-inline-end: 0;
+  box-sizing: border-box;
+  justify-content: center;
+  min-inline-size: var(--dt-icon-slot);
+  margin-inline: calc(-1 * var(--cf-space-3)) 0;
+}
+
+/* no toque o botão mede 44: o ícone fica no meio do lugar dele, e a área de toque passa dos lados */
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input + [data-position="right"]:has(> button) {
+  inline-size: var(--dt-icon-slot);
+}
+
+.root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"] > input + [data-pointer-events="none"] {
+  margin-inline: 0;
+}
+
 .root[data-list] > * > table > * > tr {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
