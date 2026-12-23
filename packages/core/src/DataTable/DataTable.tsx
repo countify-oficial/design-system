@@ -1,5 +1,5 @@
 import { useControllableState } from "@countify-oficial/hooks";
-import { formatNumber, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
+import { formatNumber, hasContent, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ActionBar } from "../ActionBar/ActionBar";
@@ -40,6 +40,8 @@ export interface DataTableColumn<T> {
   compare?: ((a: T, b: T) => number) | undefined;
   /** Some quando a tabela está em lista (`narrowLayout="list"`): deixe só o que importa no celular. */
   hideWhenNarrow?: boolean | undefined;
+  /** Em lista (`narrowLayout="list"`), fica na linha do nome, à direita e sem o nome da coluna: o ⋯ das ações da linha. */
+  topWhenNarrow?: boolean | undefined;
   /** Em lista (`narrowLayout="list"`), o nome da coluna em cima e o conteúdo na largura toda embaixo (para campos). */
   stackWhenNarrow?: boolean | undefined;
 }
@@ -287,6 +289,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
     if (vazio(v)) return null;
     return typeof v === "number" ? formatNumber(v, { locale }) : (v as ReactNode);
   };
+  // na ficha, a linha sem valor não diz nada: some. O traço é como os apps marcam o vazio na tabela
+  const semValor = (v: ReactNode) => !hasContent(v) || v === "—";
   const abrir = onRowClick
     ? (row: T) => (e: MouseEvent<HTMLTableRowElement>) => {
         // a caixa de marcar e os botões e links da linha fazem só o que é deles; no teclado, o nome da linha é o botão que abre
@@ -296,14 +300,14 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const emLista = narrowLayout === "list";
   // em lista, o CSS troca o display das partes da tabela, o que apagaria o significado delas para o leitor de tela
   const papel = (role: string) => (emLista ? { role } : {});
-  const dica = (c: DataTableColumn<T>) => emLista && <span aria-hidden {...getStyles("cellLabel")}>{c.title}</span>;
+  const dica = (c: DataTableColumn<T>) => emLista && <span data-cell-label {...getStyles("cellLabel")}>{c.title}</span>;
   // data-fixed-width: a coluna com `width` manda na largura do campo da célula (ver o CSS)
-  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined, "data-stack-narrow": c.stackWhenNarrow || undefined, "data-fixed-width": c.width !== undefined || undefined, "data-wrap": c.wrap || undefined });
+  const estreita = (c: DataTableColumn<T>) => ({ "data-hide-narrow": c.hideWhenNarrow || undefined, "data-stack-narrow": c.stackWhenNarrow || undefined, "data-top-narrow": c.topWhenNarrow || undefined, "data-fixed-width": c.width !== undefined || undefined, "data-wrap": c.wrap || undefined });
   const tituloNaLista = emLista && narrowTitle !== undefined;
   const ordenaveis = columns.filter((c) => c.sortable);
-  const todas = () => (
+  const todas = (aVista = false) => (
     <Checkbox
-      aria-label={messages.selectPageRows}
+      {...(aVista ? { label: messages.selectPageRows } : { "aria-label": messages.selectPageRows })}
       checked={todasDaPagina}
       indeterminate={naPagina > 0 && !todasDaPagina}
       disabled={loading || idsDaPagina.length === 0}
@@ -380,7 +384,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
       <Table.ScrollContainer ref={moldura} maxHeight={maxHeight}>
         {emLista && (selectable || ordenaveis.length > 0) && (
           <div {...getStyles("narrowBar")}>
-            {selectable && todas()}
+            {selectable && todas(true)}
             {ordenaveis.length > 0 && (
               <Select
                 aria-label={messages.sortBy}
@@ -492,7 +496,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                             {onRowClick ? <UnstyledButton onClick={() => onRowClick(row)}>{conteudo(c, row)}</UnstyledButton> : conteudo(c, row)}
                           </Table.Th>
                         ) : (
-                          <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} numeric={c.numeric}>
+                          <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} data-no-value={semValor(conteudo(c, row)) || undefined} numeric={c.numeric}>
                             {dica(c)}
                             {conteudo(c, row)}
                           </Table.Td>

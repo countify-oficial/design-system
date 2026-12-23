@@ -176,6 +176,19 @@
   box-shadow: inset 0 var(--cf-border-thin) 0 0 var(--_on);
 }
 
+/* no toque, o botão mais baixo que o alvo ganha em cima e embaixo a área de 44; dos lados não, para não invadir o vizinho */
+@media (pointer: coarse) {
+  .root {
+    position: relative;
+  }
+
+  .root::before {
+    content: "";
+    position: absolute;
+    inset: min(0rem, calc((var(--_h) - var(--cf-touch-target)) / 2)) 0;
+  }
+}
+
 /* o anel de foco fica por cima dos vizinhos */
 .group > :focus-visible {
   position: relative;

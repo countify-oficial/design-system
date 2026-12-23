@@ -34,6 +34,11 @@ describe("FilterBar", () => {
     await semViolacoes(container);
   });
 
+  it("sem ação de verdade (null), a barra é a de sempre", () => {
+    const { container } = render(<FilterBar search={<SearchInput />} actions={null}><button>Situação</button></FilterBar>);
+    expect(container.firstElementChild?.hasAttribute("data-with-actions")).toBe(false);
+  });
+
   it("estreita: o botão com a contagem abre os filtros na folha", async () => {
     estreita = true;
     const { baseElement } = render(barra(2));

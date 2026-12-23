@@ -175,8 +175,13 @@
   border-bottom: var(--cf-border-thin) solid var(--cf-color-divider);
 }
 
+/* com o texto da caixa ao lado, o seletor de ordem que não cabe desce inteiro */
+.root[data-list] > * > .narrowBar {
+  flex-wrap: wrap;
+}
+
 .root[data-list] > * > .narrowBar > :last-child:not(:first-child) {
-  flex: 1;
+  flex: 1 1 calc(0.75 * var(--cf-app-shell-sidebar-width));
 }
 
 /* .root > * > table: só a tabela desta DataTable; a do detalhe segue o narrowLayout dela */
@@ -362,6 +367,23 @@
 /* com narrowTitle, a primeira coluna vira um campo da ficha, sem o peso do nome */
 .root.root.root[data-list] > * > table > * > tr > th:has(> .cellLabel) {
   font-weight: var(--cf-font-weight-regular);
+}
+
+/* topWhenNarrow: o ⋯ na linha do nome, que deixa o lugar dele à direita */
+.root.root.root[data-list] > * > table > tbody > tr > [data-top-narrow] {
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+  padding: 0;
+}
+
+.root.root.root[data-list] > * > table > tbody > tr > [data-top-narrow] > .cellLabel {
+  display: none;
+}
+
+.root.root.root[data-list] > * > table > tbody > tr:has(> [data-top-narrow]) > :is(.narrowTitle, th:not(:has(> .cellLabel))) {
+  grid-row: 1;
+  padding-inline-end: calc(var(--cf-touch-target) + var(--cf-space-2));
 }
 
 /* stackWhenNarrow: o nome da coluna em cima e o campo na largura toda */
