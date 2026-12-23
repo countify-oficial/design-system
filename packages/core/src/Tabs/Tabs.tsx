@@ -14,7 +14,7 @@ import { useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./Tabs.module.css";
 
-export type TabsVariant = "segmented" | "pills" | "chips";
+export type TabsVariant = "segmented" | "pills" | "chips" | "line";
 
 export interface TabsProps
   extends
@@ -27,7 +27,7 @@ export interface TabsProps
   value?: string | null | undefined;
   defaultValue?: string | null | undefined;
   onChange?: ((value: string | null) => void) | undefined;
-  /** segmented: o "Segmentado" do mockup (2 a 4 opções); pills: a pílula do menu; chips: fileira que rola. Padrão: segmented. */
+  /** segmented: o "Segmentado" do mockup (2 a 4 opções); pills: a pílula do menu; chips: fileira que rola; line: sublinhadas, alinhadas ao texto de cima e coladas no conteúdo (acima de uma lista). Padrão: segmented. */
   variant?: TabsVariant | undefined;
   /** Padrão: horizontal. vertical põe a lista ao lado do conteúdo. */
   orientation?: "horizontal" | "vertical" | undefined;
@@ -100,7 +100,7 @@ function TabsRoot(props: TabsProps) {
         keepMounted,
       }}
     >
-      <div data-orientation={orientation} {...rest} {...getStyles("root")} />
+      <div data-orientation={orientation} data-variant={variant} {...rest} {...getStyles("root")} />
     </TabsContext>
   );
 }

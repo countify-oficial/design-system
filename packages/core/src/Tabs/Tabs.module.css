@@ -98,7 +98,33 @@
   color: var(--cf-color-accent);
 }
 
+/* sublinhadas: sem recuo, o nome da primeira começa onde começa o que está em cima; o traço da aberta cobre a linha */
+.list[data-variant="line"] {
+  gap: var(--cf-space-5);
+  box-shadow: inset 0 calc(-1 * var(--cf-border-thin)) 0 0 var(--cf-color-divider);
+}
+
+.list[data-variant="line"] .tab {
+  padding-inline: 0;
+  border-radius: 0;
+}
+
+.list[data-variant="line"] .tab[aria-selected="true"] {
+  background-color: transparent;
+  box-shadow: inset 0 calc(-1 * var(--cf-border-thick)) 0 0 var(--cf-color-accent);
+  color: var(--cf-color-text);
+}
+
+.root[data-variant="line"][data-orientation="horizontal"] .panel {
+  padding-top: 0;
+}
+
 @media (hover: hover) {
+  .list[data-variant="line"] .tab:not(:disabled):hover {
+    background-image: none;
+    color: var(--cf-color-text);
+  }
+
   .tab:not(:disabled):not([aria-selected="true"]):hover {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }

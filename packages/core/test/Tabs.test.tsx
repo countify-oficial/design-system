@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Tabs } from "../src";
+import { semViolacoes } from "./setup";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -28,4 +29,22 @@ it("a aba aberta pelo valor inicial aparece inteira, e a fileira acompanha a tro
   expect(lista.scrollLeft).toBe(200);
   rerender(abas("um"));
   expect(lista.scrollLeft).toBe(0);
+});
+
+it("line: sublinhadas, com o painel ligado à aba; fora do Tab quando o conteúdo já recebe o foco", async () => {
+  const { container } = render(
+    <Tabs variant="line" value="falta">
+      <Tabs.List aria-label="Quais notas">
+        <Tabs.Tab value="falta">Falta responder</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="falta" tabIndex={-1}>
+        <button>Nota 1001</button>
+      </Tabs.Panel>
+    </Tabs>,
+  );
+  expect(screen.getByRole("tablist").dataset["variant"]).toBe("line");
+  const painel = screen.getByRole("tabpanel", { name: "Falta responder" });
+  expect(painel.tabIndex).toBe(-1);
+  expect(screen.getByRole("tab").getAttribute("aria-controls")).toBe(painel.id);
+  await semViolacoes(container);
 });

@@ -4,13 +4,16 @@ import { Text } from "../Text/Text";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./ActionList.module.css";
 
-export type ActionListProps = StylesApiProps & Omit<ComponentPropsWithRef<"ul">, "className" | "style">;
+export interface ActionListProps extends StylesApiProps, Omit<ComponentPropsWithRef<"ul">, "className" | "style"> {
+  /** Sem o recuo dos lados: as linhas começam e terminam com o resto do conteúdo, fora de um cartão próprio. */
+  flush?: boolean | undefined;
+}
 
 /** Lista do que a pessoa tem a fazer (pendências do Início): cada ActionList.Item com ícone, texto e as ações à direita. */
 function ActionListRoot(props: ActionListProps) {
-  const { className, style, classNames, styles, ...rest } = useComponentProps("ActionList", {}, props);
+  const { flush, className, style, classNames, styles, ...rest } = useComponentProps("ActionList", {}, props);
   const getStyles = useStyles("ActionList", classes, { className, style, classNames, styles });
-  return <ul {...rest} {...getStyles("root")} />;
+  return <ul data-flush={flush || undefined} {...rest} {...getStyles("root")} />;
 }
 
 export interface ActionListItemProps extends StylesApiProps<"item" | "main" | "text" | "actions">, Omit<ComponentPropsWithRef<"li">, "className" | "style" | "title"> {
