@@ -1,0 +1,150 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { Button, MasterDetail, Menu, RecordList, SplitButton } from "../src";
+import { semViolacoes } from "./setup";
+
+const grupos = [
+  { id: "ja", label: "Acabam em até 10 dias", items: [{ id: "a", title: "Aurora", end: "R$ 10,00", description: "Centro · 1001", descriptionEnd: "2 dias", selectLabel: "Nota 1001" }, { id: "b", title: "Gama", selectLabel: "Nota 1002" }] },
+  { id: "vazio", label: "Sem ninguém", items: [] },
+  { id: "folga", label: "Com folga", items: [{ id: "c", title: "Beta", selectLabel: "Nota 1003" }] },
+];
+
+function Tela({ onOpen = () => undefined }: { onOpen?: (id: string) => void }) {
+  const [marcados, setMarcados] = useState<string[]>([]);
+  return <RecordList aria-label="Notas" groups={grupos} active="b" onOpen={onOpen} selectedIds={marcados} onSelectedIdsChange={setMarcados} />;
+}
+
+describe("RecordList", () => {
+  it("grupos com nome, o vazio some, e o aberto se anuncia", async () => {
+    const { container } = render(<Tela />);
+    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["Acabam em até 10 dias", "Com folga"]);
+    expect(screen.getByRole("button", { current: true }).textContent).toContain("Gama");
+    await semViolacoes(container);
+  });
+
+  it("uma parada no Tab, na linha aberta; as setas atravessam os grupos sem abrir", () => {
+    const abrir = vi.fn();
+    render(<Tela onOpen={abrir} />);
+    const linhas = screen.getAllByRole("button");
+    const [primeira, aberta, ultima] = linhas as [HTMLElement, HTMLElement, HTMLElement];
+    expect(linhas.map((l) => l.tabIndex)).toEqual([-1, 0, -1]);
+    aberta.focus();
+    fireEvent.keyDown(aberta, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(ultima);
+    fireEvent.keyDown(ultima, { key: "Home" });
+    expect(document.activeElement).toBe(primeira);
+    expect(abrir).not.toHaveBeenCalled();
+    fireEvent.click(primeira);
+    expect(abrir).toHaveBeenCalledWith("a");
+  });
+
+  it("marcar não abre, e a caixa tem o nome do registro", () => {
+    const abrir = vi.fn();
+    render(<Tela onOpen={abrir} />);
+    const caixa = screen.getByRole("checkbox", { name: "Nota 1003" });
+    fireEvent.click(caixa);
+    expect((caixa as HTMLInputElement).checked).toBe(true);
+    expect(abrir).not.toHaveBeenCalled();
+  });
+
+  it("a barra das marcadas diz quantas são e leva as ações", async () => {
+    const { container } = render(<RecordList groups={grupos} onOpen={() => undefined} selectedIds={["a"]} onSelectedIdsChange={() => undefined} selectionLabel="1 marcada" selectionActions={<button>Responder</button>} selectionPosition="bottom" />);
+    expect(screen.getByRole("status").textContent).toBe("1 marcada");
+    expect(container.firstElementChild?.lastElementChild?.contains(screen.getByRole("button", { name: "Responder" }))).toBe(true);
+    await semViolacoes(container);
+  });
+
+  it("sem ações, a barra só conta", () => {
+    const { container } = render(<RecordList groups={grupos} onOpen={() => undefined} selectedIds={["a"]} onSelectedIdsChange={() => undefined} selectionLabel="1 marcada" />);
+    expect(container.firstElementChild?.firstElementChild?.textContent).toBe("1 marcada");
+  });
+
+  it("sem onSelectedIdsChange não há caixas", () => {
+    render(<RecordList groups={grupos} onOpen={() => undefined} />);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+});
+
+describe("MasterDetail panel", () => {
+  const painel = (chave: string) => (
+    <MasterDetail variant="panel" opened onBack={() => undefined} title="Nota 1001" detailKey={chave} detailLabel="Nota 1001" list={<Tela />} footer={<button>Responder</button>}>
+      <p>Produtos</p>
+    </MasterDetail>
+  );
+
+  it("a barra fica fora da área que rola, e trocar de item recomeça a área", async () => {
+    const { container, rerender } = render(painel("a"));
+    const area = screen.getByRole("region", { name: "Nota 1001" });
+    expect(area.contains(screen.getByRole("button", { name: "Responder" }))).toBe(false);
+    rerender(painel("b"));
+    expect(screen.getByRole("region", { name: "Nota 1001" })).not.toBe(area);
+    await semViolacoes(container);
+  });
+
+  it("avisa quando a área passa a caber um de cada vez", () => {
+    const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(700);
+    const avisar = vi.fn();
+    render(<MasterDetail variant="panel" opened={false} onBack={() => undefined} onNarrowChange={avisar} detailLabel="Nota" list="Notas" />);
+    expect(avisar.mock.calls).toEqual([[true]]);
+    largura.mockRestore();
+  });
+
+  it("o foco que estava na barra continua no detalhe quando o item troca", () => {
+    const { rerender } = render(painel("a"));
+    const [responder, linha] = [screen.getByRole("button", { name: "Responder" }), screen.getByRole("button", { name: /Aurora/ })];
+    responder.focus();
+    responder.remove();
+    rerender(painel("b"));
+    expect(document.activeElement).toBe(screen.getByRole("region", { name: "Nota 1001" }));
+    linha.focus();
+    rerender(painel("c"));
+    expect(document.activeElement).toBe(linha);
+  });
+
+  it("a área escondida pelo CSS passa o foco ao detalhe; ao voltar, à linha aberta", () => {
+    function Notas() {
+      const [aberta, setAberta] = useState(false);
+      // o jsdom não aplica o CSS do componente: o estilo faz o que ele faz na área estreita
+      return (
+        <MasterDetail variant="panel" opened={aberta} onBack={() => setAberta(false)} title="Nota" detailLabel="Nota" styles={{ list: { display: aberta ? "none" : "block" }, detail: { display: aberta ? "block" : "none" } }} list={<RecordList groups={grupos} active="a" onOpen={() => setAberta(true)} />}>
+          <p>Produtos</p>
+        </MasterDetail>
+      );
+    }
+    render(<Notas />);
+    const linha = screen.getByRole("button", { name: /Aurora/ });
+    linha.focus();
+    fireEvent.click(linha);
+    expect(document.activeElement?.contains(screen.getByRole("region", { name: "Nota" }))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(document.activeElement).toBe(linha);
+  });
+});
+
+describe("SplitButton", () => {
+  // o Button.Group põe entre dois cheios uma linha de ponta a ponta, com quatro partes no seletor
+  it("a divisória curta: a regra que tira a linha do grupo pesa mais que a dele", () => {
+    const css = (arquivo: string) => readFileSync(join(import.meta.dirname, "../src", arquivo), "utf8");
+    const peso = (seletor: string) => (seletor.match(/\.[a-z]|\[/gi) ?? []).length;
+    const seletorDe = (texto: string, declaracao: string) => /([^{}]*)\{[^{}]*$/.exec(texto.slice(0, texto.indexOf(declaracao)))?.[1] ?? "";
+    const doGrupo = seletorDe(css("Button/Button.module.css"), "box-shadow: inset var(--cf-border-thin) 0 0 0 var(--_on)");
+    expect(peso(seletorDe(css("SplitButton/SplitButton.module.css"), "box-shadow: none"))).toBeGreaterThan(peso(doGrupo));
+  });
+
+  it("o principal age e o ⋯ abre as outras", async () => {
+    const confirmar = vi.fn();
+    const { container } = render(
+      <SplitButton aria-label="Responder a nota" menuLabel="Outras respostas" menu={<Menu.Item>Desconhecimento</Menu.Item>}>
+        <Button onClick={confirmar}>Confirmar</Button>
+      </SplitButton>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(confirmar).toHaveBeenCalledOnce();
+    await semViolacoes(container);
+    fireEvent.click(screen.getByRole("button", { name: "Outras respostas" }));
+    expect(await screen.findByRole("menuitem", { name: "Desconhecimento" })).toBeTruthy();
+  });
+});

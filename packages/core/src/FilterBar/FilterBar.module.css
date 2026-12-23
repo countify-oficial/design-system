@@ -18,6 +18,12 @@
   }
 }
 
+/* barra estreita: a busca encolhe para o botão dos filtros ficar ao lado dela, e não numa linha só dele */
+.root[data-narrow] > .search {
+  flex: 1 1 0;
+  min-width: calc(0.5 * var(--cf-app-shell-sidebar-width));
+}
+
 /* com ações ("Adicionar"): a busca e elas dividem a primeira linha em qualquer largura (a busca encolhe antes de o
    botão descer), alinhadas pelo meio; os filtros, ou o botão que os abre, ficam na de baixo */
 .actions {

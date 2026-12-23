@@ -1,58 +1,163 @@
+import { useMergeRefs } from "@floating-ui/react";
 import { useMediaQuery } from "@countify-oficial/hooks";
 import { hasContent, useComponentProps } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
-import { useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, type ComponentPropsWithRef, type FocusEvent, type ReactNode, type RefObject } from "react";
+import { useAlturaAteABase } from "../alturaAteABase";
 import { PageHeader } from "../PageHeader/PageHeader";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./MasterDetail.module.css";
 
-export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" | "list" | "detailHeader" | "detail">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "title"> {
+export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" | "list" | "detailHeader" | "detail" | "footer">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "title"> {
+  /**
+   * page: a lista e o detalhe em cartões próprios, e a página rola. panel: os dois no mesmo cartão, da altura da janela, e
+   * cada lado rola sozinho; para percorrer uma lista com o item ao lado, como num programa de e-mail. No panel, um de cada
+   * vez quando a área (e não a janela) tem menos de 768. Padrão: page.
+   */
+  variant?: "page" | "panel" | undefined;
   /** A lista, com o próprio título. */
   list: ReactNode;
   /**
    * Acima da lista, na mesma linha do cabeçalho do item (a busca e um botão): a partir de 600, os dois cartões começam na
-   * mesma altura, com ou sem item aberto. O primeiro filho estica; os outros ficam com a própria largura.
+   * mesma altura, com ou sem item aberto. O primeiro filho estica; os outros ficam com a própria largura. No panel, fica
+   * parado no alto da coluna da lista, e os filhos vêm um embaixo do outro.
    */
   listHeader?: ReactNode;
-  /** Há um item aberto. Abaixo de 600, mostra o detalhe no lugar da lista. */
+  /** Há um item aberto. Na tela estreita, mostra o detalhe no lugar da lista. */
   opened: boolean;
-  /** O voltar do detalhe, que só aparece abaixo de 600. */
+  /** O voltar do detalhe, que só aparece na tela estreita. */
   onBack: () => void;
   /** Nome do voltar para o leitor de tela ("Lojas"). Padrão: "Voltar" do provider. */
   backLabel?: string | undefined;
-  /** Título do item aberto. */
+  /** Título do item aberto. No panel, só aparece na tela estreita, ao lado do voltar: o detalhe largo tem o próprio. */
   title?: ReactNode;
   /** Ações do item aberto, à direita do título. */
   actions?: ReactNode;
   /** O detalhe; sem item aberto, o que aparece ao lado da lista (um EmptyState). */
   children?: ReactNode;
+  /** Só no panel: a barra parada embaixo do detalhe, com o que se faz com o item. */
+  footer?: ReactNode;
+  /** Só no panel: qual item está no detalhe. Trocou, o detalhe volta ao começo. */
+  detailKey?: string | undefined;
+  /** Só no panel: o nome da área do detalhe para o leitor de tela ("Nota 1003"). */
+  detailLabel?: string | undefined;
+  /** Só no panel: avisa quando passa a caber um de cada vez (true) ou os dois lado a lado, para o app mudar o que oferece. */
+  onNarrowChange?: ((narrow: boolean) => void) | undefined;
 }
 
-/** Lista e detalhe lado a lado; abaixo de 600, a lista e depois o detalhe, com voltar. Os dois ficam montados: dobrar o aparelho não perde o que se digitou. */
-export function MasterDetail(props: MasterDetailProps) {
-  const { list, listHeader, opened, onBack, backLabel, title, actions, children, className, style, classNames, styles, ...rest } = useComponentProps("MasterDetail", {}, props);
-  const getStyles = useStyles("MasterDetail", classes, { className, style, classNames, styles });
-  const estreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
+/** Abaixo disto o cartão não encolhe mais, e a página rola. */
+const MENOR_PAINEL = 420;
+
+/** Numa tela só, quem tinha o foco some: ele vai para o detalhe e, ao voltar, para o item da lista. */
+function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
+  const lista = useRef<HTMLDivElement>(null);
   const detalhe = useRef<HTMLDivElement>(null);
   const origem = useRef<HTMLElement>(null);
   const antes = useRef(opened);
-  // numa tela só, quem tinha o foco some: ele vai para o detalhe e, ao voltar, para o item da lista
   useLayoutEffect(() => {
     if (antes.current === opened) return;
     antes.current = opened;
     if (opened) origem.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (estreita) (opened ? detalhe.current : origem.current)?.focus();
+    // o panel troca pela largura da área, que só o CSS sabe
+    const escondida = opened ? lista.current : detalhe.current;
+    if (!estreita && !(escondida && getComputedStyle(escondida).display === "none")) return;
+    if (opened) {
+      detalhe.current?.focus({ preventScroll: true });
+      detalhe.current?.scrollIntoView({ block: "start" });
+      return;
+    }
+    // quem abriu pode ter saído da lista (a nota respondida): então, o item aberto por último
+    const volta = origem.current?.isConnected ? origem.current : lista.current?.querySelector<HTMLElement>("[aria-current]");
+    volta?.focus();
   }, [opened, estreita]);
+  return { lista, detalhe };
+}
+
+/** A mesma largura do CSS do painel; medida antes de desenhar, para a lista não piscar. */
+function useAvisoDeEstreito(raiz: RefObject<HTMLDivElement | null>, avisar: ((narrow: boolean) => void) | undefined) {
+  const aoMudar = useEffectEvent((narrow: boolean) => avisar?.(narrow));
+  const ligado = avisar !== undefined;
+  useLayoutEffect(() => {
+    const el = raiz.current;
+    if (!ligado || !el) return;
+    let antes = false;
+    const medir = () => {
+      // 0: escondido (outra aba do app), e não estreito
+      if (el.clientWidth === 0) return;
+      const agora = el.clientWidth < breakpoints.sm;
+      if (agora !== antes) aoMudar((antes = agora));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [raiz, ligado]);
+}
+
+/** Quem estava com o foco no detalhe continua nele quando o item troca (o botão que respondeu saiu da tela): senão, o teclado voltaria ao começo da página. */
+function useFocoNaTroca(detailKey: string | undefined) {
+  const area = useRef<HTMLDivElement>(null);
+  const dentro = useRef(false);
+  const antes = useRef(detailKey);
+  useLayoutEffect(() => {
+    if (antes.current === detailKey) return;
+    antes.current = detailKey;
+    if (dentro.current && !document.activeElement?.closest("[data-detail]")) area.current?.focus();
+  }, [detailKey]);
+  return {
+    area,
+    noDetalhe: {
+      onFocus: () => (dentro.current = true),
+      // sem relatedTarget, o foco não foi a lugar nenhum: o elemento sumiu
+      onBlur: (e: FocusEvent<HTMLDivElement>) => {
+        if (e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) dentro.current = false;
+      },
+    },
+  };
+}
+
+/** Lista e detalhe lado a lado; na tela estreita, a lista e depois o detalhe, com voltar. Os dois ficam montados: dobrar o aparelho não perde o que se digitou. */
+export function MasterDetail(props: MasterDetailProps) {
+  const { variant = "page", list, listHeader, opened, onBack, backLabel, title, actions, children, footer, detailKey, detailLabel, onNarrowChange, ref, className, style, classNames, styles, ...rest } = useComponentProps("MasterDetail", {}, props);
+  const getStyles = useStyles("MasterDetail", classes, { className, style, classNames, styles });
+  const estreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
+  const { lista, detalhe } = useFocoDoDetalhe(opened, estreita);
+  const { area, noDetalhe } = useFocoNaTroca(detailKey);
+  const raiz = useRef<HTMLDivElement>(null);
+  const painel = variant === "panel";
+  const altura = useAlturaAteABase(raiz, painel, MENOR_PAINEL);
+  useAvisoDeEstreito(raiz, painel ? onNarrowChange : undefined);
+  const juntas = useMergeRefs([raiz, ref]);
   const cabecalho = opened && title !== undefined && (
-    <PageHeader order={2} title={title} backLabel={backLabel} onBack={estreita ? onBack : undefined}>
+    <PageHeader order={2} title={title} backLabel={backLabel} onBack={painel || estreita ? onBack : undefined}>
       {actions}
     </PageHeader>
   );
   const comCabecalho = hasContent(listHeader);
+  const estado = { "data-variant": variant, "data-opened": opened || undefined };
+  if (painel)
+    return (
+      <div {...rest} ref={juntas} {...estado} {...getStyles("root", altura === null ? {} : { "--panel-height": `${altura}px` })}>
+        <div className={classes["sides"]}>
+          <div ref={lista} {...getStyles("list")}>
+            {comCabecalho && <div {...getStyles("listHeader")}>{listHeader}</div>}
+            <div className={classes["scroll"]}>{list}</div>
+          </div>
+          <div ref={detalhe} tabIndex={-1} data-detail="" {...noDetalhe} {...getStyles("detail")}>
+            <div {...getStyles("detailHeader")}>{cabecalho}</div>
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a área que rola precisa do foco para rolar pelo teclado */}
+            <div key={detailKey} ref={area} role="region" aria-label={detailLabel} tabIndex={0} className={classes["scroll"]}>
+              {children}
+            </div>
+            {hasContent(footer) && <div {...getStyles("footer")}>{footer}</div>}
+          </div>
+        </div>
+      </div>
+    );
   return (
-    <div {...rest} data-opened={opened || undefined} data-with-list-header={comCabecalho || undefined} {...getStyles("root")}>
+    <div {...rest} ref={juntas} {...estado} data-with-list-header={comCabecalho || undefined} {...getStyles("root")}>
       {comCabecalho && <div {...getStyles("listHeader")}>{listHeader}</div>}
-      <div {...getStyles("list")}>{list}</div>
+      <div ref={lista} {...getStyles("list")}>{list}</div>
       <div ref={detalhe} tabIndex={-1} {...getStyles("detail")}>
         {/* com listHeader, o cabeçalho do item tem a linha dele, ao lado do listHeader (vazia sem item aberto) */}
         {comCabecalho ? <div {...getStyles("detailHeader")}>{cabecalho}</div> : cabecalho}

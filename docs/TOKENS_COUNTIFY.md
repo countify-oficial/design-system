@@ -340,7 +340,9 @@ Valores que a identidade já usa, agora com nome nos tokens:
 49. **FilterBar, FormFooter e MasterDetail** (aprovados em 03/12/2026, pelos desenhos), sem token novo:
     - `FilterBar`: filtros a `space 2`; a busca tem pelo menos `sidebarWidth` (264) e cresce; abaixo de 600, a linha toda.
     - `FormFooter`: fundo `nav`, divisória em cima, recuo `space 3`; aviso `sm` na `text2`; sem espaço, os botões descem.
-    - `MasterDetail`: 1/3 e 2/3, a `space 4`, a partir de 600.
+    - `MasterDetail`: 1/3 e 2/3, a `space 4`, a partir de 600. `variant="panel"` (desenho escolhido em 23/12/2026): a
+      lista com 40%, até 1,5 `sidebarWidth`; área com menos de 768, um de cada vez.
+    - `RecordList`, no mesmo desenho: linhas com recuo `space 3` × `space 4`; a aberta, com a `accentTint` e o traço do NavLink.
 50. **Peças do ERP no design system** (pedido em 03/12/2026: "nada só no ERP"):
     - `contentWidth` (`Container size`): sm 560 (bloco de campos), md 720 (ficha de uma coluna), lg 1120 (ficha com
       coluna lateral), xl 1320 (página). Dentro do `AppShell.Main`, o `Container` não repete a margem.

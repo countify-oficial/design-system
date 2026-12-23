@@ -1,10 +1,10 @@
 import { hasContent, useComponentProps, useMessages } from "@countify-oficial/provider";
-import type { ComponentPropsWithRef, ElementType, MouseEventHandler, ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, ElementType, MouseEventHandler, ReactNode } from "react";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
-import { Button } from "../Button/Button";
 import { HelpTip, useHelpLabel } from "../HelpTip/HelpTip";
 import { Icon } from "../Icon/Icon";
 import { Menu } from "../Menu/Menu";
+import { SplitButton } from "../SplitButton/SplitButton";
 import { useStyles, type StylesApiProps } from "../styles";
 import { Title } from "../Title/Title";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
@@ -98,27 +98,21 @@ function PageHeaderMore(props: PageHeaderMoreProps) {
   const { children, primary, "aria-label": nome, className, style, classNames, styles } = useComponentProps("PageHeaderMore", {}, props);
   const getStyles = useStyles("PageHeader", classes, { className, style, classNames, styles }, "more");
   const rotulo = nome ?? messages.moreActions;
-  const menu = (alvo: ReactNode) => (
-    <Menu position="bottom-end" closeOnMouseLeave>
-      <Menu.Target>{alvo as ReactElement<Record<string, unknown>>}</Menu.Target>
-      <Menu.Dropdown>{children}</Menu.Dropdown>
-    </Menu>
-  );
-  if (!hasContent(primary))
-    return menu(
-      <ActionIcon variant="default" aria-label={rotulo} {...getStyles("more")}>
-        <Icon name="dots" />
-      </ActionIcon>,
+  if (hasContent(primary))
+    return (
+      <SplitButton aria-label={messages.pageActions} menuLabel={rotulo} menu={children} closeOnMouseLeave {...getStyles("more")}>
+        {primary}
+      </SplitButton>
     );
   return (
-    <Button.Group aria-label={messages.pageActions} {...getStyles("more")}>
-      {primary}
-      {menu(
-        <Button aria-label={rotulo}>
+    <Menu position="bottom-end" closeOnMouseLeave>
+      <Menu.Target>
+        <ActionIcon variant="default" aria-label={rotulo} {...getStyles("more")}>
           <Icon name="dots" />
-        </Button>,
-      )}
-    </Button.Group>
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>{children}</Menu.Dropdown>
+    </Menu>
   );
 }
 

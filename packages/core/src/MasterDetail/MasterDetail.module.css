@@ -91,3 +91,113 @@
     min-height: var(--cf-touch-target);
   }
 }
+
+/* panel: um cartão só. Estreito, a página rola e a barra de baixo fica presa no alto das abas do celular */
+.root[data-variant="panel"] {
+  display: block;
+  container-type: inline-size;
+}
+
+.sides {
+  box-sizing: border-box;
+  border-radius: var(--cf-radius-md);
+  border: var(--cf-border-thin) solid var(--cf-color-divider);
+  background-color: var(--cf-color-card);
+}
+
+.sides .list,
+.sides .detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.sides .listHeader {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--cf-space-3);
+  padding: var(--cf-space-3) var(--cf-space-4);
+}
+
+.sides .listHeader > :first-child {
+  flex: none;
+}
+
+.sides .detailHeader:not(:empty) {
+  display: block;
+  padding: var(--cf-space-1) var(--cf-space-4);
+  border-bottom: var(--cf-border-thin) solid var(--cf-color-divider);
+}
+
+.sides .detail > .scroll {
+  padding: var(--cf-space-4);
+}
+
+.scroll:focus-visible {
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: calc(-1 * var(--cf-focus-ring-width));
+}
+
+.footer {
+  position: sticky;
+  z-index: var(--cf-z-sticky);
+  bottom: var(--main-tabs-top, 0);
+  padding: var(--cf-space-3) var(--cf-space-4);
+  border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+  border-radius: 0 0 var(--cf-radius-md) var(--cf-radius-md);
+  background-color: var(--cf-color-card);
+}
+
+/* pela largura da área, e não da janela: com duas telas lado a lado, cada uma tem a metade */
+@container not (min-width: 768px) {
+  .root:not([data-opened]) .detail,
+  .root[data-opened] .list {
+    display: none;
+  }
+
+  /* ao abrir, o começo do item não fica atrás da barra do alto nem das abas do app */
+  .sides .detail {
+    scroll-margin-block-start: calc(2 * var(--cf-app-shell-header-height));
+  }
+}
+
+@container (min-width: 768px) {
+  .root[data-variant="panel"] .sides {
+    display: grid;
+    /* a lista para de crescer em 1,5 menu lateral: o resto da tela é do item */
+    grid-template-columns: min(40%, calc(1.5 * var(--cf-app-shell-sidebar-width))) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: var(--panel-height, auto);
+    overflow: hidden;
+  }
+
+  .root[data-variant="panel"] :is(.list, .detail) {
+    display: flex;
+    min-height: 0;
+  }
+
+  .root[data-variant="panel"] .list {
+    border-inline-end: var(--cf-border-thin) solid var(--cf-color-divider);
+  }
+
+  .root[data-variant="panel"] .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .root[data-variant="panel"] .detail > .scroll {
+    padding: var(--cf-space-5) var(--cf-space-6);
+  }
+
+  .root[data-variant="panel"] .detailHeader {
+    display: none;
+  }
+
+  .root[data-variant="panel"] .footer {
+    position: static;
+    padding-inline: var(--cf-space-6);
+  }
+}

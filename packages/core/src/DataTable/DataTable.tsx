@@ -491,7 +491,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                       )}
                       {columns.map((c, i) =>
                         i === 0 ? (
-                          <Table.Th key={c.key} scope="row" {...papel("rowheader")} {...(tituloNaLista ? estreita(c) : {})} numeric={c.numeric}>
+                          <Table.Th key={c.key} scope="row" {...papel("rowheader")} data-wrap={c.wrap || undefined} {...(tituloNaLista ? estreita(c) : {})} numeric={c.numeric}>
                             {tituloNaLista && dica(c)}
                             {onRowClick ? <UnstyledButton onClick={() => onRowClick(row)}>{conteudo(c, row)}</UnstyledButton> : conteudo(c, row)}
                           </Table.Th>

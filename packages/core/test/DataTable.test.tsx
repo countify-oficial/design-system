@@ -578,4 +578,9 @@ describe("DataTable", () => {
     const quebram = document.querySelectorAll("[data-wrap]");
     expect([...quebram].map((c) => c.textContent)).toEqual([lojas[0]?.cidade]);
   });
+
+  it("coluna com wrap: vale também para a primeira, que é o cabeçalho da linha", () => {
+    render(<DataTable columns={colunas.map((c, i) => (i === 0 ? { ...c, wrap: true } : c))} rows={lojas.slice(0, 1)} getRowId={id} />);
+    expect(document.querySelector("[data-wrap]")).toBe(screen.getByRole("rowheader"));
+  });
 });

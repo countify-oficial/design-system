@@ -49,6 +49,17 @@ describe("FilterBar", () => {
     expect(within(folha).getByRole("button", { name: "Aplicar" })).toBeTruthy();
     await semViolacoes(baseElement);
   });
+
+  it("só a folha, sem filtro em linha: o botão fica em qualquer largura", async () => {
+    const { container } = render(<FilterBar search={<SearchInput />} count={1} onClear={vi.fn()} sheet={<button>Documento</button>} />);
+    expect(container.firstElementChild?.hasAttribute("data-narrow")).toBe(true);
+    // o limpar fica na folha, com os filtros
+    expect(screen.queryByRole("button", { name: "Limpar" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filtros (1)" }));
+    const folha = within(await screen.findByRole("dialog", { name: "Filtros" }));
+    expect(folha.getByRole("button", { name: "Documento" })).toBeTruthy();
+    expect(folha.getByRole("button", { name: "Limpar" })).toBeTruthy();
+  });
 });
 
 describe("FormFooter", () => {

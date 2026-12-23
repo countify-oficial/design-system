@@ -1,0 +1,43 @@
+/* o ⋯ (o que abre o menu: aberto, o menu põe guardas de foco depois dele, então não é pela posição): quadrado, da altura
+   do botão, e uma divisória curta e suave no lugar da linha de ponta a ponta */
+.root > [aria-haspopup] {
+  position: relative;
+  width: var(--cf-button-height-md);
+  padding-inline: 0;
+}
+
+/* sem a linha de ponta a ponta que o Button.Group põe entre dois cheios (o seletor precisa pesar mais que o dele) */
+.root[role="group"][data-orientation="horizontal"] > [data-variant][aria-haspopup] {
+  box-shadow: none;
+}
+
+.root > [aria-haspopup]::before {
+  content: "";
+  position: absolute;
+  inset-block: 28%;
+  inset-inline-start: 0;
+  width: var(--cf-border-thin);
+  background-color: currentColor;
+  opacity: 0.35;
+}
+
+@media (min-width: 768px) {
+  .root > [aria-haspopup] {
+    width: var(--cf-button-height-sm);
+  }
+}
+
+/* o foco: o anel de cada parte com os quatro cantos redondos (o outline seguiria os cantos retos do meio do grupo);
+   fica só na parte focada, para o teclado saber qual das duas vai */
+.root > :focus-visible {
+  outline: none;
+}
+
+.root > :focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * (var(--cf-focus-ring-width) + var(--cf-focus-ring-offset)));
+  border: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  border-radius: calc(var(--cf-radius-sm) + var(--cf-focus-ring-offset));
+  pointer-events: none;
+}

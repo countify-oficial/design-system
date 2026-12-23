@@ -1,0 +1,132 @@
+/* Lista de registros em duas linhas, ao lado do detalhe. A linha aberta é a do NavLink: fundo da tinta e o traço */
+.root {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--cf-font-sans);
+  line-height: var(--cf-line-height);
+}
+
+.groupLabel {
+  margin: 0;
+  padding: var(--cf-space-3) var(--cf-space-4) var(--cf-space-1);
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-medium);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  border-bottom: var(--cf-border-thin) solid var(--cf-color-divider);
+}
+
+.item[data-active] {
+  background-color: var(--cf-color-accent-tint);
+}
+
+.item[data-active]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--cf-space-1);
+  background-color: var(--cf-color-accent);
+}
+
+.select {
+  display: flex;
+  flex: none;
+  padding-block-start: var(--cf-space-3);
+  padding-inline-start: var(--cf-space-4);
+}
+
+.open {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--cf-space-3);
+  align-items: center;
+  min-width: 0;
+  padding: var(--cf-space-3) var(--cf-space-4);
+  text-align: start;
+}
+
+.open:focus-visible {
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: calc(-1 * var(--cf-focus-ring-width));
+}
+
+@media (hover: hover) {
+  .item:not([data-active]):hover {
+    background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
+  }
+}
+
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cf-color-text);
+  font-size: var(--cf-font-size-sm);
+  font-weight: var(--cf-font-weight-medium);
+}
+
+/* quebra em vez de cortar: o que vem no fim (o número, um aviso) não pode sumir na coluna estreita */
+.description {
+  align-self: start;
+  overflow-wrap: anywhere;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+}
+
+.end {
+  color: var(--cf-color-text);
+  font-size: var(--cf-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--cf-font-weight-medium);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.end[data-below] {
+  align-self: start;
+  color: var(--cf-color-text2);
+  font-size: var(--cf-font-size-xs);
+  font-weight: var(--cf-font-weight-regular);
+}
+
+/* a barra das marcadas: no alto da área que rola (computador) ou presa embaixo, no alto das abas (celular) */
+.bar {
+  position: sticky;
+  z-index: var(--cf-z-sticky);
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-space-1) var(--cf-space-2);
+  /* com botões ou só com a contagem, a mesma altura: a lista não pula */
+  box-sizing: border-box;
+  min-height: calc(var(--cf-button-height-sm) + 2 * var(--cf-space-2) + 2 * var(--cf-border-thin));
+  padding: var(--cf-space-2) var(--cf-space-4);
+  border-block: var(--cf-border-thin) solid var(--cf-color-divider);
+  background-color: var(--cf-color-card);
+  font-size: var(--cf-font-size-sm);
+  font-weight: var(--cf-font-weight-medium);
+}
+
+.bar[data-position="bottom"] {
+  top: auto;
+  bottom: var(--main-tabs-top, 0);
+}
+
+.barActions {
+  display: flex;
+  gap: var(--cf-space-2);
+}
