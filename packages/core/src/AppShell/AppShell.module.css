@@ -298,6 +298,13 @@ button.sidebarLogo {
   white-space: nowrap;
 }
 
+/* cinco itens dividem a barra: o nome comprido termina em "…" em vez de encostar no do lado */
+.item[data-place="tabs"] .label {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
 /* de 600 a 1279, o menu do topo só mostra os ícones */
 .item[data-place="header"] .label {
   display: none;

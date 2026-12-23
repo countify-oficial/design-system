@@ -1,5 +1,5 @@
 import { useMediaQuery } from "@countify-oficial/hooks";
-import { useComponentProps, useMessages } from "@countify-oficial/provider";
+import { hasContent, useComponentProps, useMessages } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
 import { useMergeRefs } from "@floating-ui/react";
 import { Children, useEffect, useState, type ComponentPropsWithRef, type ReactNode } from "react";
@@ -48,7 +48,7 @@ export function FilterBar(props: FilterBarProps) {
   // só a busca, sem filtro nenhum: na tela estreita não há o que abrir, então o botão "Filtros" não aparece
   const temFiltros = sheet !== undefined || Children.toArray(children).length > 0;
   return (
-    <div {...rest} ref={refs} data-with-actions={actions !== undefined || undefined} {...getStyles("root")}>
+    <div {...rest} ref={refs} data-with-actions={hasContent(actions) || undefined} {...getStyles("root")}>
       {search !== undefined && <div {...getStyles("search")}>{search}</div>}
       {!temFiltros ? null : estreita ? (
         <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setAberta(true)}>{messages.filters(count)}</Button>
@@ -58,7 +58,7 @@ export function FilterBar(props: FilterBarProps) {
           {limpar && <Button variant="subtle" size="sm" onClick={onClear}>{messages.clear}</Button>}
         </>
       )}
-      {actions !== undefined && (
+      {hasContent(actions) && (
         <>
           <div {...getStyles("actions")}>{actions}</div>
           <div aria-hidden {...getStyles("break")} />

@@ -44,6 +44,14 @@ export interface ModalProps
   fullScreen?: boolean | undefined;
 }
 
+/** Marca o meio que rola, para o rodapé ganhar a linha. A caixa muda de tamanho quando o conteúdo passa do que cabe. */
+function dizSeRola(meio: HTMLDivElement | null) {
+  if (!meio || typeof ResizeObserver === "undefined") return;
+  const observador = new ResizeObserver(() => meio.toggleAttribute("data-scrolls", meio.scrollHeight > meio.clientHeight));
+  observador.observe(meio);
+  return () => observador.disconnect();
+}
+
 /** Janela sobre a tela, com o véu: prende o foco, fecha com Esc e devolve o foco a quem abriu. */
 export function Modal(props: ModalProps) {
   const {
@@ -97,7 +105,7 @@ export function Modal(props: ModalProps) {
                     {withCloseButton && <CloseButton aria-label={closeButtonLabel} color="text2" onClick={onClose} {...getStyles("close")} />}
                   </div>
                 )}
-                <div {...getStyles("body")}>{children}</div>
+                <div ref={dizSeRola} {...getStyles("body")}>{children}</div>
                 {footer !== undefined && <footer {...getStyles("footer")}>{footer}</footer>}
               </section>
             </FocusTrap>

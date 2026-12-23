@@ -30,7 +30,7 @@ const nomes = () => screen.getAllByRole("rowheader").map((c) => c.textContent);
 // elemento que a leva, e o :hover sai (o seletor vale para a linha que o mouse pegar).
 const noLugarDaClasse: Record<string, string> = {
   "Table/Table.module.css": "root:table thead:thead tbody:tbody tfoot:tfoot tr:tr th:th td:td",
-  "DataTable/DataTable.module.css": "root:[data-narrow] detail:td[id] detailBody:td[id]>div expand:[data-row-expand] cellLabel:span[aria-hidden]",
+  "DataTable/DataTable.module.css": "root:[data-narrow] detail:td[id] detailBody:td[id]>div expand:[data-row-expand] cellLabel:span[data-cell-label]",
 };
 const seletores = (arquivo: string, filtro: RegExp) => {
   const troca = new Map(noLugarDaClasse[arquivo]?.split(" ").map((par) => par.split(":") as [string, string]));
@@ -326,6 +326,23 @@ describe("DataTable", () => {
     expect(pegos(/\[data-variant="cell"\]:has\(> input\)$/)).toEqual([screen.getByLabelText("Cidade de Lume Jardins").parentElement]);
     rerender(<DataTable columns={colunas} rows={lojas.slice(0, 1)} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />);
     expect(pegos(comLugar)).toEqual([]);
+  });
+
+  it("em lista: o leitor de tela ouve o nome da coluna, a célula vazia some e o ⋯ fica na linha do nome", () => {
+    const comAcoes: DataTableColumn<Loja>[] = [
+      { key: "nome", title: "Loja" },
+      { key: "vazia", title: "Prazo", render: () => "—" },
+      { key: "cidade", title: "Cidade" },
+      { key: "id", title: "Ações", topWhenNarrow: true, render: (l) => <button>Ações: {l.nome}</button> },
+    ];
+    render(<DataTable columns={comAcoes} rows={lojas.slice(0, 1)} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />);
+    // WCAG 1.3.1: em lista o cabeçalho sai, e o nome da coluna só existe na célula
+    expect(screen.getByRole("cell", { name: /^Cidade ?Fortaleza$/ })).toBeTruthy();
+    expect(screen.getByText("—").closest("td")?.hasAttribute("data-no-value")).toBe(true);
+    expect(screen.getByText("Fortaleza").closest("td")?.hasAttribute("data-no-value")).toBe(false);
+    expect(pegos(/\[data-top-narrow\]$/)).toEqual([screen.getByRole("button", { name: /^Ações/ }).closest("td")]);
+    // a caixa de cima diz o que marca
+    expect(screen.getByText("Selecionar todas desta página")).toBeTruthy();
   });
 
   it("em lista: papéis de tabela, nome da coluna na célula, ordenar e selecionar todas em cima", async () => {

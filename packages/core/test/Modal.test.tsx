@@ -22,6 +22,18 @@ function Janela({ tipo }: { tipo: "modal" | "drawer" }) {
 afterEach(() => vi.useRealTimers());
 
 describe("Modal e Drawer", () => {
+  it("Modal: marca o meio que rola, para a linha acima do rodapé", () => {
+    const altura = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(900);
+    const janela = <Modal opened onClose={() => undefined} title="Nota" footer={<Button>Fechar</Button>}>Itens</Modal>;
+    const { unmount } = render(janela);
+    expect(screen.getByText("Itens").hasAttribute("data-scrolls")).toBe(true);
+    unmount();
+    altura.mockReturnValue(0);
+    render(janela);
+    expect(screen.getByText("Itens").hasAttribute("data-scrolls")).toBe(false);
+    altura.mockRestore();
+  });
+
   it("Modal: janela com nome, foco dentro, Esc fecha e devolve o foco; trava a rolagem", async () => {
     const user = userEvent.setup();
     const { baseElement } = render(<Janela tipo="modal" />);
