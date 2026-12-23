@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { Button, DataTable, Text, type DataTableColumn } from "../src";
+import { Button, DataTable, Text, TextInput, type DataTableColumn } from "../src";
 import { semViolacoes } from "./setup";
 
 interface Loja {
@@ -30,7 +30,7 @@ const nomes = () => screen.getAllByRole("rowheader").map((c) => c.textContent);
 // elemento que a leva, e o :hover sai (o seletor vale para a linha que o mouse pegar).
 const noLugarDaClasse: Record<string, string> = {
   "Table/Table.module.css": "root:table thead:thead tbody:tbody tfoot:tfoot tr:tr th:th td:td",
-  "DataTable/DataTable.module.css": "root:[data-narrow] detail:td[id] detailBody:td[id]>div expand:[data-row-expand]",
+  "DataTable/DataTable.module.css": "root:[data-narrow] detail:td[id] detailBody:td[id]>div expand:[data-row-expand] cellLabel:span[aria-hidden]",
 };
 const seletores = (arquivo: string, filtro: RegExp) => {
   const troca = new Map(noLugarDaClasse[arquivo]?.split(" ").map((par) => par.split(":") as [string, string]));
@@ -308,6 +308,24 @@ describe("DataTable", () => {
     const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
     expect(css).toMatch(/\[type="radio"\]\), \[data-truncate\]\) \{\s+flex-wrap: wrap;/);
     expect(css).toMatch(/\[type="radio"\]\), \[data-truncate\]\) > :not\(\.cellLabel\) \{\s+flex-grow: 1;/);
+  });
+
+  it("em lista com campo de célula: o lugar do ícone vale para todos os valores; sem campo de célula, nada muda", () => {
+    const comCampo: DataTableColumn<Loja>[] = [
+      { key: "nome", title: "Loja" },
+      { key: "cidade", title: "Cidade", render: (l) => <TextInput variant="cell" aria-label={`Cidade de ${l.nome}`} defaultValue={l.cidade} /> },
+      { key: "uf", title: "UF", stackWhenNarrow: true, render: (l) => <TextInput variant="cell" aria-label={`UF de ${l.nome}`} /> },
+      { key: "vendas", title: "Vendas", numeric: true },
+    ];
+    const tabela = <DataTable columns={comCampo} rows={lojas.slice(0, 1)} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />;
+    const { rerender } = render(tabela);
+    const comLugar = /table:has\(.*\[data-variant="cell"\] > input\)$/;
+    expect(pegos(comLugar)).toEqual([screen.getByRole("table", { name: "Lojas" })]);
+    // o valor sem campo recua o mesmo tanto; a caixa de marcar, a primeira coluna e a empilhada (stackWhenNarrow) não
+    expect(pegos(/:not\(:has\(input\)\):has\(> \.cellLabel\)$/)).toEqual([screen.getByText("1.520").closest("td")]);
+    expect(pegos(/\[data-variant="cell"\]:has\(> input\)$/)).toEqual([screen.getByLabelText("Cidade de Lume Jardins").parentElement]);
+    rerender(<DataTable columns={colunas} rows={lojas.slice(0, 1)} getRowId={id} narrowLayout="list" selectable aria-label="Lojas" />);
+    expect(pegos(comLugar)).toEqual([]);
   });
 
   it("em lista: papéis de tabela, nome da coluna na célula, ordenar e selecionar todas em cima", async () => {
