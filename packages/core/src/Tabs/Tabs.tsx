@@ -3,10 +3,13 @@ import { useComponentProps } from "@countify-oficial/provider";
 import {
   createContext,
   useContext,
+  useLayoutEffect,
+  useRef,
   type ComponentPropsWithRef,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useMergeRefs } from "@floating-ui/react";
 import { useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./Tabs.module.css";
@@ -115,7 +118,7 @@ export interface TabsListProps
 /** A lista de abas (role tablist). */
 export function TabsList(props: TabsListProps) {
   const c = useTabs();
-  const { grow, bleed, className, style, classNames, styles, ...rest } =
+  const { grow, bleed, ref, className, style, classNames, styles, ...rest } =
     useComponentProps("TabsList", {}, props);
   const getStyles = useStyles(
     "Tabs",
@@ -123,8 +126,24 @@ export function TabsList(props: TabsListProps) {
     { className, style, classNames, styles },
     "list",
   );
+  // a fileira que rola mostra inteira a aba aberta, também a que já abre pelo valor inicial
+  const list = useRef<HTMLDivElement>(null);
+  const listRef = useMergeRefs([list, ref]);
+  useLayoutEffect(() => {
+    const el = list.current;
+    const tab = el?.querySelector('[role="tab"][aria-selected="true"]');
+    if (!el || !tab) return;
+    const { paddingLeft, paddingRight } = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    const t = tab.getBoundingClientRect();
+    const before = t.left - box.left - parseFloat(paddingLeft);
+    const after = t.right - box.right + parseFloat(paddingRight);
+    if (before < 0) el.scrollLeft += before;
+    else if (after > 0) el.scrollLeft += Math.min(after, before);
+  }, [c.valor]);
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-orientation={c.orientation}
       data-variant={c.variant}

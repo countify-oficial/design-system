@@ -5,6 +5,7 @@ import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
 import type { PolymorphicProps } from "../polymorphic";
 import { useStyles, type StylesApiProps } from "../styles";
 import { LabelWithHelp } from "../HelpTip/HelpTip";
+import { useCellError } from "./useCellError";
 import classes from "./Input.module.css";
 
 // ---------- InputWrapper: rótulo, descrição e erro em volta do campo
@@ -34,6 +35,7 @@ export function InputWrapper(props: InputWrapperProps) {
   const messages = useMessages();
   const { id, label, description, help, helpLabel, error, withAsterisk, children, className, style, classNames, styles, ...rest } = useComponentProps("InputWrapper", {}, props);
   const getStyles = useStyles("InputWrapper", { root: classes["wrapper"] ?? "", label: classes["label"] ?? "", required: classes["required"] ?? "", description: classes["description"] ?? "", error: classes["error"] ?? "" }, { className, style, classNames, styles });
+  const errorRef = useCellError(hasContent(error));
   return (
     <div {...rest} {...getStyles("root")}>
       {hasContent(label) && (
@@ -46,7 +48,7 @@ export function InputWrapper(props: InputWrapperProps) {
       )}
       {children}
       {hasContent(description) && <p id={`${id}-description`} {...getStyles("description")}>{description}</p>}
-      {hasContent(error) && <p id={`${id}-error`} role="alert" {...getStyles("error")}>{error}</p>}
+      {hasContent(error) && <p ref={errorRef} id={`${id}-error`} role="alert" {...getStyles("error")}>{error}</p>}
     </div>
   );
 }
