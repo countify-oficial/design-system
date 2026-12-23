@@ -162,6 +162,10 @@
   min-inline-size: 100%;
 }
 
+.root > * > table > tbody > tr > [data-wrap] {
+  white-space: normal;
+}
+
 /* data-list: a DataTable o põe (narrowLayout="list") quando a moldura tem menos de 600 px ou as colunas não cabem nela */
 .root[data-list] > * > .narrowBar {
   display: flex;
