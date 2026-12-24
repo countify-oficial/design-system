@@ -1,5 +1,19 @@
 # @countify-oficial/core
 
+## 0.27.0
+
+### Minor Changes
+
+- 87af180: Accordion.Control: novo `aside`, à direita do título e fora do botão que abre (uma caixinha, uma ação); com ele, a seta vem antes do título.
+- 99ef4fc: AppShell: no computador, só o corpo da tela rola, e o topo, o menu e o véu das janelas vão de borda a borda mesmo com a barra de rolagem à vista (Windows, Mac com mouse); a página não reserva mais o lugar da barra (`scrollbar-gutter`), e o rodapé do AuthLayout chega à borda. AppShell.TabBar: as abas do celular saem suavemente ao rolar para baixo e voltam ao rolar para cima perto do começo da página; o que se apoia nelas (FormFooter, ActionBar, a barra das marcadas) desce junto. Só o gesto da pessoa as esconde: a página que o programa rola, não. Tokens: duração `slower` (320 ms).
+- 7700828: DataTable `pageSize="fit"`: a página enche a janela de verdade. Conta a altura de cada linha (uma linha de duas alturas não encolhe mais a tabela toda), mostra inteira a lista que cabe sem as páginas embaixo, mede de novo em qualquer página quando a janela, a largura ou o zoom mudam, e também quando a tabela que nasceu escondida aparece (aba interna). A própria tabela evita o vai e vem das linhas de alturas diferentes: quem busca no servidor só passa `pageSize="fit"` e guarda o `onPageSizeChange`. MasterDetail `panel` e SplitView: a altura até a base da janela respeita o zoom do painel.
+
+### Patch Changes
+
+- Updated dependencies [99ef4fc]
+  - @countify-oficial/tokens@0.15.0
+  - @countify-oficial/provider@0.16.2
+
 ## 0.26.0
 
 ### Minor Changes
