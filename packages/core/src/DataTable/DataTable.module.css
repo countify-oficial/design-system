@@ -6,6 +6,12 @@
   gap: var(--cf-space-3);
 }
 
+/* a barra de ações cobre a base da janela: o lugar dela fica embaixo da tabela, e no fim da rolagem as páginas aparecem. Margem, que o
+   pageSize="fit" não desconta: um recuo tiraria linhas da página ao marcar uma */
+.root[data-with-bar] {
+  margin-block-end: calc(var(--cf-button-height-md) + var(--cf-space-6));
+}
+
 /* coluna da caixa de marcar: só a largura da caixa */
 /* a largura de um fio (1px), e não 0: o Safari lê largura 0 como "automática" e a coluna da caixa ganhava parte da sobra, com um vão
    diferente em cada tabela antes da primeira coluna (dono, 11/12/2026) */

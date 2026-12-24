@@ -357,7 +357,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   useLinhasQueCabem({ ligada: ajustar, moldura, decidirModo: () => emLista && decidirLista(), ids: loading ? null : idsDaPagina, total: linhas, pagina, irPara: setPagina, aoMudar: (n) => (setMedida(n), onPageSizeChange?.(n)) });
 
   return (
-    <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} data-expandable={expandedRowContent ? true : undefined} {...getStyles("root")}>
+    <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} data-expandable={expandedRowContent ? true : undefined} data-with-bar={comBarra || undefined} {...getStyles("root")}>
       <Table.ScrollContainer ref={moldura} maxHeight={maxHeight}>
         {emLista && (selectable || ordenaveis.length > 0) && (
           <div {...getStyles("narrowBar")}>
