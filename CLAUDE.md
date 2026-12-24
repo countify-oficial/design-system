@@ -12,6 +12,7 @@ O repositório é **público**: nada de segredo, dado de cliente, interno de out
 ## Conferir antes de entregar
 
 `pnpm check` (build, tipos, lint e testes) e, se mudou dependência, `pnpm audit`. Mudança que um app sente leva changeset.
+Mudou medida, largura ou altura na web: abrir na tela de referência, onde nada pode mudar, e em 800×600, 1366×768 e 2560×1440, no Chrome e no WebKit ([codigo.md](specs/codigo.md), "Proporção da tela").
 
 ## Ao entregar
 
