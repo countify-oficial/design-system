@@ -195,6 +195,8 @@ describe("DataTable", () => {
     expect([todas.checked, todas.indeterminate]).toEqual([false, true]);
     expect(screen.getByRole("status").textContent).toBe("1 selecionada");
     expect(within(screen.getByRole("toolbar", { name: "Ações das linhas selecionadas" })).getByRole("button", { name: "Mover" })).toBeTruthy();
+    // o lugar da barra embaixo da tabela, só enquanto ela está à vista
+    expect(container.querySelector("[data-with-bar]")).toBeTruthy();
 
     fireEvent.click(todas);
     expect(onSelectedIdsChange).toHaveBeenLastCalledWith(["1", "2", "3"]);
@@ -212,7 +214,7 @@ describe("DataTable", () => {
   });
 
   it("seleção controlada: as caixas seguem selectedIds; a barra sai sem a contagem", async () => {
-    const { rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} selectable selectedIds={["2"]} onSelectedIdsChange={() => undefined} actions="Mover" />);
+    const { container, rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} selectable selectedIds={["2"]} onSelectedIdsChange={() => undefined} actions="Mover" />);
     expect(screen.getByRole("toolbar").textContent).toBe("1 selecionadaMover");
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Selecionar Ávila Centro" }).checked).toBe(true);
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Brisa" }));
@@ -220,6 +222,7 @@ describe("DataTable", () => {
     rerender(<DataTable columns={colunas} rows={lojas} getRowId={id} selectable selectedIds={[]} onSelectedIdsChange={() => undefined} actions="Mover" />);
     expect(screen.getByRole("toolbar").textContent).toBe("Mover");
     await waitFor(() => expect(screen.queryByRole("toolbar")).toBeNull());
+    expect(container.querySelector("[data-with-bar]")).toBeNull();
   });
 
   it("linha clicável: abre pela linha e pelo botão do nome; a caixa de marcar não abre", () => {
