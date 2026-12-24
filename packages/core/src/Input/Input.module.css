@@ -188,9 +188,6 @@
 }
 
 .input {
-  /* com escala, a largura natural vem do provider: o navegador a arredonda em cada tamanho de letra */
-  contain: var(--cf-field-contain);
-  contain-intrinsic-inline-size: var(--input-natural-width, var(--cf-field-natural-width));
   flex: 1;
   align-self: stretch;
   min-width: 0;
@@ -204,6 +201,15 @@
   font: inherit;
   font-size: var(--input-fz);
   text-align: start;
+}
+
+/* com escala, a largura natural do campo de texto vem do provider: o navegador a arredonda em cada tamanho de letra. Só no
+   <input>: a do select e a do botão de arquivo são a do que está escrito neles. Sem contain-intrinsic, o campo sumiria */
+@supports (contain-intrinsic-inline-size: 1em) {
+  input.input {
+    contain: var(--cf-field-contain);
+    contain-intrinsic-inline-size: var(--input-natural-width, var(--cf-field-natural-width));
+  }
 }
 
 .input::placeholder {
