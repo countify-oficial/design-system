@@ -1,5 +1,12 @@
 # @countify-oficial/core
 
+## 0.27.2
+
+### Patch Changes
+
+- 209f0e1: FilterBar: `stacked` põe os filtros na segunda linha também sem ações, para a barra ser igual para quem pode e para quem não pode adicionar. Desligada por padrão; a barra estreita não muda.
+- 3ed1eec: Transition (Modal, Drawer, Dialog, ActionBar, FloatingWindow e LoadingOverlay): a janela que a tela manda fechar no instante em que termina de abrir fecha mesmo. Antes, ela podia ficar na frente de tudo, vazia, até recarregar a página.
+
 ## 0.27.1
 
 ### Patch Changes
