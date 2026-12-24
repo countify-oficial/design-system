@@ -1,3 +1,4 @@
+import { useScreenScale } from "@countify-oficial/hooks";
 import { useLayoutEffect, useState, type RefObject } from "react";
 
 /** O zoom de CSS que vale em `el` (o de cada painel do SplitView). Em navegador antigo, nenhum. */
@@ -24,13 +25,14 @@ export function espacoAteABase(el: Element): number {
 /** A altura da área: a de `espacoAteABase`, nos px dela. Não depende do conteúdo. `null` enquanto desligada. */
 export function useAlturaAteABase(ref: RefObject<HTMLElement | null>, ligada: boolean, minima: number): number | null {
   const [altura, setAltura] = useState<number | null>(null);
+  const escala = useScreenScale();
   useLayoutEffect(() => {
     const el = ref.current;
     if (!ligada || !el) {
       setAltura(null);
       return;
     }
-    const medir = () => setAltura(Math.max(minima, espacoAteABase(el) / zoomDe(el)));
+    const medir = () => setAltura(Math.max(minima * escala, espacoAteABase(el) / zoomDe(el)));
     window.addEventListener("resize", medir);
     // o que vem acima muda de altura (a barra de rolagem das abas), entra ou sai (um aviso)
     const ro = new ResizeObserver(medir);
@@ -49,6 +51,6 @@ export function useAlturaAteABase(ref: RefObject<HTMLElement | null>, ligada: bo
       ro.disconnect();
       vizinhos.disconnect();
     };
-  }, [ref, ligada, minima]);
+  }, [ref, ligada, minima, escala]);
   return altura;
 }

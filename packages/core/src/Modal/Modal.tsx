@@ -7,7 +7,7 @@ import { keyboardInset } from "../keyboardInset";
 import { Overlay } from "../Overlay/Overlay";
 import { Portal } from "../Portal/Portal";
 import { useCloseOnEscape, useScrollLock } from "../scrollLock";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { Transition } from "../Transition/Transition";
 import classes from "./Modal.module.css";
 
@@ -73,7 +73,7 @@ export function Modal(props: ModalProps) {
     if (closeOnClickOutside && comecouFora.current && e.target === e.currentTarget) onClose();
     comecouFora.current = false;
   };
-  const tamanho = typeof size === "number" ? `${size}px` : size;
+  const tamanho = sizeValue(size);
   return (
     <Portal>
       <Transition mounted={opened} transition="fade" duration="base">

@@ -112,7 +112,7 @@
 }
 
 /* estreito: cada campo vira um par, o nome em cima e antes → depois embaixo, sem rolar para o lado */
-@container (max-width: 599px) {
+@container (max-width: 37.4375rem) {
   .table,
   .table tbody {
     display: block;

@@ -29,7 +29,7 @@ import {
 } from "react";
 import { Icon } from "../Icon/Icon";
 import { usePopoverBase, type PopoverBase } from "../Popover/usePopover";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import inputClasses from "../Input/Input.module.css";
 import classes from "./Combobox.module.css";
 
@@ -354,9 +354,7 @@ function ComboboxRoot(props: ComboboxProps) {
   const altura =
     maxDropdownHeight === undefined
       ? "var(--_default-height)"
-      : typeof maxDropdownHeight === "number"
-        ? `${maxDropdownHeight}px`
-        : maxDropdownHeight;
+      : sizeValue(maxDropdownHeight);
   return (
     <ComboboxContext
       value={{

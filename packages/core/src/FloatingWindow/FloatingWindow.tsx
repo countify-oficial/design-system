@@ -1,10 +1,10 @@
-import { useControllableState, useId } from "@countify-oficial/hooks";
+import { useControllableState, useId, useScreenScale } from "@countify-oficial/hooks";
 import { useComponentProps } from "@countify-oficial/provider";
 import { space } from "@countify-oficial/tokens";
 import { useState, type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { Portal } from "../Portal/Portal";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { Transition } from "../Transition/Transition";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
@@ -32,17 +32,19 @@ export function FloatingWindow(props: FloatingWindowProps) {
     useComponentProps("FloatingWindow", {}, props);
   const getStyles = useStyles("FloatingWindow", classes, { className, style, classNames, styles });
   const base = useId(id);
-  const [pos, setPos] = useControllableState({ value: position, defaultValue: defaultPosition ?? { x: space[8], y: space[8] }, onChange: onPositionChange });
+  const escala = useScreenScale();
+  const borda = space[8] * escala;
+  const [pos, setPos] = useControllableState({ value: position, defaultValue: defaultPosition ?? { x: borda, y: borda }, onChange: onPositionChange });
   const [arraste, setArraste] = useState<{ dx: number; dy: number } | null>(null);
-  const limitar = (x: number, y: number) => ({ x: Math.max(0, Math.min(x, window.innerWidth - 2 * space[8])), y: Math.max(0, Math.min(y, window.innerHeight - 2 * space[8])) });
+  const limitar = (x: number, y: number) => ({ x: Math.max(0, Math.min(x, window.innerWidth - 2 * borda)), y: Math.max(0, Math.min(y, window.innerHeight - 2 * borda)) });
   const aoTeclar = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const passo = e.shiftKey ? space[8] : space[2];
+    const passo = e.shiftKey ? borda : space[2] * escala;
     const d = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] }[e.key];
     if (!d) return;
     e.preventDefault();
     setPos(limitar(pos.x + (d[0] ?? 0), pos.y + (d[1] ?? 0)));
   };
-  const largura = typeof size === "number" ? `${size}px` : size;
+  const largura = sizeValue(size);
   return (
     <Portal>
       <Transition mounted={opened} transition="scale" duration="fast">

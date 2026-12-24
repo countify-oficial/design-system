@@ -10,7 +10,7 @@ import type { ModalBaseProps } from "../Modal/Modal";
 import { Overlay } from "../Overlay/Overlay";
 import { Portal } from "../Portal/Portal";
 import { useCloseOnEscape, useScrollLock } from "../scrollLock";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { Transition, type TransitionName } from "../Transition/Transition";
 import classes from "./Drawer.module.css";
 
@@ -66,7 +66,6 @@ export function Drawer(props: DrawerProps) {
     onPointerUp: soltar,
     onPointerCancel: soltar,
   };
-  const largura = typeof size === "number" ? `${size}px` : size;
   return (
     <Portal>
       <Transition mounted={opened} transition="fade" duration="slow">
@@ -80,7 +79,7 @@ export function Drawer(props: DrawerProps) {
             data-position={pos.base}
             data-position-sm={pos.sm}
             onClick={(e: MouseEvent<HTMLDivElement>) => closeOnClickOutside && e.target === e.currentTarget && onClose()}
-            {...getStyles("inner", { "--drawer-size": largura ?? "var(--cf-side-panel-width)" })}
+            {...getStyles("inner", { "--drawer-size": sizeValue(size) ?? "var(--cf-side-panel-width)" })}
           >
             <FocusTrap active={opened} returnFocus={returnFocus}>
               <section

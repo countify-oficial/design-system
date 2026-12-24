@@ -1,7 +1,7 @@
 import { useComponentProps } from "@countify-oficial/provider";
 import { ringProgress, type ColorRole } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { colorVar, useStyles, type StylesApiProps } from "../styles";
+import { colorVar, sizeValue, useStyles, type StylesApiProps } from "../styles";
 import classes from "./RingProgress.module.css";
 
 export interface RingProgressSection {
@@ -38,8 +38,8 @@ export function RingProgress(props: RingProgressProps) {
   // cada parte começa onde a anterior terminou
   const inicios = comprimentos.map((_, i) => comprimentos.slice(0, i).reduce((a, b) => a + b, 0));
   return (
-    <div {...rest} {...getStyles("root", { "--ring-size": `${size}px` })}>
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden={sections.every((s) => !s.label) || undefined} {...getStyles("svg")}>
+    <div {...rest} {...getStyles("root", { "--ring-size": sizeValue(size) })}>
+      <svg viewBox={`0 0 ${size} ${size}`} aria-hidden={sections.every((s) => !s.label) || undefined} {...getStyles("svg")}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={espessura} {...getStyles("track")} />
         {sections.map((s, i) => (
             <circle

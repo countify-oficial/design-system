@@ -26,7 +26,7 @@ describe("Table", () => {
     fireEvent.click(screen.getByRole("button", { name: "Entradas" }));
     expect(ordenar).toHaveBeenCalled();
     expect(screen.getByRole("cell", { name: "1.102" }).hasAttribute("data-numeric")).toBe(true);
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--table-max-height")).toBe("300px");
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--table-max-height")).toBe("calc(300 * var(--cf-px, 1px))");
     await semViolacoes(container);
   });
 

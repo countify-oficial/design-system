@@ -1,7 +1,8 @@
-import { useControllableState, useReducedMotion } from "@countify-oficial/hooks";
+import { useControllableState, useReducedMotion, useScreenScale } from "@countify-oficial/hooks";
 import { autoUpdate, flip, offset, shift, size, useFloating, useTransitionStyles, type Placement, type UseFloatingReturn } from "@floating-ui/react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { duration, resolveSpacing, type Spacing } from "@countify-oficial/tokens";
+import { sizeValue } from "../styles";
 
 export interface FloatingOptions {
   opened?: boolean | undefined;
@@ -36,6 +37,7 @@ export interface PopoverBase extends UseFloatingReturn {
 // fallbackPlacements: os lados que o flip tenta depois do pedido (o Menu.Sub: na tela estreita, embaixo do item)
 export function usePopoverBase({ opened, defaultOpened, onChange, position = "bottom", offset: distancia = "sm", width, closeOnMouseLeave, nodeId, fallbackPlacements }: FloatingOptions & { nodeId?: string | undefined; fallbackPlacements?: Placement[] | undefined }): PopoverBase {
   const [aberto, setAberto] = useControllableState({ value: opened, defaultValue: defaultOpened ?? false, onChange });
+  const escala = useScreenScale();
   const flutuante = useFloating({
     nodeId,
     open: aberto,
@@ -45,12 +47,12 @@ export function usePopoverBase({ opened, defaultOpened, onChange, position = "bo
     transform: false,
     whileElementsMounted: autoUpdate,
     middleware: [
-      offset(resolveSpacing(distancia)),
+      offset(resolveSpacing(distancia) * escala),
       // "alignment": só passa para o outro eixo (embaixo/em cima) quando nenhum lado do eixo pedido cabe
       flip(fallbackPlacements && { fallbackPlacements, crossAxis: "alignment" }),
-      shift({ padding: resolveSpacing("sm") }),
+      shift({ padding: resolveSpacing("sm") * escala }),
       size({
-        padding: resolveSpacing("sm"),
+        padding: resolveSpacing("sm") * escala,
         apply({ rects, elements, availableHeight }) {
           if (width === "target") elements.floating.style.width = `${rects.reference.width}px`;
           // a altura que cabe na tela daquele lado: o Menu usa como max-height e rola por dentro
@@ -64,7 +66,7 @@ export function usePopoverBase({ opened, defaultOpened, onChange, position = "bo
     duration: reduzir ? 0 : duration.fast,
     initial: { opacity: 0, transform: "scale(0.98)" },
   });
-  const larguraFixa: CSSProperties = width !== undefined && width !== "target" ? { width: typeof width === "number" ? `${width}px` : width } : {};
+  const larguraFixa: CSSProperties = width !== undefined && width !== "target" ? { width: sizeValue(width) } : {};
   const espera = useRef<number>(undefined);
   const ficar = () => window.clearTimeout(espera.current);
   useEffect(() => () => window.clearTimeout(espera.current), []);

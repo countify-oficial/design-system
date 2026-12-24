@@ -524,7 +524,7 @@ describe("DataTable", () => {
     const comLargura: DataTableColumn<Loja>[] = [...(nome ? [nome] : []), { key: "cidade", title: "Cidade", width: 96, render: (l) => <input aria-label={`Cidade de ${l.nome}`} defaultValue={l.cidade} /> }];
     render(<DataTable columns={comLargura} rows={lojas.slice(0, 1)} getRowId={id} />);
     const th = screen.getByRole("columnheader", { name: "Cidade" });
-    expect([th.style.width, th.style.minWidth]).toEqual(["96px", "96px"]);
+    expect([th.style.width, th.style.minWidth]).toEqual(["calc(96 * var(--cf-px, 1px))", "calc(96 * var(--cf-px, 1px))"]);
     expect(screen.getByLabelText("Cidade de Lume Jardins").closest("td")?.hasAttribute("data-fixed-width")).toBe(true);
     expect(screen.getByRole("rowheader").hasAttribute("data-fixed-width")).toBe(false);
     // a regra que zera a largura natural do <input> nessas células; na ficha do celular ela volta (lá não há coluna)

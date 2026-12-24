@@ -54,6 +54,8 @@
   align-items: center;
   min-width: 0;
   padding: var(--cf-space-3) var(--cf-space-4);
+  /* o que o fio passa da proporção, ou falta, como na Table */
+  padding-bottom: calc(var(--cf-space-3) - (var(--cf-border-thin) - var(--cf-px)));
   text-align: start;
 }
 

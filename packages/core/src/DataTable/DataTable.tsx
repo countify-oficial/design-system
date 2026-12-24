@@ -1,4 +1,4 @@
-import { useControllableState } from "@countify-oficial/hooks";
+import { useControllableState, useScreenScale } from "@countify-oficial/hooks";
 import { formatNumber, hasContent, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
@@ -10,7 +10,7 @@ import { Icon } from "../Icon/Icon";
 import { Pagination } from "../Pagination/Pagination";
 import { Select } from "../Select/Select";
 import { Skeleton } from "../Skeleton/Skeleton";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { Table, type TableDensity } from "../Table/Table";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
@@ -314,19 +314,20 @@ export function DataTable<T>(props: DataTableProps<T>) {
   // mede, a altura da raiz e a rolagem da moldura ficam presas, para a página não perder a rolagem
   const moldura = useRef<HTMLDivElement>(null);
   const regua = useRef<HTMLSpanElement>(null);
+  const escala = useScreenScale();
   const decidirLista = () => {
     const el = moldura.current;
     const raiz = el?.parentElement;
     if (!el || !raiz) return;
     const emFicha = raiz.hasAttribute("data-list");
-    if (emFicha && el.clientWidth < 600) return;
+    if (emFicha && el.clientWidth < 600 * escala) return;
     const altura = raiz.style.getPropertyValue("min-height");
     const topo = el.scrollTop;
     if (emFicha) {
       raiz.style.setProperty("min-height", `${raiz.offsetHeight}px`);
       raiz.removeAttribute("data-list");
     }
-    raiz.toggleAttribute("data-list", el.clientWidth < 600 || el.scrollWidth > el.clientWidth);
+    raiz.toggleAttribute("data-list", el.clientWidth < 600 * escala || el.scrollWidth > el.clientWidth);
     if (emFicha) {
       raiz.style.setProperty("min-height", altura);
       el.scrollTop = topo;
@@ -356,7 +357,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
       observador?.disconnect();
       raiz?.removeAttribute("data-list");
     };
-  }, [emLista]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- decidirLista muda a cada render, e só a escala muda a conta dela
+  }, [emLista, escala]);
   // depois de decidir se vira lista: em fichas, a página tem outro tamanho
   useLinhasQueCabem({ ligada: ajustar, moldura, decidirModo: () => emLista && decidirLista(), ids: loading ? null : idsDaPagina, total: linhas, pagina, irPara: setPagina, aoMudar: (n) => (setMedida(n), onPageSizeChange?.(n)) });
 
@@ -415,7 +417,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   key={c.key}
                   {...papel("columnheader")}
                   numeric={c.numeric}
-                  style={c.width === undefined ? undefined : { width: c.width, minWidth: c.width }}
+                  style={c.width === undefined ? undefined : { width: sizeValue(c.width), minWidth: sizeValue(c.width) }}
                   sort={c.sortable ? (ordem?.key === c.key ? ordem.direction : "none") : undefined}
                   onSort={c.sortable ? () => ordenar(c.key) : undefined}
                 >

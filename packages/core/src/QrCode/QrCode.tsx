@@ -1,6 +1,6 @@
 import { useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { ComponentPropsWithRef } from "react";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import classes from "./QrCode.module.css";
 
 export interface QrCodeProps extends StylesApiProps<"root" | "image">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "children"> {
@@ -26,7 +26,7 @@ export function QrCode(props: QrCodeProps) {
   return (
     // com fundo, o modo claro: preto sobre branco
     <div data-dark={semFundo || undefined} data-cf-color-scheme={semFundo ? undefined : "light"} {...rest} {...getStyles("root")}>
-      <img src={src} alt={alt} width={size} height={size} {...getStyles("image")} />
+      <img src={src} alt={alt} width={size} height={size} {...getStyles("image", { "--qr-size": sizeValue(size) })} />
     </div>
   );
 }

@@ -54,7 +54,7 @@ describe("SkeletonLoader", () => {
     const s = screen.getByRole("status");
     expect(s.style.getPropertyValue("--sg-cols")).toBe("2");
     expect(blocos(s).slice(0, 3).map((b) => [b.style.getPropertyValue("--sk-width"), b.style.getPropertyValue("--sk-height")]))
-      .toEqual([["96px", "16px"], ["140px", "32px"], ["112px", "16px"]]);
+      .toEqual([["calc(96 * var(--cf-px, 1px))", "calc(16 * var(--cf-px, 1px))"], ["calc(140 * var(--cf-px, 1px))", "calc(32 * var(--cf-px, 1px))"], ["calc(112 * var(--cf-px, 1px))", "calc(16 * var(--cf-px, 1px))"]]);
     expect(blocos(s)).toHaveLength(6);
   });
 

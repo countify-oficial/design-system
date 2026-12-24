@@ -10,6 +10,8 @@
 
 .image {
   display: block;
+  width: var(--qr-size);
+  height: var(--qr-size);
   object-fit: contain;
   mix-blend-mode: screen;
 }

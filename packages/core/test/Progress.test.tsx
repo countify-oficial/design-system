@@ -16,7 +16,7 @@ describe("Progress, RingProgress e SemiCircleProgress", () => {
   it("RingProgress: 120 por padrão, espessura de 1/5, partes em sequência", () => {
     const { container } = render(<RingProgress sections={[{ value: 25, color: "accent", label: "Compraram" }, { value: 25, color: "up" }]} label="50%" />);
     const svg = container.querySelector("svg");
-    expect(svg?.getAttribute("width")).toBe("120");
+    expect(svg?.getAttribute("viewBox")).toBe("0 0 120 120");
     const [trilho, a, b] = Array.from(container.querySelectorAll("circle"));
     expect(trilho?.getAttribute("stroke-width")).toBe("24");
     const volta = 2 * Math.PI * 48;
