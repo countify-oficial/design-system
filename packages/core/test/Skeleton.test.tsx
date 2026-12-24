@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { Skeleton } from "../src";
 
 describe("Skeleton", () => {
-  it("bloco decorativo que pulsa; números viram px", () => {
+  it("bloco decorativo que pulsa; números viram px do desenho", () => {
     const { container } = render(<Skeleton height={32} width="60%" />);
     const s = container.firstElementChild as HTMLElement;
     expect(s.getAttribute("aria-hidden")).toBe("true");
     expect(s.hasAttribute("data-animate")).toBe(true);
-    expect([s.style.getPropertyValue("--sk-height"), s.style.getPropertyValue("--sk-width")]).toEqual(["32px", "60%"]);
+    expect([s.style.getPropertyValue("--sk-height"), s.style.getPropertyValue("--sk-width")]).toEqual(["calc(32 * var(--cf-px, 1px))", "60%"]);
   });
 
   it("delay: o bloco guarda o lugar invisível até o tempo passar; recomeça quando visible volta", () => {

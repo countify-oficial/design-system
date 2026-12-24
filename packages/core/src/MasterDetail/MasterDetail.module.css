@@ -155,7 +155,7 @@
 }
 
 /* pela largura da área, e não da janela: com duas telas lado a lado, cada uma tem a metade */
-@container not (min-width: 768px) {
+@container not (min-width: 48rem) {
   .root:not([data-opened]) .detail,
   .root[data-opened] .list {
     display: none;
@@ -181,7 +181,7 @@
   }
 }
 
-@container (min-width: 768px) {
+@container (min-width: 48rem) {
   .root[data-variant="panel"] .sides {
     display: grid;
     /* a lista para de crescer em 1,5 menu lateral: o resto da tela é do item */

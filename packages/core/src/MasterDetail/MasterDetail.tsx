@@ -1,5 +1,5 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { useMediaQuery } from "@countify-oficial/hooks";
+import { useMediaQuery, useScreenScale } from "@countify-oficial/hooks";
 import { hasContent, useComponentProps } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
 import { useEffectEvent, useLayoutEffect, useRef, type ComponentPropsWithRef, type FocusEvent, type ReactNode, type RefObject } from "react";
@@ -81,6 +81,7 @@ function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
 function useAvisoDeEstreito(raiz: RefObject<HTMLDivElement | null>, avisar: ((narrow: boolean) => void) | undefined) {
   const aoMudar = useEffectEvent((narrow: boolean) => avisar?.(narrow));
   const ligado = avisar !== undefined;
+  const escala = useScreenScale();
   // fora do efeito, que recomeça quando a área escondida (outra aba do app) aparece
   const antes = useRef(false);
   useLayoutEffect(() => {
@@ -89,14 +90,14 @@ function useAvisoDeEstreito(raiz: RefObject<HTMLDivElement | null>, avisar: ((na
     const medir = () => {
       // 0: escondido (outra aba do app), e não estreito
       if (el.clientWidth === 0) return;
-      const agora = el.clientWidth < breakpoints.sm;
+      const agora = el.clientWidth < breakpoints.sm * escala;
       if (agora !== antes.current) aoMudar((antes.current = agora));
     };
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [raiz, ligado]);
+  }, [raiz, ligado, escala]);
 }
 
 /** Quem estava com o foco no detalhe continua nele quando o item troca (o botão que respondeu saiu da tela): senão, o teclado voltaria ao começo da página. */

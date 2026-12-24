@@ -2,7 +2,7 @@ import { useComponentProps } from "@countify-oficial/provider";
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { Portal } from "../Portal/Portal";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { Transition } from "../Transition/Transition";
 import classes from "./Dialog.module.css";
 
@@ -22,7 +22,7 @@ export interface DialogProps extends StylesApiProps<"root" | "close">, Omit<Comp
 export function Dialog(props: DialogProps) {
   const { opened, onClose, position = "bottom-right", withCloseButton, closeButtonLabel, size, children, className, style, classNames, styles, ...rest } = useComponentProps("Dialog", {}, props);
   const getStyles = useStyles("Dialog", classes, { className, style, classNames, styles });
-  const largura = typeof size === "number" ? `${size}px` : size;
+  const largura = sizeValue(size);
   const raiz = getStyles("root", { "--dialog-size": largura ?? "var(--cf-dialog-width)" });
   return (
     <Portal>

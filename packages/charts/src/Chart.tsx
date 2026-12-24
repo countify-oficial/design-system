@@ -1,7 +1,7 @@
 import { VisuallyHidden } from "@countify-oficial/core";
-import { useId } from "@countify-oficial/hooks";
+import { useId, useScreenScale } from "@countify-oficial/hooks";
 import { useMessages } from "@countify-oficial/provider";
-import { chart, fontWeight, space } from "@countify-oficial/tokens";
+import { chart, fontWeight, scaledPx, space } from "@countify-oficial/tokens";
 import { useEffect, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { nearest, type Paint, type Scene, type Shape } from "./scene";
 import { tipLines, type DataTable } from "./tables";
@@ -48,14 +48,16 @@ export function Grafico({ desenhar, tabela, "aria-label": rotulo, width, classNa
   const [caixa, setCaixa] = useState<HTMLElement | null>(null);
   const [medida, setMedida] = useState(0);
   const hachura = useId();
+  // o desenho é feito no tamanho de referência, e o SVG o reduz ou aumenta
+  const escala = useScreenScale();
   const messages = useMessages();
   const [ativo, setAtivo] = useState<number | null>(null);
   useEffect(() => {
     if (!caixa || width !== undefined) return;
-    const ro = new ResizeObserver(() => setMedida(caixa.clientWidth));
+    const ro = new ResizeObserver(() => setMedida(caixa.clientWidth / escala));
     ro.observe(caixa);
     return () => ro.disconnect();
-  }, [caixa, width]);
+  }, [caixa, width, escala]);
   const largura = width ?? medida;
   const cena = largura > 0 ? desenhar(largura) : null;
   const { size, stroke } = chart.hatch;
@@ -67,7 +69,7 @@ export function Grafico({ desenhar, tabela, "aria-label": rotulo, width, classNa
   const escolher = (e: PointerEvent<HTMLElement>) => {
     if (!dicas) return;
     const r = e.currentTarget.getBoundingClientRect();
-    setAtivo(nearest(dicas.xs, e.clientX - r.left, dicas.ys, e.clientY - r.top));
+    setAtivo(nearest(dicas.xs, (e.clientX - r.left) / escala, dicas.ys, (e.clientY - r.top) / escala));
   };
   const tecla = (e: KeyboardEvent) => {
     if (!dicas) return;
@@ -83,7 +85,7 @@ export function Grafico({ desenhar, tabela, "aria-label": rotulo, width, classNa
     setAtivo(Math.max(0, Math.min(ultimo, novo)));
   };
   const desenho = cena && (
-    <svg width={largura} height={cena.height} viewBox={`0 0 ${String(largura)} ${String(cena.height)}`} aria-hidden className={classes["svg"]}>
+    <svg style={{ width: scaledPx(largura), height: scaledPx(cena.height) }} viewBox={`0 0 ${String(largura)} ${String(cena.height)}`} aria-hidden className={classes["svg"]}>
       {cena.hatch && (
         <defs>
           <pattern id={hachura} width={size} height={size} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -118,7 +120,7 @@ export function Grafico({ desenhar, tabela, "aria-label": rotulo, width, classNa
           {desenho}
           {i !== null && (
             // a dica fica do lado de dentro da linha-guia: à direita dela na 1ª metade, à esquerda na 2ª
-            <div aria-hidden className={classes["tip"]} style={xa < largura / 2 ? { top: ya, left: xa + space[2] } : { top: ya, right: largura - xa + space[2] }}>
+            <div aria-hidden className={classes["tip"]} style={xa < largura / 2 ? { top: scaledPx(ya), left: scaledPx(xa + space[2]) } : { top: scaledPx(ya), right: scaledPx(largura - xa + space[2]) }}>
               {tipLines(tabela, i).map((l, k) => (
                 <div key={k}>{l}</div>
               ))}
@@ -166,11 +168,11 @@ export function ChartLegend({ items, className, style }: { items: ChartLegendIte
         return (
           <li key={it.label} className={classes["legendItem"]}>
             {tipo === "square" || tipo === "band" ? (
-              <svg width={q} height={q} aria-hidden>
+              <svg viewBox={`0 0 ${q} ${q}`} style={{ width: scaledPx(q), height: scaledPx(q) }} aria-hidden>
                 <rect width={q} height={q} rx={chart.bar.radius} style={{ fill: cor }} />
               </svg>
             ) : (
-              <svg width={lw} height={lh} aria-hidden>
+              <svg viewBox={`0 0 ${lw} ${lh}`} style={{ width: scaledPx(lw), height: scaledPx(lh) }} aria-hidden>
                 <line x1={1} y1={lh / 2} x2={lw - 1} y2={lh / 2} style={{ stroke: cor, strokeWidth: tipo === "dashed" ? chart.stroke.line : chart.stroke.series, strokeDasharray: tipo === "dashed" ? chart.dash.forecast : undefined, strokeLinecap: "round" }} />
               </svg>
             )}

@@ -1,4 +1,4 @@
-import { useMediaQuery } from "@countify-oficial/hooks";
+import { useMediaQuery, useScreenScale } from "@countify-oficial/hooks";
 import { hasContent, useComponentProps, useMessages } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
 import { useMergeRefs } from "@floating-ui/react";
@@ -35,6 +35,7 @@ export function FilterBar(props: FilterBarProps) {
   // estreita é a barra, não a janela: numa tela ao lado de outra (ou num painel) ela cabe menos que a janela diz.
   // Sem ResizeObserver (e antes da primeira medida), vale a janela
   const janelaEstreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
+  const escala = useScreenScale();
   const [raiz, setRaiz] = useState<HTMLDivElement | null>(null);
   const [largura, setLargura] = useState<number>();
   useEffect(() => {
@@ -43,7 +44,7 @@ export function FilterBar(props: FilterBarProps) {
     observador.observe(raiz);
     return () => observador.disconnect();
   }, [raiz]);
-  const estreita = largura === undefined ? janelaEstreita : largura < breakpoints.xs;
+  const estreita = largura === undefined ? janelaEstreita : largura < breakpoints.xs * escala;
   const refs = useMergeRefs([setRaiz, ref]);
   const [aberta, setAberta] = useState(false);
   const limpar = onClear && count > 0;

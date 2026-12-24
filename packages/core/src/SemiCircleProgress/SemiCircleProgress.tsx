@@ -1,7 +1,7 @@
 import { useComponentProps } from "@countify-oficial/provider";
 import { ringProgress, type ColorRole } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { colorVar, useStyles, type StylesApiProps } from "../styles";
+import { colorVar, sizeValue, useStyles, type StylesApiProps } from "../styles";
 import classes from "./SemiCircleProgress.module.css";
 
 export interface SemiCircleProgressProps
@@ -42,9 +42,9 @@ export function SemiCircleProgress(props: SemiCircleProgressProps) {
       aria-valuenow={v}
       {...rest}
       data-orientation={orientation}
-      {...getStyles("root", { "--semi-width": `${size}px`, "--semi-height": `${altura}px` })}
+      {...getStyles("root", { "--semi-width": sizeValue(size), "--semi-height": sizeValue(altura) })}
     >
-      <svg viewBox={`0 0 ${size} ${altura}`} width={size} height={altura} aria-hidden {...getStyles("svg")}>
+      <svg viewBox={`0 0 ${size} ${altura}`} aria-hidden {...getStyles("svg")}>
         <path d={arco} fill="none" strokeWidth={espessura} {...getStyles("track")} />
         <path
           d={arco}

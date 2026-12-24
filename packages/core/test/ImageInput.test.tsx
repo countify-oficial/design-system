@@ -237,7 +237,7 @@ describe("ImageInput compact", () => {
 
   it("compactSize muda o lado da miniatura; sem ele, fica o padrão do CSS", () => {
     const { container, rerender } = render(<ImageInput compact compactSize={72} label="Foto" value={null} onChange={() => undefined} />);
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--image-input-compact-size")).toBe("72px");
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--image-input-compact-size")).toBe("calc(72 * var(--cf-px, 1px))");
     rerender(<ImageInput compact label="Foto" value={null} onChange={() => undefined} />);
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--image-input-compact-size")).toBe("");
   });

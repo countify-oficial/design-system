@@ -1,6 +1,7 @@
 import { useComponentTheme } from "@countify-oficial/provider";
 import {
   colors,
+  scaledPx,
   tones,
   type ColorRole,
   type Responsive,
@@ -72,12 +73,15 @@ export function useStyles<Part extends string>(
   });
 }
 
+/** Tamanho que a tela passa numa prop: o número é px do desenho e segue a proporção da tela; o texto é CSS e vai como veio. */
+export const sizeValue = <T extends string | undefined>(v: number | T): string | T => (typeof v === "number" ? scaledPx(v) : v);
+
 /** Spacing → variável dos tokens: "md" → var(--cf-spacing-md); 3 → var(--cf-space-3); 0 → 0. */
 export const spacingVar = (s: Spacing | undefined): string | undefined =>
   s === undefined
     ? undefined
     : s === 0
-      ? "0"
+      ? "0px" // com unidade: entra em calc()
       : typeof s === "number"
         ? `var(--cf-space-${s})`
         : `var(--cf-spacing-${s})`;

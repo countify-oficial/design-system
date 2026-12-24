@@ -5,7 +5,7 @@ import {
   useLayoutEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type ComponentPropsWithRef, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode,
 } from "react";
 import { Input } from "../Input/Input";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { Table } from "../Table/Table";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
@@ -476,7 +476,7 @@ export function DataGrid<R extends DataGridRow>(props: DataGridProps<R>) {
           onPaste={aoColar}
         >
           <colgroup>
-            {columns.map((col) => <col key={col.key} style={{ width: col.width }} />)}
+            {columns.map((col) => <col key={col.key} style={{ width: sizeValue(col.width) }} />)}
           </colgroup>
           <Table.Thead>
             <Table.Tr aria-rowindex={1} className={classes["row"]}>

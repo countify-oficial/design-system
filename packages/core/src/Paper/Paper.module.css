@@ -1,13 +1,16 @@
 .root {
+  --paper-line-excess: calc(0 * var(--cf-px));
   box-sizing: border-box;
   border-radius: var(--paper-radius);
   background-color: var(--cf-color-card);
   box-shadow: var(--paper-shadow);
-  padding: var(--paper-padding);
+  padding: calc(var(--paper-padding) - var(--paper-line-excess));
   color: var(--cf-color-text);
 }
 
 /* O anel dos cartões e das listas, em borda: o conteúdo começa depois dela e não a cobre. */
 .root[data-ring] {
+  /* o fio tem pixel inteiro: o que passa da proporção, ou falta, sai do recuo, e o conteúdo fica com a largura certa */
+  --paper-line-excess: calc(var(--cf-border-thin) - var(--cf-px));
   border: var(--cf-border-thin) solid var(--cf-color-divider);
 }

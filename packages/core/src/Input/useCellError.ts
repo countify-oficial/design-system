@@ -1,3 +1,4 @@
+import { useScreenScale } from "@countify-oficial/hooks";
 import { autoUpdate, computePosition, flip, hide, offset, shift } from "@floating-ui/react";
 import { useEffect, useRef, type RefObject } from "react";
 
@@ -8,6 +9,7 @@ import { useEffect, useRef, type RefObject } from "react";
  */
 export function useCellError(hasError: boolean): RefObject<HTMLParagraphElement | null> {
   const ref = useRef<HTMLParagraphElement>(null);
+  const escala = useScreenScale();
   useEffect(() => {
     const message = ref.current;
     const wrapper = message?.parentElement;
@@ -16,7 +18,7 @@ export function useCellError(hasError: boolean): RefObject<HTMLParagraphElement 
     let stop: (() => void) | undefined;
     const place = () => {
       stop ??= autoUpdate(field, message, () => {
-        void computePosition(field, message, { strategy: "fixed", placement: "top-start", middleware: [offset(4), flip(), shift({ padding: 8 }), hide()] }).then(({ x, y, middlewareData }) => {
+        void computePosition(field, message, { strategy: "fixed", placement: "top-start", middleware: [offset(4 * escala), flip(), shift({ padding: 8 * escala }), hide()] }).then(({ x, y, middlewareData }) => {
           message.style.setProperty("--error-x", `${x}px`);
           message.style.setProperty("--error-y", `${y}px`);
           message.toggleAttribute("data-away", !!middlewareData.hide?.referenceHidden); // o campo rolou para fora: o balão some, mas o leitor de tela ainda o acha
@@ -31,6 +33,6 @@ export function useCellError(hasError: boolean): RefObject<HTMLParagraphElement 
       wrapper.removeEventListener("focusin", place);
       stop?.();
     };
-  }, [hasError]);
+  }, [hasError, escala]);
   return ref;
 }

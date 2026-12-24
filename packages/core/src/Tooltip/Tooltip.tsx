@@ -7,7 +7,7 @@ import { cloneElement, type ReactElement, type ReactNode, type Ref } from "react
 import { Kbd } from "../Kbd/Kbd";
 import { usePopoverBase } from "../Popover/usePopover";
 import { noMac } from "../SearchInput/SearchInput";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./Tooltip.module.css";
 
@@ -68,7 +68,7 @@ export function Tooltip(props: TooltipProps) {
   ]);
   const ref = useMergeRefs([p.refs.setReference, children.props.ref]);
   const teclas = shortcut ? shortcutKeys(shortcut, noMac()) : undefined;
-  const { className: classe, style: estilo } = getStyles("tooltip", width === undefined ? undefined : { "--tooltip-width": typeof width === "number" ? `${width}px` : width });
+  const { className: classe, style: estilo } = getStyles("tooltip", width === undefined ? undefined : { "--tooltip-width": sizeValue(width) });
   return (
     <>
       {cloneElement(children, getReferenceProps({ ...children.props, ref }))}

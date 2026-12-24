@@ -2,7 +2,7 @@ import { useComponentProps } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
 import { useCallback, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type Ref } from "react";
 import { Icon } from "../Icon/Icon";
-import { spacingVar, useStyles, type StylesApiProps } from "../styles";
+import { spacingVar, sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./Table.module.css";
 
@@ -136,7 +136,7 @@ export function TableScrollContainer(props: TableScrollContainerProps) {
   const { maxHeight, className, style, classNames, styles, ref: refDeFora, ...rest } = useComponentProps("TableScrollContainer", {}, props);
   const getStyles = useStyles("TableScrollContainer", { root: classes["scroll"] ?? "" }, { className, style, classNames, styles });
   const { ref, sobreposta } = useBarraSobreposta(refDeFora);
-  const estilo = getStyles("root", { "--table-max-height": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight });
+  const estilo = getStyles("root", { "--table-max-height": sizeValue(maxHeight) });
   // área que rola precisa entrar no Tab (WCAG 2.1.1; regra scrollable-region-focusable do axe)
   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
   return <div tabIndex={0} ref={ref} data-max-height={maxHeight !== undefined || undefined} data-overlay-scrollbar={sobreposta || undefined} {...rest} {...estilo} />;

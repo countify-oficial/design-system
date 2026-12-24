@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/refs, @typescript-eslint/unbound-method -- Floating UI: refs.setFloating e setPositionReference
    são callbacks, não leitura de .current; é o uso documentado da biblioteca. */
-import { useControllableState, useId, useReducedMotion } from "@countify-oficial/hooks";
+import { useControllableState, useId, useReducedMotion, useScreenScale } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { duration, resolveSpacing } from "@countify-oficial/tokens";
 import { autoUpdate, flip, FloatingFocusManager, FloatingPortal, offset, shift, useDismiss, useFloating, useInteractions, useRole, type Placement } from "@floating-ui/react";
@@ -42,12 +42,13 @@ export function Tour(props: TourProps) {
   const [atual, setAtual] = useControllableState({ value: step, defaultValue: defaultStep ?? 0, onChange: onStepChange });
   const passo = steps[atual];
   const [caixa, setCaixa] = useState<DOMRect | null>(null);
+  const escala = useScreenScale();
   const { refs, floatingStyles, context } = useFloating({
     open: opened,
     onOpenChange: (v) => !v && onClose(),
     placement: passo?.position ?? "bottom",
     whileElementsMounted: autoUpdate,
-    middleware: [offset(resolveSpacing("md")), flip(), shift({ padding: resolveSpacing("sm") })],
+    middleware: [offset(resolveSpacing("md") * escala), flip(), shift({ padding: resolveSpacing("sm") * escala })],
   });
   const { getFloatingProps } = useInteractions([useDismiss(context, { outsidePress: false }), useRole(context, { role: "dialog" })]);
   useEffect(() => {
@@ -66,7 +67,7 @@ export function Tour(props: TourProps) {
     };
   }, [opened, passo, refs, reduzir]);
   if (!opened || !passo) return null;
-  const folga = resolveSpacing("xs");
+  const folga = resolveSpacing("xs") * escala;
   const ultimo = atual === steps.length - 1;
   return (
     <FloatingPortal>

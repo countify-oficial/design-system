@@ -1,7 +1,7 @@
-import { useControllableState, useId } from "@countify-oficial/hooks";
+import { useControllableState, useId, useScreenScale } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { useEffect, useState, type ComponentPropsWithRef, type ReactNode } from "react";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./Spoiler.module.css";
 
@@ -29,14 +29,15 @@ export function Spoiler(props: SpoilerProps) {
   const [aberto, setAberto] = useControllableState({ value: expanded, defaultValue: defaultExpanded ?? false, onChange: onExpandedChange });
   const [conteudo, setConteudo] = useState<HTMLDivElement | null>(null);
   const [passa, setPassa] = useState(false);
+  const escala = useScreenScale();
   useEffect(() => {
     if (!conteudo) return;
-    const medir = new ResizeObserver(() => setPassa(conteudo.scrollHeight > maxHeight));
+    const medir = new ResizeObserver(() => setPassa(conteudo.scrollHeight > maxHeight * escala));
     medir.observe(conteudo);
     return () => medir.disconnect();
-  }, [conteudo, maxHeight]);
+  }, [conteudo, maxHeight, escala]);
   return (
-    <div {...rest} data-expanded={aberto || undefined} {...getStyles("root", { "--spoiler-max-height": `${maxHeight}px` })}>
+    <div {...rest} data-expanded={aberto || undefined} {...getStyles("root", { "--spoiler-max-height": sizeValue(maxHeight) })}>
       <div id={idConteudo} ref={setConteudo} {...getStyles("content")}>{children}</div>
       {passa && (
         <UnstyledButton aria-expanded={aberto} aria-controls={idConteudo} onClick={() => setAberto(!aberto)} {...getStyles("control")}>

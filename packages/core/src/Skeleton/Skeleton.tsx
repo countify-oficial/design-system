@@ -2,7 +2,7 @@ import { useDelay } from "@countify-oficial/hooks";
 import { useComponentProps } from "@countify-oficial/provider";
 import type { Size } from "@countify-oficial/tokens";
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import classes from "./Skeleton.module.css";
 
 export interface SkeletonProps extends StylesApiProps, Omit<ComponentPropsWithRef<"span">, "className" | "style" | "children"> {
@@ -25,8 +25,6 @@ export interface SkeletonProps extends StylesApiProps, Omit<ComponentPropsWithRe
   children?: ReactNode;
 }
 
-const medida = (v: CSSProperties["height"]) => (typeof v === "number" ? `${v}px` : v);
-
 /** Bloco cinza no lugar do conteúdo que ainda carrega. Ponha aria-busy no contêiner. */
 export function Skeleton(props: SkeletonProps) {
   const { visible = true, height, width, circle, radius, animate = true, delay = 0, children, className, style, classNames, styles, ...rest } =
@@ -42,8 +40,8 @@ export function Skeleton(props: SkeletonProps) {
       data-animate={animate || undefined}
       data-waiting={!pronto || undefined}
       {...getStyles("root", {
-        "--sk-height": medida(height),
-        "--sk-width": medida(width),
+        "--sk-height": sizeValue(height),
+        "--sk-width": sizeValue(width),
         "--sk-radius": radius && `var(--cf-radius-${radius})`,
       })}
     />

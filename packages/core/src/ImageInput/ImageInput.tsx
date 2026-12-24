@@ -8,7 +8,7 @@ import { Image } from "../Image/Image";
 import { InputWrapper, type InputWrapperOwnProps } from "../Input/Input";
 import { Modal } from "../Modal/Modal";
 import { Progress } from "../Progress/Progress";
-import { useStyles, type StylesApiProps } from "../styles";
+import { sizeValue, useStyles, type StylesApiProps } from "../styles";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./ImageInput.module.css";
@@ -117,7 +117,7 @@ export function ImageInput(props: ImageInputProps) {
     const viewer = getStyles("viewer");
     return (
       <>
-        <div {...rest} {...estado} {...dropProps} onPaste={aoColar} {...getStyles("root", { "--image-input-compact-size": compactSize === undefined ? undefined : `${compactSize}px` })}>
+        <div {...rest} {...estado} {...dropProps} onPaste={aoColar} {...getStyles("root", { "--image-input-compact-size": sizeValue(compactSize) })}>
           <FileButton accept={accept} disabled={parado} onChange={(f) => f && receber([f])}>
             {({ onClick }) =>
               readOnly && !value ? (

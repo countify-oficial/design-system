@@ -2,7 +2,7 @@ import { useComponentProps } from "@countify-oficial/provider";
 import type { Responsive, Spacing } from "@countify-oficial/tokens";
 import type { CSSProperties, ElementType } from "react";
 import type { PolymorphicProps } from "../polymorphic";
-import { responsiveVars, spacingVar, useStyles, type StylesApiProps } from "../styles";
+import { responsiveVars, spacingVar, sizeValue, useStyles, type StylesApiProps } from "../styles";
 import classes from "./SimpleGrid.module.css";
 
 export interface SimpleGridOwnProps extends StylesApiProps {
@@ -31,7 +31,7 @@ export function SimpleGrid<C extends ElementType = "div">(props: SimpleGridProps
       data-auto-fit={minColWidth === undefined ? undefined : true}
       {...getStyles("root", {
         ...responsiveVars("--sg-cols", cols),
-        "--sg-min": typeof minColWidth === "number" ? `${minColWidth}px` : minColWidth,
+        "--sg-min": sizeValue(minColWidth),
         "--sg-spacing": spacingVar(spacing),
         "--sg-vertical-spacing": spacingVar(verticalSpacing),
       })}

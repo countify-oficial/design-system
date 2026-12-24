@@ -10,7 +10,7 @@ describe("Stack", () => {
     expect(v(screen.getByTestId("a"), "--stack-gap")).toBe("var(--cf-spacing-md)");
     expect(v(screen.getByTestId("b"), "--stack-gap")).toBe("var(--cf-spacing-xl)");
     expect(v(screen.getByTestId("c"), "--stack-gap")).toBe("var(--cf-space-3)");
-    expect(v(screen.getByTestId("d"), "--stack-gap")).toBe("0");
+    expect(v(screen.getByTestId("d"), "--stack-gap")).toBe("0px");
   });
 
   it("align e justify; component troca o elemento", () => {

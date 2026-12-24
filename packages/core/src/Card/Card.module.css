@@ -1,5 +1,5 @@
 .root {
-  --_padding: var(--card-padding);
+  --_padding: calc(var(--card-padding) - var(--paper-line-excess));
   display: flex;
   flex-direction: column;
   gap: var(--card-gap);
@@ -10,7 +10,7 @@
 /* abaixo de 768, o recuo para em 16: o cartão não come a tela estreita */
 @media (max-width: 767px) {
   .root {
-    --_padding: min(var(--card-padding), var(--cf-space-4));
+    --_padding: calc(min(var(--card-padding), var(--cf-space-4)) - var(--paper-line-excess));
   }
 }
 
