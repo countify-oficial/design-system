@@ -11,6 +11,9 @@
   gap: var(--cf-space-2);
   box-sizing: border-box;
   max-width: calc(100vw - 2 * var(--cf-gutter-mobile));
+  /* no celular os botões não cabem numa linha: a barra rola de lado, e o último não fica fora da tela */
+  overflow-x: auto;
+  scrollbar-width: none;
   min-height: var(--cf-button-height-md);
   padding: var(--cf-space-2) var(--cf-space-2) var(--cf-space-2) var(--cf-space-4);
   border-radius: var(--cf-radius-lg);
