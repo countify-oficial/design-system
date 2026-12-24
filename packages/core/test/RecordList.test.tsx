@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button, MasterDetail, Menu, RecordList, SplitButton } from "../src";
 import { semViolacoes } from "./setup";
@@ -92,6 +92,22 @@ describe("MasterDetail panel", () => {
     largura.mockRestore();
   });
 
+  it("escondida estreita e de volta larga (outra aba do programa), avisa", () => {
+    const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(700);
+    const avisar = vi.fn();
+    const aba = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <MasterDetail variant="panel" opened={false} onBack={() => undefined} onNarrowChange={avisar} detailLabel="Nota" list="Notas" />
+      </Activity>
+    );
+    const { rerender } = render(aba("visible"));
+    rerender(aba("hidden"));
+    largura.mockReturnValue(1000);
+    rerender(aba("visible"));
+    expect(avisar.mock.calls).toEqual([[true], [false]]);
+    largura.mockRestore();
+  });
+
   it("o foco que estava na barra continua no detalhe quando o item troca", () => {
     const { rerender } = render(painel("a"));
     const [responder, linha] = [screen.getByRole("button", { name: "Responder" }), screen.getByRole("button", { name: /Aurora/ })];
@@ -104,20 +120,22 @@ describe("MasterDetail panel", () => {
     expect(document.activeElement).toBe(linha);
   });
 
-  it("a área escondida pelo CSS passa o foco ao detalhe; ao voltar, à linha aberta", () => {
+  // no Safari, o botão clicado não recebe o foco
+  it.each([{ comFoco: true }, { comFoco: false }])("a área escondida pelo CSS passa o foco ao detalhe; ao voltar, à linha aberta (clique com foco: $comFoco)", ({ comFoco }) => {
     function Notas() {
       const [aberta, setAberta] = useState(false);
       // o jsdom não aplica o CSS do componente: o estilo faz o que ele faz na área estreita
       return (
-        <MasterDetail variant="panel" opened={aberta} onBack={() => setAberta(false)} title="Nota" detailLabel="Nota" styles={{ list: { display: aberta ? "none" : "block" }, detail: { display: aberta ? "block" : "none" } }} list={<RecordList groups={grupos} active="a" onOpen={() => setAberta(true)} />}>
+        <MasterDetail variant="panel" opened={aberta} onBack={() => setAberta(false)} title="Nota" detailLabel="Nota" styles={{ list: { display: aberta ? "none" : "block" }, detail: { display: aberta ? "block" : "none" } }} list={<RecordList groups={grupos} active={aberta ? "a" : undefined} onOpen={() => setAberta(true)} />}>
           <p>Produtos</p>
         </MasterDetail>
       );
     }
     render(<Notas />);
     const linha = screen.getByRole("button", { name: /Aurora/ });
-    linha.focus();
+    if (comFoco) linha.focus();
     fireEvent.click(linha);
+    expect(document.activeElement).not.toBe(document.body);
     expect(document.activeElement?.contains(screen.getByRole("region", { name: "Nota" }))).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
     expect(document.activeElement).toBe(linha);
