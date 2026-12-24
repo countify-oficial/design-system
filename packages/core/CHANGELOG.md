@@ -1,5 +1,17 @@
 # @countify-oficial/core
 
+## 0.27.1
+
+### Patch Changes
+
+- c987f0d: AppShell no celular: quando as abas de baixo saem ao rolar, o que se apoia nelas (FormFooter, ActionBar, a barra do detalhe e a das marcadas) desce mesmo até a base. A regra tinha um `:has()` dentro de outro, que o navegador descarta.
+- 3a8cf2b: ActionBar: a barra mais larga que a janela (celular) rola de lado, e o último botão não fica mais fora da tela.
+- e9f2c2f: MasterDetail `variant="panel"`: `onNarrowChange` avisa também quando a largura mudou com a tela escondida (outra aba do programa); e, no Safari, onde o clique não dá o foco ao botão, voltar do detalhe devolve o foco ao item que estava aberto.
+- efbcf24: DataTable com `actions`: enquanto há linha marcada, a tabela guarda embaixo o lugar da barra de ações, e no fim da rolagem os botões de página aparecem inteiros. A quantidade de linhas do `pageSize="fit"` não muda ao marcar.
+- e8dffe4: DataTable `pageSize="fit"`: com uma linha comprida ou mais alta que as outras, a tabela não troca mais de tamanho sem parar (numa janela alta, a tela caía); "Próxima" e os números abrem sempre a página pedida; e mudar o tamanho da janela aos poucos mantém à vista a linha em que a pessoa estava. A barra de rolagem que aparece por causa da própria tabela não conta mais como outra janela.
+- 07ed95c: MasterDetail `variant="panel"` e SplitView: o aviso que aparece ou some acima deles entra na conta da altura. Antes, a página ganhava uma segunda barra de rolagem.
+- 05a1617: NavLink na lista do MasterDetail `variant="panel"`: o traço do item aberto aparece de novo, desenhado por dentro; a borda do painel o cortava. O menu lateral não muda.
+
 ## 0.27.0
 
 ### Minor Changes
