@@ -219,7 +219,7 @@ export const zIndex = { base: 0, sticky: 10, app: 100, overlay: 200, dropdown: 3
 
 // ---------- movimento (em ms). Com "reduzir movimento" ligado, tudo vira 0.
 // notification: o aviso rápido some sozinho em 4 s (0.1.0, Toast)
-export const duration = { fast: 120, base: 150, slow: 200, spin: 800, spinSlow: 1200, step: 80, trace: 440, pulse: 1400, notification: 4000 } as const;
+export const duration = { fast: 120, base: 150, slow: 200, slower: 320, spin: 800, spinSlow: 1200, step: 80, trace: 440, pulse: 1400, notification: 4000 } as const;
 export const easing = { out: "ease-out", inOut: "ease-in-out", linear: "linear", draw: "cubic-bezier(0.65, 0, 0.35, 1)" } as const;
 /** Quanto o Transition desloca (slide, em px) e de quanto cresce (scale); aprovado em 13/11/2026. */
 export const transition = { slide: space[2], scale: 0.95 } as const;

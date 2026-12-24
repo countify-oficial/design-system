@@ -222,6 +222,20 @@ button.sidebarLogo {
   border-radius: var(--cf-radius-lg);
   background-color: var(--cf-color-card);
   box-shadow: inset 0 0 0 var(--cf-border-thin) var(--cf-color-divider);
+  transition:
+    transform var(--cf-duration-slower) var(--cf-easing-in-out),
+    opacity var(--cf-duration-slower) var(--cf-easing-in-out);
+}
+
+/* rolando para baixo, saem da frente; quem chega nelas pelo teclado as vê de volta */
+.tabBar[data-away]:not(:has(:focus-visible)) {
+  opacity: 0;
+  transform: translateY(calc(100% + var(--cf-space-4) + env(safe-area-inset-bottom)));
+}
+
+/* o que se apoia nas abas (FormFooter, ActionBar, a barra das marcadas) desce com elas */
+.root:has(.tabBar[data-away]:not(:has(:focus-visible))) .main {
+  --main-tabs-top: env(safe-area-inset-bottom);
 }
 
 .tabs {
@@ -321,6 +335,10 @@ button.sidebarLogo {
   --_pad-tabs: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
 }
 
+:global(html):has(.tabBar[data-away]:not(:has(:focus-visible))) {
+  --_pad-tabs: 0rem;
+}
+
 /* A pessoa no pé do menu lateral (AppShell.User) */
 .user {
   display: flex;
@@ -356,8 +374,20 @@ button.sidebarLogo {
 
 /* a partir de 600; no toque, só com 480 de altura: o celular deitado é largo, mas fica com as abas embaixo */
 @media (min-width: 600px) and (min-height: 480px), (min-width: 600px) and (pointer: fine) {
+  /* Só o corpo rola: o topo e o menu vão de borda a borda mesmo com a barra de rolagem à vista (Windows, Mac com
+     mouse). A página nunca tem a dela, que no Safari mudava a largura da janela, e o tamanho do menu, entre as telas. */
+  .root {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .body {
+    min-height: 0;
+  }
+
   .header {
     display: flex;
+    flex: none;
   }
 
   .root:has(> .sidebar) {
@@ -384,8 +414,18 @@ button.sidebarLogo {
     --main-gutter: var(--cf-gutter-desktop);
     --main-bottom: 0;
     --main-tabs-top: 0;
+    min-height: 0;
     padding: var(--cf-gutter-desktop) max(var(--cf-gutter-desktop), env(safe-area-inset-right)) var(--cf-gutter-desktop)
       max(var(--cf-gutter-desktop), env(safe-area-inset-left));
+    overflow-y: auto;
+    /* a tela que rola e a que não rola têm a mesma largura */
+    scrollbar-gutter: stable;
+    scroll-padding-bottom: var(--_pad-footer, 0rem);
+  }
+
+  /* recebe o foco só para as teclas de rolar */
+  .main:focus {
+    outline: none;
   }
 
   /* o menu lateral já desvia do recorte da tela */
@@ -397,5 +437,17 @@ button.sidebarLogo {
 @media (min-width: 1280px) {
   .item[data-place="header"] .label {
     display: inline;
+  }
+}
+
+/* no papel, a tela inteira, e não só a parte à vista */
+@media print {
+  .root {
+    height: auto;
+    overflow: visible;
+  }
+
+  .main {
+    overflow: visible;
   }
 }

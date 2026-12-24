@@ -1,6 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionList, AppShell, AuthLayout, Badge, Button, Container, Drawer, Grid, Menu, OneTimeCodeInput, Paper, QrCode, Text } from "../src";
+import { topoSemRolar } from "../src/alturaAteABase";
 import { semViolacoes } from "./setup";
 
 describe("Container size", () => {
@@ -68,6 +71,92 @@ describe("AppShell.User e AppShell.More", () => {
     rerender(<AppShell.TabBar><AppShell.More opened onOpenedChange={mudou} label="Menu"><a href="#lojas">Lojas</a></AppShell.More></AppShell.TabBar>);
     fireEvent.click(within(screen.getByRole("dialog", { name: "Menu" })).getByRole("link", { name: "Lojas" }));
     expect(mudou).toHaveBeenCalledWith(false);
+  });
+});
+
+/** O jsdom não rola: a posição e a altura da página são ditas aqui. */
+const rolarPara = (y: number, comODedo = true) =>
+  act(() => {
+    if (comODedo) window.dispatchEvent(new Event("touchmove"));
+    Object.defineProperty(window, "scrollY", { configurable: true, value: y });
+    window.dispatchEvent(new Event("scroll"));
+  });
+
+describe("AppShell.TabBar ao rolar", () => {
+  afterEach(() => {
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+    Reflect.deleteProperty(document.documentElement, "scrollHeight");
+  });
+
+  it("sai ao rolar para baixo e só volta ao rolar para cima perto do começo", () => {
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 5000 });
+    render(<AppShell.TabBar><AppShell.NavItem icon="group" label="Início" /></AppShell.TabBar>);
+    const abas = screen.getByRole("navigation");
+    const fora = () => abas.hasAttribute("data-away");
+    expect(fora()).toBe(false);
+    rolarPara(5); // o dedo parado treme
+    expect(fora()).toBe(false);
+    rolarPara(300);
+    expect(fora()).toBe(true);
+    rolarPara(2000);
+    rolarPara(1500); // para cima, mas longe do começo (a janela do teste tem 768)
+    expect(fora()).toBe(true);
+    rolarPara(380);
+    expect(fora()).toBe(false);
+    rolarPara(420);
+    expect(fora()).toBe(true);
+    rolarPara(0);
+    expect(fora()).toBe(false);
+  });
+
+  it("a página que o programa rola (ao abrir um item) não esconde as abas", () => {
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 5000 });
+    render(<AppShell.TabBar><AppShell.NavItem icon="group" label="Início" /></AppShell.TabBar>);
+    rolarPara(600, false);
+    expect(screen.getByRole("navigation").hasAttribute("data-away")).toBe(false);
+  });
+
+  it("o elástico do Safari no fim da página não conta como rolar", () => {
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 1000 });
+    render(<AppShell.TabBar><AppShell.NavItem icon="group" label="Início" /></AppShell.TabBar>);
+    rolarPara(232);
+    rolarPara(290);
+    rolarPara(232);
+    expect(screen.getByRole("navigation").hasAttribute("data-away")).toBe(true);
+  });
+});
+
+describe("AppShell.Main no computador", () => {
+  const css = readFileSync(join(import.meta.dirname, "../src/AppShell/AppShell.module.css"), "utf8");
+
+  it("só o corpo rola, com o lugar da barra guardado nele, e a página nunca tem barra", () => {
+    const computador = css.slice(css.indexOf("@media (min-width: 600px)"));
+    expect(computador).toMatch(/\.root \{[^}]*height: 100dvh;[^}]*overflow: hidden;/);
+    expect(computador).toMatch(/\.main \{[^}]*overflow-y: auto;[^}]*scrollbar-gutter: stable;/);
+  });
+
+  it("sem nada em foco, a tecla de rolar vai para o corpo; com um campo em foco, não", () => {
+    render(<AppShell.Main><input aria-label="Nome" /></AppShell.Main>);
+    const corpo = screen.getByRole("main");
+    fireEvent.keyDown(document.body, { key: "PageDown" });
+    expect(document.activeElement).toBe(document.body); // o conteúdo cabe: não há o que rolar
+    Object.defineProperty(corpo, "scrollHeight", { configurable: true, value: 900 });
+    fireEvent.keyDown(document.body, { key: "a" });
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(document.body, { key: "PageDown" });
+    expect(document.activeElement).toBe(corpo);
+    screen.getByLabelText("Nome").focus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "PageDown" });
+    expect(document.activeElement).toBe(screen.getByLabelText("Nome"));
+  });
+
+  it("o começo de um item não muda com o corpo rolado", () => {
+    render(<div data-testid="corpo"><div><span data-testid="item" /></div></div>);
+    const item = screen.getByTestId("item");
+    item.getBoundingClientRect = () => new DOMRect(0, 100 - screen.getByTestId("corpo").scrollTop, 10, 10);
+    expect(topoSemRolar(item)).toBe(100);
+    screen.getByTestId("corpo").scrollTop = 60;
+    expect(topoSemRolar(item)).toBe(100);
   });
 });
 

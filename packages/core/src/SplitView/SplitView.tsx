@@ -1,7 +1,7 @@
 import { useControllableState } from "@countify-oficial/hooks";
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
-import { useAlturaAteABase } from "../alturaAteABase";
+import { topoSemRolar, useAlturaAteABase } from "../alturaAteABase";
 import { cx, useStyles, type StylesApiProps } from "../styles";
 import classes from "./SplitView.module.css";
 
@@ -69,7 +69,7 @@ function SplitViewRoot(props: SplitViewProps) {
     const r = el?.getBoundingClientRect();
     // embaixo, o mesmo espaço que a área tem em cima (o recuo do pai)
     const bottom = el?.parentElement ? parseFloat(getComputedStyle(el.parentElement).paddingTop) || 0 : 0;
-    setCaixa(mostra && r ? { top: Math.min(r.top + window.scrollY, window.innerHeight), left: r.left, width: r.width, bottom } : null);
+    setCaixa(mostra && el && r ? { top: Math.min(topoSemRolar(el), window.innerHeight), left: r.left, width: r.width, bottom } : null);
   }, [mostra]);
   useEffect(() => {
     if (alvo === null) return;

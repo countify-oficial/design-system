@@ -1,5 +1,6 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import type { IconName } from "@countify-oficial/tokens";
+import { useMergeRefs } from "@floating-ui/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ElementType, type MouseEvent, type ReactNode } from "react";
 import { Avatar } from "../Avatar/Avatar";
 import { Drawer } from "../Drawer/Drawer";
@@ -180,11 +181,57 @@ export function AppShellTopbar(props: AppShellTopbarProps) {
 
 export type AppShellMainProps = StylesApiProps<"main"> & Omit<ComponentPropsWithRef<"main">, "className" | "style">;
 
-/** O conteúdo da tela, com as margens de 20 (celular) e 32 (computador) e espaço para as abas embaixo. */
+const TECLAS_DE_ROLAR = new Set([" ", "PageDown", "PageUp", "Home", "End", "ArrowDown", "ArrowUp"]);
+
+/** O conteúdo da tela, com as margens de 20 (celular) e 32 (computador) e espaço para as abas embaixo. No computador, só ele rola. */
 export function AppShellMain(props: AppShellMainProps) {
-  const { className, style, classNames, styles, ...rest } = useComponentProps("AppShellMain", {}, props);
+  const { ref, className, style, classNames, styles, ...rest } = useComponentProps("AppShellMain", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
-  return <main {...rest} {...getStyles("main")} />;
+  const corpo = useRef<HTMLElement>(null);
+  const refs = useMergeRefs([corpo, ref]);
+  // sem nada em foco, o navegador rola a página, que não rola: a tecla vai para o corpo
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      const el = corpo.current;
+      if (el && document.activeElement === document.body && TECLAS_DE_ROLAR.has(e.key) && el.scrollHeight > el.clientHeight) el.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, []);
+  return <main tabIndex={-1} {...rest} ref={refs} {...getStyles("main")} />;
+}
+
+/** Quanto a página anda para valer como rolagem: o dedo parado treme alguns pixels. */
+const ANDOU = 8;
+
+/** Até quanto depois do último movimento do dedo a rolagem ainda é dele, em ms (o Chrome só avisa do dedo a cada 200). */
+const DO_DEDO = 500;
+
+/** Deslizando a página para baixo, `true`: as abas saem da frente. Voltam ao subir perto do começo (dono, 24/12/2026). */
+function useSaiAoRolar(): boolean {
+  const [fora, setFora] = useState(false);
+  useEffect(() => {
+    let antes = window.scrollY;
+    // só o gesto esconde: o programa também rola a página (ao abrir um item), e aí as abas ficam
+    let gesto = -Infinity;
+    const aoDeslizar = () => {
+      gesto = performance.now();
+    };
+    const aoRolar = () => {
+      // o elástico do Safari passa do começo e do fim da página, e voltar dele não é rolar
+      const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+      if (Math.abs(y - antes) < ANDOU) return;
+      if (y > antes) setFora((f) => f || performance.now() - gesto < DO_DEDO);
+      else if (y < window.innerHeight / 2) setFora(false);
+      antes = y;
+    };
+    const ouve = { touchmove: aoDeslizar, wheel: aoDeslizar, scroll: aoRolar };
+    for (const [evento, ao] of Object.entries(ouve)) window.addEventListener(evento, ao, { passive: true });
+    return () => {
+      for (const [evento, ao] of Object.entries(ouve)) window.removeEventListener(evento, ao);
+    };
+  }, []);
+  return fora;
 }
 
 export interface AppShellTabBarProps extends StylesApiProps<"tabBar" | "tabs">, Omit<ComponentPropsWithRef<"nav">, "className" | "style"> {
@@ -192,13 +239,14 @@ export interface AppShellTabBarProps extends StylesApiProps<"tabBar" | "tabs">, 
   children?: ReactNode;
 }
 
-/** Abas embaixo, no celular (abaixo de 600, ou deitado). */
+/** Abas embaixo, no celular (abaixo de 600, ou deitado): saem ao rolar para baixo e voltam perto do começo da página. */
 export function AppShellTabBar(props: AppShellTabBarProps) {
   const messages = useMessages();
   const { children, className, style, classNames, styles, ...rest } = useComponentProps("AppShellTabBar", {}, props);
   const getStyles = useStyles("AppShell", classes, { className, style, classNames, styles });
+  const fora = useSaiAoRolar();
   return (
-    <nav aria-label={messages.sections} {...rest} {...getStyles("tabBar")}>
+    <nav aria-label={messages.sections} data-away={fora || undefined} {...rest} {...getStyles("tabBar")}>
       <ul {...getStyles("tabs")}>
         <Lugar value="tabs">{children}</Lugar>
       </ul>
