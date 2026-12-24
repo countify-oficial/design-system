@@ -1,4 +1,4 @@
-import { Accordion, Button, Collapse, Spoiler, Stack, Text } from "@countify-oficial/core";
+import { Accordion, Badge, Button, Checkbox, Collapse, Group, Spoiler, Stack, Text } from "@countify-oficial/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -21,6 +21,27 @@ const Itens = () => itens.map((i) => (
 export const Separado: Story = { name: "Separado (padrão)", render: () => <Accordion defaultValue={["contagem"]}><Itens /></Accordion> };
 export const Junto: Story = { name: "Num cartão só (contained)", render: () => <Accordion variant="contained"><Itens /></Accordion> };
 export const Varios: Story = { name: "Vários abertos (multiple)", render: () => <Accordion multiple defaultValue={["contagem", "conta"]}><Itens /></Accordion> };
+
+export const ComAcaoAoLado: Story = {
+  name: "Com ação ao lado do título (aside)",
+  render: () => (
+    <Accordion multiple defaultValue={["vendas"]}>
+      {["Vendas", "Lojas", "Pessoas"].map((area) => (
+        <Accordion.Item key={area} value={area.toLowerCase()}>
+          <Accordion.Control aside={<Checkbox label="Tudo" labelPosition="left" aria-label={`Tudo em ${area}`} />}>
+            <Group gap="sm">
+              {area} <Badge>1/2</Badge>
+            </Group>
+          </Accordion.Control>
+          <Accordion.Panel>
+            <Checkbox label="Ver" defaultChecked />
+            <Checkbox label="Incluir e alterar" />
+          </Accordion.Panel>
+        </Accordion.Item>
+      ))}
+    </Accordion>
+  ),
+};
 
 function AbreFecha() {
   const [aberto, setAberto] = useState(false);
