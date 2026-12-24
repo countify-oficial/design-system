@@ -413,7 +413,8 @@ button.sidebarLogo {
   .main {
     --main-gutter: var(--cf-gutter-desktop);
     --main-bottom: 0;
-    --main-tabs-top: 0;
+    /* o que gruda embaixo para na borda de dentro do recuo: desce o recuo, senão o conteúdo aparecia embaixo da barra */
+    --main-tabs-top: calc(-1 * var(--cf-gutter-desktop));
     min-height: 0;
     padding: var(--cf-gutter-desktop) max(var(--cf-gutter-desktop), env(safe-area-inset-right)) var(--cf-gutter-desktop)
       max(var(--cf-gutter-desktop), env(safe-area-inset-left));
