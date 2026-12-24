@@ -7,6 +7,9 @@ export const POR_PAGINA = 20;
 // nem numa janela baixa a página fica com menos que isto
 const MINIMO = 3;
 
+/** As letras da página, que chegam depois dela. Fora do navegador, não há. */
+export const letras = (): FontFaceSet | undefined => (document as Partial<Document>).fonts;
+
 /** Alturas em px da tela. */
 interface Medida {
   /** Virou lista de fichas: a página não segue a altura da janela. */
@@ -77,6 +80,7 @@ interface Conta {
   largura: number;
   altura: number;
   linhas: string;
+  fichas: boolean;
   /**
    * Com tantas destas linhas já não coube, na altura ou (em fichas) na largura. Sem ele, a linha alta ou comprida entraria e
    * sairia sem parar, e, em `manual`, cada troca é um pedido.
@@ -111,7 +115,7 @@ export function useLinhasQueCabem({ ligada, moldura, decidirModo, ids, total, pa
   aoMudar: (n: number) => void;
 }) {
   const linhas = ids && ids.map((id) => `${id}\n`).join("");
-  const ultima = useRef<Conta>({ n: 0, largura: 0, altura: 0, linhas: "", teto: Infinity, lugar: null, trocando: false });
+  const ultima = useRef<Conta>({ n: 0, largura: 0, altura: 0, linhas: "", fichas: false, teto: Infinity, lugar: null, trocando: false });
   const contar = useEffectEvent((outrasLinhas: boolean) => {
     if (!outrasLinhas) decidirModo();
     const el = moldura.current;
@@ -126,7 +130,11 @@ export function useLinhasQueCabem({ ligada, moldura, decidirModo, ids, total, pa
     const largura = medida?.largura ?? 0;
     const altura = window.innerHeight;
     // 2: o arredondamento das barras
-    const mesmaJanela = Math.abs(largura - antes.largura) < 2 && altura === antes.altura;
+    const mesmaJanela =
+      Math.abs(largura - antes.largura) < 2 &&
+      altura === antes.altura &&
+      // as mesmas linhas passaram de fichas a tabela, ou o contrário: mudaram as colunas, e a conta era da outra forma
+      !(medida && linhas === antes.linhas && medida.fichas !== antes.fichas);
     if (antes.n && mesmaJanela && (pagina > 1 || !outrasLinhas)) return;
     const mesmasLinhas = !!linhas && !!antes.linhas && (linhas.startsWith(antes.linhas) || antes.linhas.startsWith(linhas));
     const teto = mesmaJanela && mesmasLinhas ? antes.teto : Infinity;
@@ -140,6 +148,7 @@ export function useLinhasQueCabem({ ligada, moldura, decidirModo, ids, total, pa
       largura,
       altura,
       linhas: linhas ?? "",
+      fichas: medida?.fichas ?? false,
       teto: !medida ? teto : medida.fichas ? POR_PAGINA + 1 : n < medida.alturas.length ? medida.alturas.length : teto,
       lugar: fica ? antes.lugar : { pagina: nova, primeira },
       trocando: !fica,
@@ -161,13 +170,20 @@ export function useLinhasQueCabem({ ligada, moldura, decidirModo, ids, total, pa
       cancelAnimationFrame(quadro);
       quadro = requestAnimationFrame(() => contar(false));
     };
+    // a letra provisória tem outra largura e outra altura: a conta feita com ela não vale. Largura 0: como se fosse outra janela
+    const daLetra = () => {
+      ultima.current.largura = 0;
+      daJanela();
+    };
     window.addEventListener("resize", daJanela);
+    letras()?.addEventListener("loadingdone", daLetra);
     // a largura muda sem a janela mudar: o menu recolheu, a tela foi para o lado de outra, a aba escondida apareceu
     const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(daJanela);
     observador?.observe(el);
     return () => {
       cancelAnimationFrame(quadro);
       window.removeEventListener("resize", daJanela);
+      letras()?.removeEventListener("loadingdone", daLetra);
       observador?.disconnect();
     };
   }, [ligada, moldura]);

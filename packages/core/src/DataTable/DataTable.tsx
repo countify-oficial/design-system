@@ -15,7 +15,7 @@ import { Table, type TableDensity } from "../Table/Table";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./DataTable.module.css";
-import { POR_PAGINA, useLinhasQueCabem } from "./linhasQueCabem";
+import { letras, POR_PAGINA, useLinhasQueCabem } from "./linhasQueCabem";
 
 export interface DataTableColumn<T> {
   /** Identifica a coluna (ordenação, chave do React). Sem `render`, a célula mostra `row[key]`. */
@@ -342,12 +342,16 @@ export function DataTable<T>(props: DataTableProps<T>) {
     // a régua não tem altura: a troca de modo não a mexe. Decide no quadro seguinte: dentro do observador, a troca mudava a altura
     // do que outros observadores vigiam ("ResizeObserver loop" no Safari)
     let quadro = 0;
-    const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+    const deNovo = () => {
       cancelAnimationFrame(quadro);
       quadro = requestAnimationFrame(decidirLista);
-    });
+    };
+    const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(deNovo);
     observador?.observe(el);
+    // com a letra provisória, mais larga, as colunas podiam não caber
+    letras()?.addEventListener("loadingdone", deNovo);
     return () => {
+      letras()?.removeEventListener("loadingdone", deNovo);
       cancelAnimationFrame(quadro);
       observador?.disconnect();
       raiz?.removeAttribute("data-list");
