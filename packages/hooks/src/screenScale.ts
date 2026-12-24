@@ -1,6 +1,7 @@
 // A proporção da tela: tudo no mesmo tamanho proporcional da tela de referência, em qualquer monitor com mouse.
 // A conta mora só aqui. Quem liga é o CountifyProvider (`referenceScreen`).
 import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from "react";
+import { onFontsReady } from "./onFontsReady";
 
 /** A tela em que o app foi desenhado, em px do CSS. */
 export interface ReferenceScreen {
@@ -137,14 +138,7 @@ export function useApplyScreenScale(scale: number) {
     html.style.setProperty("--cf-field-contain", "inline-size");
     campo();
     mudar();
-    // a letra provisória tem outra largura: mede de novo com a de verdade. Pedindo a letra, e não ouvindo `loadingdone`, que o Safari às vezes não manda
-    let montado = true;
-    const letras = (document as Partial<Document>).fonts;
-    const token = (nome: string) => getComputedStyle(html).getPropertyValue(`--cf-font-${nome}`);
-    if (letras && token("sans"))
-      void Promise.allSettled(["weight-regular", "weight-medium"].map((peso) => letras.load(`${token(peso)} 15px ${token("sans")}`))).then(() => {
-        if (montado) campo();
-      });
+    const pararDeEsperar = onFontsReady(campo);
     const novas = new MutationObserver((mudancas) => {
       mudar();
       for (const { addedNodes } of mudancas) for (const no of addedNodes) if (no instanceof HTMLLinkElement) no.addEventListener("load", mudar, { once: true });
@@ -152,7 +146,7 @@ export function useApplyScreenScale(scale: number) {
     novas.observe(document.head, { childList: true, subtree: true });
     return () => {
       novas.disconnect();
-      montado = false;
+      pararDeEsperar();
       for (const nome of ["--cf-scale", "--cf-border-thin", "--cf-field-contain", "--cf-field-natural-width", "--cf-field-natural-width-medium"]) html.style.removeProperty(nome);
       mudarFolhas(1);
     };

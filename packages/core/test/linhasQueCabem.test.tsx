@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { DataTable, type DataTableProps } from "../src";
 
 interface Loja {
@@ -140,30 +140,41 @@ describe('DataTable pageSize="fit"', () => {
     expect(nomes()).toHaveLength(6);
   });
 
-  it("a letra que chega depois: conta de novo com ela, em tabela e em fichas", () => {
-    const fontes = new EventTarget();
-    Object.assign(document, { fonts: fontes });
-    const chegou = () => {
-      fontes.dispatchEvent(new Event("loadingdone"));
+  it("a letra que chega depois: conta de novo com ela, em tabela e em fichas", async () => {
+    // só responde a quem pede a letra: o Safari não manda o loadingdone
+    let entregar = () => {};
+    let letra = Promise.resolve();
+    Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => letra } });
+    document.documentElement.style.setProperty("--cf-font-sans", "Roboto");
+    onTestFinished(() => {
+      Reflect.deleteProperty(document, "fonts");
+      document.documentElement.style.removeProperty("--cf-font-sans");
+    });
+    const abrir = () => {
+      letra = new Promise((ok) => (entregar = ok));
+      return render(noPainel({ rows: lojas(100), narrowLayout: "list" }));
+    };
+    const chegou = async () => {
+      entregar();
+      await act(() => new Promise((ok) => setTimeout(ok)));
       outroQuadro();
       outroQuadro();
     };
     // a provisória é mais alta: 622 / 60 = 10
     tela.altas = Object.fromEntries(lojas(100).map((l) => [l.nome, 60]));
-    const { unmount } = render(noPainel({ rows: lojas(100), narrowLayout: "list" }));
+    const { unmount } = abrir();
     expect(nomes()).toHaveLength(10);
     tela.altas = {};
-    chegou();
+    await chegou();
     expect(nomes()).toHaveLength(15);
     unmount();
     // e mais larga: as colunas não cabiam
     tela.largas = { "Loja 1": 2000 };
-    render(noPainel({ rows: lojas(100), narrowLayout: "list" }));
+    abrir();
     expect(nomes()).toHaveLength(20);
     tela.largas = {};
-    chegou();
+    await chegou();
     expect(nomes()).toHaveLength(15);
-    Reflect.deleteProperty(document, "fonts");
   });
 
   it("a linha alta ocupa o lugar dela, e não encolhe a tabela", () => {

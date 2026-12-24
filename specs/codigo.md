@@ -82,7 +82,9 @@ o modo e os textos. Componentes leem com `useComponentProps(nome, padrão, props
   - medida em px só por token (`calc(N * var(--cf-px))`, gerado em `css.ts`), e letra em rem;
   - número recebido numa prop vira CSS por `sizeValue`, nunca `${n}px`;
   - largura medida se compara com o número do desenho vezes `useScreenScale()`, e `@container` é em rem. Os cortes de
-    `@media` e do `useMediaQuery` seguem sozinhos;
+    `@media` e do `useMediaQuery` seguem sozinhos, desde que comecem por `(`: `screen and (max-width: …)` não segue;
+  - quem mede texto mede de novo com `onFontsReady` (hooks): a letra provisória tem outra largura, e o Safari não manda
+    o `loadingdone`;
   - o fio (`--cf-border-thin`) tem pixel inteiro: em lista comprida, a diferença para a proporção sai do recuo (ver `Table`).
 - **Grade no celular**: o React Native não tem grid. `SimpleGrid` e `Grid` usam linha com quebra, células em
   porcentagem com meio espaço de recuo de cada lado e margem negativa na grade.
