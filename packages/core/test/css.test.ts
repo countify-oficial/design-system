@@ -10,6 +10,14 @@ import { describe, expect, it } from "vitest";
 const src = fileURLToPath(new URL("../src/", import.meta.url));
 const arquivos = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".module.css"));
 
+/** Os :has() que têm outro dentro. */
+const hasDentroDeHas = (css: string) =>
+  css.split(":has(").slice(1, -1).filter((parte) => {
+    let abertos = 1;
+    for (const c of parte) if (abertos > 0) abertos += c === "(" ? 1 : c === ")" ? -1 : 0;
+    return abertos > 0;
+  });
+
 describe("CSS dos componentes", () => {
   it.each(arquivos)("%s só usa valores dos tokens", (arquivo) => {
     const css = readFileSync(src + arquivo, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -25,6 +33,8 @@ describe("CSS dos componentes", () => {
     for (const q of alturas) expect(q).toBe(480);
     const permitidos = new Set([...[...minimas, ...maximas, ...alturas].map((q) => `${q}px`), ...(arquivo.includes("VisuallyHidden") ? ["1px", "-1px"] : []), ...(arquivo.includes("SkeletonMask") ? ["13px", "-3px"] : [])]);
     expect([...css.matchAll(/-?\d*\.?\d+px/g)].map((m) => m[0]).filter((px) => !permitidos.has(px))).toEqual([]);
+    // o navegador recusa, e descarta a regra inteira
+    expect(hasDentroDeHas(css)).toEqual([]);
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css).not.toMatch(/\b\d*\.?\d+m?s\b/);
     expect(css).not.toMatch(/font-family:(?!\s*var\(--cf-)/);

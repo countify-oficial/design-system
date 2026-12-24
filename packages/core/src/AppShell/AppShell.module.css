@@ -233,8 +233,8 @@ button.sidebarLogo {
   transform: translateY(calc(100% + var(--cf-space-4) + env(safe-area-inset-bottom)));
 }
 
-/* o que se apoia nas abas (FormFooter, ActionBar, a barra das marcadas) desce com elas */
-.root:has(.tabBar[data-away]:not(:has(:focus-visible))) .main {
+/* o que se apoia nas abas (FormFooter, ActionBar, a barra das marcadas) desce com elas. Um :has() dentro de outro é inválido */
+.root:has(.tabBar[data-away]):not(:has(.tabBar :focus-visible)) .main {
   --main-tabs-top: env(safe-area-inset-bottom);
 }
 
@@ -335,7 +335,7 @@ button.sidebarLogo {
   --_pad-tabs: calc(var(--cf-app-shell-tab-item-height) + var(--cf-space-1) * 2 + var(--cf-space-4) * 2 + env(safe-area-inset-bottom));
 }
 
-:global(html):has(.tabBar[data-away]:not(:has(:focus-visible))) {
+:global(html):has(.tabBar[data-away]):not(:has(.tabBar :focus-visible)) {
   --_pad-tabs: 0rem;
 }
 
