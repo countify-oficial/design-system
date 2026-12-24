@@ -60,8 +60,8 @@
 /* só as partes da própria tabela (com >): uma tabela dentro de uma célula, como o detail da DataTable, tem as dela */
 .tbody > tr > .th {
   font-weight: var(--cf-font-weight-medium);
-  /* o campo na letra mais forte é naturalmente mais largo (Input.module.css) */
-  --cf-field-natural-width: var(--cf-field-natural-width-medium);
+  /* o Input herda a letra mais forte, e nela o campo é naturalmente mais largo; o PillsInput não herda */
+  --input-natural-width: var(--cf-field-natural-width-medium);
 }
 
 .tbody > tr + tr > * {
