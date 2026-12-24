@@ -72,7 +72,7 @@ describe("CountifyProvider (web)", () => {
       comMouse(true);
       monitor(800, 600);
       const estilo = document.documentElement.style;
-      estilo.cssText = "--cf-font-sans: Roboto; --cf-font-weight-regular: 400; --cf-font-weight-medium: 500";
+      estilo.cssText = "--cf-font-sans: Roboto; --cf-font-weight-regular: 400; --cf-font-weight-medium: 500; --cf-font-weight-bold: 700";
       const largura = vi.spyOn(HTMLInputElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 186 } as DOMRect);
       let chegou = () => {};
       const letra = new Promise<void>((ok) => (chegou = ok));
@@ -84,7 +84,7 @@ describe("CountifyProvider (web)", () => {
         estilo.cssText = "";
       });
       escalaCom({ referenceScreen: mac });
-      expect(load.mock.calls).toEqual([["400 15px Roboto"], ["500 15px Roboto"]]);
+      expect(load.mock.calls).toEqual([["400 15px Roboto"], ["500 15px Roboto"], ["700 15px Roboto"]]);
       expect(estilo.getPropertyValue("--cf-field-natural-width")).toBe("12.4em");
       largura.mockReturnValue({ width: 150 } as DOMRect);
       chegou();

@@ -1,3 +1,4 @@
+import { onFontsReady } from "@countify-oficial/hooks";
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
 import { espacoAteABase, zoomDe } from "../alturaAteABase";
 
@@ -6,9 +7,6 @@ export const POR_PAGINA = 20;
 
 // nem numa janela baixa a página fica com menos que isto
 const MINIMO = 3;
-
-/** As letras da página, que chegam depois dela. Fora do navegador, não há. */
-export const letras = (): FontFaceSet | undefined => (document as Partial<Document>).fonts;
 
 /** Alturas em px da tela. */
 interface Medida {
@@ -176,14 +174,14 @@ export function useLinhasQueCabem({ ligada, moldura, decidirModo, ids, total, pa
       daJanela();
     };
     window.addEventListener("resize", daJanela);
-    letras()?.addEventListener("loadingdone", daLetra);
+    const pararDeEsperar = onFontsReady(daLetra);
     // a largura muda sem a janela mudar: o menu recolheu, a tela foi para o lado de outra, a aba escondida apareceu
     const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(daJanela);
     observador?.observe(el);
     return () => {
       cancelAnimationFrame(quadro);
       window.removeEventListener("resize", daJanela);
-      letras()?.removeEventListener("loadingdone", daLetra);
+      pararDeEsperar();
       observador?.disconnect();
     };
   }, [ligada, moldura]);

@@ -1,4 +1,4 @@
-import { useControllableState, useScreenScale } from "@countify-oficial/hooks";
+import { onFontsReady, useControllableState, useScreenScale } from "@countify-oficial/hooks";
 import { formatNumber, hasContent, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import type { Spacing } from "@countify-oficial/tokens";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
@@ -15,7 +15,7 @@ import { Table, type TableDensity } from "../Table/Table";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./DataTable.module.css";
-import { letras, POR_PAGINA, useLinhasQueCabem } from "./linhasQueCabem";
+import { POR_PAGINA, useLinhasQueCabem } from "./linhasQueCabem";
 
 export interface DataTableColumn<T> {
   /** Identifica a coluna (ordenação, chave do React). Sem `render`, a célula mostra `row[key]`. */
@@ -350,9 +350,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
     const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(deNovo);
     observador?.observe(el);
     // com a letra provisória, mais larga, as colunas podiam não caber
-    letras()?.addEventListener("loadingdone", deNovo);
+    const pararDeEsperar = onFontsReady(deNovo);
     return () => {
-      letras()?.removeEventListener("loadingdone", deNovo);
+      pararDeEsperar();
       cancelAnimationFrame(quadro);
       observador?.disconnect();
       raiz?.removeAttribute("data-list");
