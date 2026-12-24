@@ -112,6 +112,11 @@
   gap: 0;
 }
 
+/* a lista encosta na borda do cartão, que cortaria o traço do item aberto (NavLink) */
+.sides .list {
+  --nav-link-mark: 0;
+}
+
 .sides .listHeader {
   flex-direction: column;
   align-items: stretch;
