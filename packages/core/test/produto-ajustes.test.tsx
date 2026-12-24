@@ -35,7 +35,7 @@ describe("PillsInput, Combobox, Card e Tabs", () => {
   });
 
   it("Card: abaixo de 768, o recuo (e a margem das seções) para em 16", () => {
-    expect(css("Card/Card.module.css")).toMatch(/@media \(max-width: 767px\) \{\s*\.root \{\s*--_padding: min\(var\(--card-padding\), var\(--cf-space-4\)\)/);
+    expect(css("Card/Card.module.css")).toMatch(/@media \(max-width: 767px\) \{\s*\.root \{\s*--_padding: calc\(min\(var\(--card-padding\), var\(--cf-space-4\)\) - var\(--paper-line-excess\)\)/);
     expect(regra("Card/Card.module.css", ".section")).toMatch(/calc\(-1 \* var\(--_padding\)\)/);
   });
 
