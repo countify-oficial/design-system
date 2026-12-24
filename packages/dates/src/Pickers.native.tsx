@@ -161,14 +161,16 @@ export type DateInputProps = Omit<MaskInputProps, "mask" | "value" | "defaultVal
   CalendarLevelProps & {
     value?: DateValue | undefined;
     defaultValue?: DateValue | undefined;
+    /** O dia digitado ou escolhido, também fora do limite; null só com o campo apagado; com o texto errado, data inválida: confira com
+     * `Number.isNaN(d.getTime())` antes de usar (`toISOString()` lança erro, e o JSON dela é null). */
     onChange?: ((value: DateValue) => void) | undefined;
   };
 
-/** Data digitada ("15/09/2026", 48), com o calendário numa folha pelo ícone. Texto inválido volta ao último dia válido. */
+/** Data digitada ("15/09/2026", 48), com o calendário numa folha pelo ícone. A data errada continua escrita, com erro. */
 export function DateInput(props: DateInputProps) {
   const messages = useMessages();
   const { value, defaultValue, onChange, month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, disabled, onBlur, ...rest } = useComponentProps("DateInput", {}, props);
-  const { valor, setValor, texto, digitar, sair } = useDateInputState({ value, defaultValue, onChange, minDate, maxDate, excludeDate });
+  const { dia, texto, erro, erroVisivel, escolher, digitar, sair } = useDateInputState({ value, defaultValue, onChange, minDate, maxDate, excludeDate });
   const [aberto, setAberto] = useState(false);
   return (
     <>
@@ -179,6 +181,7 @@ export function DateInput(props: DateInputProps) {
         keyboardType="number-pad"
         value={texto}
         onChange={digitar}
+        error={erro ? erroVisivel : rest.error}
         onBlur={(e) => {
           sair();
           onBlur?.(e);
@@ -192,9 +195,9 @@ export function DateInput(props: DateInputProps) {
       <Folha titulo={rest.label} aberto={aberto} fechar={() => setAberto(false)}>
         <Calendar
           {...{ month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel }}
-          value={valor}
+          value={dia}
           onChange={(d) => {
-            setValor(d);
+            escolher(d);
             setAberto(false);
           }}
         />

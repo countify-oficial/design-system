@@ -38,6 +38,14 @@ const raias: DateLane[] = [
 ];
 
 describe("DateLanes", () => {
+  it("a barra com data inválida, a que ainda se digita, não aparece nem derruba a tela", () => {
+    const nada = new Date(NaN);
+    render(<DateLanes lanes={[{ id: 1, label: "Promoção", bars: [{ id: 1, start: d(12), end: nada, title: "9,99" }, { id: 2, start: nada, end: null, title: "8,99" }, { id: 3, start: d(12), end: d(14), title: "7,99" }], marks: [{ id: 1, date: nada, title: "Ana Souza" }] }]} start={d(10)} days={22} />);
+    expect(screen.queryByText("9,99")).toBeNull();
+    expect(screen.queryByText("8,99")).toBeNull();
+    expect(screen.getByText("7,99")).toBeTruthy();
+  });
+
   it("raias como listas, barras cortadas nas bordas, pontos por dia e as setas", async () => {
     const user = userEvent.setup();
     const aoMudar = vi.fn();

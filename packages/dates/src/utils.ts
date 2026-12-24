@@ -48,7 +48,7 @@ export function nextRange([inicio, fim]: DatesRange, d: Date): DatesRange {
   return [inicio, d];
 }
 
-const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+export const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** "Novembro de 2026". */
 export const monthLabel = (d: Date, locale = "pt-BR"): string => capital(new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(d));

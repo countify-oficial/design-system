@@ -106,7 +106,8 @@ export function useDateLanes(p: DateLanesBaseProps) {
       (lane.bars ?? []).flatMap((bar) => {
         const a = bar.start ? pos(bar.start) : -Infinity;
         const z = bar.end ? pos(bar.end) + 1 : Infinity;
-        if (z <= 0 || a >= dias || z <= a) return [];
+        // escrita assim, a barra com data inválida (NaN: a que ainda se digita) também fica de fora
+        if (!(z > 0 && a < dias && z > a)) return [];
         const [de, ate] = [Math.max(a, 0), Math.min(z, dias)];
         return [{ bar, left: pct(de), width: pct(ate) - pct(de), cortadaAntes: a < 0, cortadaDepois: z > dias, periodo: periodo(bar) }];
       }),
