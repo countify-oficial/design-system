@@ -17,6 +17,8 @@
 }
 
 .root[data-split] > .pane {
+  /* quem rola é o painel, que não tem recuo embaixo */
+  --main-tabs-top: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
