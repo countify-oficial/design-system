@@ -1,5 +1,17 @@
 # @countify-oficial/dates
 
+## 0.28.0
+
+### Patch Changes
+
+- Updated dependencies [f527bff]
+- Updated dependencies [25ad565]
+- Updated dependencies [cbd0d1e]
+  - @countify-oficial/core@0.28.0
+  - @countify-oficial/tokens@0.16.0
+  - @countify-oficial/hooks@0.5.0
+  - @countify-oficial/provider@0.17.0
+
 ## 0.27.0
 
 ### Patch Changes

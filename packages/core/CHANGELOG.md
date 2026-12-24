@@ -1,5 +1,22 @@
 # @countify-oficial/core
 
+## 0.28.0
+
+### Minor Changes
+
+- cbd0d1e: CountifyProvider: `referenceScreen`, a tela em que o app foi desenhado. Em qualquer monitor com mouse, tudo sai no mesmo tamanho proporcional dela; o zoom da pessoa continua por cima. Sem a prop, nada muda. `useScreenScale()` dá a escala a quem compara uma largura medida com um número.
+  
+  `onFontsReady(fn)` (hooks) avisa quando a letra do app está pronta, para quem mede texto medir de novo.
+
+### Patch Changes
+
+- f527bff: MasterDetail, FormFooter e RecordList: em tela que rola, a barra de baixo encosta no fim da tela. Ela parava a um recuo do fim, e o conteúdo aparecia embaixo dela. No celular, o do MasterDetail também não aparece mais em volta do menu.
+- 25ad565: DataTable `pageSize="fit"`: conta as linhas de novo quando a letra termina de carregar e quando as mesmas linhas passam de fichas a tabela. A lista curta aberta direto deixava de caber na janela.
+- Updated dependencies [cbd0d1e]
+  - @countify-oficial/tokens@0.16.0
+  - @countify-oficial/hooks@0.5.0
+  - @countify-oficial/provider@0.17.0
+
 ## 0.27.2
 
 ### Patch Changes
