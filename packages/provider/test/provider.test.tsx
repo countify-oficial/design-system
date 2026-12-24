@@ -1,7 +1,7 @@
 import { useScreenScale } from "@countify-oficial/hooks";
-import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { CountifyProvider, createTheme, useComponentProps, useCountifyTheme, useMessages, type CountifyProviderProps } from "../src/index";
 
 function sistemaEscuro(escuro: boolean) {
@@ -66,6 +66,29 @@ describe("CountifyProvider (web)", () => {
       expect(document.querySelector("body > input")).toBeNull();
       unmount();
       expect(document.documentElement.style.cssText).toBe("");
+    });
+
+    it("mede o campo de novo quando a letra de verdade chega", async () => {
+      comMouse(true);
+      monitor(800, 600);
+      const estilo = document.documentElement.style;
+      estilo.cssText = "--cf-font-sans: Roboto; --cf-font-weight-regular: 400; --cf-font-weight-medium: 500";
+      const largura = vi.spyOn(HTMLInputElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 186 } as DOMRect);
+      let chegou = () => {};
+      const letra = new Promise<void>((ok) => (chegou = ok));
+      const load = vi.fn((_: string) => letra);
+      Object.defineProperty(document, "fonts", { configurable: true, value: { load } });
+      onTestFinished(() => {
+        Reflect.deleteProperty(document, "fonts");
+        largura.mockRestore();
+        estilo.cssText = "";
+      });
+      escalaCom({ referenceScreen: mac });
+      expect(load.mock.calls).toEqual([["400 15px Roboto"], ["500 15px Roboto"]]);
+      expect(estilo.getPropertyValue("--cf-field-natural-width")).toBe("12.4em");
+      largura.mockReturnValue({ width: 150 } as DOMRect);
+      chegou();
+      await waitFor(() => expect(estilo.getPropertyValue("--cf-field-natural-width-medium")).toBe("10em"));
     });
 
     it("a janela foi para outro monitor: recalcula", () => {

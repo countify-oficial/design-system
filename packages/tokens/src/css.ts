@@ -60,9 +60,10 @@ function compactas(): string[] {
 export function createCssVariables(): string {
   const fixas = [
     decl("px", "calc(1px * var(--cf-scale, 1))"),
-    // o provider troca as duas quando há escala: ver medirCampo, em hooks/src/screenScale.ts
+    // o provider troca as três quando há escala: ver medirCampo, em hooks/src/screenScale.ts
     decl("field-contain", "none"),
     decl("field-natural-width", "none"),
+    decl("field-natural-width-medium", "none"),
     ...Object.entries(palette).flatMap(([nome, tons]) => tons.map((hex, i) => decl(`${nome}-${i}`, hex))),
     decl("font-sans", fontFamily.sans),
     decl("font-mono", fontFamily.mono),

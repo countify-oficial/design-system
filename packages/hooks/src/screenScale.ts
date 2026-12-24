@@ -104,12 +104,13 @@ function mudarFolhas(scale: number) {
 
 /**
  * A largura natural de um campo na tela de referência, em em. O navegador a arredonda em cada tamanho de letra, de 13% a
- * menos a 8% a mais, e com isso a tabela com campos deixava de caber na moldura. 15 px: a letra do campo `sm`.
+ * menos a 8% a mais, e com isso a tabela com campos deixava de caber na moldura. Muda também com o peso: o nome da linha, na
+ * primeira coluna, é mais forte. 15 px: a letra do campo `sm`.
  * shortcut: a mesma medida em em para os outros tamanhos, que no Safari saem até 6% mais largos; medir cada um se incomodar.
  */
-function medirCampo(): string {
+function medirCampo(peso: "regular" | "medium"): string {
   const campo = document.createElement("input");
-  campo.style.cssText = "position: absolute; visibility: hidden; padding: 0; border: 0; font: 15px var(--cf-font-sans)";
+  campo.style.cssText = `position: absolute; visibility: hidden; padding: 0; border: 0; font: var(--cf-font-weight-${peso}) 15px var(--cf-font-sans)`;
   document.body.append(campo);
   const em = campo.getBoundingClientRect().width / 15;
   campo.remove();
@@ -126,16 +127,24 @@ export function useApplyScreenScale(scale: number) {
     if (scale === 1) return;
     const html = document.documentElement;
     const mudar = () => mudarFolhas(scale);
-    const campo = () => html.style.setProperty("--cf-field-natural-width", medirCampo());
+    const campo = () => {
+      html.style.setProperty("--cf-field-natural-width", medirCampo("regular"));
+      html.style.setProperty("--cf-field-natural-width-medium", medirCampo("medium"));
+    };
     html.style.setProperty("--cf-scale", String(scale));
     // em pixel inteiro, para o navegador não arredondar por conta dele: Table, RecordList e Paper tiram do recuo a diferença
     html.style.setProperty("--cf-border-thin", `${Math.max(1, Math.round(scale))}px`);
     html.style.setProperty("--cf-field-contain", "inline-size");
     campo();
     mudar();
-    // a letra provisória tem outra largura
+    // a letra provisória tem outra largura: mede de novo com a de verdade. Pedindo a letra, e não ouvindo `loadingdone`, que o Safari às vezes não manda
+    let montado = true;
     const letras = (document as Partial<Document>).fonts;
-    letras?.addEventListener("loadingdone", campo);
+    const token = (nome: string) => getComputedStyle(html).getPropertyValue(`--cf-font-${nome}`);
+    if (letras && token("sans"))
+      void Promise.allSettled(["weight-regular", "weight-medium"].map((peso) => letras.load(`${token(peso)} 15px ${token("sans")}`))).then(() => {
+        if (montado) campo();
+      });
     const novas = new MutationObserver((mudancas) => {
       mudar();
       for (const { addedNodes } of mudancas) for (const no of addedNodes) if (no instanceof HTMLLinkElement) no.addEventListener("load", mudar, { once: true });
@@ -143,8 +152,8 @@ export function useApplyScreenScale(scale: number) {
     novas.observe(document.head, { childList: true, subtree: true });
     return () => {
       novas.disconnect();
-      letras?.removeEventListener("loadingdone", campo);
-      for (const nome of ["--cf-scale", "--cf-border-thin", "--cf-field-contain", "--cf-field-natural-width"]) html.style.removeProperty(nome);
+      montado = false;
+      for (const nome of ["--cf-scale", "--cf-border-thin", "--cf-field-contain", "--cf-field-natural-width", "--cf-field-natural-width-medium"]) html.style.removeProperty(nome);
       mudarFolhas(1);
     };
   }, [scale]);
