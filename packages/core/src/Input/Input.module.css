@@ -190,7 +190,7 @@
 .input {
   /* com escala, a largura natural vem do provider: o navegador a arredonda em cada tamanho de letra */
   contain: var(--cf-field-contain);
-  contain-intrinsic-inline-size: var(--cf-field-natural-width);
+  contain-intrinsic-inline-size: var(--input-natural-width, var(--cf-field-natural-width));
   flex: 1;
   align-self: stretch;
   min-width: 0;
