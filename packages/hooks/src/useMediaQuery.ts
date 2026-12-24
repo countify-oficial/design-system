@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { scaleMediaQuery, useScreenScale } from "./screenScale";
 
 interface Consulta {
   lista: MediaQueryList;
@@ -27,8 +28,9 @@ function consulta(query: string): Consulta {
   return c;
 }
 
-/** web: true enquanto a media query vale. No servidor (SSR) devolve initialValue. */
-export function useMediaQuery(query: string, initialValue = false): boolean {
+/** web: true enquanto a media query vale; os cortes de largura e altura seguem a proporção da tela. No servidor (SSR) devolve initialValue. */
+export function useMediaQuery(pedida: string, initialValue = false): boolean {
+  const query = scaleMediaQuery(pedida, useScreenScale());
   const subscribe = useCallback(
     (avisar: () => void) => {
       const { avisos } = consulta(query);

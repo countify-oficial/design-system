@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { matchesMediaQuery, useClipboard, useIdle, useControllableState, useDebounce, useDelay, useDisclosure, useFileDrop, useId, useMediaQuery } from "../src/index";
+import { matchesMediaQuery, useClipboard, useIdle, useControllableState, useDebounce, useDelay, useDisclosure, useFileDrop, useId, useMediaQuery, scaleMediaQuery, ScreenScale } from "../src/index";
 
 afterEach(() => vi.useRealTimers());
 
@@ -113,6 +113,43 @@ describe("useId", () => {
     rerender();
     expect(result.current).toBe(primeiro);
     expect(primeiro).not.toBe("");
+  });
+});
+
+describe("scaleMediaQuery", () => {
+  const tela = (query: string, escala = 0.5) => scaleMediaQuery(query, escala).split(", print and ")[0];
+
+  it("os cortes seguem a escala nas duas escritas, a do código e a do build", () => {
+    expect(tela("(min-width: 768px)")).toBe("screen and (min-width: 384px)");
+    expect(tela("(width >= 768px)")).toBe("screen and (width >= 384px)");
+    expect(tela("(width>=768px)")).toBe("screen and (width>= 384px)");
+    expect(tela("(height > 480px)")).toBe("screen and (height > 240px)");
+    expect(tela("(width < 768px)")).toBe("screen and (width < 384px)");
+  });
+
+  it("entre o até 767 e o desde 768 não sobra vão", () => {
+    expect(tela("(max-width: 767px)")).toBe("screen and (max-width: 383.99px)");
+    expect(tela("(width<=767px)")).toBe("screen and (width<= 383.99px)");
+  });
+
+  it("no papel, os cortes de sempre; cada parte da vírgula por si; o que não é tamanho fica", () => {
+    expect(scaleMediaQuery("(max-width: 1599px) and (pointer: fine), (max-height: 859px) and (pointer: fine), print", 0.5)).toBe(
+      "screen and (max-width: 799.99px) and (pointer: fine), print and (max-width: 1599px) and (pointer: fine), " +
+        "screen and (max-height: 429.99px) and (pointer: fine), print and (max-height: 859px) and (pointer: fine), print",
+    );
+    expect(scaleMediaQuery("(prefers-color-scheme: dark)", 0.5)).toBe("(prefers-color-scheme: dark)");
+    expect(scaleMediaQuery("(min-width: 768px)", 1)).toBe("(min-width: 768px)");
+  });
+
+  it("o useMediaQuery pergunta com a escala em vigor", () => {
+    const pedidas: string[] = [];
+    vi.stubGlobal("matchMedia", (q: string) => {
+      pedidas.push(q);
+      return { matches: false, addEventListener: () => undefined, removeEventListener: () => undefined };
+    });
+    renderHook(() => useMediaQuery("(min-width: 768px)"), { wrapper: ({ children }) => <ScreenScale value={0.5}>{children}</ScreenScale> });
+    vi.unstubAllGlobals();
+    expect(new Set(pedidas)).toEqual(new Set(["screen and (min-width: 384px), print and (min-width: 768px)"]));
   });
 });
 
