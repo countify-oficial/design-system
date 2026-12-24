@@ -1,4 +1,5 @@
-import { act, render, renderHook, screen } from "@testing-library/react";
+import { useScreenScale } from "@countify-oficial/hooks";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CountifyProvider, createTheme, useComponentProps, useCountifyTheme, useMessages, type CountifyProviderProps } from "../src/index";
@@ -11,7 +12,10 @@ const comProvider = (props: Omit<CountifyProviderProps, "children"> = {}) => ({ 
 );
 const html = () => document.documentElement.getAttribute("data-cf-color-scheme");
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("CountifyProvider (web)", () => {
   it("auto segue o sistema e não grava atributo", () => {
@@ -39,6 +43,86 @@ describe("CountifyProvider (web)", () => {
     unmount();
     renderHook(() => useCountifyTheme(), { wrapper: comProvider() });
     expect(densidade()).toBeNull();
+  });
+
+  describe("referenceScreen", () => {
+    const monitor = (width: number, height: number) => vi.stubGlobal("screen", { width, height });
+    const comMouse = (mouse: boolean) =>
+      vi.stubGlobal("matchMedia", (q: string) => ({ media: q, matches: mouse && q === "(pointer: fine)", addEventListener: () => undefined, removeEventListener: () => undefined }));
+    const mac = { width: 1800, height: 1169 };
+    const gravada = () => document.documentElement.style.getPropertyValue("--cf-scale");
+    const escalaCom = (props: Omit<CountifyProviderProps, "children">) => renderHook(() => useScreenScale(), { wrapper: comProvider(props) });
+
+    it("a escala é a menor das duas proporções do monitor, vai ao <html> e sai ao desmontar", () => {
+      comMouse(true);
+      monitor(800, 600);
+      const { result, unmount } = escalaCom({ referenceScreen: mac });
+      expect(result.current).toBeCloseTo(800 / 1800);
+      expect(Number(gravada())).toBeCloseTo(800 / 1800);
+      // a largura natural do campo, que o navegador arredonda em cada letra, vai junto (no jsdom, 0)
+      const estilo = document.documentElement.style;
+      expect([estilo.getPropertyValue("--cf-field-contain"), estilo.getPropertyValue("--cf-field-natural-width")]).toEqual(["inline-size", "0em"]);
+      expect(estilo.getPropertyValue("--cf-border-thin")).toBe("1px");
+      expect(document.querySelector("body > input")).toBeNull();
+      unmount();
+      expect(document.documentElement.style.cssText).toBe("");
+    });
+
+    it("a janela foi para outro monitor: recalcula", () => {
+      comMouse(true);
+      monitor(1366, 768);
+      const { result } = escalaCom({ referenceScreen: mac });
+      expect(result.current).toBeCloseTo(768 / 1169);
+      monitor(3840, 2160);
+      fireEvent(window, new Event("focus"));
+      expect(result.current).toBeCloseTo(2160 / 1169);
+      expect(Number(gravada())).toBeCloseTo(2160 / 1169);
+      expect(document.documentElement.style.getPropertyValue("--cf-border-thin")).toBe("2px");
+    });
+
+    it("no toque, na tela de referência e sem ela: 1, e nada no <html>", () => {
+      comMouse(false);
+      monitor(800, 600);
+      expect(escalaCom({ referenceScreen: mac }).result.current).toBe(1);
+      comMouse(true);
+      expect(escalaCom({}).result.current).toBe(1);
+      monitor(1800, 1169);
+      expect(escalaCom({ referenceScreen: mac }).result.current).toBe(1);
+      expect(gravada()).toBe("");
+    });
+
+    it("um provider dentro de outro segue a escala do de fora", () => {
+      comMouse(true);
+      monitor(900, 1169);
+      const { result, unmount } = renderHook(() => useScreenScale(), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <CountifyProvider referenceScreen={mac}>
+            <CountifyProvider>{children}</CountifyProvider>
+          </CountifyProvider>
+        ),
+      });
+      expect(result.current).toBe(0.5);
+      expect(gravada()).toBe("0.5");
+      unmount();
+    });
+
+    it("as regras de @media do CSS seguem a escala, também as da folha que chega depois, e voltam ao desmontar", async () => {
+      comMouse(true);
+      monitor(900, 1169);
+      const folha = (corte: string) => {
+        const style = Object.assign(document.createElement("style"), { textContent: `@media ${corte} { p { color: red } }` });
+        document.head.append(style);
+        return () => (style.sheet?.cssRules[0] as CSSMediaRule).media.mediaText;
+      };
+      const antes = folha("(min-width: 768px)");
+      const { unmount } = escalaCom({ referenceScreen: mac });
+      expect(antes()).toBe("screen and (min-width: 384px), print and (min-width: 768px)");
+      const depois = folha("(max-width: 599px)");
+      await act(async () => Promise.resolve());
+      expect(depois()).toBe("screen and (max-width: 299.99px), print and (max-width: 599px)");
+      unmount();
+      expect([antes(), depois()]).toEqual(["(min-width: 768px)", "(max-width: 599px)"]);
+    });
   });
 
   it("não controlado: setColorScheme troca o modo e avisa", () => {

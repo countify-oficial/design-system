@@ -29,6 +29,12 @@ export interface CountifyProviderProps {
   onColorSchemeChange?: ((setting: ColorSchemeSetting) => void) | undefined;
   /** Só na web. auto: a densidade compacta entra nas janelas pequenas de computador; normal: nunca entra. Padrão: auto. */
   density?: "auto" | "normal" | undefined;
+  /**
+   * Só na web. A tela em que o app foi desenhado, em px do CSS ({ width: 1800, height: 1169 }): em qualquer outro monitor com
+   * mouse, tudo sai no mesmo tamanho proporcional, para menos e para mais. Sem ela, nada muda de tamanho. É lida pelos
+   * valores: pode ser escrita no JSX.
+   */
+  referenceScreen?: { width: number; height: number } | undefined;
   /** troca os textos padrão (i18n) */
   messages?: Partial<CountifyMessages> | undefined;
   /** Idioma e região para números e datas (BCP 47). Padrão: pt-BR. */
