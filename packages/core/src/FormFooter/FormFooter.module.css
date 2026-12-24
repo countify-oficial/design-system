@@ -3,6 +3,7 @@
   position: sticky;
   z-index: var(--cf-z-sticky);
   bottom: var(--main-tabs-top, 0);
+  transition: bottom var(--cf-duration-slower) var(--cf-easing-in-out);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

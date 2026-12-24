@@ -145,8 +145,8 @@ git, com o CSS da 0.1.0 que elas usam: `git show 45541ec:legacy/ui/docs/proposta
    texto a 16%. No React Native: raio 20 (metade do desfoque) e elevation 16 no Android.
 5. **Letra de largura fixa** (`fontFamily.mono`): Roboto Mono 400 e 500, com a do sistema de reserva.
 6. **Camadas** (`zIndex`): base 0, sticky 10, app 100, overlay 200, dropdown 300, notification 400, tooltip 500, max 9999.
-7. **Movimento** (`duration`, `easing`): fast 120, base 150, slow 200, spin 800, pulse 1400 ms (as da 0.1.0); spinSlow 1200, step 80 e trace 440, e `easing.draw` (item 52); com
-   "reduzir movimento", tudo vira 0.
+7. **Movimento** (`duration`, `easing`): fast 120, base 150, slow 200, spin 800, pulse 1400 ms (as da 0.1.0); spinSlow 1200, step 80 e trace 440, e `easing.draw` (item 52); slower 320, as abas do
+   celular que saem ao rolar (pedido do dono, 24/12/2026: "de forma suave"); com "reduzir movimento", tudo vira 0.
 
 ## Aprovado em 13/11/2026 (passo 3)
 

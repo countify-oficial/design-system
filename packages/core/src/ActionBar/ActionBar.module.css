@@ -4,6 +4,7 @@
   z-index: var(--cf-z-app);
   /* no celular fica acima das abas do AppShell (--_pad-tabs, que ele põe no html), e não sobre elas */
   bottom: max(var(--_pad-tabs, 0rem), calc(var(--cf-space-6) + env(safe-area-inset-bottom)));
+  transition: bottom var(--cf-duration-slower) var(--cf-easing-in-out);
   left: 50%;
   display: flex;
   align-items: center;

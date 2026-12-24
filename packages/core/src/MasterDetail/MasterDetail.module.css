@@ -142,6 +142,7 @@
   position: sticky;
   z-index: var(--cf-z-sticky);
   bottom: var(--main-tabs-top, 0);
+  transition: bottom var(--cf-duration-slower) var(--cf-easing-in-out);
   padding: var(--cf-space-3) var(--cf-space-4);
   border-top: var(--cf-border-thin) solid var(--cf-color-divider);
   border-radius: 0 0 var(--cf-radius-md) var(--cf-radius-md);
@@ -155,9 +156,9 @@
     display: none;
   }
 
-  /* ao abrir, o começo do item não fica atrás da barra do alto nem das abas do app */
+  /* ao abrir, o item não cola no alto da tela */
   .sides .detail {
-    scroll-margin-block-start: calc(2 * var(--cf-app-shell-header-height));
+    scroll-margin-block-start: var(--cf-space-4);
   }
 }
 

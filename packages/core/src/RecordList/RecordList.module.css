@@ -124,6 +124,7 @@
 .bar[data-position="bottom"] {
   top: auto;
   bottom: var(--main-tabs-top, 0);
+  transition: bottom var(--cf-duration-slower) var(--cf-easing-in-out);
 }
 
 .barActions {
