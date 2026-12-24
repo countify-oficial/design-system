@@ -68,9 +68,6 @@
 }
 
 .field {
-  /* a largura natural, como no Input */
-  contain: var(--cf-field-contain);
-  contain-intrinsic-inline-size: var(--cf-field-natural-width);
   flex: 1;
   /* pequeno: numa caixa estreita, o campo não desce sozinho para uma linha vazia */
   min-width: var(--cf-space-8);
@@ -84,6 +81,14 @@
   color: var(--cf-color-text);
   font-family: var(--cf-font-sans);
   font-size: var(--cf-control-font-size-md);
+}
+
+/* a largura natural, como no Input */
+@supports (contain-intrinsic-inline-size: 1em) {
+  .field {
+    contain: var(--cf-field-contain);
+    contain-intrinsic-inline-size: var(--cf-field-natural-width);
+  }
 }
 
 .field::placeholder {

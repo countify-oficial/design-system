@@ -19,6 +19,11 @@ const hasDentroDeHas = (css: string) =>
   });
 
 describe("CSS dos componentes", () => {
+  it("Input: a largura natural fixa é só do <input>, e não do select, do textarea nem do botão, que têm a mesma classe", () => {
+    const css = readFileSync(`${src}Input/Input.module.css`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect([...css.matchAll(/([^{}]+)\{[^{}]*\bcontain:/g)].map((m) => m[1]?.trim())).toEqual(["input.input"]);
+  });
+
   it.each(arquivos)("%s só usa valores dos tokens", (arquivo) => {
     const css = readFileSync(src + arquivo, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const condicoes = [...css.matchAll(/@(?:media|container) ([^{]*)\{/g)].map((m) => m[1] ?? "").join(" ");
