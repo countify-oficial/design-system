@@ -88,3 +88,36 @@
 .heading {
   margin: 0;
 }
+
+/* com algo à direita (aside), a seta vem antes do título, longe da ação: fechada aponta para ele; aberta, para o conteúdo */
+.header {
+  display: flex;
+  align-items: center;
+  padding-inline-end: var(--cf-space-4);
+}
+
+.header .heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.root[data-variant] .header .control {
+  justify-content: flex-start;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.header .chevron {
+  order: -1;
+  rotate: -90deg;
+}
+
+.header .control[aria-expanded="true"] .chevron {
+  rotate: 0deg;
+}
+
+.aside {
+  display: flex;
+  flex: none;
+  align-items: center;
+}

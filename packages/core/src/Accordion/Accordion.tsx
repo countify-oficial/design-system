@@ -58,9 +58,11 @@ export function AccordionItem(props: AccordionItemProps) {
   );
 }
 
-export interface AccordionControlProps extends StylesApiProps<"root" | "chevron">, Omit<ComponentPropsWithRef<"button">, "className" | "style"> {
+export interface AccordionControlProps extends StylesApiProps<"root" | "chevron" | "aside">, Omit<ComponentPropsWithRef<"button">, "className" | "style"> {
   /** Ícone no lugar da seta. */
   chevron?: ReactNode;
+  /** À direita do título, fora do botão que abre: uma caixinha, uma ação. Com ele, a seta vem antes do título. */
+  aside?: ReactNode;
 }
 
 const CONTROLE = "[data-accordion-control]:not([disabled])";
@@ -69,8 +71,12 @@ const CONTROLE = "[data-accordion-control]:not([disabled])";
 export function AccordionControl(props: AccordionControlProps) {
   const { abertos, alternar, base, order } = useAccordionContext();
   const { valor, disabled } = useAccordionItem();
-  const { chevron, children, onKeyDown, className, style, classNames, styles, ...rest } = useComponentProps("AccordionControl", {}, props);
-  const getStyles = useStyles("AccordionControl", { root: classes["control"] ?? "", chevron: classes["chevron"] ?? "" }, { className, style, classNames, styles });
+  const { chevron, aside, children, onKeyDown, className, style, classNames, styles, ...rest } = useComponentProps("AccordionControl", {}, props);
+  const getStyles = useStyles(
+    "AccordionControl",
+    { root: classes["control"] ?? "", chevron: classes["chevron"] ?? "", aside: classes["aside"] ?? "" },
+    { className, style, classNames, styles },
+  );
   const Titulo = `h${order}` as const;
   const aoTeclar = (e: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(e);
@@ -84,7 +90,7 @@ export function AccordionControl(props: AccordionControlProps) {
       destino.focus();
     }
   };
-  return (
+  const titulo = (
     <Titulo className={classes["heading"]}>
       <UnstyledButton
         id={`${base}-${valor}-titulo`}
@@ -101,6 +107,13 @@ export function AccordionControl(props: AccordionControlProps) {
         <span {...getStyles("chevron")}>{chevron ?? <Icon name="chevron-down" />}</span>
       </UnstyledButton>
     </Titulo>
+  );
+  if (aside === undefined || aside === null || aside === false) return titulo;
+  return (
+    <div className={classes["header"]}>
+      {titulo}
+      <div {...getStyles("aside")}>{aside}</div>
+    </div>
   );
 }
 

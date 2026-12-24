@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Accordion } from "../src";
+import { Accordion, Checkbox } from "../src";
 import { semViolacoes } from "./setup";
 
 const Exemplo = (props: { multiple?: boolean; onChange?: (v: string[]) => void }) => (
@@ -37,6 +37,26 @@ describe("Accordion", () => {
     await user.click(screen.getByRole("button", { name: "Contagem" }));
     await user.click(screen.getByRole("button", { name: "Conta" }));
     expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-expanded"))).toEqual(["true", "false", "true"]);
+  });
+
+  it("o que vai ao lado do título (aside) fica fora do botão: usar um não mexe no outro", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <Accordion defaultValue={["vendas"]}>
+        <Accordion.Item value="vendas">
+          <Accordion.Control aside={<Checkbox label="Tudo" aria-label="Tudo em Vendas" />}>Vendas</Accordion.Control>
+          <Accordion.Panel>As telas de venda</Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>,
+    );
+    const titulo = screen.getByRole("button", { name: "Vendas" });
+    const tudo = screen.getByRole<HTMLInputElement>("checkbox", { name: "Tudo em Vendas" });
+    expect(titulo.contains(tudo)).toBe(false);
+    await user.click(tudo);
+    expect([tudo.checked, titulo.getAttribute("aria-expanded")]).toEqual([true, "true"]);
+    await user.click(titulo);
+    expect([tudo.checked, titulo.getAttribute("aria-expanded")]).toEqual([true, "false"]);
+    await semViolacoes(container);
   });
 
   it("setas, Home e End andam entre os títulos", async () => {
