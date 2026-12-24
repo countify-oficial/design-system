@@ -21,6 +21,8 @@ export interface FilterBarProps extends StylesApiProps<"root" | "search" | "acti
   onClear?: (() => void) | undefined;
   /** O que fica à direita da busca ("Adicionar"). Com ele, a busca e as ações ficam na primeira linha e os filtros na de baixo. */
   actions?: ReactNode;
+  /** Os filtros em linha ficam na segunda linha também sem ações, para a barra ser igual com e sem elas. */
+  stacked?: boolean | undefined;
   /** O botão que fecha a folha ("Ver 12 lojas"). Padrão: "Aplicar" do provider. */
   applyLabel?: ReactNode;
 }
@@ -28,7 +30,7 @@ export interface FilterBarProps extends StylesApiProps<"root" | "search" | "acti
 /** Busca e filtros de uma lista: em linha quando a barra tem 600 ou mais de largura; abaixo disso, um botão abre os filtros numa folha. Os filtros valem na hora. */
 export function FilterBar(props: FilterBarProps) {
   const messages = useMessages();
-  const { search, children, sheet, actions, count = 0, onClear, applyLabel, ref, className, style, classNames, styles, ...rest } = useComponentProps("FilterBar", {}, props);
+  const { search, children, sheet, actions, stacked, count = 0, onClear, applyLabel, ref, className, style, classNames, styles, ...rest } = useComponentProps("FilterBar", {}, props);
   const getStyles = useStyles("FilterBar", classes, { className, style, classNames, styles });
   // estreita é a barra, não a janela: numa tela ao lado de outra (ou num painel) ela cabe menos que a janela diz.
   // Sem ResizeObserver (e antes da primeira medida), vale a janela
@@ -50,8 +52,9 @@ export function FilterBar(props: FilterBarProps) {
   const temFiltros = sheet !== undefined || emLinha;
   // só a folha, sem filtros em linha: o botão que a abre fica em qualquer largura
   const comBotao = temFiltros && (estreita || !emLinha);
+  const emDuasLinhas = hasContent(actions) || (stacked && emLinha && !comBotao);
   return (
-    <div {...rest} ref={refs} data-with-actions={hasContent(actions) || undefined} data-narrow={comBotao || undefined} {...getStyles("root")}>
+    <div {...rest} ref={refs} data-with-actions={emDuasLinhas || undefined} data-narrow={comBotao || undefined} {...getStyles("root")}>
       {search !== undefined && <div {...getStyles("search")}>{search}</div>}
       {comBotao ? (
         <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setAberta(true)}>{messages.filters(count)}</Button>
@@ -61,12 +64,8 @@ export function FilterBar(props: FilterBarProps) {
           {limpar && <Button variant="subtle" size="sm" onClick={onClear}>{messages.clear}</Button>}
         </>
       )}
-      {hasContent(actions) && (
-        <>
-          <div {...getStyles("actions")}>{actions}</div>
-          <div aria-hidden {...getStyles("break")} />
-        </>
-      )}
+      {hasContent(actions) && <div {...getStyles("actions")}>{actions}</div>}
+      {emDuasLinhas && <div aria-hidden {...getStyles("break")} />}
       <Drawer
         opened={comBotao && aberta}
         onClose={() => setAberta(false)}

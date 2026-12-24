@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button, FilterBar, FormFooter, MasterDetail, SearchInput } from "../src";
 import { semViolacoes } from "./setup";
@@ -37,6 +37,21 @@ describe("FilterBar", () => {
   it("sem ação de verdade (null), a barra é a de sempre", () => {
     const { container } = render(<FilterBar search={<SearchInput />} actions={null}><button>Situação</button></FilterBar>);
     expect(container.firstElementChild?.hasAttribute("data-with-actions")).toBe(false);
+  });
+
+  it("stacked: os filtros descem para a segunda linha também sem ações; a barra estreita e a sem filtro não mudam", () => {
+    const duasLinhas = (filtros?: ReactNode) => {
+      const { container, unmount } = render(<FilterBar stacked search={<SearchInput />}>{filtros}</FilterBar>);
+      const barra = container.firstElementChild;
+      const tem = [barra?.hasAttribute("data-with-actions"), !!barra?.querySelector(":scope > [aria-hidden]")];
+      unmount();
+      return tem;
+    };
+    const filtro = <button>Situação</button>;
+    expect(duasLinhas(filtro)).toEqual([true, true]);
+    expect(duasLinhas()).toEqual([false, false]);
+    estreita = true;
+    expect(duasLinhas(filtro)).toEqual([false, false]);
   });
 
   it("estreita: o botão com a contagem abre os filtros na folha", async () => {
