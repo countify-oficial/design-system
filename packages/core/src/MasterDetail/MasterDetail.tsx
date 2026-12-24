@@ -57,7 +57,11 @@ function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
   useLayoutEffect(() => {
     if (antes.current === opened) return;
     antes.current = opened;
-    if (opened) origem.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (opened) {
+      const foco = document.activeElement;
+      // o Safari não dá o foco ao botão clicado: ele fica em quem envolve a lista, e quem abriu é o item aberto
+      origem.current = foco instanceof HTMLElement && !foco.contains(lista.current) ? foco : (lista.current?.querySelector<HTMLElement>("[aria-current]") ?? null);
+    }
     // o panel troca pela largura da área, que só o CSS sabe
     const escondida = opened ? lista.current : detalhe.current;
     if (!estreita && !(escondida && getComputedStyle(escondida).display === "none")) return;
@@ -77,15 +81,16 @@ function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
 function useAvisoDeEstreito(raiz: RefObject<HTMLDivElement | null>, avisar: ((narrow: boolean) => void) | undefined) {
   const aoMudar = useEffectEvent((narrow: boolean) => avisar?.(narrow));
   const ligado = avisar !== undefined;
+  // fora do efeito, que recomeça quando a área escondida (outra aba do app) aparece
+  const antes = useRef(false);
   useLayoutEffect(() => {
     const el = raiz.current;
     if (!ligado || !el) return;
-    let antes = false;
     const medir = () => {
       // 0: escondido (outra aba do app), e não estreito
       if (el.clientWidth === 0) return;
       const agora = el.clientWidth < breakpoints.sm;
-      if (agora !== antes) aoMudar((antes = agora));
+      if (agora !== antes.current) aoMudar((antes.current = agora));
     };
     medir();
     const ro = new ResizeObserver(medir);
