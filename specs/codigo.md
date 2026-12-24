@@ -76,6 +76,14 @@ o modo e os textos. Componentes leem com `useComponentProps(nome, padrão, props
   `--nome-sm` e `--nome-lg`, e o CSS Module escolhe em `@media (min-width: 768px)` e `(min-width: 1280px)` (media
   query não aceita variável; o `test/css.test.ts` confere que os números são os de `tokens.breakpoints`). No
   celular, `useResponsive` escolhe pela largura da tela.
+- **Proporção da tela** (web): o app diz em que tela foi desenhado (`referenceScreen` no `CountifyProvider`), e em qualquer
+  monitor com mouse tudo sai no mesmo tamanho proporcional dela. A conta mora só em `hooks/src/screenScale.ts`; aqui não há
+  tela de referência de nenhum app. Detalhes em `features/0003-proporcao-da-tela.md`. Por isso:
+  - medida em px só por token (`calc(N * var(--cf-px))`, gerado em `css.ts`), e letra em rem;
+  - número recebido numa prop vira CSS por `sizeValue`, nunca `${n}px`;
+  - largura medida se compara com o número do desenho vezes `useScreenScale()`, e `@container` é em rem. Os cortes de
+    `@media` e do `useMediaQuery` seguem sozinhos;
+  - o fio (`--cf-border-thin`) tem pixel inteiro: em lista comprida, a diferença para a proporção sai do recuo (ver `Table`).
 - **Grade no celular**: o React Native não tem grid. `SimpleGrid` e `Grid` usam linha com quebra, células em
   porcentagem com meio espaço de recuo de cada lado e margem negativa na grade.
 - **Cor por papel**: na web, `colorVar(papel)` monta a variável e só aceita papéis que existem nos tokens (o valor

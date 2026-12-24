@@ -120,6 +120,9 @@ Origem: **guia** ("Abaixo de 768 px"; "Celular primeiro; o computador ganha espa
 - 1280: entre 600 e 1279 os itens do menu superior mostram só o ícone;
 - 1024 e 1600 (**aprovados em 03/12/2026**): notebook a 125% e tablet deitado; fim da densidade compacta.
 
+Com `referenceScreen` no provider (**aprovado em 24/12/2026**), os cortes seguem a proporção da tela: num monitor em 50%,
+768 vale 384. Um monitor pequeno usa o mesmo desenho da tela de referência, só menor.
+
 ## Movimento
 
 A abertura do app não tem animação (**app** §3.0.0). Nenhum outro documento define duração ou curva.
@@ -329,7 +332,8 @@ Valores que a identidade já usa, agora com nome nos tokens:
     - Estrela cheia: o mesmo desenho, preenchido (`filledIcons`).
     - `density="normal"` no provider desliga a densidade compacta; o padrão continua automático.
 48. **Adaptação a telas, toque e janela baixa** (aprovada em 03/12/2026):
-    - A densidade compacta só entra com mouse (`pointer: fine`). No toque, controles e alvos ficam em 44 ou mais, com o
+    - A densidade compacta só entra com mouse (`pointer: fine`), e a janela se mede na proporção da tela: com
+      `referenceScreen`, a letra compacta não soma outra redução num monitor pequeno. No toque, controles e alvos ficam em 44 ou mais, com o
       mesmo desenho: a área cresce em volta da caixa, do interruptor, da alça e da estrela.
     - Janela baixa (`shortWindow`, altura até 700 e largura de 600 ou mais): cabeçalho 48 e margem 16, em qualquer densidade.
     - Letras (`font-size`, `control-font-size` e títulos) em rem na web, com o mesmo tamanho de antes: 16 px por rem.
