@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ActionBar, Affix, Button, Dialog, LoadingOverlay, Overlay } from "../src";
 import { semViolacoes } from "./setup";
@@ -30,5 +32,7 @@ describe("Overlay, LoadingOverlay, Dialog, Affix e ActionBar", () => {
     const f = screen.getByTestId("f");
     expect([f.style.getPropertyValue("--affix-bottom"), f.style.getPropertyValue("--affix-right")]).toEqual(["var(--cf-spacing-lg)", "var(--cf-spacing-lg)"]);
     expect(screen.getByRole("toolbar", { name: "Ações das lojas" }).textContent).toContain("3 lojas");
+    // os botões que não cabem na largura do celular se alcançam rolando de lado
+    expect(readFileSync(join(import.meta.dirname, "../src/ActionBar/ActionBar.module.css"), "utf8")).toContain("overflow-x: auto");
   });
 });
