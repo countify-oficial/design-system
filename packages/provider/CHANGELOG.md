@@ -1,5 +1,12 @@
 # @countify-oficial/provider
 
+## 0.16.2
+
+### Patch Changes
+
+- Updated dependencies [99ef4fc]
+  - @countify-oficial/tokens@0.15.0
+
 ## 0.16.1
 
 ### Patch Changes
