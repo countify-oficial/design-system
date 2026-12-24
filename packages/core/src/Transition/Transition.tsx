@@ -48,12 +48,10 @@ export function Transition({
   mounted, transition = "fade", duration = "base", timingFunction = "out", keepMounted, onEntered, onExited, children,
 }: TransitionProps) {
   const ms = useReducedMotion() ? 0 : duracoes[duration];
-  const [status, setStatus] = useState<Status>(mounted ? "entered" : "exited");
-  const [antes, setAntes] = useState(mounted);
-  if (mounted !== antes) {
-    setAntes(mounted);
-    setStatus(mounted ? "pre-enter" : "exiting");
-  }
+  // um estado só: o React pode refazer a conta de um estado sem a do outro, e a janela ficaria aberta depois de fechada
+  const [fase, setFase] = useState<{ mounted: boolean; status: Status }>({ mounted, status: mounted ? "entered" : "exited" });
+  if (mounted !== fase.mounted) setFase({ mounted, status: mounted ? "pre-enter" : "exiting" });
+  const { status } = fase;
 
   const avisos = useRef({ onEntered, onExited });
   useEffect(() => {
@@ -61,14 +59,16 @@ export function Transition({
   });
 
   useEffect(() => {
+    // o relógio que tocou tarde não muda o passo de outro
+    const seguir = (para: Status) => setFase((f) => (f.status === status ? { ...f, status: para } : f));
     // pre-enter desenha o estado de fora; no quadro seguinte começa a entrar, para o navegador animar
     if (status === "pre-enter") {
-      const quadro = requestAnimationFrame(() => setStatus("entering"));
+      const quadro = requestAnimationFrame(() => seguir("entering"));
       return () => cancelAnimationFrame(quadro);
     }
     if (status !== "entering" && status !== "exiting") return;
     const fim = setTimeout(() => {
-      setStatus(status === "entering" ? "entered" : "exited");
+      seguir(status === "entering" ? "entered" : "exited");
       (status === "entering" ? avisos.current.onEntered : avisos.current.onExited)?.();
     }, ms);
     return () => clearTimeout(fim);
