@@ -1,10 +1,11 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
+import { useState, type SubmitEvent } from "react";
 import { configureAxe } from "jest-axe";
 import { readFileSync } from "node:fs";
 import userEvent from "@testing-library/user-event";
 import { semViolacoes } from "@countify-oficial/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Calendar, DateInput, DatePicker, DateTimePicker, TimeInput, type DatesRange } from "../src";
+import { Calendar, DateInput, DatePicker, DateTimePicker, TimeInput, type DatesRange, type DateValue } from "../src";
 
 // o "hoje" do mockup
 beforeEach(() => {
@@ -289,7 +290,7 @@ describe("DatePicker", () => {
 });
 
 describe("DateInput e TimeInput", () => {
-  it("DateInput: digitar com a máscara; inválido volta ao sair", async () => {
+  it("DateInput: digitar com a máscara avisa o dia completo; apagar avisa vazio", async () => {
     const user = userEvent.setup();
     const aoMudar = vi.fn();
     const { container } = render(<DateInput label="Dia" onChange={aoMudar} />);
@@ -297,11 +298,184 @@ describe("DateInput e TimeInput", () => {
     await user.type(campo, "15092026");
     expect(campo.value).toBe("15/09/2026");
     expect(aoMudar).toHaveBeenLastCalledWith(new Date(2026, 8, 15));
+    expect(campo.validity.valid).toBe(true);
     await user.clear(campo);
-    await user.type(campo, "3102");
     await user.tab();
     expect(aoMudar).toHaveBeenLastCalledWith(null);
+    expect(campo.validity.valid).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
     await semViolacoes(container);
+  });
+
+  // o defeito: o texto sumia ao sair, e o formulário salvava "sem prazo" sem ninguém ver
+  it.each([
+    ["antes do limite", "31122025", "31/12/2025", "A partir de 11/11/2026", new Date(2025, 11, 31)],
+    ["hoje, com o limite de amanhã", "10112026", "10/11/2026", "A partir de 11/11/2026", new Date(2026, 10, 10)],
+    ["depois do limite", "01012028", "01/01/2028", "Até 31/12/2027", new Date(2028, 0, 1)],
+    ["dia que não existe", "31022027", "31/02/2027", "Data inválida", new Date(NaN)],
+    ["ano com dois dígitos", "311226", "31/12/26", "Use dd/mm/aaaa", new Date(NaN)],
+    ["dia que o app exclui", "25122026", "25/12/2026", "Este dia não pode ser escolhido", new Date(2026, 11, 25)],
+  ])("DateInput: %s continua escrito, com erro, e o formulário não envia", async (_, teclas, escrito, erro, valor) => {
+    const user = userEvent.setup();
+    const aoMudar = vi.fn();
+    const aoEnviar = vi.fn((e: SubmitEvent) => e.preventDefault());
+    const { container } = render(
+      <form onSubmit={aoEnviar}>
+        <DateInput label="Até" minDate={new Date(2026, 10, 11)} maxDate={new Date(2027, 11, 31)} excludeDate={(d) => d.getMonth() === 11 && d.getDate() === 25} onChange={aoMudar} />
+        <button type="submit">Salvar</button>
+      </form>,
+    );
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Até" });
+    await user.type(campo, teclas);
+    // o Enter não passa pelo sair do campo
+    await user.keyboard("{Enter}");
+    expect(aoEnviar).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe(erro);
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(aoEnviar).not.toHaveBeenCalled();
+    expect(campo.value).toBe(escrito);
+    expect(campo.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("alert").textContent).toBe(erro);
+    expect(aoMudar).toHaveBeenLastCalledWith(valor);
+    expect(aoMudar).not.toHaveBeenCalledWith(null);
+    await semViolacoes(container);
+
+    await user.clear(campo);
+    await user.type(campo, "15122026");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(aoEnviar).toHaveBeenCalledOnce();
+    expect(aoMudar).toHaveBeenLastCalledWith(new Date(2026, 11, 15));
+  });
+
+  it("DateInput: incompleto só mostra o erro ao sair do campo", async () => {
+    const user = userEvent.setup();
+    render(<DateInput label="Dia" />);
+    await user.type(screen.getByRole("textbox", { name: "Dia" }), "3112");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.tab();
+    expect(screen.getByRole("alert").textContent).toBe("Use dd/mm/aaaa");
+  });
+
+  it("DateInput: o valor que já veio fora do limite não acusa erro", () => {
+    render(<DateInput label="Até" value={new Date(2025, 0, 10)} minDate={new Date(2026, 10, 11)} />);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Até" });
+    expect(campo.value).toBe("10/01/2025");
+    expect(campo.validity.valid).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("DateInput: escolher no calendário o dia de antes troca o texto errado", async () => {
+    const user = userEvent.setup();
+    render(<DateInput label="Dia" defaultValue={new Date(2026, 10, 5)} />);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Dia" });
+    await user.clear(campo);
+    await user.type(campo, "05112026");
+    await user.type(campo, "{Backspace}{Backspace}");
+    await user.click(screen.getByRole("button", { name: "Escolher data: Dia" }));
+    await user.click(dia(5));
+    expect(campo.value).toBe("05/11/2026");
+    expect(campo.validity.valid).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  /** O campo como uma ficha o usa: o valor no estado da tela, e o Desfazer. */
+  function Ficha({ minimo, recusa }: { minimo?: Date; recusa?: (d: DateValue) => boolean }) {
+    const [fim, setFim] = useState<DateValue>(null);
+    const [aberta, setAberta] = useState(true);
+    return (
+      <>
+        {aberta && <DateInput label="Fim" minDate={minimo} value={fim} onChange={(d) => !recusa?.(d) && setFim(d)} />}
+        <button onClick={() => setFim(null)}>Desfazer</button>
+        <button onClick={() => setAberta((v) => !v)}>Linha</button>
+      </>
+    );
+  }
+  const fim = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Fim" });
+
+  it("DateInput: o Desfazer da tela tira o texto errado", async () => {
+    const user = userEvent.setup();
+    render(<Ficha />);
+    await user.type(fim(), "311226");
+    await user.click(screen.getByRole("button", { name: "Desfazer" }));
+    expect(fim().value).toBe("");
+    expect(fim().validity.valid).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("DateInput: o campo que some e volta continua com erro, até receber uma data", async () => {
+    const user = userEvent.setup();
+    render(<Ficha />);
+    await user.type(fim(), "311226");
+    await user.click(screen.getByRole("button", { name: "Linha" }));
+    await user.click(screen.getByRole("button", { name: "Linha" }));
+    expect(screen.getByRole("alert").textContent).toBe("Data inválida");
+    expect(fim().validity.customError).toBe(true);
+    await user.type(fim(), "31122026");
+    expect(fim().value).toBe("31/12/2026");
+    expect(fim().validity.valid).toBe(true);
+  });
+
+  it("DateInput: a data inválida que vem da tela é outra a cada desenho, e o texto não se perde", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<DateInput label="Dia" value={new Date(NaN)} />);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Dia" });
+    expect(campo.value).toBe("");
+    expect(screen.getByRole("alert").textContent).toBe("Data inválida");
+    await user.type(campo, "311");
+    rerender(<DateInput label="Dia" value={new Date(NaN)} />);
+    rerender(<DateInput label="Dia" value={new Date(NaN)} />);
+    expect(campo.value).toBe("31/1");
+    await user.click(screen.getByRole("button", { name: "Escolher data: Dia" }));
+    expect(screen.getByRole("grid", { name: "Novembro de 2026" })).toBeTruthy();
+  });
+
+  it("DateInput: o limite que é data inválida não limita", async () => {
+    const user = userEvent.setup();
+    render(<DateInput label="Dia" minDate={new Date(NaN)} maxDate={new Date(NaN)} />);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Dia" });
+    await user.type(campo, "05112026");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Escolher data: Dia" }));
+    await user.click(dia(6));
+    expect(campo.value).toBe("06/11/2026");
+  });
+
+  it("DateInput: o erro do app não pisca no meio da digitação; com o texto certo, é ele que vale", async () => {
+    const user = userEvent.setup();
+    render(<DateInput label="Dia" error="Erro da tela" />);
+    const campo = screen.getByRole("textbox", { name: "Dia" });
+    expect(screen.getByRole("alert").textContent).toBe("Erro da tela");
+    await user.type(campo, "311");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.tab();
+    expect(screen.getByRole("alert").textContent).toBe("Use dd/mm/aaaa");
+    await user.clear(campo);
+    await user.type(campo, "31122026");
+    expect(screen.getByRole("alert").textContent).toBe("Erro da tela");
+  });
+
+  it("DateInput: o erro segue o limite de agora", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Ficha minimo={new Date(2026, 11, 1)} />);
+    await user.type(fim(), "20112026");
+    expect(screen.getByRole("alert").textContent).toBe("A partir de 01/12/2026");
+    rerender(<Ficha minimo={new Date(2026, 10, 15)} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fim().validity.valid).toBe(true);
+    rerender(<Ficha minimo={new Date(2026, 11, 1)} />);
+    expect(fim().validity.customError).toBe(true);
+  });
+
+  it("DateInput: a tela que recusa o valor não apaga o que se digita; o dia recusado volta ao sair", async () => {
+    const user = userEvent.setup();
+    render(<Ficha recusa={(d) => !!d} />);
+    await user.type(fim(), "3112");
+    expect(fim().value).toBe("31/12");
+    await user.type(fim(), "2026");
+    expect(fim().value).toBe("31/12/2026");
+    await user.tab();
+    expect(fim().value).toBe("");
   });
 
   it("DateInput: o ícone abre o calendário", async () => {

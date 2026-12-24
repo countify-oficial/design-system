@@ -113,4 +113,19 @@ describe("datas (React Native)", () => {
     await fireEvent.changeText(screen.getByLabelText("Abre"), "1000");
     expect(horaMudou).toHaveBeenLastCalledWith("10:00");
   });
+
+  it("DateInput: a data errada continua escrita, com erro", async () => {
+    const aoMudar = jest.fn();
+    await render(<DateInput label="Até" minDate={new Date(2026, 10, 12)} onChange={aoMudar} />);
+    const campo = screen.getByLabelText("Até");
+    await fireEvent.changeText(campo, "11112026");
+    expect(screen.getByRole("alert")).toHaveTextContent("A partir de 12/11/2026");
+    await fireEvent.changeText(campo, "311226");
+    await fireEvent(campo, "blur");
+    expect(campo.props["value"]).toBe("31/12/26");
+    expect(screen.getByRole("alert")).toHaveTextContent("Use dd/mm/aaaa");
+    await fireEvent.changeText(campo, "");
+    expect(aoMudar).toHaveBeenLastCalledWith(null);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

@@ -86,6 +86,10 @@ export interface CountifyMessages {
   shortcuts: string;
   time: string;
   chooseDate: string;
+  /** DateInput: o dia que não existe, o que falta completar e o que o excludeDate recusa */
+  invalidDate: string;
+  incompleteDate: string;
+  unavailableDate: string;
   /** Calendar: o título que sobe de nível (dias → meses → anos) e as setas das grades de mês e de ano */
   chooseMonth: string;
   chooseYear: string;
@@ -260,6 +264,9 @@ export const defaultMessages: CountifyMessages = {
   shortcuts: "Atalhos",
   time: "Horário",
   chooseDate: "Escolher data",
+  invalidDate: "Data inválida",
+  incompleteDate: "Use dd/mm/aaaa",
+  unavailableDate: "Este dia não pode ser escolhido",
   chooseMonth: "Escolher o mês",
   chooseYear: "Escolher o ano",
   previousYear: "Ano anterior",
