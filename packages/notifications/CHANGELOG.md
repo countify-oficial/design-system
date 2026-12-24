@@ -1,5 +1,11 @@
 # @countify-oficial/notifications
 
+## 0.29.0
+
+### Patch Changes
+
+- @countify-oficial/core@0.29.0
+
 ## 0.28.0
 
 ### Patch Changes
