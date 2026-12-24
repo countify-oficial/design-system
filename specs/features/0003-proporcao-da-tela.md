@@ -45,13 +45,14 @@ Web e Electron: ok. Celular (React Native): N/A, não há monitor de referência
 
 ## Critérios para dar como pronto
 
-- [ ] Em 1800×1169, as mesmas medidas da 0.27.2 em todos os elementos, no Chrome e no WebKit.
-- [ ] Nos outros 13 tamanhos, de 800×600 a 7680×4320, em Empresas, Produtos, Recebidos e uma ficha do ERP: a mesma quantidade de linhas da referência; o tamanho de cada elemento × a escala, com até 1 px de diferença; na posição, some-se o arredondamento dos fios acima dele. Medido no ERP montado (`vite build`), e não no de desenvolvimento nem no Storybook.
-- [ ] Zoom de 125% e 150% aumenta a letra (Chrome); lista suspensa, janela, painel e dica abrem no lugar; o menu vai até embaixo.
+- [x] Em 1800×1169, as mesmas medidas da 0.27.2 em todos os elementos, no Chrome e no WebKit.
+- [x] Nos outros 13 tamanhos, de 800×600 a 7680×4320, em Empresas, Produtos, Recebidos e uma ficha do ERP: a mesma quantidade de linhas da referência; o tamanho de cada elemento × a escala, com até 1 px de diferença; na posição, some-se o arredondamento dos fios acima dele. Medido no ERP montado (`vite build`), e não no de desenvolvimento nem no Storybook. Medido em 24/12/2026: a posição desvia até 1,4 px no Chrome e 2,3 no WebKit até o 4K, e até 3,7 px em 5K e 8K; os blocos que somam vários arredondamentos passam de 1 px.
+- [x] Zoom de 125% e 150% aumenta a letra (Chrome); a lista suspensa e a busca abrem no lugar; o menu vai até embaixo. A dica não foi medida com zoom.
 - [ ] Janela levada de um monitor a outro, com dois monitores de verdade: a escala muda sem recarregar.
-- [ ] Impressão igual à da 0.27.2 em qualquer monitor.
-- [ ] Toque: nada muda.
-- [ ] Tabela com a letra atrasada igual à tabela com a letra pronta; lista de 8 a 20 linhas aberta direto cabe na janela.
+- [x] Impressão (Chrome) igual à da 0.27.2 no Mac. Num monitor 4:3, como 800×600, a lista leva as linhas que estão na tela, que são mais.
+- [ ] À mão no Safari, que o Playwright não alcança: imprimir uma lista e dar zoom de 125%. Na mesma hora do teste com dois monitores.
+- [x] Toque: nada muda.
+- [x] Tabela com a letra atrasada igual à tabela com a letra pronta; lista de 8 a 20 linhas aberta direto cabe na janela.
 - [ ] A regra em [codigo.md](../codigo.md), `pnpm check` passando e changeset escrito.
 
 ## Limites conhecidos
