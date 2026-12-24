@@ -25,7 +25,8 @@
 }
 
 /* com ações ("Adicionar"): a busca e elas dividem a primeira linha em qualquer largura (a busca encolhe antes de o
-   botão descer), alinhadas pelo meio; os filtros, ou o botão que os abre, ficam na de baixo */
+   botão descer), alinhadas pelo meio; os filtros, ou o botão que os abre, ficam na de baixo. O `stacked` põe os
+   filtros em linha no mesmo lugar, sem as ações */
 .actions {
   display: flex;
   align-items: center;

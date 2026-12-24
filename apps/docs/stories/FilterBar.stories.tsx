@@ -8,13 +8,14 @@ type Story = StoryObj<typeof meta>;
 
 const opcoes = { Situação: ["Ativa", "Pausada"], Estado: ["Ceará", "Pará"] };
 
-function Lojas() {
+function Lojas({ stacked }: { stacked?: boolean }) {
   const [filtros, setFiltros] = useState<Record<string, string>>({ Situação: "Ativa" });
   const trocar = (nome: string, valor: string) => setFiltros({ ...filtros, [nome]: valor });
   const aplicados = Object.values(filtros).filter(Boolean).length;
   return (
     <>
       <FilterBar
+        stacked={stacked}
         search={<SearchInput placeholder="Buscar loja" />}
         count={aplicados}
         onClear={() => setFiltros({})}
@@ -42,3 +43,4 @@ function Lojas() {
   );
 }
 export const Padrao: Story = { name: "Busca, filtros e limpar", render: () => <Lojas /> };
+export const EmDuasLinhas: Story = { name: "Filtros na segunda linha, sem ações (stacked)", render: () => <Lojas stacked /> };
