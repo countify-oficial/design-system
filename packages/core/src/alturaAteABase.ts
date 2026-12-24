@@ -31,18 +31,23 @@ export function useAlturaAteABase(ref: RefObject<HTMLElement | null>, ligada: bo
       return;
     }
     const medir = () => setAltura(Math.max(minima, espacoAteABase(el) / zoomDe(el)));
-    medir();
     window.addEventListener("resize", medir);
-    // o que vem acima muda de altura (a barra de rolagem das abas, um aviso): a página cresce ou o vizinho de cima muda
-    // shortcut: só vê os vizinhos de cima que já existiam ao ligar; um aviso novo que some depois só conta no resize
+    // o que vem acima muda de altura (a barra de rolagem das abas), entra ou sai (um aviso)
     const ro = new ResizeObserver(medir);
     ro.observe(document.documentElement);
-    for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
-      for (let v = a.previousElementSibling; v; v = v.previousElementSibling) ro.observe(v);
-    }
+    const acima = () => {
+      medir();
+      for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
+        for (let v = a.previousElementSibling; v; v = v.previousElementSibling) ro.observe(v);
+      }
+    };
+    acima();
+    const vizinhos = new MutationObserver(acima);
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) vizinhos.observe(a, { childList: true });
     return () => {
       window.removeEventListener("resize", medir);
       ro.disconnect();
+      vizinhos.disconnect();
     };
   }, [ref, ligada, minima]);
   return altura;
