@@ -129,6 +129,43 @@ describe('DataTable pageSize="fit"', () => {
     expect(nomes()).toHaveLength(35);
   });
 
+  it("de fichas a tabela com as mesmas linhas e a mesma janela: conta de novo", () => {
+    // a tela tira colunas ao saber a largura, e a lista curta, contada em fichas (20), ficava inteira e rolava
+    tela.largas = { "Loja 1": 2000 };
+    window.innerHeight = tela.altura = 420;
+    render(noPainel({ rows: lojas(10), narrowLayout: "list" }));
+    expect(nomes()).toHaveLength(10);
+    tela.largas = {};
+    avisarLargura();
+    expect(nomes()).toHaveLength(6);
+  });
+
+  it("a letra que chega depois: conta de novo com ela, em tabela e em fichas", () => {
+    const fontes = new EventTarget();
+    Object.assign(document, { fonts: fontes });
+    const chegou = () => {
+      fontes.dispatchEvent(new Event("loadingdone"));
+      outroQuadro();
+      outroQuadro();
+    };
+    // a provisória é mais alta: 622 / 60 = 10
+    tela.altas = Object.fromEntries(lojas(100).map((l) => [l.nome, 60]));
+    const { unmount } = render(noPainel({ rows: lojas(100), narrowLayout: "list" }));
+    expect(nomes()).toHaveLength(10);
+    tela.altas = {};
+    chegou();
+    expect(nomes()).toHaveLength(15);
+    unmount();
+    // e mais larga: as colunas não cabiam
+    tela.largas = { "Loja 1": 2000 };
+    render(noPainel({ rows: lojas(100), narrowLayout: "list" }));
+    expect(nomes()).toHaveLength(20);
+    tela.largas = {};
+    chegou();
+    expect(nomes()).toHaveLength(15);
+    Reflect.deleteProperty(document, "fonts");
+  });
+
   it("a linha alta ocupa o lugar dela, e não encolhe a tabela", () => {
     // 622 de espaço: 100 + 13 × 40 = 620. Pela altura da mais alta, seriam 6
     tela.altas = { "Loja 2": 100 };
