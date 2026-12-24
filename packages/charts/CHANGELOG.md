@@ -1,5 +1,23 @@
 # @countify-oficial/charts
 
+## 0.28.0
+
+### Minor Changes
+
+- cbd0d1e: CountifyProvider: `referenceScreen`, a tela em que o app foi desenhado. Em qualquer monitor com mouse, tudo sai no mesmo tamanho proporcional dela; o zoom da pessoa continua por cima. Sem a prop, nada muda. `useScreenScale()` dá a escala a quem compara uma largura medida com um número.
+  
+  `onFontsReady(fn)` (hooks) avisa quando a letra do app está pronta, para quem mede texto medir de novo.
+
+### Patch Changes
+
+- Updated dependencies [f527bff]
+- Updated dependencies [25ad565]
+- Updated dependencies [cbd0d1e]
+  - @countify-oficial/core@0.28.0
+  - @countify-oficial/tokens@0.16.0
+  - @countify-oficial/hooks@0.5.0
+  - @countify-oficial/provider@0.17.0
+
 ## 0.27.0
 
 ### Patch Changes
