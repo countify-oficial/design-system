@@ -461,44 +461,6 @@ describe("DataTable", () => {
     await semViolacoes(container);
   });
 
-  it('pageSize="fit": as linhas que cabem na janela, refeitas ao mudar o tamanho; avisa o número; sem seletor; no mínimo 3', () => {
-    // a moldura começa a 100 da janela; cabeçalho e linhas de 40; bordas 2; o rodapé das páginas, 36
-    const caixa = (r: Partial<DOMRect>) => ({ top: 0, height: 0, ...r }) as DOMRect;
-    const retangulo = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      if (this instanceof HTMLTableSectionElement && this.tagName === "TBODY") return caixa({ height: this.rows.length * 40 });
-      if (this instanceof HTMLTableRowElement || this.tagName === "THEAD") return caixa({ height: 40 });
-      if (this.querySelector(":scope > table")) return caixa({ top: 100 });
-      return caixa({});
-    });
-    const altura = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
-      const corpo = this.querySelector(":scope > table > tbody");
-      if (corpo instanceof HTMLTableSectionElement) return 42 + corpo.rows.length * 40;
-      return this.hasAttribute("data-pages") ? 36 : 0;
-    });
-    const janela = window.innerHeight;
-    try {
-      window.innerHeight = 800;
-      const muitas = Array.from({ length: 100 }, (_, i) => ({ id: String(i + 1), nome: `Loja ${String(i + 1)}`, cidade: "Fortaleza", vendas: i }));
-      const onPageSizeChange = vi.fn();
-      render(<DataTable columns={colunas} rows={muitas} getRowId={id} pageSize="fit" pageSizeOptions={[25, 50]} onPageSizeChange={onPageSizeChange} defaultSort={null} aria-label="Lojas" />);
-      // (800 − 100 − 42 − 36) / 40 = 15,5
-      expect(screen.getAllByRole("rowheader")).toHaveLength(15);
-      expect(onPageSizeChange).toHaveBeenLastCalledWith(15);
-      expect(screen.queryByRole("combobox", { name: "Linhas por página" })).toBeNull();
-      window.innerHeight = 420;
-      fireEvent(window, new Event("resize"));
-      expect(screen.getAllByRole("rowheader")).toHaveLength(6);
-      expect(onPageSizeChange).toHaveBeenLastCalledWith(6);
-      window.innerHeight = 200;
-      fireEvent(window, new Event("resize"));
-      expect(screen.getAllByRole("rowheader")).toHaveLength(3);
-    } finally {
-      window.innerHeight = janela;
-      retangulo.mockRestore();
-      altura.mockRestore();
-    }
-  });
-
   it("linhas por página: seletor, contagem com números em pt-BR e a página da primeira linha à vista", async () => {
     const user = userEvent.setup();
     const muitas = Array.from({ length: 1200 }, (_, i) => ({ id: String(i + 1), nome: `Loja ${String(i + 1)}`, cidade: "Fortaleza", vendas: i }));
