@@ -48,6 +48,8 @@
 .thead .th {
   /* na tabela compacta (verticalSpacing xs) o cabeçalho ficava espremido: nunca menos que 8 em cima e embaixo */
   padding-block: max(var(--table-vertical-spacing, var(--cf-space-3)), var(--cf-space-2));
+  /* a borda dele, como a das linhas: ver --table-line-excess abaixo */
+  padding-bottom: calc(max(var(--table-vertical-spacing, var(--cf-space-3)), var(--cf-space-2)) - (var(--cf-border-thin) - var(--cf-px)));
   background-color: var(--cf-color-card);
   border-bottom: var(--cf-border-thin) solid var(--cf-color-divider);
   color: var(--cf-color-text2);
@@ -58,6 +60,8 @@
 /* só as partes da própria tabela (com >): uma tabela dentro de uma célula, como o detail da DataTable, tem as dela */
 .tbody > tr > .th {
   font-weight: var(--cf-font-weight-medium);
+  /* o campo na letra mais forte é naturalmente mais largo (Input.module.css) */
+  --cf-field-natural-width: var(--cf-field-natural-width-medium);
 }
 
 .tbody > tr + tr > * {
