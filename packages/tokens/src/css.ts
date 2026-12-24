@@ -13,12 +13,20 @@ const decl = (name: string, value: string | number) => `--cf-${kebab(name)}: ${v
 const each = (prefix: string, obj: Record<string, string | number>, unit = "") =>
   Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, `${v}${unit}`));
 
+/** Um número do desenho em px, na proporção da tela (--cf-scale, do `referenceScreen` do provider). */
+export const scaledPx = (n: number): string => `calc(${n} * var(--cf-px, 1px))`;
+const px = (n: number) => `calc(${n} * var(--cf-px))`;
+const eachPx = (prefix: string, obj: Record<string, number>) => Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, px(v)));
+/** Linhas: nunca somem na tela pequena. */
+const linha = (n: number) => `max(${Math.min(n, 1)}px, ${px(n)})`;
+const eachLinha = (prefix: string, obj: Record<string, number>) => Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, linha(v)));
+
 /** Letras em rem (16 px por rem): acompanham o tamanho de letra escolhido no navegador. */
 const rem = (px: number) => `${px / 16}rem`;
 const eachRem = (prefix: string, obj: Record<string, number>) => Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, rem(v)));
 
-const ring = "inset 0 0 0 1px var(--cf-color-divider)";
-const raised = `0 ${raisedShadow.offsetY}px ${raisedShadow.blur}px var(--cf-shadow-color), ${ring}`;
+const ring = "inset 0 0 0 var(--cf-border-thin) var(--cf-color-divider)";
+const raised = `0 ${px(raisedShadow.offsetY)} ${px(raisedShadow.blur)} var(--cf-shadow-color), ${ring}`;
 
 function schemeVars(scheme: ColorScheme): string[] {
   return [
@@ -38,19 +46,23 @@ function compactas(): string[] {
   return [
     ...eachRem("font-size", c.fontSize),
     ...Object.entries(c.headings).map(([k, v]) => decl(`heading-${k}-size`, rem(v))),
-    ...each("button-height", c.controlHeight.button, "px"),
-    ...each("input-height", c.controlHeight.input, "px"),
+    ...eachPx("button-height", c.controlHeight.button),
+    ...eachPx("input-height", c.controlHeight.input),
     ...eachRem("control-font-size", c.controlFontSize),
-    ...each("control-padding-x", c.controlPaddingX, "px"),
-    decl("touch-target", `${c.touchTarget}px`),
-    decl("list-row-height", `${c.listRowHeight}px`),
-    decl("compact-row-height", `${c.compactRowHeight}px`),
-    decl("gutter-desktop", `${c.gutterDesktop}px`),
+    ...eachPx("control-padding-x", c.controlPaddingX),
+    decl("touch-target", px(c.touchTarget)),
+    decl("list-row-height", px(c.listRowHeight)),
+    decl("compact-row-height", px(c.compactRowHeight)),
+    decl("gutter-desktop", px(c.gutterDesktop)),
   ];
 }
 
 export function createCssVariables(): string {
   const fixas = [
+    decl("px", "calc(1px * var(--cf-scale, 1))"),
+    // o provider troca as duas quando há escala: ver medirCampo, em hooks/src/screenScale.ts
+    decl("field-contain", "none"),
+    decl("field-natural-width", "none"),
     ...Object.entries(palette).flatMap(([nome, tons]) => tons.map((hex, i) => decl(`${nome}-${i}`, hex))),
     decl("font-sans", fontFamily.sans),
     decl("font-mono", fontFamily.mono),
@@ -60,46 +72,48 @@ export function createCssVariables(): string {
     ...Object.entries(headings).flatMap(([k, h]) => [
       decl(`heading-${k}-size`, rem(h.fontSize)), decl(`heading-${k}-line-height`, h.lineHeight), decl(`heading-${k}-weight`, h.fontWeight),
     ]),
-    ...each("space", space, "px"),
-    ...each("spacing", spacing, "px"),
-    ...each("gutter", gutter, "px"),
-    ...each("radius", radius, "px"),
+    ...eachPx("space", space),
+    ...eachPx("spacing", spacing),
+    ...eachPx("gutter", gutter),
+    ...eachPx("radius", radius),
     decl("radius-full", `${radiusFull}px`),
-    decl("touch-target", `${touchTarget}px`),
-    ...each("button-height", controlHeight.button, "px"),
-    ...each("input-height", controlHeight.input, "px"),
+    decl("touch-target", px(touchTarget)),
+    ...eachPx("button-height", controlHeight.button),
+    ...eachPx("input-height", controlHeight.input),
     ...eachRem("control-font-size", controlFontSize),
-    ...each("control-padding-x", controlPaddingX, "px"),
-    ...each("icon-size", iconSize, "px"),
-    ...each("avatar-size", avatarSize, "px"),
-    decl("list-row-height", `${listRowHeight}px`),
-    decl("compact-row-height", `${compactRowHeight}px`),
-    ...each("switch", switchSize, "px"),
+    ...eachPx("control-padding-x", controlPaddingX),
+    ...eachPx("icon-size", iconSize),
+    ...eachPx("avatar-size", avatarSize),
+    decl("list-row-height", px(listRowHeight)),
+    decl("compact-row-height", px(compactRowHeight)),
+    ...eachPx("switch", switchSize),
     decl("overline-tracking", `${overlineTracking}em`),
-    decl("side-panel-width", `${sidePanelWidth}px`),
-    decl("screen-header-height", `${screenHeaderHeight}px`),
+    decl("side-panel-width", px(sidePanelWidth)),
+    decl("screen-header-height", px(screenHeaderHeight)),
     decl("page-title-tracking", `${pageTitleTracking}em`),
-    decl("help-icon-size", `${helpIconSize}px`),
-    decl("filter-chip-chevron-size", `${filterChipChevronSize}px`),
-    ...each("app-shell", appShell, "px"),
-    ...each("calendar", calendar, "px"),
-    decl("spotlight-width", `${String(spotlightWidth)}px`),
-    decl("spotlight-trigger-width", `${spotlightTriggerWidth}px`),
-    decl("dialog-width", `${dialogWidth}px`),
-    ...each("content-width", contentWidth, "px"),
-    ...each("sheet-handle", sheetHandle, "px"),
+    decl("help-icon-size", px(helpIconSize)),
+    decl("filter-chip-chevron-size", px(filterChipChevronSize)),
+    ...eachPx("app-shell", appShell),
+    ...eachPx("calendar", calendar),
+    decl("spotlight-width", px(spotlightWidth)),
+    decl("spotlight-trigger-width", px(spotlightTriggerWidth)),
+    decl("dialog-width", px(dialogWidth)),
+    ...eachPx("content-width", contentWidth),
+    ...eachPx("sheet-handle", sheetHandle),
     ...Object.entries(shadows).map(([k, kind]) => decl(`shadow-${k}`, kind === "ring" ? ring : raised)),
     ...each("z", zIndex),
     ...each("duration", duration, "ms"),
     ...each("easing", easing),
-    decl("transition-slide", `${transition.slide}px`),
+    decl("transition-slide", px(transition.slide)),
     decl("transition-scale", transition.scale),
-    ...each("focus-ring", focusRing, "px"),
+    ...eachLinha("focus-ring", focusRing),
     decl("disabled-opacity", state.disabledOpacity),
     decl("hover-veil", state.hoverVeil),
     decl("pulse-opacity", state.pulseOpacity),
     decl("scrim-opacity", state.scrimOpacity),
-    ...each("border", borderWidth, "px"),
+    // pixel inteiro: o fio quebrado o navegador arredonda para baixo, e cada linha da tabela ficaria mais baixa. O provider põe o da escala
+    decl("border-thin", `${borderWidth.thin}px`),
+    decl("border-thick", linha(borderWidth.thick)),
     decl("loader-stroke", `${loaderStroke}`),
     decl("icon-stroke", iconGrid.stroke),
     "scrollbar-width: thin;",
@@ -108,15 +122,22 @@ export function createCssVariables(): string {
   return [
     "/* @countify-oficial/tokens: gerado de src/; não edite à mão */",
     bloco(":root", [...fixas, ...schemeVars("light")]),
+    // a letra é em rem: segue a proporção pela raiz. :where não soma peso: o app que muda a letra da raiz continua mandando.
+    // 1rem na raiz é o tamanho escolhido no navegador, como 100%, mas sem o mínimo de 9 px que ele põe na letra em porcentagem
+    ":where(:root) {\n  font-size: calc(1rem * var(--cf-scale, 1));\n}",
+    // no papel, o tamanho de sempre; o provider grava a escala no style do <html>, e só o !important passa por cima
+    "@media print {\n:root {\n  --cf-scale: 1 !important;\n  --cf-border-thin: 1px !important;\n  --cf-field-contain: none !important;\n}\n}",
+    // quem lê a medida por JS recebe px, e não a conta
+    '@property --cf-touch-target {\n  syntax: "<length>";\n  inherits: true;\n  initial-value: 0px;\n}',
     bloco('[data-cf-color-scheme="light"]', schemeVars("light")),
     bloco('[data-cf-color-scheme="dark"]', schemeVars("dark")),
     `@media (prefers-color-scheme: dark) {\n${bloco(':root:not([data-cf-color-scheme="light"])', schemeVars("dark"))}\n}`,
     `@media (prefers-reduced-motion: reduce) {\n${bloco(":root", Object.keys(duration).map((k) => decl(`duration-${k}`, "0ms")))}\n}`,
     // em tela comum (menos de 2 pontos por pixel) meio pixel sai borrado e torto no Safari: a borda grossa vira 2 px inteiros
-    `@media (max-resolution: 1.99dppx) {\n${bloco(":root", [decl("border-thick", "2px")])}\n}`,
+    `@media (max-resolution: 1.99dppx) {\n${bloco(":root", [decl("border-thick", linha(2))])}\n}`,
     // :where não soma peso: quem ajusta uma variável em :root continua valendo
     `@media ${compactDensity.media} {\n${bloco(':root:where(:not([data-cf-density="normal"]))', compactas())}\n}`,
     // depois da compacta: na janela baixa, a margem menor vence
-    `@media ${shortWindow.media} {\n${bloco(":root", [decl("app-shell-header-height", `${shortWindow.headerHeight}px`), decl("gutter-desktop", `${shortWindow.gutterDesktop}px`)])}\n}`,
+    `@media ${shortWindow.media} {\n${bloco(":root", [decl("app-shell-header-height", px(shortWindow.headerHeight)), decl("gutter-desktop", px(shortWindow.gutterDesktop))])}\n}`,
   ].join("\n\n") + "\n";
 }
