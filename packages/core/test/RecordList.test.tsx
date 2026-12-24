@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Activity, useState } from "react";
@@ -106,6 +106,24 @@ describe("MasterDetail panel", () => {
     rerender(aba("visible"));
     expect(avisar.mock.calls).toEqual([[true], [false]]);
     largura.mockRestore();
+  });
+
+  it("o aviso que aparece acima encolhe o painel, e ao sumir o devolve", async () => {
+    const topo = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, screen.queryByRole("alert") ? 100 : 0, 0, 0));
+    const tela = (aviso: boolean) => (
+      <div>
+        {aviso && <p role="alert">Não salvou</p>}
+        {painel("a")}
+      </div>
+    );
+    const { container, rerender } = render(tela(false));
+    const altura = () => container.querySelector<HTMLElement>("[data-variant=panel]")?.style.getPropertyValue("--panel-height");
+    expect(altura()).toBe(`${window.innerHeight}px`);
+    rerender(tela(true));
+    await waitFor(() => expect(altura()).toBe(`${window.innerHeight - 100}px`));
+    rerender(tela(false));
+    await waitFor(() => expect(altura()).toBe(`${window.innerHeight}px`));
+    topo.mockRestore();
   });
 
   it("o foco que estava na barra continua no detalhe quando o item troca", () => {
