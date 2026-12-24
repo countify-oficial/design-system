@@ -354,7 +354,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     };
   }, [emLista]);
   // depois de decidir se vira lista: em fichas, a página tem outro tamanho
-  useLinhasQueCabem({ ligada: ajustar, moldura, ids: loading ? null : idsDaPagina, total: linhas, pagina, irPara: setPagina, aoMudar: (n) => (setMedida(n), onPageSizeChange?.(n)) });
+  useLinhasQueCabem({ ligada: ajustar, moldura, decidirModo: () => emLista && decidirLista(), ids: loading ? null : idsDaPagina, total: linhas, pagina, irPara: setPagina, aoMudar: (n) => (setMedida(n), onPageSizeChange?.(n)) });
 
   return (
     <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} data-expandable={expandedRowContent ? true : undefined} {...getStyles("root")}>
