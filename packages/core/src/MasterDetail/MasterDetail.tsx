@@ -50,11 +50,21 @@ export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" 
 /** Abaixo disto o cartão não encolhe mais, e a página rola. */
 const MENOR_PAINEL = 420;
 
+const linhas = (lista: HTMLElement | null) => [...(lista?.querySelectorAll("li") ?? [])];
+
+/** O botão da linha que ocupou o lugar da que saiu; se ela era a última, o da última que restou. */
+function vizinho(lista: HTMLElement | null, lugar: number) {
+  if (lugar < 0) return null;
+  const restantes = linhas(lista);
+  return (restantes[lugar] ?? restantes.at(-1))?.querySelector<HTMLElement>("button, a") ?? null;
+}
+
 /** Numa tela só, quem tinha o foco some: ele vai para o detalhe e, ao voltar, para o item da lista. */
 function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
   const lista = useRef<HTMLDivElement>(null);
   const detalhe = useRef<HTMLDivElement>(null);
   const origem = useRef<HTMLElement>(null);
+  const lugar = useRef(-1);
   const antes = useRef(opened);
   useLayoutEffect(() => {
     if (antes.current === opened) return;
@@ -63,6 +73,7 @@ function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
       const foco = document.activeElement;
       // o Safari não dá o foco ao botão clicado: ele fica em quem envolve a lista, e quem abriu é o item aberto
       origem.current = foco instanceof HTMLElement && !foco.contains(lista.current) ? foco : (lista.current?.querySelector<HTMLElement>("[aria-current]") ?? null);
+      lugar.current = linhas(lista.current).findIndex((li) => li.contains(origem.current));
     }
     // o panel troca pela largura da área, que só o CSS sabe
     const escondida = opened ? lista.current : detalhe.current;
@@ -72,8 +83,8 @@ function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
       detalhe.current?.scrollIntoView({ block: "start" });
       return;
     }
-    // quem abriu pode ter saído da lista (a nota respondida): então, o item aberto por último
-    const volta = origem.current?.isConnected ? origem.current : lista.current?.querySelector<HTMLElement>("[aria-current]");
+    // quem abriu pode ter saído da lista (a nota respondida): então, o item aberto por último ou quem ficou no lugar dele
+    const volta = origem.current?.isConnected ? origem.current : (lista.current?.querySelector<HTMLElement>("[aria-current]") ?? vizinho(lista.current, lugar.current));
     volta?.focus();
   }, [opened, estreita]);
   return { lista, detalhe };

@@ -119,4 +119,23 @@ describe("MasterDetail", () => {
     expect(document.activeElement).toBe(item);
     expect(screen.getByLabelText<HTMLInputElement>("Nome").value).toBe("Orla");
   });
+
+  it.each([["B", "C"], ["C", "B"]])("estreita: %s saiu da lista enquanto estava aberta; ao voltar, o foco vai a %s", (sai, fica) => {
+    estreita = true;
+    function Fila() {
+      const [aberta, setAberta] = useState<string | null>(null);
+      const [itens, setItens] = useState(["A", "B", "C"]);
+      return (
+        <MasterDetail opened={aberta !== null} onBack={() => setAberta(null)} title={aberta} list={<ul>{itens.map((i) => <li key={i}><button onClick={() => setAberta(i)}>{i}</button></li>)}</ul>}>
+          <button onClick={() => setItens(itens.filter((i) => i !== aberta))}>Concluir</button>
+        </MasterDetail>
+      );
+    }
+    render(<Fila />);
+    screen.getByRole("button", { name: sai }).focus();
+    fireEvent.click(screen.getByRole("button", { name: sai }));
+    fireEvent.click(screen.getByRole("button", { name: "Concluir" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: fica }));
+  });
 });
