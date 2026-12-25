@@ -1,6 +1,6 @@
 # O dia de hoje dito pelo app (`today` no CountifyProvider)
 
-- **Status:** rascunho, 24/12/2026
+- **Status:** feita
 - **Pedido por:** o dono, em 24/12/2026: "Use sempre horário do servidor"
 - **Pacotes:** provider, dates, core e native
 
@@ -32,10 +32,10 @@ Nenhum: não há entrada de fora nem dado guardado.
 
 ## Critérios para dar como pronto
 
-- [ ] Relógio do computador um dia à frente e um atrás, na virada do ano: o mês em que abre, o dia, o mês e o ano marcados e os grupos de aviso são os do `today` (`today.test.tsx` e `NotificationList.test.tsx`).
-- [ ] Sem `today`, os testes que já existiam passam sem mudança.
-- [ ] O dia muda com o calendário aberto, e a marca acompanha.
-- [ ] `pnpm check` passando e changeset escrito.
+- [x] Relógio do computador um dia à frente e um atrás, na virada do ano: o mês em que abre, o dia, o mês e o ano marcados e os grupos de aviso são os do `today` (`today.test.tsx` e `NotificationList.test.tsx`).
+- [x] Sem `today`, os testes que já existiam passam sem mudança.
+- [x] O dia muda com o calendário aberto, e a marca acompanha.
+- [x] `pnpm check` passando e changeset escrito.
 
 ## Fora do escopo
 
