@@ -34,6 +34,11 @@ describe("NotificationList", () => {
     await semViolacoes(container);
   });
 
+  it("hoje e ontem são os do provider, e não os do relógio", () => {
+    render(<CountifyProvider today="2026-11-17"><NotificationList items={avisos.slice(2)} /></CountifyProvider>);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["hoje", "12 de novembro"]);
+  });
+
   it("clique escolhe: fundo de destaque e aria-current; controlado, segue o app", async () => {
     vi.useRealTimers();
     const user = userEvent.setup();

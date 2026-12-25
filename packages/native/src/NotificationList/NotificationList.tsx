@@ -1,5 +1,5 @@
 import { useControllableState } from "@countify-oficial/hooks";
-import { groupByDay, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
+import { currentDay, groupByDay, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import { borderWidth, fontSize, nativeFontFamily, space } from "@countify-oficial/tokens";
 import type { ReactNode } from "react";
 import { Text as RNText, View, type StyleProp, type ViewStyle } from "react-native";
@@ -49,7 +49,7 @@ export interface NotificationListProps {
  */
 // shortcut: desenha todos os avisos de uma vez (sem SectionList); trocar se a lista passar de algumas centenas
 export function NotificationList(props: NotificationListProps) {
-  const { messages, locale, colors: c } = useCountifyTheme();
+  const { messages, locale, today, colors: c } = useCountifyTheme();
   const { items, selected, defaultSelected, onSelect, loading, emptyState, style, testID } = useComponentProps("NotificationList", {}, props);
   const tema = useThemeStyle("NotificationList");
   const [escolhido, setEscolhido] = useControllableState<string | null>({ value: selected, defaultValue: defaultSelected ?? null });
@@ -57,7 +57,7 @@ export function NotificationList(props: NotificationListProps) {
   if (loading) return <SkeletonLoader variant="list" style={[tema, style]} testID={testID} />;
   if (items.length === 0) return <View style={[tema, style]} testID={testID}>{emptyState ?? <EmptyState title={messages.noNotifications} />}</View>;
 
-  const grupos = groupByDay(items, (a) => new Date(a.date), { locale, today: messages.today, yesterday: messages.yesterday });
+  const grupos = groupByDay(items, (a) => new Date(a.date), { locale, today: messages.today, yesterday: messages.yesterday, now: currentDay(today) });
   return (
     <View style={[{ gap: space[6] }, tema, style]} testID={testID}>
       {grupos.map((g) => (

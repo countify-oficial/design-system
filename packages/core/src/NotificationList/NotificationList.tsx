@@ -1,5 +1,5 @@
 import { useControllableState, useId } from "@countify-oficial/hooks";
-import { groupByDay, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
+import { currentDay, groupByDay, useComponentProps, useCountifyTheme } from "@countify-oficial/provider";
 import { useState, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from "react";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { NavLink } from "../NavLink/NavLink";
@@ -48,7 +48,7 @@ export interface NotificationListProps
  * Os filtros (Todos · Pessoas · Sistema) e o detalhe são do app.
  */
 export function NotificationList(props: NotificationListProps) {
-  const { messages, locale } = useCountifyTheme();
+  const { messages, locale, today } = useCountifyTheme();
   const { items, selected, defaultSelected, onSelect, loading, emptyState, className, style, classNames, styles, ...rest } =
     useComponentProps("NotificationList", {}, props);
   const getStyles = useStyles("NotificationList", classes, { className, style, classNames, styles });
@@ -59,7 +59,7 @@ export function NotificationList(props: NotificationListProps) {
   if (loading) return <SkeletonLoader variant="list" {...rest} {...getStyles("root")} />;
   if (items.length === 0) return <div {...rest} {...getStyles("root")}>{emptyState ?? <EmptyState title={messages.noNotifications} />}</div>;
 
-  const grupos = groupByDay(items, (a) => new Date(a.date), { locale, today: messages.today, yesterday: messages.yesterday });
+  const grupos = groupByDay(items, (a) => new Date(a.date), { locale, today: messages.today, yesterday: messages.yesterday, now: currentDay(today) });
   const ids = grupos.flatMap((g) => g.items.map((a) => a.id));
   // a parada do Tab: o último focado, senão o escolhido, senão o primeiro
   const atual = [foco, escolhido].find((v) => v !== null && ids.includes(v)) ?? ids[0];

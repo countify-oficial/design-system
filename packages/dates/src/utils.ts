@@ -25,7 +25,7 @@ export function monthGrid(ano: number, mes: number, primeiroDia = 0): (Date | nu
 }
 
 /** O dia em que o calendário abre sem valor: hoje, ou o maxDate se ele já passou (um maxDate futuro não puxa o mês). */
-export const initialDay = (maxDate?: Date | null): Date => (maxDate && dayKey(maxDate) < dayKey(new Date()) ? maxDate : new Date());
+export const initialDay = (hoje: Date, maxDate?: Date | null): Date => (maxDate && dayKey(maxDate) < dayKey(hoje) ? maxDate : hoje);
 
 /** Fora do intervalo permitido. */
 export const outOfBounds = (d: Date, min?: Date | null, max?: Date | null): boolean => (!!min && dayKey(d) < dayKey(min)) || (!!max && dayKey(d) > dayKey(max));

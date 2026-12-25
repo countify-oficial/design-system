@@ -1,6 +1,7 @@
 import { colors, type ColorScheme, type SchemeColors } from "@countify-oficial/tokens";
 import { useControllableState } from "@countify-oficial/hooks";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { parseDay } from "./day";
 import { defaultMessages, type CountifyMessages } from "./messages";
 import { defaultTheme, mergeTheme, type ComponentTheme, type CountifyTheme, type ThemeOverride } from "./theme";
 
@@ -19,6 +20,8 @@ export interface CountifyContextValue {
   messages: CountifyMessages;
   /** Idioma e região para números e datas (BCP 47). Padrão: pt-BR. */
   locale: string;
+  /** O dia de hoje dito pelo app ("2026-12-24"); sem ele, o do relógio do aparelho. Para a data, use currentDay. */
+  today?: string | undefined;
 }
 
 export interface CountifyProviderProps {
@@ -39,6 +42,12 @@ export interface CountifyProviderProps {
   messages?: Partial<CountifyMessages> | undefined;
   /** Idioma e região para números e datas (BCP 47). Padrão: pt-BR. */
   locale?: string | undefined;
+  /**
+   * O dia de hoje, "AAAA-MM-DD", quando o app não confia no relógio do aparelho (a hora do servidor). É o dia, sem hora nem
+   * fuso: quem o diz já fez a conta. Marca o "hoje", abre os calendários e nomeia os grupos de aviso; mudou, eles acompanham.
+   * Sem ele, ou se não for um dia, vale o do provider de fora e, sem nenhum, o relógio do aparelho.
+   */
+  today?: string | undefined;
   children?: ReactNode;
 }
 
@@ -64,9 +73,11 @@ export function useProviderValue(props: CountifyProviderProps, systemScheme: Col
   const colorScheme = setting === "auto" ? systemScheme : setting;
   const theme = useMemo(() => mergeTheme(defaultTheme, override), [override]);
   const messages = useMemo(() => ({ ...defaultMessages, ...textos }), [textos]);
+  const deFora = useContext(CountifyContext).today;
+  const today = parseDay(props.today) ? props.today : deFora;
   return useMemo(
-    () => ({ theme, colorScheme, colorSchemeSetting: setting, setColorScheme, colors: colors[colorScheme], messages, locale }),
-    [theme, colorScheme, setting, setColorScheme, messages, locale],
+    () => ({ theme, colorScheme, colorSchemeSetting: setting, setColorScheme, colors: colors[colorScheme], messages, locale, today }),
+    [theme, colorScheme, setting, setColorScheme, messages, locale, today],
   );
 }
 

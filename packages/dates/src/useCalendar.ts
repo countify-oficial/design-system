@@ -1,5 +1,5 @@
 import { useControllableState } from "@countify-oficial/hooks";
-import { useCountifyTheme, useMessages } from "@countify-oficial/provider";
+import { currentDay, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import { useState } from "react";
 import { addDays, addMonths, dayKey, dayLabel, initialDay, monthGrid, monthLabel, nextRange, outOfBounds, rangeRole, sameDay, startOfMonth, weekdays, type DatesRange, type DateValue } from "./utils";
 
@@ -39,7 +39,7 @@ export const toRange = (v: DateValue | DatesRange | undefined): DatesRange => (A
 
 /** O estado do calendário: o mês, os dias com o papel de cada um, escolher e andar pelo teclado. */
 export function useCalendar(props: CalendarBaseProps & CalendarValueProps) {
-  const { locale } = useCountifyTheme();
+  const { locale, today } = useCountifyTheme();
   const messages = useMessages();
   const { month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek = 0 } = props;
   const periodo = props.type === "range";
@@ -51,10 +51,10 @@ export function useCalendar(props: CalendarBaseProps & CalendarValueProps) {
       else props.onChange?.(r[0]);
     },
   });
-  const inicial = valor[0] ?? initialDay(maxDate);
+  const hoje = currentDay(today);
+  const inicial = valor[0] ?? initialDay(hoje, maxDate);
   const [mes, setMes] = useControllableState<Date>({ value: month && startOfMonth(month), defaultValue: startOfMonth(defaultMonth ?? inicial), onChange: onMonthChange });
   const [foco, setFoco] = useState<Date>(valor[0] ?? inicial);
-  const hoje = new Date();
   const bloqueado = (d: Date) => outOfBounds(d, minDate, maxDate) || !!excludeDate?.(d);
   const semanas: (CalendarDay | null)[][] = monthGrid(mes.getFullYear(), mes.getMonth(), firstDayOfWeek).map((s) =>
     s.map((d) => {
@@ -116,6 +116,7 @@ export function useCalendar(props: CalendarBaseProps & CalendarValueProps) {
   const doMes = semanas.flat().filter((d): d is CalendarDay => d !== null);
   const focoNoMes = doMes.find((d) => sameDay(d.date, foco) && !d.disabled) ?? doMes.find((d) => d.selected && !d.disabled) ?? doMes.find((d) => !d.disabled);
   return {
+    hoje,
     valor,
     setValor,
     mes,

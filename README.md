@@ -64,6 +64,7 @@ const { colorScheme, colors, setColorScheme, messages } = useCountifyTheme();
 O mesmo import serve à web e ao React Native: o Metro pega a versão nativa sozinho (condição `react-native`).
 Textos padrão em pt-BR; para trocar, `messages={{ close: "Close" }}`. Números (e datas, depois) seguem `locale` (padrão `pt-BR`):
 `formatNumber(1284.5)` dá `1.284,5`.
+O "hoje" dos calendários e dos avisos é o do relógio do aparelho; para outro, como o do servidor, `today="2026-12-24"`.
 
 ## Componentes
 

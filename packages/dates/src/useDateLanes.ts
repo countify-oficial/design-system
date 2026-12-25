@@ -1,4 +1,4 @@
-import { useCountifyTheme, useMessages } from "@countify-oficial/provider";
+import { currentDay, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import type { Tone } from "@countify-oficial/tokens";
 import { addDays, formatDate, formatRange } from "./utils";
 
@@ -52,7 +52,7 @@ export interface DateLanesBaseProps {
   days?: number | undefined;
   /** Com ela, as setas andam `days` dias para trás ou para a frente e passam o novo primeiro dia. Sem ela, não há setas. */
   onStartChange?: ((start: Date) => void) | undefined;
-  /** O dia da linha "Hoje". Padrão: hoje; null tira a linha. */
+  /** O dia da linha "Hoje". Padrão: hoje (o do provider ou, sem ele, o do aparelho); null tira a linha. */
   today?: Date | null | undefined;
   /** O título. Padrão: o período à vista ("10 a 31 de dezembro"). */
   title?: string | undefined;
@@ -72,13 +72,13 @@ export function formatPeriod(inicio: Date, fim: Date, locale = "pt-BR"): string 
 
 /** As posições (em % da largura) das barras, dos pontos, das datas do eixo e de hoje. */
 export function useDateLanes(p: DateLanesBaseProps) {
-  const { locale } = useCountifyTheme();
+  const { locale, today } = useCountifyTheme();
   const messages = useMessages();
   const dias = Math.max(1, Math.round(p.days ?? 21));
   const zero = numero(p.start);
   const pos = (d: Date) => numero(d) - zero;
   const pct = (i: number) => (i / dias) * 100;
-  const hoje = p.today === undefined ? new Date() : p.today;
+  const hoje = p.today === undefined ? currentDay(today) : p.today;
   const hojeEm = hoje && pos(hoje) >= 0 && pos(hoje) < dias ? pct(pos(hoje) + 0.5) : null;
   const passo = Math.max(1, Math.round(dias / 7));
   // o texto do ponto pede uns dias de folga dos vizinhos; sem ela, o texto fica na dica

@@ -45,6 +45,22 @@ describe("CountifyProvider (web)", () => {
     expect(densidade()).toBeNull();
   });
 
+  it("today: o de dentro, senão o de fora; o que não é um dia não conta", () => {
+    sistemaEscuro(false);
+    const hojeCom = (fora?: string, dentro?: string) =>
+      renderHook(() => useCountifyTheme().today, {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <CountifyProvider today={fora}>
+            <CountifyProvider today={dentro}>{children}</CountifyProvider>
+          </CountifyProvider>
+        ),
+      }).result.current;
+    expect(hojeCom()).toBeUndefined();
+    expect(hojeCom("2026-12-24")).toBe("2026-12-24");
+    expect(hojeCom("2026-12-24", "2026-12-23")).toBe("2026-12-23");
+    expect(hojeCom("2026-12-24", "2026-13-01")).toBe("2026-12-24");
+  });
+
   describe("referenceScreen", () => {
     const monitor = (width: number, height: number) => vi.stubGlobal("screen", { width, height });
     const comMouse = (mouse: boolean) =>

@@ -1,3 +1,16 @@
+const chaveDoDia = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** "2026-12-24" vira a meia-noite daquele dia no relógio do aparelho, sem fuso no meio; o que não é um dia vira null. */
+export function parseDay(texto: string | undefined): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto ?? "");
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return chaveDoDia(d) === texto ? d : null;
+}
+
+/** Hoje: o `today` do provider (`useCountifyTheme().today`) ou, sem ele, o relógio do aparelho. */
+export const currentDay = (today?: string): Date => parseDay(today) ?? new Date();
+
 /** Os itens de um mesmo dia, com o nome do dia. */
 export interface DayGroup<T> {
   /** O dia, como "2026-11-18" (hora local). */
@@ -14,11 +27,9 @@ export interface GroupByDayOptions {
   today?: string | undefined;
   /** Nome do grupo de ontem. Padrão: "ontem". */
   yesterday?: string | undefined;
-  /** O agora (para teste). Padrão: new Date(). */
+  /** O agora. Padrão: o relógio do aparelho; para o dia do provider, passe `currentDay(today)`. */
   now?: Date | undefined;
 }
-
-const chaveDoDia = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Junta os itens por dia do calendário local, na ordem em que chegam (a lista dos Avisos: Hoje, Ontem, 12 de novembro). */
 export function groupByDay<T>(
