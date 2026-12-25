@@ -3,12 +3,12 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Calendar, DateLanes, DatePicker, DateTimePicker, EventCalendar } from "../src";
+import { Calendar, DateInput, DateLanes, DatePicker, DateTimePicker, EventCalendar } from "../src";
 
 // o app diz que hoje é 31/12/2026; o relógio do computador está um dia à frente (outro mês e outro ano) ou um atrás
 const HOJE = "2026-12-31";
 const marcado = () => screen.getAllByRole("gridcell", { name: /, hoje/ }).map((d) => d.getAttribute("aria-label"));
-const comHoje = (el: ReactElement, today: string | undefined = HOJE) => <CountifyProvider today={today}>{el}</CountifyProvider>;
+const comHoje = (el: ReactElement, today = HOJE) => <CountifyProvider today={today}>{el}</CountifyProvider>;
 
 beforeEach(() => vi.useFakeTimers({ toFake: ["Date"] }));
 afterEach(() => vi.useRealTimers());
@@ -33,9 +33,13 @@ describe.each([
 
   it("os campos de data abrem no mês dele, e o EventCalendar também", async () => {
     const user = userEvent.setup();
-    for (const campo of [<DatePicker key="d" label="Dia" />, <DateTimePicker key="h" label="Dia" />]) {
+    for (const [campo, papel, nome] of [
+      [<DatePicker key="d" label="Dia" />, "combobox", "Dia"],
+      [<DateTimePicker key="h" label="Dia" />, "combobox", "Dia"],
+      [<DateInput key="i" label="Dia" />, "button", "Escolher data: Dia"],
+    ] as const) {
       render(comHoje(campo));
-      await user.click(screen.getByRole("combobox", { name: "Dia" }));
+      await user.click(screen.getByRole(papel, { name: nome }));
       expect(screen.getByRole("grid", { name: "Dezembro de 2026" })).toBeTruthy();
       expect(marcado()).toHaveLength(1);
       cleanup();
@@ -57,9 +61,13 @@ describe.each([
   });
 });
 
-it("o dia muda com a tela aberta: a marca acompanha", () => {
+it("o dia do servidor chega com a tela aberta: a marca passa do relógio a ele", () => {
   vi.setSystemTime(new Date(2026, 11, 25, 9, 0));
-  const { rerender } = render(comHoje(<Calendar />, undefined));
+  const { rerender } = render(
+    <CountifyProvider>
+      <Calendar />
+    </CountifyProvider>,
+  );
   expect(marcado()).toEqual(["sexta-feira, 25 de dezembro de 2026, hoje"]);
   rerender(comHoje(<Calendar />, "2026-12-24"));
   expect(marcado()).toEqual(["quinta-feira, 24 de dezembro de 2026, hoje"]);
