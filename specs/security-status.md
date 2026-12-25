@@ -297,7 +297,7 @@ Caminhos relativos à raiz do repositório.
 | V13.2.5 | 2 | Servidor configurado com lista de destinos | não — biblioteca de componentes: sem servidor, API, banco, sessão nem dado próprio; quem cumpre é o app que a usa | — | — |
 | V13.3.1 | 2 | Cofre de segredos para criar, guardar e destruir segredos | sim | parcial | em correção; o detalhe fica fora deste repositório público até a correção (decisão de 17/12/2026) |
 | V13.3.2 | 2 | Acesso a segredo com privilégio mínimo | sim | parcial | em correção; o detalhe fica fora deste repositório público até a correção (decisão de 17/12/2026) |
-| V13.4.1 | 1 | Sem .git nem metadados de versão na publicação | sim | atende | o GitHub Pages recebe só `apps/docs/dist` (`.github/workflows/docs.yml:33`); cada pacote publica só o `dist` (`"files"` do `package.json`) |
+| V13.4.1 | 1 | Sem .git nem metadados de versão na publicação | sim | atende | o GitHub Pages recebe só `apps/docs/dist` (`.github/workflows/docs.yml:31`); cada pacote publica só o `dist` (`"files"` do `package.json`) |
 | V13.4.2 | 2 | Modo de depuração desligado em produção | sim | atende | o Storybook publicado é o build de produção; os pacotes não têm modo de depuração |
 | V13.4.3 | 2 | Sem listagem de diretório | não aqui — o GitHub Pages não lista diretórios | — | — |
 | V13.4.4 | 2 | Método TRACE não suportado | não aqui — servidor do GitHub Pages | — | — |
@@ -331,7 +331,7 @@ Caminhos relativos à raiz do repositório.
 | V15.3.2 | 2 | Chamada externa não segue redirecionamento | não — biblioteca de componentes: sem servidor, API, banco, sessão nem dado próprio; quem cumpre é o app que a usa | — | — |
 | V15.3.3 | 2 | Defesa contra atribuição em massa | não — biblioteca de componentes: sem servidor, API, banco, sessão nem dado próprio; quem cumpre é o app que a usa | — | — |
 | V15.3.4 | 2 | IP original por campo confiável | não — biblioteca de componentes: sem servidor, API, banco, sessão nem dado próprio; quem cumpre é o app que a usa | — | — |
-| V15.3.5 | 2 | Tipos certos e comparação estrita | sim | atende | TypeScript em modo estrito (`packages/tsconfig/base.json:8`) e o lint `strictTypeChecked` (`packages/eslint-config/index.js:11`); nenhuma comparação com `==` ou `!=` nos pacotes |
+| V15.3.5 | 2 | Tipos certos e comparação estrita | sim | atende | TypeScript em modo estrito (`packages/tsconfig/base.json:8`) e o lint `strictTypeChecked` (`packages/eslint-config/index.js:11`); nos pacotes, a única comparação não estrita é `id != null` (`packages/core/src/RecordList/RecordList.tsx:66`), de propósito: recusa `null` e `undefined` de uma vez |
 | V15.3.6 | 2 | Poluição de protótipo em JavaScript | sim | atende | sem mescla recursiva de objetos: o tema se junta por espalhamento raso, componente por componente (`packages/provider/src/theme.ts:27-37`), e vem do código do app |
 | V15.3.7 | 2 | Poluição de parâmetros HTTP | não — biblioteca de componentes: sem servidor, API, banco, sessão nem dado próprio; quem cumpre é o app que a usa | — | — |
 

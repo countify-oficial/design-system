@@ -6,7 +6,7 @@ O que vale para o design-system além do ASVS.
 
 | Versão em uso | Última conferência | Mais nova publicada na conferência |
 |---|---|---|
-| 5.0.0 (30/05/2025) | 17/12/2026 | 5.0.0 |
+| 5.0.0 (30/05/2025) | 25/12/2026 | 5.0.0 |
 
 Como conferir (regra 10 da [constituição](constitution.md)): olhar os lançamentos em https://github.com/OWASP/ASVS/releases, ou rodar
 

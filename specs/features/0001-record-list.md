@@ -38,7 +38,7 @@ Web e Electron: ok. Celular: N/A, a lista é um `FlatList` da tela, com as linha
 - [x] Sem `eval`, script inline nem `<style>` injetado.
 - [x] Nada guardado no navegador.
 - [x] Sem dependência nova.
-- [ ] `pnpm check` passando e changeset escrito.
+- [x] `pnpm check` passando e changeset escrito.
 
 ## Fora do escopo
 

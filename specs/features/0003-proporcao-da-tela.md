@@ -53,7 +53,7 @@ Web e Electron: ok. Celular (React Native): N/A, não há monitor de referência
 - [ ] À mão no Safari, que o Playwright não alcança: imprimir uma lista e dar zoom de 125%. Na mesma hora do teste com dois monitores.
 - [x] Toque: nada muda.
 - [x] Tabela com a letra atrasada igual à tabela com a letra pronta; lista de 8 a 20 linhas aberta direto cabe na janela.
-- [ ] A regra em [codigo.md](../codigo.md), `pnpm check` passando e changeset escrito.
+- [x] A regra em [codigo.md](../codigo.md), `pnpm check` passando e changeset escrito.
 
 ## Limites conhecidos
 
