@@ -1,6 +1,6 @@
 // O estado dos campos de data, igual na web e no celular: só o desenho fica em Pickers.tsx e Pickers.native.tsx.
 import { useControllableState } from "@countify-oficial/hooks";
-import { currentDay, useCountifyTheme, useMessages } from "@countify-oficial/provider";
+import { applyMask, currentDay, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import { useState } from "react";
 import { toRange, type CalendarBaseProps, type CalendarValueProps } from "./useCalendar";
 import { capital, formatDate, formatTime, initialDay, outOfBounds, parseDate, parseTime, sameDay, startOfMonth, type DatesRange, type DateValue } from "./utils";
@@ -157,29 +157,45 @@ export function useDateInputState({ value, defaultValue, onChange, minDate, maxD
   };
 }
 
-/** TimeInput: o texto com máscara segue o valor; só avisa a hora completa e válida ("08:05"), ou "" ao apagar. */
+/** A máscara só olha os algarismos: "9:30" viraria "93:0". */
+const horaNaTela = (v: string) => {
+  const t = parseTime(v);
+  return t ? formatTime(t.h, t.m) : applyMask(v, "99:99").masked;
+};
+
+/**
+ * TimeInput: o texto com máscara segue o valor. O que a pessoa escreveu nunca some calado: a hora errada ou incompleta também
+ * chega ao app, como está escrita, porque "" quer dizer campo apagado.
+ */
 export function useTimeInputState({ value, defaultValue, onChange }: { value?: string | undefined; defaultValue?: string | undefined; onChange?: ((value: string) => void) | undefined }) {
+  const messages = useMessages();
   const [valor, setValor] = useControllableState({ value, defaultValue: defaultValue ?? "", onChange });
-  const [texto, setTexto] = useState(valor);
+  const [texto, setTexto] = useState(() => horaNaTela(valor));
   const [visto, setVisto] = useState(valor);
+  const [saiu, setSaiu] = useState(false);
+  // o valor mudou por fora: o texto acompanha
   if (visto !== valor) {
     setVisto(valor);
-    setTexto(valor);
+    setTexto(horaNaTela(valor));
   }
+  const completo = texto.length === 5;
+  const errado = texto !== "" && !parseTime(texto);
+  const erro = errado ? (completo ? messages.invalidTime : messages.incompleteTime) : undefined;
   return {
     texto,
-    digitar: (m: string, raw: string) => {
+    /** Como no DateInput: `erro` impede o formulário de enviar já durante a digitação; `erroVisivel` espera a pessoa sair do campo incompleto. */
+    erro,
+    erroVisivel: completo || saiu ? erro : undefined,
+    acusar: () => setSaiu(true),
+    digitar: (m: string) => {
       setTexto(m);
-      const t = parseTime(m);
-      if (raw.length === 4 && t) {
-        const novo = formatTime(t.h, t.m);
-        setVisto(novo);
-        setValor(novo);
-      } else if (raw.length === 0) {
-        setVisto("");
-        setValor("");
-      }
+      setSaiu(false);
+      if (m !== valor) setValor(m);
     },
-    sair: () => setTexto(valor),
+    sair: () => {
+      setSaiu(true);
+      // o app recusou a hora certa (ou o vazio): volta o que vale
+      if (!errado) setTexto(horaNaTela(valor));
+    },
   };
 }
