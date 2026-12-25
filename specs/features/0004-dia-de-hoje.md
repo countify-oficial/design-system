@@ -17,8 +17,9 @@ O app diz que dia é hoje num lugar só, e nenhum componente olha o relógio do 
 - **É o dia escrito, e não uma `Date`:** o fuso do computador não entra na conta. Quem sabe o fuso da loja é o app.
 - Um provider dentro de outro, sem `today`, segue o de fora. O texto que não é um dia ("2026-02-30") não conta.
 - `useCountifyTheme().today` devolve o texto, e `currentDay(today)` a `Date` dele, à meia-noite do aparelho, ou o relógio sem ele. `groupByDay`, que é função solta, recebe `now: currentDay(today)` de quem a chama.
-- **Quem lê dele:** `Calendar` (o dia, o mês e o ano marcados, o mês em que abre e o "hoje" lido em voz alta), `EventCalendar`, `DatePicker`, `DateTimePicker`, `DateLanes` (o `today` dele continua valendo por cima) e `NotificationList` ("hoje" e "ontem").
+- **Quem lê dele:** `Calendar` (o dia, o mês e o ano marcados, o mês em que abre e o "hoje" lido em voz alta), `EventCalendar`, `DatePicker`, `DateTimePicker`, `DateInput`, `DateLanes` (o `today` dele continua valendo por cima) e `NotificationList` ("hoje" e "ontem").
 - **Mudou com a tela aberta**, porque virou meia-noite ou o servidor respondeu depois: a marca e os nomes acompanham. O mês à vista não pula sozinho, porque a pessoa pode estar em outro. O campo de data refaz a conta ao abrir.
+- **Limite do `NotificationList`:** o "hoje" vem do app, mas o dia de cada aviso ainda sai do fuso do aparelho. Com o fuso errado, o aviso de perto da meia-noite pode cair no grupo vizinho.
 - O `useIdle` continua no relógio do aparelho: mede tempo parado, e não data.
 
 ## Plataformas

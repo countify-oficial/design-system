@@ -5,4 +5,4 @@
 "@countify-oficial/native": minor
 ---
 
-`today` no `CountifyProvider`: o app diz que dia é hoje ("2026-12-24"), por exemplo pela hora do servidor, e os calendários, os campos de data, o `DateLanes` e o `NotificationList` seguem esse dia em vez do relógio do aparelho. Sem ele, nada muda. `currentDay(today)` devolve a data dele.
+O app pode dizer que dia é hoje, por exemplo o do servidor, com `today="2026-12-24"` no `CountifyProvider`. Ele vale para os calendários, os campos de data, o `DateLanes` e os grupos "hoje" e "ontem" dos avisos (`NotificationList`), no lugar do relógio do aparelho. Quem não passar nada continua como antes. `currentDay(today)` devolve a data dele.
