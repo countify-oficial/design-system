@@ -18,7 +18,7 @@ export interface RecordListItem {
   description?: ReactNode;
   /** À direita da linha de baixo (o prazo, um Badge). */
   descriptionEnd?: ReactNode;
-  /** O nome da caixa de marcar para o leitor de tela ("Nota 1003 de Aurora"). Obrigatório com `onSelectedIdsChange`. */
+  /** O nome da caixa de marcar para o leitor de tela ("Nota 1003 de Aurora"). Sem ele, a linha não tem caixa: é a que não se marca. */
   selectLabel?: string | undefined;
 }
 
@@ -40,7 +40,7 @@ export interface RecordListProps
   onOpen: (id: string) => void;
   /** Os marcados. */
   selectedIds?: string[] | undefined;
-  /** Com ela, cada linha tem uma caixa de marcar. */
+  /** Com ela, cada linha com `selectLabel` tem uma caixa de marcar. */
   onSelectedIdsChange?: ((ids: string[]) => void) | undefined;
   /** O que se faz com os marcados, na barra do `selectionLabel`. */
   selectionActions?: ReactNode;
@@ -89,15 +89,16 @@ export function RecordList(props: RecordListProps) {
           <ul aria-labelledby={g.label !== undefined ? `${base}-g-${g.id}` : undefined} {...getStyles("list")}>
             {g.items.map((item) => {
               const i = ids.indexOf(item.id);
+              const comCaixa = !!onSelectedIdsChange && item.selectLabel !== undefined;
               return (
                 <li
                   key={item.id}
                   data-active={item.id === active || undefined}
                   data-selected={selectedIds.includes(item.id) || undefined}
-                  data-with-select={onSelectedIdsChange ? true : undefined}
+                  data-with-select={comCaixa || undefined}
                   {...getStyles("item")}
                 >
-                  {onSelectedIdsChange && (
+                  {comCaixa && (
                     <div {...getStyles("select")}>
                       <Checkbox aria-label={item.selectLabel} tabIndex={item.id === parada ? 0 : -1} checked={selectedIds.includes(item.id)} onChange={() => alternar(item.id)} />
                     </div>

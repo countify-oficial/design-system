@@ -62,6 +62,16 @@ describe("RecordList", () => {
     expect(container.firstElementChild?.firstElementChild?.textContent).toBe("1 marcada");
   });
 
+  it("a linha sem selectLabel não tem caixa, e continua abrindo", async () => {
+    const abrir = vi.fn();
+    const mista = [{ id: "g", items: [{ id: "a", title: "Aurora", selectLabel: "Nota 1001" }, { id: "b", title: "Gama" }] }];
+    const { container } = render(<RecordList groups={mista} onOpen={abrir} selectedIds={[]} onSelectedIdsChange={() => undefined} />);
+    expect(screen.getAllByRole("checkbox").map((c) => c.getAttribute("aria-label"))).toEqual(["Nota 1001"]);
+    fireEvent.click(screen.getByRole("button", { name: "Gama" }));
+    expect(abrir).toHaveBeenCalledWith("b");
+    await semViolacoes(container);
+  });
+
   it("sem onSelectedIdsChange não há caixas", () => {
     render(<RecordList groups={grupos} onOpen={() => undefined} />);
     expect(screen.queryByRole("checkbox")).toBeNull();
