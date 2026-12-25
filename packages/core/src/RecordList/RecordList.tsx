@@ -94,7 +94,6 @@ export function RecordList(props: RecordListProps) {
                   key={item.id}
                   data-active={item.id === active || undefined}
                   data-selected={selectedIds.includes(item.id) || undefined}
-                  data-with-select={onSelectedIdsChange ? true : undefined}
                   {...getStyles("item")}
                 >
                   {onSelectedIdsChange && (
