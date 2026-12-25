@@ -1,5 +1,14 @@
 # @countify-oficial/core
 
+## 0.31.0
+
+### Patch Changes
+
+- e637ff2: DataTable com `narrowLayout="list"`: a barra de rolagem que as próprias fichas fazem aparecer não conta mais na largura. Com barra de 15 px, a tabela com 602 a 616 px abria em fichas mesmo cabendo.
+- 55ddf78: MasterDetail: na tela estreita, quando o item aberto saiu da lista (a loja concluída), voltar põe o foco na linha que ficou no lugar dele, ou na última, e a lista rola até lá. Antes a lista voltava ao começo e o teclado perdia o lugar. Vale para listas de linhas (`<li>`, como o `RecordList`).
+- Updated dependencies [29a4650]
+  - @countify-oficial/provider@0.20.0
+
 ## 0.30.0
 
 ### Minor Changes
