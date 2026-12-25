@@ -15,7 +15,7 @@ Uma lista de registros em duas linhas, em grupos, para abrir um por vez ao lado 
 | `groups` | `RecordListGroup[]` | — | Os registros, na ordem, em grupos com ou sem nome; o vazio some |
 | `active` | `string \| null` | — | O registro aberto |
 | `onOpen` | `(id) => void` | — | Clique, Enter ou espaço |
-| `selectedIds`, `onSelectedIdsChange` | `string[]`, `(ids) => void` | — | Os marcados; com a segunda, cada linha com `selectLabel` tem uma caixa; a que não se marca vai sem ele |
+| `selectedIds`, `onSelectedIdsChange` | `string[]`, `(ids) => void` | — | Os marcados; com a segunda, cada linha com `selectLabel` tem uma caixa; a que não se marca vai sem ele, e o texto dela continua na coluna das outras |
 | `selectionLabel`, `selectionActions` | `ReactNode` | — | A barra dos marcados: quantos são e o que se faz com eles |
 | `selectionPosition` | `top \| bottom` | `top` | A barra no alto da lista ou presa embaixo |
 

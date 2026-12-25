@@ -128,6 +128,12 @@
   flex: none;
 }
 
+.listFooter {
+  flex: none;
+  padding: var(--cf-space-3) var(--cf-space-4);
+  border-top: var(--cf-border-thin) solid var(--cf-color-divider);
+}
+
 .sides .detailHeader:not(:empty) {
   display: block;
   padding: var(--cf-space-1) var(--cf-space-4);
