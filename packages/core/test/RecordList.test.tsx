@@ -94,6 +94,16 @@ describe("MasterDetail panel", () => {
     await semViolacoes(container);
   });
 
+  it("os totais da lista ficam fora da área que rola, e só quando há", async () => {
+    const tela = (totais?: string) => <MasterDetail variant="panel" opened={false} onBack={() => undefined} detailLabel="Nota" list={<Tela />} listFooter={totais} />;
+    const { container, rerender } = render(tela("NF-e: 12"));
+    const totais = screen.getByText("NF-e: 12");
+    expect(totais.previousElementSibling?.contains(screen.getByRole("button", { name: /Aurora/ }))).toBe(true);
+    await semViolacoes(container);
+    rerender(tela());
+    expect(screen.queryByText("NF-e: 12")).toBeNull();
+  });
+
   it("avisa quando a área passa a caber um de cada vez", () => {
     const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(700);
     const avisar = vi.fn();

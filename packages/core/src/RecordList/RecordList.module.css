@@ -46,10 +46,16 @@
   padding-inline-start: var(--cf-space-4);
 }
 
+/* o lugar da caixa na linha que não se marca: a medida do Checkbox */
+.noCheckbox {
+  width: var(--cf-icon-size-xs);
+}
+
 .open {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* o fim da linha de baixo quebra antes de passar da metade: a descrição não fica com uma letra por linha */
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
   gap: 0 var(--cf-space-3);
   align-items: center;
   min-width: 0;
@@ -101,6 +107,7 @@
   color: var(--cf-color-text2);
   font-size: var(--cf-font-size-xs);
   font-weight: var(--cf-font-weight-regular);
+  white-space: normal;
 }
 
 /* a barra das marcadas: no alto da área que rola (computador) ou presa embaixo, no alto das abas (celular) */

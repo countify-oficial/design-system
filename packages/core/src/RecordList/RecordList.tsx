@@ -16,9 +16,9 @@ export interface RecordListItem {
   end?: ReactNode;
   /** A linha de baixo, em texto 2 (a loja e o número). Uma linha só. */
   description?: ReactNode;
-  /** À direita da linha de baixo (o prazo, um Badge). */
+  /** À direita da linha de baixo (o prazo, um Badge). O comprido quebra a linha antes de passar da metade. */
   descriptionEnd?: ReactNode;
-  /** O nome da caixa de marcar para o leitor de tela ("Nota 1003 de Aurora"). Sem ele, a linha não tem caixa: é a que não se marca. */
+  /** O nome da caixa de marcar para o leitor de tela ("Nota 1003 de Aurora"). Sem ele, a linha não tem caixa (a que não se marca), e o texto continua na coluna das outras. */
   selectLabel?: string | undefined;
 }
 
@@ -89,18 +89,21 @@ export function RecordList(props: RecordListProps) {
           <ul aria-labelledby={g.label !== undefined ? `${base}-g-${g.id}` : undefined} {...getStyles("list")}>
             {g.items.map((item) => {
               const i = ids.indexOf(item.id);
-              const comCaixa = !!onSelectedIdsChange && item.selectLabel !== undefined;
               return (
                 <li
                   key={item.id}
                   data-active={item.id === active || undefined}
                   data-selected={selectedIds.includes(item.id) || undefined}
-                  data-with-select={comCaixa || undefined}
+                  data-with-select={onSelectedIdsChange ? true : undefined}
                   {...getStyles("item")}
                 >
-                  {comCaixa && (
+                  {onSelectedIdsChange && (
                     <div {...getStyles("select")}>
-                      <Checkbox aria-label={item.selectLabel} tabIndex={item.id === parada ? 0 : -1} checked={selectedIds.includes(item.id)} onChange={() => alternar(item.id)} />
+                      {item.selectLabel === undefined ? (
+                        <span className={classes["noCheckbox"]} />
+                      ) : (
+                        <Checkbox aria-label={item.selectLabel} tabIndex={item.id === parada ? 0 : -1} checked={selectedIds.includes(item.id)} onChange={() => alternar(item.id)} />
+                      )}
                     </div>
                   )}
                   <UnstyledButton

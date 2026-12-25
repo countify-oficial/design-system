@@ -64,6 +64,7 @@ function Painel() {
       detailLabel={nome}
       listHeader={<SearchInput aria-label="Buscar loja" placeholder="Buscar loja" />}
       list={<RecordList aria-label="Lojas" active={nome} onOpen={setAberta} groups={[{ id: "todas", items: lojas.map(([n, c]) => ({ id: n, title: n, description: c })) }]} />}
+      listFooter={<Text size="sm">{`${lojas.length} lojas`}</Text>}
       footer={<Group justify="flex-end"><Button size="sm">Conferir</Button></Group>}
     >
       <Title order={2} size="section">{nome}</Title>
@@ -71,4 +72,4 @@ function Painel() {
     </MasterDetail>
   );
 }
-export const EmPainel: Story = { name: "Painel (panel): num cartão só, até a base da janela, com a barra embaixo do item", render: () => <Painel /> };
+export const EmPainel: Story = { name: "Painel (panel): num cartão só, até a base da janela, com o total embaixo da lista e a barra embaixo do item", render: () => <Painel /> };

@@ -8,7 +8,7 @@ import { PageHeader } from "../PageHeader/PageHeader";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./MasterDetail.module.css";
 
-export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" | "list" | "detailHeader" | "detail" | "footer">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "title"> {
+export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" | "list" | "listFooter" | "detailHeader" | "detail" | "footer">, Omit<ComponentPropsWithRef<"div">, "className" | "style" | "title"> {
   /**
    * page: a lista e o detalhe em cartões próprios, e a página rola. panel: os dois no mesmo cartão, da altura da janela, e
    * cada lado rola sozinho; para percorrer uma lista com o item ao lado, como num programa de e-mail. No panel, um de cada
@@ -23,6 +23,8 @@ export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" 
    * parado no alto da coluna da lista, e os filhos vêm um embaixo do outro.
    */
   listHeader?: ReactNode;
+  /** Só no panel: parado embaixo da coluna da lista (os totais do que ela mostra). Na tela estreita, vem depois da última linha. */
+  listFooter?: ReactNode;
   /** Há um item aberto. Na tela estreita, mostra o detalhe no lugar da lista. */
   opened: boolean;
   /** O voltar do detalhe, que só aparece na tela estreita. */
@@ -124,7 +126,7 @@ function useFocoNaTroca(detailKey: string | undefined) {
 
 /** Lista e detalhe lado a lado; na tela estreita, a lista e depois o detalhe, com voltar. Os dois ficam montados: dobrar o aparelho não perde o que se digitou. */
 export function MasterDetail(props: MasterDetailProps) {
-  const { variant = "page", list, listHeader, opened, onBack, backLabel, title, actions, children, footer, detailKey, detailLabel, onNarrowChange, ref, className, style, classNames, styles, ...rest } = useComponentProps("MasterDetail", {}, props);
+  const { variant = "page", list, listHeader, listFooter, opened, onBack, backLabel, title, actions, children, footer, detailKey, detailLabel, onNarrowChange, ref, className, style, classNames, styles, ...rest } = useComponentProps("MasterDetail", {}, props);
   const getStyles = useStyles("MasterDetail", classes, { className, style, classNames, styles });
   const estreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
   const { lista, detalhe } = useFocoDoDetalhe(opened, estreita);
@@ -148,6 +150,7 @@ export function MasterDetail(props: MasterDetailProps) {
           <div ref={lista} {...getStyles("list")}>
             {comCabecalho && <div {...getStyles("listHeader")}>{listHeader}</div>}
             <div className={classes["scroll"]}>{list}</div>
+            {hasContent(listFooter) && <div {...getStyles("listFooter")}>{listFooter}</div>}
           </div>
           <div ref={detalhe} tabIndex={-1} data-detail="" {...noDetalhe} {...getStyles("detail")}>
             <div {...getStyles("detailHeader")}>{cabecalho}</div>

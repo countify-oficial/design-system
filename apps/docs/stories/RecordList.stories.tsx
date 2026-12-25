@@ -18,14 +18,17 @@ const grupos: RecordListGroup[] = [
   { id: "depois", label: "Depois", items: [{ id: "3", title: "Farol Centro", end: "R$ 312,40", description: "Pedido 1003", descriptionEnd: "12 dias", selectLabel: "Pedido 1003 de Farol Centro" }] },
 ];
 
-function Lista({ marca = false, embaixo = false }: { marca?: boolean; embaixo?: boolean }) {
+/** O atrasado não entra na ação em lote: sem `selectLabel`, sem caixa. */
+const comUmFora = grupos.map((g) => ({ ...g, items: g.items.map((i) => (i.id === "2" ? { ...i, selectLabel: undefined } : i)) }));
+
+function Lista({ quais = grupos, marca = false, embaixo = false }: { quais?: RecordListGroup[]; marca?: boolean; embaixo?: boolean }) {
   const [aberto, setAberto] = useState("1");
-  const [marcados, setMarcados] = useState<string[]>(marca ? ["2"] : []);
+  const [marcados, setMarcados] = useState<string[]>(marca ? ["3"] : []);
   return (
     <Card padding="xs" style={{ maxWidth: "var(--cf-side-panel-width)" }}>
       <RecordList
         aria-label="Pedidos"
-        groups={grupos}
+        groups={quais}
         active={aberto}
         onOpen={setAberto}
         {...(marca ? { selectedIds: marcados, onSelectedIdsChange: setMarcados } : {})}
@@ -39,4 +42,5 @@ function Lista({ marca = false, embaixo = false }: { marca?: boolean; embaixo?: 
 
 export const Padrao: Story = { name: "Em grupos, com um aberto", render: () => <Lista /> };
 export const ComCaixas: Story = { name: "Com caixas de marcar e a barra no alto", render: () => <Lista marca /> };
+export const UmaSemCaixa: Story = { name: "Uma linha que não se marca, na mesma coluna", render: () => <Lista marca quais={comUmFora} /> };
 export const BarraEmbaixo: Story = { name: "Com a barra embaixo (celular)", render: () => <Lista marca embaixo /> };
