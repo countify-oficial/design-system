@@ -1,5 +1,11 @@
 # @countify-oficial/provider
 
+## 0.19.0
+
+### Minor Changes
+
+- 4349798: O app pode dizer que dia é hoje, por exemplo o do servidor, com `today="2026-12-24"` no `CountifyProvider`. Ele vale para os calendários, os campos de data, o `DateLanes` e os grupos "hoje" e "ontem" dos avisos (`NotificationList`), no lugar do relógio do aparelho. Quem não passar nada continua como antes. `currentDay(today)` devolve a data dele.
+
 ## 0.18.0
 
 ### Minor Changes

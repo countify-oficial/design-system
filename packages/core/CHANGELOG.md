@@ -1,5 +1,19 @@
 # @countify-oficial/core
 
+## 0.30.0
+
+### Minor Changes
+
+- 4349798: O app pode dizer que dia é hoje, por exemplo o do servidor, com `today="2026-12-24"` no `CountifyProvider`. Ele vale para os calendários, os campos de data, o `DateLanes` e os grupos "hoje" e "ontem" dos avisos (`NotificationList`), no lugar do relógio do aparelho. Quem não passar nada continua como antes. `currentDay(today)` devolve a data dele.
+- 2c96110: RecordList: a linha sem `selectLabel` fica sem a caixa de marcar, com o texto na mesma coluna das outras. Serve ao registro que não entra na ação em lote. Antes a caixa aparecia sem nome para o leitor de tela. O `descriptionEnd` comprido quebra a linha antes de passar da metade: na coluna estreita ele espremia a descrição.
+  
+  MasterDetail: `listFooter`, no `variant="panel"`, para os totais parados embaixo da lista.
+
+### Patch Changes
+
+- Updated dependencies [4349798]
+  - @countify-oficial/provider@0.19.0
+
 ## 0.29.0
 
 ### Patch Changes
