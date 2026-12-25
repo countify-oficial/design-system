@@ -53,7 +53,7 @@ export function useCalendarLevel(c: ReturnType<typeof useCalendar>, p: CalendarL
   };
   const fmtTexto = new Intl.DateTimeFormat(c.locale, meses ? { month: "short" } : { year: "numeric" });
   const fmtNome = new Intl.DateTimeFormat(c.locale, meses ? { month: "long", year: "numeric" } : { year: "numeric" });
-  const hoje = chaveDe(new Date());
+  const hoje = chaveDe(c.hoje);
   const escolhidas = c.valor.filter((d): d is Date => d !== null).map(chaveDe);
   const casas: CalendarLevelCell[] = Array.from({ length: nivel === "month" ? 0 : 12 }, (_, i) => {
     const k = inicio + i;

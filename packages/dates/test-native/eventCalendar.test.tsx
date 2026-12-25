@@ -1,3 +1,4 @@
+import { CountifyProvider } from "@countify-oficial/provider";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { EventCalendar, type CalendarEvent } from "../src/index.native";
 
@@ -14,6 +15,12 @@ const eventos: CalendarEvent[] = [
 const dia = (n: number) => screen.getByRole("button", { name: new RegExp(`^[a-zç-]+, ${String(n)} de novembro de 2026`) });
 
 describe("EventCalendar (React Native)", () => {
+  it("abre no dia do provider, e não no do relógio", async () => {
+    await render(<CountifyProvider today="2026-11-12"><EventCalendar events={eventos} /></CountifyProvider>);
+    expect(screen.getByText("12 de novembro")).toBeOnTheScreen();
+    expect(dia(12)).toHaveAccessibleName(/, hoje/);
+  });
+
   it("hoje sem eventos; tocar no dia mostra a lista dele; os cliques", async () => {
     const aoEvento = jest.fn();
     const aoDia = jest.fn();

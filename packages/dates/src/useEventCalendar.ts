@@ -1,3 +1,4 @@
+import { currentDay, useCountifyTheme } from "@countify-oficial/provider";
 import type { Tone } from "@countify-oficial/tokens";
 import { useMemo } from "react";
 import { useCalendar, type CalendarBaseProps, type CalendarDay } from "./useCalendar";
@@ -32,8 +33,9 @@ export interface EventCalendarBaseProps<T extends CalendarEvent = CalendarEvent>
 
 /** O calendário (useCalendar) com os eventos por dia e os nomes para o leitor de tela. */
 export function useEventCalendar<T extends CalendarEvent>(props: EventCalendarBaseProps<T>, selecionavel: boolean) {
+  const { today } = useCountifyTheme();
   // na web nenhum dia fica escolhido (value null); no celular o dia escolhido é o da lista, hoje no começo
-  const c = useCalendar(selecionavel ? { ...props, defaultValue: new Date() } : { ...props, value: null });
+  const c = useCalendar(selecionavel ? { ...props, defaultValue: currentDay(today) } : { ...props, value: null });
   const { events } = props;
   const porDia = useMemo(() => {
     const m = new Map<number, T[]>();

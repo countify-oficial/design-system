@@ -1,5 +1,17 @@
-import { describe, expect, it } from "vitest";
-import { defaultMessages, groupByDay } from "../src/index";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { currentDay, defaultMessages, groupByDay } from "../src/index";
+
+describe("currentDay", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("o dia escrito é o mesmo dia no aparelho; sem ele, ou sem ser um dia, vale o relógio", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const relogio = new Date(2026, 11, 25, 0, 30);
+    vi.setSystemTime(relogio);
+    expect(currentDay("2026-12-24")).toEqual(new Date(2026, 11, 24));
+    for (const ruim of [undefined, "", "2026-02-30", "24/12/2026", "2026-12-24T03:00:00Z"]) expect(currentDay(ruim)).toEqual(relogio);
+  });
+});
 
 describe("groupByDay", () => {
   const now = new Date(2026, 10, 18, 12, 0);

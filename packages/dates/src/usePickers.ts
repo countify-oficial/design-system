@@ -1,6 +1,6 @@
 // O estado dos campos de data, igual na web e no celular: só o desenho fica em Pickers.tsx e Pickers.native.tsx.
 import { useControllableState } from "@countify-oficial/hooks";
-import { useMessages } from "@countify-oficial/provider";
+import { currentDay, useCountifyTheme, useMessages } from "@countify-oficial/provider";
 import { useState } from "react";
 import { toRange, type CalendarBaseProps, type CalendarValueProps } from "./useCalendar";
 import { capital, formatDate, formatTime, initialDay, outOfBounds, parseDate, parseTime, sameDay, startOfMonth, type DatesRange, type DateValue } from "./utils";
@@ -13,6 +13,7 @@ interface ValorDeData {
 
 /** DatePicker: o valor, o rascunho da folha (período ou atalhos só valem no "Aplicar") e o mês à vista. */
 export function useDatePickerState(p: CalendarBaseProps & CalendarValueProps & { presets?: readonly unknown[] | undefined }) {
+  const { today } = useCountifyTheme();
   const periodo = p.type === "range";
   const [valor, setValor] = useControllableState<DatesRange>({
     value: p.value === undefined ? undefined : toRange(p.value),
@@ -24,7 +25,7 @@ export function useDatePickerState(p: CalendarBaseProps & CalendarValueProps & {
   });
   const [aberto, setAberto] = useState(false);
   const [rascunho, setRascunho] = useState<DatesRange>(valor);
-  const [mes, setMes] = useState(() => startOfMonth(valor[0] ?? initialDay(p.maxDate)));
+  const [mes, setMes] = useState(() => startOfMonth(valor[0] ?? initialDay(currentDay(today), p.maxDate)));
   return {
     periodo,
     valor,
@@ -40,7 +41,7 @@ export function useDatePickerState(p: CalendarBaseProps & CalendarValueProps & {
       setAberto(v);
       if (!v) return;
       setRascunho(valor);
-      setMes(startOfMonth(valor[0] ?? initialDay(p.maxDate)));
+      setMes(startOfMonth(valor[0] ?? initialDay(currentDay(today), p.maxDate)));
     },
     aplicar: (r: DatesRange) => {
       setValor(r);
@@ -57,11 +58,12 @@ const hhmm = (d: DateValue) => (d ? formatTime(d.getHours(), d.getMinutes()) : "
 
 /** DateTimePicker: dia e horário no rascunho, aplicados juntos. O horário é o texto do campo: incompleto não aplica. */
 export function useDateTimePickerState({ value, defaultValue, onChange, maxDate }: ValorDeData & { maxDate?: Date | undefined }) {
+  const { today } = useCountifyTheme();
   const [valor, setValor] = useControllableState<DateValue>({ value, defaultValue: defaultValue ?? null, onChange });
   const [aberto, setAberto] = useState(false);
   const [dia, setDia] = useState<DateValue>(valor);
   const [hora, setHora] = useState(hhmm(valor));
-  const [mes, setMes] = useState(() => startOfMonth(valor ?? initialDay(maxDate)));
+  const [mes, setMes] = useState(() => startOfMonth(valor ?? initialDay(currentDay(today), maxDate)));
   const t = parseTime(hora);
   return {
     texto: valor ? `${formatDate(valor)} ${hhmm(valor)}` : "",
@@ -78,7 +80,7 @@ export function useDateTimePickerState({ value, defaultValue, onChange, maxDate 
       if (!v) return;
       setDia(valor);
       setHora(hhmm(valor));
-      setMes(startOfMonth(valor ?? initialDay(maxDate)));
+      setMes(startOfMonth(valor ?? initialDay(currentDay(today), maxDate)));
     },
     aplicar: () => {
       if (!dia || !t) return;

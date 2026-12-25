@@ -52,6 +52,8 @@ o modo e os textos. Componentes leem com `useComponentProps(nome, padrão, props
 - Cores e medidas não estão no tema: vêm sempre do `@countify-oficial/tokens`.
 - `locale` (padrão pt-BR) e as funções de texto das duas plataformas (`formatNumber`, `highlighter`) também ficam no
   provider: o core e o native usam as mesmas.
+- **O dia de hoje**: `new Date()` não entra em componente para saber que dia é. Lê-se `currentDay(useCountifyTheme().today)`:
+  o app pode dizer o dia no provider, pela hora do servidor. Detalhes em `features/0004-dia-de-hoje.md`.
 
 ## Componentes
 
