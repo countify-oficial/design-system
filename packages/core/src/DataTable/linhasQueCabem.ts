@@ -21,17 +21,16 @@ interface Medida {
   largura: number;
 }
 
-/**
- * A largura da moldura, nos px dela, mais a das barras de rolagem em volta: a linha alta que faz a barra aparecer estreita a
- * tabela, e isso não é outra janela.
- */
-function larguraComBarras(moldura: HTMLElement): number {
-  let barras = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+/** O que as barras de rolagem em volta tiram da moldura, nos px dela: a linha alta que faz a barra aparecer estreita a tabela, e isso não é outra janela. */
+export function barrasEmVolta(moldura: HTMLElement): number {
+  const pagina = document.documentElement.clientWidth;
+  // sem medida (fora do navegador): 0
+  let barras = pagina && Math.max(0, window.innerWidth - pagina);
   for (let a = moldura.parentElement; a && a !== document.documentElement; a = a.parentElement) {
-    // em linha, sem caixa própria: clientWidth 0
-    if (a.clientWidth) barras += (a.offsetWidth - a.clientWidth) * zoomDe(a);
+    // em linha, sem caixa própria: clientWidth 0. clientLeft: a borda não é barra
+    if (a.clientWidth) barras += (a.offsetWidth - a.clientWidth - 2 * a.clientLeft) * zoomDe(a);
   }
-  return moldura.offsetWidth + barras / zoomDe(moldura);
+  return barras / zoomDe(moldura);
 }
 
 /** null: sem medida (escondida). O que na moldura não é linha (cabeçalho, total, bordas, barra de rolagem) sai do espaço. */
@@ -51,7 +50,7 @@ function medir(moldura: HTMLElement): Medida | null {
     alturas: linhas.length > 0 ? linhas : [altura(tabela.tHead)],
     espaco: espacoAteABase(moldura) - (altura(moldura) - altura(corpo)),
     rodape: px(estilo.rowGap) + (paginas ? altura(paginas) : px(estilo.getPropertyValue("--cf-touch-target"))),
-    largura: larguraComBarras(moldura),
+    largura: moldura.offsetWidth + barrasEmVolta(moldura),
   };
 }
 
