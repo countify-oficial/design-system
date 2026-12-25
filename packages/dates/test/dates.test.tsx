@@ -1,5 +1,5 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
-import { useState, type SubmitEvent } from "react";
+import { createRef, useState, type SubmitEvent } from "react";
 import { configureAxe } from "jest-axe";
 import { readFileSync } from "node:fs";
 import userEvent from "@testing-library/user-event";
@@ -496,15 +496,88 @@ describe("DateInput e TimeInput", () => {
     expect(screen.getByRole("grid", { name: "Janeiro de 2026" })).toBeTruthy();
   });
 
-  it("TimeInput: 24 h, só avisa a hora válida", async () => {
+  // o defeito: ao sair do campo voltava a última hora boa, ou nada, e o formulário salvava isso sem ninguém ver
+  it.each([
+    ["que não existe", "2599", "25:99", "Hora inválida"],
+    ["incompleta", "143", "14:3", "Use hh:mm"],
+  ])("TimeInput: a hora %s continua escrita, com erro, e o formulário não envia", async (_, teclas, escrito, erro) => {
     const user = userEvent.setup();
     const aoMudar = vi.fn();
-    render(<TimeInput label="Abre" onChange={aoMudar} />);
+    const aoEnviar = vi.fn((e: SubmitEvent) => e.preventDefault());
+    const { container } = render(
+      <form onSubmit={aoEnviar}>
+        <TimeInput label="Abre" defaultValue="10:00" onChange={aoMudar} />
+        <button type="submit">Salvar</button>
+      </form>,
+    );
     const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Abre" });
-    await user.type(campo, "2599");
-    expect(aoMudar).not.toHaveBeenCalled();
     await user.clear(campo);
-    await user.type(campo, "1000");
-    expect(aoMudar).toHaveBeenLastCalledWith("10:00");
+    expect(aoMudar).toHaveBeenLastCalledWith("");
+    expect(campo.validity.valid).toBe(true);
+    await user.type(campo, teclas);
+    // o Enter não passa pelo sair do campo
+    await user.keyboard("{Enter}");
+    expect(aoEnviar).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe(erro);
+    await user.tab();
+    expect(campo.value).toBe(escrito);
+    expect(campo.getAttribute("aria-invalid")).toBe("true");
+    expect(aoMudar).toHaveBeenLastCalledWith(escrito);
+    await semViolacoes(container);
+
+    await user.clear(campo);
+    await user.type(campo, "0805");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(aoMudar).toHaveBeenLastCalledWith("08:05");
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(aoEnviar).toHaveBeenCalledOnce();
+  });
+
+  it("TimeInput: incompleto só mostra o erro ao sair do campo; o erro da tela espera", async () => {
+    const user = userEvent.setup();
+    render(<TimeInput label="Abre" error="Erro da tela" />);
+    expect(screen.getByRole("alert").textContent).toBe("Erro da tela");
+    await user.type(screen.getByRole("textbox", { name: "Abre" }), "14");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.tab();
+    expect(screen.getByRole("alert").textContent).toBe("Use hh:mm");
+  });
+
+  it("TimeInput: a tela que só aceita hora certa não apaga o que se digita; a hora recusada volta ao sair", async () => {
+    const user = userEvent.setup();
+    const campo = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Abre" });
+    const { rerender } = render(<TimeInput label="Abre" value="10:00" />);
+    await user.clear(campo());
+    await user.type(campo(), "2599");
+    await user.tab();
+    expect(campo().value).toBe("25:99");
+    expect(campo().validity.customError).toBe(true);
+    await user.clear(campo());
+    await user.type(campo(), "1130");
+    await user.tab();
+    expect(campo().value).toBe("10:00");
+    rerender(<TimeInput label="Abre" value="09:00" />);
+    expect(campo().value).toBe("09:00");
+  });
+
+  it("TimeInput: a hora com segundos do banco aparece sem eles e sem erro; o ref e o onInvalid da tela continuam valendo", async () => {
+    const user = userEvent.setup();
+    const ref = createRef<HTMLInputElement>();
+    const aoRecusar = vi.fn();
+    render(<form><TimeInput label="Abre" value="10:00:00" ref={ref} onInvalid={aoRecusar} /></form>);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Abre" });
+    expect(campo.value).toBe("10:00");
+    expect(campo.validity.valid).toBe(true);
+    expect(ref.current).toBe(campo);
+    await user.type(campo, "{Backspace}");
+    expect(campo.checkValidity()).toBe(false);
+    expect(aoRecusar).toHaveBeenCalledOnce();
+  });
+
+  it("TimeInput: a hora sem o zero que vem da tela aparece com ele, sem erro", () => {
+    render(<TimeInput label="Abre" value="9:30" />);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Abre" });
+    expect(campo.value).toBe("09:30");
+    expect(campo.validity.valid).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { ActionIcon, Button, Icon, InputBase, MaskInput, Popover, UnstyledButton, type InputBaseOwnProps, type MaskInputProps } from "@countify-oficial/core";
 import { useComponentProps, useCountifyTheme, useMessages } from "@countify-oficial/provider";
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Calendar } from "./Calendar";
 import { toRange, type CalendarBaseProps, type CalendarValueProps } from "./useCalendar";
 import type { CalendarLevelProps } from "./useCalendarLevel";
@@ -151,7 +151,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
       conteudo={
         <div>
           <Calendar className={classes["calendar"]} {...{ minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel }} month={mes} onMonthChange={setMes} value={dia} onChange={setDia} />
-          {/* o texto como está no campo (não o TimeInput, que guarda a última hora válida): "14:3" deixa o Aplicar apagado */}
+          {/* o texto como está no campo (não o TimeInput, que mostra o erro embaixo): "14:3" só deixa o Aplicar apagado */}
           <MaskInput className={classes["time"]} label={messages.time} mask="99:99" inputMode="numeric" value={hora} onChange={setHora} />
         </div>
       }
@@ -222,24 +222,36 @@ export type TimeInputProps = Omit<MaskInputProps, "mask" | "value" | "defaultVal
   /** "14:30" (24 h). */
   value?: string | undefined;
   defaultValue?: string | undefined;
-  /** Chamado com a hora completa e válida ("08:05"), ou "" ao apagar. */
+  /** O texto do campo a cada mudança: "" só com o campo apagado; a hora errada ou incompleta chega como está escrita ("25:99",
+   * "14:3"). Guarde o texto como veio e confira com `parseTime` só ao salvar ou calcular: trocar por "" aqui apaga o que a pessoa
+   * ainda digita, e a hora some sem aviso. */
   onChange?: ((value: string) => void) | undefined;
 };
 
-/** Hora digitada em 24 h ("10:00"), como os campos Abre e Fecha do mockup: sem ícone. */
+/** Hora digitada em 24 h ("10:00"), como os campos Abre e Fecha do mockup: sem ícone. A hora errada continua escrita, com erro, e o formulário não envia. */
 export function TimeInput(props: TimeInputProps) {
-  const { value, defaultValue, onChange, onBlur, ...rest } = useComponentProps("TimeInput", {}, props);
-  const { texto, digitar, sair } = useTimeInputState({ value, defaultValue, onChange });
+  const { value, defaultValue, onChange, onBlur, onInvalid, ref, ...rest } = useComponentProps("TimeInput", {}, props);
+  const { texto, erro, erroVisivel, acusar, digitar, sair } = useTimeInputState({ value, defaultValue, onChange });
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
+  useEffect(() => input.current?.setCustomValidity(erro ?? ""), [erro]);
   return (
     <MaskInput
       {...rest}
+      ref={input}
       mask="99:99"
       inputMode="numeric"
       value={texto}
       onChange={digitar}
+      error={erro ? erroVisivel : rest.error}
       onBlur={(e) => {
         sair();
         onBlur?.(e);
+      }}
+      // o Enter envia sem sair do campo: o navegador recusa, e o erro aparece
+      onInvalid={(e) => {
+        acusar();
+        onInvalid?.(e);
       }}
     />
   );

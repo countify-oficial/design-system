@@ -128,4 +128,23 @@ describe("datas (React Native)", () => {
     expect(aoMudar).toHaveBeenLastCalledWith(null);
     expect(screen.queryByRole("alert")).toBeNull();
   });
+
+  it("TimeInput: a hora errada continua escrita, com erro, e chega ao app como está", async () => {
+    const aoMudar = jest.fn();
+    await render(<TimeInput label="Abre" defaultValue="10:00" onChange={aoMudar} />);
+    const campo = screen.getByLabelText("Abre");
+    await fireEvent.changeText(campo, "2599");
+    await fireEvent(campo, "blur");
+    expect(campo.props["value"]).toBe("25:99");
+    expect(screen.getByRole("alert")).toHaveTextContent("Hora inválida");
+    expect(aoMudar).toHaveBeenLastCalledWith("25:99");
+    await fireEvent.changeText(campo, "143");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await fireEvent(campo, "blur");
+    expect(campo.props["value"]).toBe("14:3");
+    expect(screen.getByRole("alert")).toHaveTextContent("Use hh:mm");
+    await fireEvent.changeText(campo, "");
+    expect(aoMudar).toHaveBeenLastCalledWith("");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

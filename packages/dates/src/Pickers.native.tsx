@@ -149,7 +149,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
       <Gatilho campo={p} texto={texto} aberto={aberto} onPress={() => abrir(true)} />
       <Folha titulo={p.label} aberto={aberto} fechar={() => abrir(false)} podeAplicar={podeAplicar} aplicar={aplicar}>
         <Calendar {...{ minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel }} month={mes} onMonthChange={setMes} value={dia} onChange={setDia} />
-        {/* o texto como está no campo (não o TimeInput, que guarda a última hora válida): "14:3" deixa o Aplicar apagado */}
+        {/* o texto como está no campo (não o TimeInput, que mostra o erro embaixo): "14:3" só deixa o Aplicar apagado */}
         <MaskInput label={messages.time} mask="99:99" keyboardType="number-pad" value={hora} onChange={setHora} />
       </Folha>
     </>
@@ -209,13 +209,16 @@ export function DateInput(props: DateInputProps) {
 export type TimeInputProps = Omit<MaskInputProps, "mask" | "value" | "defaultValue" | "onChange"> & {
   value?: string | undefined;
   defaultValue?: string | undefined;
+  /** O texto do campo a cada mudança: "" só com o campo apagado; a hora errada ou incompleta chega como está escrita ("25:99",
+   * "14:3"). Guarde o texto como veio e confira com `parseTime` só ao salvar ou calcular: trocar por "" aqui apaga o que a pessoa
+   * ainda digita, e a hora some sem aviso. */
   onChange?: ((value: string) => void) | undefined;
 };
 
-/** Hora digitada em 24 h ("10:00"), sem ícone. */
+/** Hora digitada em 24 h ("10:00"), sem ícone. A hora errada continua escrita, com erro. */
 export function TimeInput(props: TimeInputProps) {
   const { value, defaultValue, onChange, onBlur, ...rest } = useComponentProps("TimeInput", {}, props);
-  const { texto, digitar, sair } = useTimeInputState({ value, defaultValue, onChange });
+  const { texto, erro, erroVisivel, digitar, sair } = useTimeInputState({ value, defaultValue, onChange });
   return (
     <MaskInput
       {...rest}
@@ -223,6 +226,7 @@ export function TimeInput(props: TimeInputProps) {
       keyboardType="number-pad"
       value={texto}
       onChange={digitar}
+      error={erro ? erroVisivel : rest.error}
       onBlur={(e) => {
         sair();
         onBlur?.(e);

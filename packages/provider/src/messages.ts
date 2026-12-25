@@ -90,6 +90,9 @@ export interface CountifyMessages {
   invalidDate: string;
   incompleteDate: string;
   unavailableDate: string;
+  /** TimeInput: a hora que não existe e a que falta completar */
+  invalidTime: string;
+  incompleteTime: string;
   /** Calendar: o título que sobe de nível (dias → meses → anos) e as setas das grades de mês e de ano */
   chooseMonth: string;
   chooseYear: string;
@@ -267,6 +270,8 @@ export const defaultMessages: CountifyMessages = {
   invalidDate: "Data inválida",
   incompleteDate: "Use dd/mm/aaaa",
   unavailableDate: "Este dia não pode ser escolhido",
+  invalidTime: "Hora inválida",
+  incompleteTime: "Use hh:mm",
   chooseMonth: "Escolher o mês",
   chooseYear: "Escolher o ano",
   previousYear: "Ano anterior",
