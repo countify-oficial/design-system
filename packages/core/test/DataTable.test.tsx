@@ -255,8 +255,14 @@ describe("DataTable", () => {
   });
 
   it("em lista: vira lista abaixo de 600 px ou quando as colunas não cabem; em lista, mede de novo a tabela fora da lista", () => {
-    const medidas = { moldura: 1000, tabela: 1000 };
-    const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => medidas.moldura);
+    const medidas = { moldura: 1000, tabela: 1000, barra: 0 };
+    const largura = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this === document.documentElement ? window.innerWidth : medidas.moldura;
+    });
+    // a barra de rolagem é a da página, em volta da tabela
+    const total = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return medidas.moldura + (this === document.body ? medidas.barra : 0);
+    });
     // em lista, as células se empilham e o conteúdo cabe na moldura: só fora dela se lê a largura das colunas
     const conteudo = vi
       .spyOn(HTMLElement.prototype, "scrollWidth", "get")
@@ -288,9 +294,17 @@ describe("DataTable", () => {
     medidas.tabela = 599;
     rerender(tabela("list"));
     expect(raiz()).toBe(true);
+    // 599 por causa da barra que as fichas fizeram aparecer: sem ela cabe a tabela
+    medidas.barra = 15;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(false);
+    medidas.barra = 0;
+    rerender(tabela("list"));
+    expect(raiz()).toBe(true);
     rerender(tabela("scroll"));
     expect(raiz()).toBe(false);
     largura.mockRestore();
+    total.mockRestore();
     conteudo.mockRestore();
   });
 

@@ -15,7 +15,7 @@ import { Table, type TableDensity } from "../Table/Table";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./DataTable.module.css";
-import { POR_PAGINA, useLinhasQueCabem } from "./linhasQueCabem";
+import { barrasEmVolta, POR_PAGINA, useLinhasQueCabem } from "./linhasQueCabem";
 
 export interface DataTableColumn<T> {
   /** Identifica a coluna (ordenação, chave do React). Sem `render`, a célula mostra `row[key]`. */
@@ -320,14 +320,16 @@ export function DataTable<T>(props: DataTableProps<T>) {
     const raiz = el?.parentElement;
     if (!el || !raiz) return;
     const emFicha = raiz.hasAttribute("data-list");
-    if (emFicha && el.clientWidth < 600 * escala) return;
+    // a barra que as próprias fichas fazem aparecer não conta: senão, a tabela que cabe não voltaria
+    const estreita = el.clientWidth + barrasEmVolta(el) < 600 * escala;
+    if (emFicha && estreita) return;
     const altura = raiz.style.getPropertyValue("min-height");
     const topo = el.scrollTop;
     if (emFicha) {
       raiz.style.setProperty("min-height", `${raiz.offsetHeight}px`);
       raiz.removeAttribute("data-list");
     }
-    raiz.toggleAttribute("data-list", el.clientWidth < 600 * escala || el.scrollWidth > el.clientWidth);
+    raiz.toggleAttribute("data-list", estreita || el.scrollWidth > el.clientWidth);
     if (emFicha) {
       raiz.style.setProperty("min-height", altura);
       el.scrollTop = topo;
