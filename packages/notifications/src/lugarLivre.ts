@@ -17,6 +17,7 @@ const ESPERA = 150;
 /** Quanto o aviso sobe, em px. 0: já está livre, ou não há onde caber. */
 function subida(raiz: HTMLElement): number {
   const avisos = [...raiz.children].map((el) => el.getBoundingClientRect());
+  if (!avisos.length) return 0;
   const folga = parseFloat(getComputedStyle(raiz).rowGap) || 0;
   const topo = Math.min(...avisos.map((a) => a.top));
   const alvos = [...document.querySelectorAll(ALVOS)]

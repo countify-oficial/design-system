@@ -48,6 +48,13 @@ describe("o lugar do aviso", () => {
     expect(topo()).toBe(620);
   });
 
+  it("sem nenhum aviso à vista, não procura lugar", () => {
+    const store = createNotificationsStore();
+    store.show({ message: "Salvo" });
+    render(<Notifications store={store} limit={0} />);
+    expect(document.querySelector<HTMLElement>("[data-cf-portal] > div")?.style.translate).toBe("");
+  });
+
   it("na lista cheia, acha o vão em que ele cabe justo, mesmo fora do passo", () => {
     // só entre 601 e 641 não há botão
     abrir(<><button {...coisa(641, 120)}>Loja Centro</button><button {...coisa(0, 601)}>Loja Norte</button></>);
