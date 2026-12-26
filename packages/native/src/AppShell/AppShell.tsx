@@ -130,7 +130,7 @@ export function AppShellNavItem(props: AppShellNavItemProps) {
         onPress={onPress}
         style={({ pressed }) => [
           abas
-            ? { flex: 1, minHeight: appShell.tabItemHeight, alignItems: "center", justifyContent: "center", gap: space[1], paddingHorizontal: space[1], borderRadius: radius.md }
+            ? { flex: 1, minHeight: appShell.tabItemHeight, alignItems: "center", justifyContent: "center", gap: space[1], paddingHorizontal: space[1] / 2, borderRadius: radius.md }
             : { flexDirection: "row", alignItems: "center", gap: space[2], minHeight: touchTarget, paddingHorizontal: space[3], borderRadius: radius.sm },
           active && { backgroundColor: c.accentTint },
           pressed && { opacity: state.pressedOpacity },

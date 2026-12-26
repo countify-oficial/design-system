@@ -15,6 +15,7 @@ import { Table, type TableDensity } from "../Table/Table";
 import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import classes from "./DataTable.module.css";
+import { useFocoDaBarra } from "./focoDaBarra";
 import { barrasEmVolta, POR_PAGINA, useLinhasQueCabem } from "./linhasQueCabem";
 
 export interface DataTableColumn<T> {
@@ -364,6 +365,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
   // depois de decidir se vira lista: em fichas, a página tem outro tamanho
   useLinhasQueCabem({ ligada: ajustar, moldura, decidirModo: () => emLista && decidirLista(), ids: loading ? null : idsDaPagina, total: linhas, pagina, irPara: setPagina, aoMudar: (n) => (setMedida(n), onPageSizeChange?.(n)) });
 
+  const focoDaBarra = useFocoDaBarra({ moldura, ids: idsDaPagina, escolhidas, loading });
+
   return (
     <div {...rest} data-narrow={narrowLayout} data-selectable={selectable || undefined} data-expandable={expandedRowContent ? true : undefined} data-with-bar={comBarra || undefined} {...getStyles("root")}>
       <Table.ScrollContainer ref={moldura} maxHeight={maxHeight}>
@@ -553,7 +556,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <span ref={meio} aria-hidden className={classes.middle} />
           <VisuallyHidden role="status">{escolhidas.length > 0 ? messages.selectedCount(escolhidas.length) : ""}</VisuallyHidden>
           {actions !== undefined && (
-            <ActionBar opened={escolhidas.length > 0} aria-label={messages.selectionActions} style={centro === undefined ? undefined : { left: centro }}>
+            <ActionBar {...focoDaBarra} opened={escolhidas.length > 0} aria-label={messages.selectionActions} style={centro === undefined ? undefined : { left: centro }}>
               {/* ao sair, a barra some sem o "0 selecionadas" */}
               {escolhidas.length > 0 && <span className={classes.selectedCount}>{messages.selectedCount(escolhidas.length)}</span>}
               {actions}

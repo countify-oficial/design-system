@@ -283,7 +283,8 @@ button.sidebarLogo {
   gap: var(--cf-space-1);
   width: 100%;
   min-height: var(--cf-app-shell-tab-item-height);
-  padding-inline: var(--cf-space-1);
+  /* meio degrau: com um inteiro, "Produtos" virava "Produt…" em 360 de largura */
+  padding-inline: calc(var(--cf-space-1) / 2);
   border-radius: var(--cf-radius-md);
   color: var(--cf-color-text2);
   font-size: var(--cf-font-size-xs);
