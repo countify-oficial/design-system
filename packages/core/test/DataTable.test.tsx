@@ -345,6 +345,18 @@ describe("DataTable", () => {
     expect(pegos(comLugar)).toEqual([]);
   });
 
+  it("em lista: a caixa do campo de célula empilhado fica na largura do nome, na coluna de número sempre e na de texto no toque", () => {
+    const comCampo: DataTableColumn<Loja>[] = [
+      { key: "nome", title: "Loja" },
+      { key: "vendas", title: "Vendas", numeric: true, stackWhenNarrow: true, render: (l) => <TextInput variant="cell" aria-label={`Vendas de ${l.nome}`} /> },
+      { key: "uf", title: "UF", stackWhenNarrow: true, render: (l) => <TextInput variant="cell" aria-label={`UF de ${l.nome}`} /> },
+    ];
+    render(<DataTable columns={comCampo} rows={lojas.slice(0, 1)} getRowId={id} narrowLayout="list" aria-label="Lojas" />);
+    const caixa = (nome: string) => screen.getByLabelText(`${nome} de Lume Jardins`).parentElement;
+    expect(pegos(/\[data-stack-narrow\]\[data-numeric\] \[data-variant="cell"\]$/)).toEqual([caixa("Vendas")]);
+    expect(pegos(/\[data-stack-narrow\] \[data-variant="cell"\]$/)).toEqual([caixa("Vendas"), caixa("UF")]);
+  });
+
   it("em lista: o leitor de tela ouve o nome da coluna, a célula vazia some e o ⋯ fica na linha do nome", () => {
     const comAcoes: DataTableColumn<Loja>[] = [
       { key: "nome", title: "Loja" },
