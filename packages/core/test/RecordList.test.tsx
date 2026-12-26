@@ -94,6 +94,24 @@ describe("MasterDetail panel", () => {
     await semViolacoes(container);
   });
 
+  it("na tela estreita, o item que toma o lugar do outro aparece pelo começo; ao lado da lista, a página não se mexe", () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const focar = vi.spyOn(HTMLElement.prototype, "focus");
+    const { container, rerender } = render(painel("a"));
+    screen.getByRole("region", { name: "Nota 1001" }).focus();
+    focar.mockClear();
+    rerender(painel("b"));
+    expect(focar.mock.calls).toEqual([[{ preventScroll: true }]]);
+    expect(rolar).not.toHaveBeenCalled();
+    const lista = container.querySelector<HTMLElement>("[data-detail]")?.previousElementSibling;
+    if (lista instanceof HTMLElement) lista.style.display = "none"; // o que o CSS faz na tela estreita
+    rerender(painel("c"));
+    expect(rolar.mock.calls).toEqual([[{ block: "start" }]]);
+    expect(rolar.mock.contexts).toEqual([container.querySelector("[data-detail]")]);
+    focar.mockRestore();
+  });
+
   it("os totais da lista ficam fora da área que rola, e só quando há", async () => {
     const tela = (totais?: string) => <MasterDetail variant="panel" opened={false} onBack={() => undefined} detailLabel="Nota" list={<Tela />} listFooter={totais} />;
     const { container, rerender } = render(tela("NF-e: 12"));

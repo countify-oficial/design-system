@@ -50,6 +50,9 @@ export interface MasterDetailProps extends StylesApiProps<"root" | "listHeader" 
 /** Abaixo disto o cartão não encolhe mais, e a página rola. */
 const MENOR_PAINEL = 420;
 
+/** O panel troca pela largura da área, que só o CSS sabe. */
+const escondido = (el: HTMLElement | null) => el !== null && getComputedStyle(el).display === "none";
+
 const linhas = (lista: HTMLElement | null) => [...(lista?.querySelectorAll("li") ?? [])];
 
 /** O botão da linha que ocupou o lugar da que saiu; se ela era a última, o da última que restou. */
@@ -75,9 +78,7 @@ function useFocoDoDetalhe(opened: boolean, estreita: boolean) {
       origem.current = foco instanceof HTMLElement && !foco.contains(lista.current) ? foco : (lista.current?.querySelector<HTMLElement>("[aria-current]") ?? null);
       lugar.current = linhas(lista.current).findIndex((li) => li.contains(origem.current));
     }
-    // o panel troca pela largura da área, que só o CSS sabe
-    const escondida = opened ? lista.current : detalhe.current;
-    if (!estreita && !(escondida && getComputedStyle(escondida).display === "none")) return;
+    if (!estreita && !escondido(opened ? lista.current : detalhe.current)) return;
     if (opened) {
       detalhe.current?.focus({ preventScroll: true });
       detalhe.current?.scrollIntoView({ block: "start" });
@@ -113,16 +114,17 @@ function useAvisoDeEstreito(raiz: RefObject<HTMLDivElement | null>, avisar: ((na
   }, [raiz, ligado, escala]);
 }
 
-/** Quem estava com o foco no detalhe continua nele quando o item troca (o botão que respondeu saiu da tela): senão, o teclado voltaria ao começo da página. */
-function useFocoNaTroca(detailKey: string | undefined) {
+/** Quem estava com o foco no detalhe continua nele quando o item troca (o botão que respondeu saiu da tela): senão, o teclado voltaria ao começo da página. Na tela estreita, o item novo aparece pelo começo. */
+function useFocoNaTroca(detailKey: string | undefined, lista: RefObject<HTMLDivElement | null>, detalhe: RefObject<HTMLDivElement | null>) {
   const area = useRef<HTMLDivElement>(null);
   const dentro = useRef(false);
   const antes = useRef(detailKey);
   useLayoutEffect(() => {
     if (antes.current === detailKey) return;
     antes.current = detailKey;
-    if (dentro.current && !document.activeElement?.closest("[data-detail]")) area.current?.focus();
-  }, [detailKey]);
+    if (dentro.current && !document.activeElement?.closest("[data-detail]")) area.current?.focus({ preventScroll: true });
+    if (escondido(lista.current)) detalhe.current?.scrollIntoView({ block: "start" });
+  }, [detailKey, lista, detalhe]);
   return {
     area,
     noDetalhe: {
@@ -141,7 +143,7 @@ export function MasterDetail(props: MasterDetailProps) {
   const getStyles = useStyles("MasterDetail", classes, { className, style, classNames, styles });
   const estreita = useMediaQuery(`(max-width: ${breakpoints.xs - 1}px)`);
   const { lista, detalhe } = useFocoDoDetalhe(opened, estreita);
-  const { area, noDetalhe } = useFocoNaTroca(detailKey);
+  const { area, noDetalhe } = useFocoNaTroca(detailKey, lista, detalhe);
   const raiz = useRef<HTMLDivElement>(null);
   const painel = variant === "panel";
   const altura = useAlturaAteABase(raiz, painel, MENOR_PAINEL);
