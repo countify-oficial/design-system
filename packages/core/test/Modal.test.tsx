@@ -71,6 +71,28 @@ describe("Modal e Drawer", () => {
     expect(fechar).not.toHaveBeenCalled();
   });
 
+  it.each([["Modal", Modal], ["Drawer", Drawer]] as const)("%s: se quem abriu se apagou, o foco sai da janela que fecha, e outro Enter não confirma de novo", async (_, C) => {
+    const confirmar = vi.fn();
+    function Tela() {
+      const [estado, setEstado] = useState<"parada" | "aberta" | "feita">("parada");
+      return (
+        <>
+          <Button disabled={estado === "feita"} onClick={() => setEstado("aberta")}>Abrir</Button>
+          <C opened={estado === "aberta"} onClose={() => setEstado("parada")} title="Excluir?">
+            <Button onClick={() => { confirmar(); setEstado("feita"); }}>Confirmar</Button>
+          </C>
+        </>
+      );
+    }
+    render(<Tela />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Abrir" }));
+    act(() => screen.getByRole("button", { name: "Confirmar" }).focus());
+    await user.keyboard("{Enter}{Enter}");
+    expect(document.activeElement).toBe(document.body);
+    expect(confirmar).toHaveBeenCalledTimes(1);
+  });
+
   it("janela sobre janela: o Tab anda na de cima e o Esc fecha só ela", async () => {
     const user = userEvent.setup();
     const fecharDeBaixo = vi.fn();

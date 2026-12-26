@@ -10,13 +10,14 @@ const colunas: DataTableColumn<Loja>[] = [{ key: "nome", title: "Loja" }];
 const caixa = (nome: string) => screen.getByRole("checkbox", { name: `Selecionar ${nome}` });
 const barraSumiu = () => waitFor(() => expect(screen.queryByRole("toolbar")).toBeNull());
 
-interface Partes { sair: (ids: string[]) => void; desmarcar: () => void; carregar: (sim: boolean) => void; sairEDesmarcar: (ids: string[]) => void }
+interface Partes { ids: string[]; sair: (ids: string[]) => void; desmarcar: () => void; carregar: (sim: boolean) => void; sairEDesmarcar: (ids: string[]) => void }
 let tela: Partes;
 function Tela({ marcadas, acoes, ...resto }: { marcadas: string[]; acoes: (p: Partes) => DataTableProps<Loja>["actions"] } & Partial<DataTableProps<Loja>>) {
   const [linhas, setLinhas] = useState(lojas);
   const [ids, setIds] = useState(marcadas);
   const [carregando, setCarregando] = useState(false);
   const partes: Partes = {
+    ids,
     sair: (saem) => setLinhas((l) => l.filter((x) => !saem.includes(x.id))),
     desmarcar: () => setIds([]),
     carregar: setCarregando,
@@ -76,21 +77,34 @@ describe("DataTable: o foco depois da ação da barra", () => {
     expect(document.activeElement).toBe(caixa("Centro"));
   });
 
-  it("com janela de confirmação, que devolve o foco ao botão da barra", async () => {
-    function Confirmar({ sim }: { sim: () => void }) {
+  it("o botão que só existe com linha marcada some com a ação: o foco volta à linha", async () => {
+    render(<Tela marcadas={["2"]} acoes={(p) => p.ids.length > 0 && <Button onClick={p.desmarcar}>Mover</Button>} />);
+    await agir();
+    await barraSumiu();
+    expect(document.activeElement).toBe(caixa("Centro"));
+  });
+
+  it.each([
+    ["dentro da barra, e o botão continua lá", true, false],
+    ["dentro da barra, e o botão some", true, true],
+    ["fora da barra, e o botão continua lá", false, false],
+    ["fora da barra, e o botão some", false, true],
+  ])("com janela de confirmação %s", async (_, dentro, some) => {
+    function ComJanela() {
       const [aberta, setAberta] = useState(false);
       const confirmar = () => {
-        sim();
+        tela.desmarcar();
         setAberta(false);
       };
+      const janela = <Modal opened={aberta} onClose={() => setAberta(false)} title="Mover?"><Button onClick={confirmar}>Confirmar</Button></Modal>;
       return (
         <>
-          <Button onClick={() => setAberta(true)}>Mover</Button>
-          <Modal opened={aberta} onClose={() => setAberta(false)} title="Mover?"><Button onClick={confirmar}>Confirmar</Button></Modal>
+          <Tela marcadas={["2"]} acoes={(p) => <>{(!some || p.ids.length > 0) && <Button onClick={() => setAberta(true)}>Mover</Button>}{dentro && janela}</>} />
+          {!dentro && janela}
         </>
       );
     }
-    render(<Tela marcadas={["2"]} acoes={(p) => <Confirmar sim={p.desmarcar} />} />);
+    render(<ComJanela />);
     await agir();
     await screen.findByRole("dialog");
     await agir("Confirmar");
@@ -107,11 +121,31 @@ describe("DataTable: o foco depois da ação da barra", () => {
     expect(document.activeElement).toBe(caixa("Centro"));
   });
 
-  it("sem linha nenhuma, vai para o que restou de usável na tabela", async () => {
-    render(<Tela marcadas={["1"]} acoes={(p) => <Button onClick={() => p.sairEDesmarcar(["1", "2", "3", "4"])}>Mover</Button>} columns={[{ key: "nome", title: "Loja", sortable: true }]} />);
+  it("sem linha nenhuma, vai para a moldura da tabela", async () => {
+    render(<Tela marcadas={["1"]} acoes={(p) => <Button onClick={() => p.sairEDesmarcar(["1", "2", "3", "4"])}>Mover</Button>} />);
     await agir();
     await barraSumiu();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: /Loja/ }));
+    expect(document.activeElement).toBe(screen.getByRole("table").closest("[tabindex]"));
+  });
+
+  it("não puxa de volta quem já saiu: clicou fora, ou foi à busca e saiu dela", async () => {
+    const user = userEvent.setup();
+    render(<><p>Texto</p><input aria-label="Buscar" /><Tela marcadas={["2"]} acoes={(p) => <Button onClick={p.desmarcar}>Mover</Button>} /></>);
+    await agir();
+    await barraSumiu();
+    await user.click(screen.getByText("Texto"));
+    act(() => tela.sair(["2"]));
+    expect(document.activeElement).toBe(document.body);
+
+    await user.click(caixa("Orla"));
+    await agir();
+    await barraSumiu();
+    const busca = screen.getByRole("textbox", { name: "Buscar" });
+    act(() => busca.focus());
+    act(() => tela.sair(["3"]));
+    act(() => busca.blur());
+    act(() => tela.sair([]));
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("não puxa o foco de quem está em outro lugar", async () => {
