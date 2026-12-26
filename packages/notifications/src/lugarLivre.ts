@@ -14,39 +14,55 @@ const ABRE_E_FECHA = ["aria-expanded", "data-open", "hidden", "inert", "open"];
 /** Tempo sem rolar nem mudar a tela até procurar de novo, em ms: o aviso não pula no meio da rolagem. */
 const ESPERA = 150;
 
+/** A parte do alvo à vista, se está na coluna do aviso; `undefined` se está rolado para fora ou atrás de uma janela. */
+function parteAVista(raiz: HTMLElement, el: Element, esquerda: number, direita: number) {
+  const r = el.getBoundingClientRect();
+  const e = Math.max(r.left, esquerda);
+  const largura = Math.min(r.right, direita) - e;
+  const cima = Math.max(r.top, 0);
+  const baixo = Math.min(r.bottom, window.innerHeight);
+  if (r.width <= 2 || r.height <= 2 || largura < 1 || baixo - cima < 1) return undefined;
+  const aVista = (y: number) =>
+    [0.1, 0.5, 0.9].some((p) => {
+      const quem = document.elementsFromPoint(e + largura * p, y).find((x) => !raiz.contains(x));
+      return quem !== undefined && el.contains(quem);
+    });
+  const visto = [0.5, 0.1, 0.9].map((p) => cima + (baixo - cima) * p).find(aVista);
+  if (visto === undefined) return undefined;
+  // a borda da rolagem corta o alvo: de 4 em 4 px até a parte que se vê
+  let de = cima;
+  while (de + 1 < visto && !aVista(de + 1)) de += 4;
+  let ate = baixo;
+  while (ate - 1 > visto && !aVista(ate - 1)) ate -= 4;
+  return { left: r.left, right: r.right, cima: Math.max(cima, de - 4), baixo: Math.min(baixo, ate + 4) };
+}
+
 /** Quanto o aviso sobe, em px. 0: já está livre, ou não há onde caber. */
 function subida(raiz: HTMLElement): number {
   const avisos = [...raiz.children].map((el) => el.getBoundingClientRect());
-  if (!avisos.length) return 0;
   const folga = parseFloat(getComputedStyle(raiz).rowGap) || 0;
   const topo = Math.min(...avisos.map((a) => a.top));
-  const alvos = [...document.querySelectorAll(ALVOS)]
-    .filter((el) => !raiz.contains(el) && !nomeDeCampo(el))
-    .map((el) => ({ el, campo: el.matches(CAMPOS) && el !== document.activeElement, r: el.getBoundingClientRect() })) // o campo em uso não se cobre
-    .filter(({ r }) => r.width > 2 && r.height > 2);
+  const esquerda = Math.min(...avisos.map((a) => a.left)) - folga;
+  const direita = Math.max(...avisos.map((a) => a.right)) + folga;
+  // o navegador responde uma vez por alvo, e não por altura: numa tela cheia, a conta travaria um computador lento
+  const alvos = [...document.querySelectorAll(ALVOS)].flatMap((el) => {
+    if (raiz.contains(el) || nomeDeCampo(el)) return [];
+    const parte = parteAVista(raiz, el, esquerda, direita);
+    return parte ? [{ ...parte, campo: el.matches(CAMPOS) && el !== document.activeElement }] : []; // o campo em uso não se cobre
+  });
 
-  const cobre = (sobe: number, margem: number, { el, r }: (typeof alvos)[number]) =>
-    avisos.some((a) => {
-      const esquerda = Math.max(r.left, a.left - margem);
-      const direita = Math.min(r.right, a.right + margem);
-      const cima = Math.max(r.top, a.top - sobe - margem);
-      const baixo = Math.min(r.bottom, a.bottom - sobe + margem);
-      if (direita - esquerda < 1 || baixo - cima < 1) return false;
-      // o que está rolado para fora ou atrás de uma janela não conta; de ponta a ponta, porque a borda da rolagem pode cortar o meio
-      return [0.1, 0.5, 0.9].some((p) => {
-        const aVista = document.elementsFromPoint(esquerda + (direita - esquerda) * p, cima + (baixo - cima) * p).find((e) => !raiz.contains(e));
-        return aVista !== undefined && el.contains(aVista);
-      });
-    });
-  const procurar = (ate: number, contam: typeof alvos, margem = folga) => {
-    // logo acima de cada alvo, porque numa tabela cheia o vão pode ser menor que o passo; e de passo em passo, porque a rolagem corta alvos ao meio
-    const alturas = new Set([0, ...contam.flatMap(({ r }) => avisos.map((a) => a.bottom + margem - r.top))]);
-    for (let sobe = 0; topo - sobe >= ate; sobe += folga / 2 || 4) alturas.add(sobe);
-    return [...alturas]
+  const cobre = (sobe: number, margem: number, p: (typeof alvos)[number]) =>
+    avisos.some(
+      (a) =>
+        Math.min(p.right, a.right + margem) - Math.max(p.left, a.left - margem) >= 1 &&
+        Math.min(p.baixo, a.bottom - sobe + margem) - Math.max(p.cima, a.top - sobe - margem) >= 1,
+    );
+  const procurar = (ate: number, contam: typeof alvos, margem = folga) =>
+    // o primeiro lugar livre é o de sempre, ou logo acima de um alvo
+    [0, ...contam.flatMap(({ cima }) => avisos.map((a) => a.bottom + margem - cima))]
       .filter((sobe) => sobe >= 0 && topo - sobe >= ate)
       .sort((a, b) => a - b)
       .find((sobe) => !contam.some((alvo) => cobre(sobe, margem, alvo)));
-  };
   const botoes = alvos.filter((alvo) => !alvo.campo);
   // até o meio da tela, sem cobrir nada; não achou: por cima de um campo de digitar, nunca de um botão; ainda não: encostado nos botões
   return procurar(window.innerHeight / 2, alvos) ?? procurar(folga, botoes) ?? procurar(folga, botoes, 0) ?? 0;

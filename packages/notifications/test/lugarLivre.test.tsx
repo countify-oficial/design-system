@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createNotificationsStore, Notifications } from "../src";
 
 // O jsdom não desenha: cada coisa diz onde está em `data-y` (o alto) e `data-h` (a altura), na largura toda.
-// A janela tem 768 de altura; o aviso, 40, começa em 700. Sem CSS não há folga: ele encosta no que está embaixo.
+// `data-x`, se há, é a esquerda dela. A janela tem 768 de altura; o aviso, 40, começa em 700. Sem CSS não há folga: ele encosta no que está embaixo.
 const AVISO = { y: 700, h: 40 };
 const lugar = (el: Element) => {
   const raiz = el.querySelector('[role="status"]') && el.parentElement;
@@ -16,9 +16,9 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const l = lugar(this);
-    return l ? new DOMRect(0, l.y, 300, l.h) : new DOMRect();
+    return l ? new DOMRect(Number((this as HTMLElement).dataset["x"] ?? 0), l.y, 300, l.h) : new DOMRect();
   });
-  document.elementsFromPoint = (_x, y) => [...document.querySelectorAll("[data-y]")].filter((el) => { const l = lugar(el); return l && y >= l.y && y <= l.y + l.h; }).reverse();
+  document.elementsFromPoint = (x, y) => [...document.querySelectorAll("[data-y]")].filter((el) => { const l = lugar(el); return l && y >= l.y && y <= l.y + l.h && x >= Number((el as HTMLElement).dataset["x"] ?? 0); }).reverse();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -33,6 +33,13 @@ function abrir(tela: React.ReactNode) {
     store.show({ message: "Salvo", autoClose: false });
   });
   return { store, trocar: (outra: React.ReactNode) => rerender(<>{outra}<Notifications store={store} /></>) };
+}
+/** Com a folga de 8 px que o CSS dá. */
+function abrirComFolga(tela: React.ReactNode) {
+  const folga = document.head.appendChild(document.createElement("style"));
+  folga.textContent = "[data-cf-portal] > div { row-gap: 8px }";
+  abrir(tela);
+  folga.remove();
 }
 const topo = () => screen.getByRole("status").parentElement?.getBoundingClientRect().top;
 const passar = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
@@ -62,16 +69,34 @@ describe("o lugar do aviso", () => {
   });
 
   it("sem vão para a folga, encosta nos botões em vez de cobrir um", () => {
-    const folga = document.head.appendChild(document.createElement("style"));
-    folga.textContent = "[data-cf-portal] > div { row-gap: 8px }";
-    abrir(<><button {...coisa(645, 120)}>Loja Centro</button><button {...coisa(0, 601)}>Loja Norte</button></>);
-    folga.remove();
+    abrirComFolga(<><button {...coisa(645, 120)}>Loja Centro</button><button {...coisa(0, 601)}>Loja Norte</button></>);
     expect(topo()).toBe(605);
+  });
+
+  it("sem vão para a folga, também encosta de lado", () => {
+    abrirComFolga(<><button {...coisa(700)}>Salvar</button><button data-x="305" {...coisa(0, 768)}>Menu</button></>);
+    expect(topo()).toBe(660);
   });
 
   it("sem espaço até o meio da tela, cobre um campo de digitar, nunca um botão", () => {
     abrir(<><button {...coisa(700, 60)}>Salvar</button><input {...coisa(200, 480)} /></>);
     expect(topo()).toBe(660);
+  });
+
+  it("por cima de um campo, ainda deixa a folga até o botão", () => {
+    abrirComFolga(<><button {...coisa(700, 60)}>Salvar</button><input {...coisa(200, 492)} /></>);
+    expect(topo()).toBe(652);
+  });
+
+  it("do botão que a rolagem corta, sobe só até sair da parte à vista", () => {
+    // vai de 300 a 760, mas até 610 está atrás de outra coisa
+    abrir(<><button {...coisa(300, 460)}>Loja Centro</button><div {...coisa(300, 310)} /></>);
+    expect(topo()).toBe(568);
+  });
+
+  it("do botão que só aparece por uma fresta, a parte escondida não conta", () => {
+    abrir(<><button {...coisa(300, 460)}>Loja Centro</button><div {...coisa(300, 229)} /><div {...coisa(531, 229)} /></>);
+    expect(topo()).toBe(700);
   });
 
   it.each([
@@ -105,6 +130,11 @@ describe("o lugar do aviso", () => {
   it("o botão cortado pela borda da rolagem, com a metade de baixo à vista, conta", () => {
     abrir(<><button {...coisa(700)}>Salvar</button><div {...coisa(690, 36)} /></>);
     expect(topo()).toBeLessThan(700);
+  });
+
+  it("o botão com só a ponta esquerda à vista conta", () => {
+    abrir(<><button {...coisa(700)}>Salvar</button><div data-x="100" {...coisa(690, 60)} /></>);
+    expect(topo()).toBe(660);
   });
 
   it("o que está atrás de uma janela não conta", () => {
