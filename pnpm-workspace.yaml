@@ -2,6 +2,9 @@ packages:
   - "packages/*"
   - "apps/*"
 
+# só instala versões publicadas há pelo menos 14 dias (20160 min), contra pacote comprometido recém-publicado
+minimumReleaseAge: 20160
+
 # só estes podem rodar script na instalação
 onlyBuiltDependencies:
   - esbuild
@@ -9,3 +12,10 @@ onlyBuiltDependencies:
 # correções de segurança em dependência indireta (prazos em specs/standards.md)
 overrides:
   "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"
+  "glob@>=9.0.0 <14.0.6": "^14.0.6"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
+  "parse5@>=7.0.0 <8.1.1": "^8.1.1"
+  # o 7 já pede o css-what 8 e o domutils 4, que têm a correção
+  "css-select@^5.1.0": "^7.0.0"
+  "terser@>=5.0.0 <5.51.3": "^5.51.3"
+  "node-forge@<1.4.4": "^1.4.4"
