@@ -1,5 +1,11 @@
 # @countify-oficial/native
 
+## 0.33.0
+
+### Patch Changes
+
+- 36c8122: AppShell: no menu de baixo, em 360 de largura, "Produtos" aparece inteiro, e não "Produt…".
+
 ## 0.31.0
 
 ### Patch Changes

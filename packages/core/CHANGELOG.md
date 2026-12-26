@@ -1,5 +1,21 @@
 # @countify-oficial/core
 
+## 0.33.0
+
+### Minor Changes
+
+- 003ca76: ActionBar e as ações da DataTable: o que não cabe na largura vai para um ⋯ no fim da barra, do último botão para o primeiro. Se tudo cabe, nada muda. Antes a barra rolava de lado, e no celular a última ação só aparecia arrastando.
+  
+  Uma ação só não vai para o ⋯: se não cabe, o texto quebra a linha. Os botões precisam ser filhos diretos da barra ou de um fragmento; o que vem dentro de outro componente fica sempre à vista.
+
+### Patch Changes
+
+- 36c8122: DataTable: quando a ação da barra desmarca as linhas, o foco volta à caixa da primeira que estava marcada, ou de quem ficou no lugar dela. Vale também para o botão que some ou se apaga com a ação, e para a janela de confirmação. Antes a barra sumia com o foco, e o teclado recomeçava do alto da página. Quem já foi para outro lugar fica onde está.
+  
+  Modal e Drawer: se o botão que abriu saiu da página ou se apagou, o foco sai da janela ao fechar. Antes ficava nela enquanto ela sumia, e outro Enter confirmava de novo.
+  
+  AppShell: no menu de baixo, em 360 de largura, "Produtos" aparece inteiro, e não "Produt…".
+
 ## 0.32.0
 
 ### Minor Changes
