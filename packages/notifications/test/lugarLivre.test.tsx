@@ -48,6 +48,20 @@ describe("o lugar do aviso", () => {
     expect(topo()).toBe(620);
   });
 
+  it("na lista cheia, acha o vão em que ele cabe justo, mesmo fora do passo", () => {
+    // só entre 601 e 641 não há botão
+    abrir(<><button {...coisa(641, 120)}>Loja Centro</button><button {...coisa(0, 601)}>Loja Norte</button></>);
+    expect(topo()).toBe(601);
+  });
+
+  it("sem vão para a folga, encosta nos botões em vez de cobrir um", () => {
+    const folga = document.head.appendChild(document.createElement("style"));
+    folga.textContent = "[data-cf-portal] > div { row-gap: 8px }";
+    abrir(<><button {...coisa(645, 120)}>Loja Centro</button><button {...coisa(0, 601)}>Loja Norte</button></>);
+    folga.remove();
+    expect(topo()).toBe(605);
+  });
+
   it("sem espaço até o meio da tela, cobre um campo de digitar, nunca um botão", () => {
     abrir(<><button {...coisa(700, 60)}>Salvar</button><input {...coisa(200, 480)} /></>);
     expect(topo()).toBe(660);
@@ -99,7 +113,7 @@ describe("o lugar do aviso", () => {
     await passar(100);
     fireEvent.scroll(window);
     await passar(100);
-    expect(topo()).toBe(668);
+    expect(topo()).toBe(670);
     await passar(50);
     expect(topo()).toBe(700);
   });
@@ -109,7 +123,7 @@ describe("o lugar do aviso", () => {
     expect(topo()).toBe(700);
     trocar(<button {...coisa(710)}>Novo</button>);
     await passar(200);
-    expect(topo()).toBe(668);
+    expect(topo()).toBe(670);
   });
 
   it("uma seção se abre só por atributo, sem trocar filhos: procura de novo; e outra vez quando a animação acaba", async () => {
@@ -118,11 +132,11 @@ describe("o lugar do aviso", () => {
     botao.dataset["y"] = "710";
     screen.getByTestId("secao").setAttribute("data-open", "true");
     await passar(200);
-    expect(topo()).toBe(668);
+    expect(topo()).toBe(670);
     botao.dataset["y"] = "690";
     fireEvent.transitionEnd(screen.getByTestId("secao"));
     await passar(200);
-    expect(topo()).toBe(648);
+    expect(topo()).toBe(650);
   });
 
   it("com o mouse em cima, não foge; procura quando ele sai", async () => {
@@ -135,7 +149,7 @@ describe("o lugar do aviso", () => {
     expect(topo()).toBe(700);
     fireEvent.pointerLeave(raiz);
     await passar(200);
-    expect(topo()).toBe(668);
+    expect(topo()).toBe(670);
   });
 
   it("com o foco nele, não foge; procura quando a pessoa sai", async () => {
@@ -153,6 +167,6 @@ describe("o lugar do aviso", () => {
     expect(topo()).toBe(700);
     act(() => desfazer.blur());
     await passar(200);
-    expect(topo()).toBe(668);
+    expect(topo()).toBe(670);
   });
 });
