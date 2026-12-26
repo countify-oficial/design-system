@@ -10,8 +10,10 @@
   align-items: center;
   gap: var(--cf-space-2);
   box-sizing: border-box;
-  max-width: calc(100vw - 2 * var(--cf-gutter-mobile));
-  /* no celular os botões não cabem numa linha: a barra rola de lado, e o último não fica fora da tela */
+  /* --_max: o que cabe com a barra no meio da tabela, e não da janela (quantasCabem.ts) */
+  width: max-content;
+  max-width: min(calc(100vw - 2 * var(--cf-gutter-mobile)), var(--_max, 100vw));
+  /* os botões que não cabem vão para o ⋯; se nem assim cabe, a barra rola de lado */
   overflow-x: auto;
   scrollbar-width: none;
   min-height: var(--cf-button-height-md);
@@ -24,4 +26,28 @@
   font-size: var(--cf-font-size-sm);
   font-weight: var(--cf-font-weight-medium);
   translate: -50% 0;
+}
+
+/* a ação única não vai para o ⋯: se não cabe, ela e a contagem quebram a linha */
+.root > button {
+  white-space: normal;
+}
+
+.more {
+  display: inline-flex;
+  flex: none;
+}
+
+/* o display do botão ganharia do hidden */
+.root:not([data-measuring]) > [hidden] {
+  display: none;
+}
+
+/* só durante a medida, no mesmo quadro: tudo à mostra, numa linha */
+.root[data-measuring] {
+  max-width: none;
+}
+
+.root[data-measuring] > [hidden] {
+  display: inline-flex;
 }

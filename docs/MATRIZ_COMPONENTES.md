@@ -187,7 +187,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Drawer | ok | ok | adaptado | folha que sobe no celular e painel de 380 a partir de 768 (identidade); no celular, o `Modal` do sistema |
 | Dialog | ok | ok | adaptado | no celular não há portal: ponha no topo da tela |
 | Affix | ok | ok | adaptado | igual ao Dialog |
-| ActionBar | ok | ok | adaptado | igual ao Dialog |
+| ActionBar | ok | ok | adaptado | igual ao Dialog. O ⋯ com as ações que não cabem é só da web: ele nasceu da `DataTable`, que o app do celular não tem |
 | Popover | ok | ok | adaptado | no celular abre numa folha que sobe (a identidade troca popover por folha) |
 | Menu | ok | ok | adaptado | no celular, uma folha com as ações em linhas de 56 |
 | Submenu e itens marcáveis (`Menu.Sub`, `Menu.CheckboxItem`, `Menu.RadioGroup` + `Menu.RadioItem`) | ok | ok | adaptado | no celular não há "ao lado" nem mouse: o `Menu.Sub` troca a folha pelos itens dele, com "Voltar" em cima (como o Cascader); os itens marcáveis são os mesmos, com papel checkbox/radio e o estado marcado para o leitor de tela. Na web, setas não invertem em RTL porque o Menu ainda não trata direção |

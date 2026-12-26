@@ -36,9 +36,10 @@ function Selecao() {
       <ActionBar opened={escolhidas.length > 0} aria-label="Ações das lojas escolhidas">
         {escolhidas.length} {escolhidas.length === 1 ? "loja" : "lojas"}
         <Button size="sm" variant="subtle">Mover</Button>
+        <Button size="sm" variant="subtle">Copiar para outra praça</Button>
         <Button size="sm" variant="subtle" color="down">Excluir</Button>
       </ActionBar>
     </Stack>
   );
 }
-export const BarraDeAcoes: Story = { name: "ActionBar (escolha lojas)", render: () => <Selecao /> };
+export const BarraDeAcoes: Story = { name: "ActionBar (escolha lojas; no celular, o que não cabe vai para o ⋯)", render: () => <Selecao /> };
