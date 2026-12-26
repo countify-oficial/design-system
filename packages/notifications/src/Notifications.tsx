@@ -1,6 +1,7 @@
 import { Notification, Portal } from "@countify-oficial/core";
 import { duration } from "@countify-oficial/tokens";
 import { useEffect, useState } from "react";
+import { ficarNoLugarLivre } from "./lugarLivre";
 import { notificationsStore, useNotifications, type NotificationItem, type NotificationsStore } from "./store";
 import classes from "./Notifications.module.css";
 
@@ -19,7 +20,7 @@ export function Notifications({ limit = 1, autoClose = duration.notification, st
   if (lista.length === 0) return null;
   return (
     <Portal>
-      <div className={classes["root"]}>
+      <div ref={ficarNoLugarLivre} className={classes["root"]}>
         {lista.slice(0, limit).map((n) => (
           <Aviso key={n.id} dados={n} padrao={autoClose} store={store} />
         ))}

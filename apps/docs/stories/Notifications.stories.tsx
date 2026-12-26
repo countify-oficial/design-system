@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 const meta = {
   title: "Extensões/Notifications",
   component: Notifications,
-  parameters: { docs: { description: { component: "Avisos rápidos: notifications.show() de qualquer lugar. Um por vez; some em 4 s (0.1.0); para com o mouse ou o foco em cima." } } },
+  parameters: { docs: { description: { component: "Avisos rápidos: notifications.show() de qualquer lugar. Um por vez; some em 4 s (0.1.0); para com o mouse ou o foco em cima. Com um botão embaixo dele, sobe até o primeiro espaço livre." } } },
 } satisfies Meta<typeof Notifications>;
 export default meta;
 type Story = StoryObj<typeof meta>;
