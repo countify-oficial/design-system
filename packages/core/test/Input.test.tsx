@@ -1,5 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Icon, Input, TagsInput, Textarea, TextInput } from "../src";
 import { semViolacoes } from "./setup";
@@ -42,6 +44,23 @@ describe("Input e TextInput", () => {
     );
     expect((screen.getByRole("textbox", { name: "Referência" }).parentElement as HTMLElement).dataset["variant"]).toBe("cell");
     expect(document.querySelectorAll('[data-variant="cell"]')).toHaveLength(2);
+  });
+
+  // no toque o contorno neutro fica sempre à vista: não pode ser mais forte que o vermelho do erro nem que o anel do foco
+  it.each([
+    ["Input", <TextInput key="i" aria-label="Campo" variant="cell" />, <TextInput key="i" aria-label="Campo" variant="cell" error="Até 2" />],
+    ["PillsInput", <TagsInput key="p" inputProps={{ "aria-label": "Campo" }} variant="cell" />, <TagsInput key="p" inputProps={{ "aria-label": "Campo" }} variant="cell" error="Até 2" />],
+  ])("cell no toque: %s com erro ou com foco não leva o contorno neutro", (pasta, parado, comErro) => {
+    const css = readFileSync(join(import.meta.dirname, `../src/${pasta}/${pasta}.module.css`), "utf8");
+    const seletor = /@media \(hover: none\) \{\s+(\.root\[data-variant="cell"\][^{]*) \{\s+box-shadow/.exec(css)?.[1]?.replace(".root", "");
+    const neutro = () => document.querySelector('[data-variant="cell"]')?.matches(seletor as string);
+    const { rerender } = render(parado);
+    expect(neutro()).toBe(true);
+    act(() => screen.getByLabelText("Campo").focus());
+    expect(neutro()).toBe(false);
+    act(() => screen.getByLabelText("Campo").blur());
+    rerender(comErro);
+    expect(neutro()).toBe(false);
   });
 
   it("cell com erro: o balão se prende à janela ao passar o mouse, e a primeira medida só acontece aí", async () => {

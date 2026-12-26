@@ -400,6 +400,20 @@
   text-align: start;
 }
 
+/* a caixa do campo de célula empilhado fica na largura do nome: o recuo que alinha o valor com o título da coluna a tirava
+   do lugar (na de número, 12 para a direita). Nas de texto, só no toque, que mostra o contorno sempre; com o mouse, o
+   texto segue debaixo do nome */
+.root.root.root[data-list] > * > table > tbody > tr > [data-stack-narrow][data-numeric] [data-variant="cell"] {
+  inset-inline-start: 0;
+  margin-inline-start: 0;
+}
+
+@media (hover: none) {
+  .root.root.root[data-list] > * > table > tbody > tr > [data-stack-narrow] [data-variant="cell"] {
+    margin-inline-start: 0;
+  }
+}
+
 .root.root.root[data-list] > * > table > * > tr > .detail {
   display: block;
   grid-column: 1 / -1;
