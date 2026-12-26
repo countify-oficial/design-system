@@ -381,3 +381,8 @@ Valores que a identidade já usa, agora com nome nos tokens:
     com os últimos `duration.fast` do traço. Se a carga continuar, o grupo `data-spin` gira uma volta a cada
     `duration.spinSlow` 1200 (o Loader, 800, num símbolo grande parece aflito). A abertura entra em `duration.slow`, e o
     `AppShell` também, na chegada. Com "reduzir movimento", a marca aparece pronta e parada.
+53. **Moldura da câmera** (`CameraFrame`, desenho aprovado pelo dono em 26/12/2026): imagem em 16 por 10, com até 60% da
+    altura da janela; a moldura cerca 70% do que está à vista, nas duas medidas. Traço de 2 × `borderThick`, canto `lg`,
+    com um fio da `scrim` do modo escuro por dentro e por fora. As cores são as mesmas nos dois modos, porque ficam por
+    cima da imagem: traço no `text` do modo escuro e, ao ler, no `up` dele; o selo, no `up` do modo claro com letra
+    `onButton`, tamanho `lg`. O desenho tinha outros dois verdes; valem os da marca.

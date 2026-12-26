@@ -75,6 +75,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | ActionList | ok | ok | N/A | no app do celular, monte com `Stack`, `Divider` e as linhas; `flush` tira o recuo dos lados |
 | RecordList | ok | ok | N/A | no app do celular, a lista é um `FlatList` da tela, com as linhas do próprio app |
 | QrCode | ok | ok | N/A | no app do celular, a câmera é do próprio aparelho: o QR é de quem lê |
+| CameraFrame | ok | ok | N/A | só a aparência: ligar a câmera, pedir permissão e ler o código são do app. No React Native, a imagem vem da biblioteca de câmera do app |
 | Card | ok | ok | adaptado | igual ao Paper; o `Card.Section` sabe se é o primeiro ou o último pelo `Card` (não há `:first-child`) |
 | Divider | ok | ok | ok | |
 | Badge | ok | ok | ok | contagem indisponível (não carregou) não aparece: nunca "0" no lugar (Primer) |

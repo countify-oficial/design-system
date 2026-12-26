@@ -1,0 +1,51 @@
+.root {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  /* no celular deitado e na tela larga, sobra lugar para o que vem embaixo */
+  max-height: 60vh;
+  overflow: hidden;
+  border-radius: var(--cf-radius-sm);
+  background-color: var(--cf-color-scrim);
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* o contorno escuro, por dentro e por fora, separa a moldura de uma imagem clara */
+.frame {
+  position: absolute;
+  inset: calc((100% - var(--camera-frame)) / 2);
+  box-sizing: border-box;
+  border: calc(var(--cf-border-thick) * 2) solid var(--cf-color-text);
+  border-radius: var(--cf-radius-lg);
+  box-shadow: 0 0 0 var(--cf-border-thin) var(--cf-color-scrim), inset 0 0 0 var(--cf-border-thin) var(--cf-color-scrim);
+  pointer-events: none;
+}
+
+.root[data-read] .frame {
+  border-color: var(--cf-color-up);
+}
+
+.badge {
+  position: absolute;
+  top: var(--cf-space-3);
+  right: var(--cf-space-3);
+  padding: var(--cf-space-1) var(--cf-space-4);
+  border-radius: var(--cf-radius-full);
+  background-color: var(--cf-color-up);
+  color: var(--cf-color-on-button);
+  font-family: var(--cf-font-sans);
+  font-size: var(--cf-font-size-lg);
+  font-weight: var(--cf-font-weight-bold);
+  line-height: var(--cf-line-height);
+}
+
+/* vazio, fica na página para o leitor de tela perceber quando muda, mas não aparece */
+.badge:empty {
+  padding: 0;
+}

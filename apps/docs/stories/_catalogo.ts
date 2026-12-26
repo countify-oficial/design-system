@@ -85,6 +85,7 @@ export const descricoes: Record<string, string> = {
   "Combobox/Mentions": "Texto com menções por @ e sugestões.",
   "Combobox/Select": "Lista de escolha com busca.",
   "Combobox/TreeSelect": "Escolha numa árvore de itens.",
+  "Dados/CameraFrame": "A imagem da câmera com a moldura de mira e o que acabou de somar.",
   "Dados/Accordion": "Seções que abrem e fecham.",
   "Dados/Attachment e FileIcon": "Arquivos anexados: ícone pelo tipo, tamanho, envio, erro e ações.",
   "Dados/ChangeList": "O que mudou no cadastro: quem, quando e cada campo com o antes e o depois.",

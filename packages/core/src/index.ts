@@ -21,6 +21,7 @@ export { Breadcrumbs, type BreadcrumbsProps } from "./Breadcrumbs/Breadcrumbs";
 export { Bubble, type BubbleProps } from "./Bubble/Bubble";
 export { Burger, type BurgerProps } from "./Burger/Burger";
 export { Button, type ButtonColor, type ButtonGroupProps, type ButtonOwnProps, type ButtonProps, type ButtonVariant } from "./Button/Button";
+export { CameraFrame, cameraFrameArea, type CameraFrameArea, type CameraFrameProps } from "./CameraFrame/CameraFrame";
 export { Card, CardSection, type CardOwnProps, type CardProps, type CardSectionOwnProps, type CardSectionProps } from "./Card/Card";
 export { Cascader, type CascaderProps } from "./Cascader/Cascader";
 export { Center, type CenterOwnProps, type CenterProps } from "./Center/Center";
