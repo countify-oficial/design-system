@@ -57,6 +57,7 @@ describe("o lugar do aviso", () => {
     ["a caixa de marcar", <input key="x" type="checkbox" {...coisa(300, 460)} />],
     ["o item da árvore", <div key="x" role="treeitem" aria-selected={false} {...coisa(300, 460)} />],
     ["o dia do calendário", <div key="x" role="gridcell" tabIndex={-1} {...coisa(300, 460)} />],
+    ["o texto da caixa de marcar", <div key="x"><input id="c" type="checkbox" /><label htmlFor="c" {...coisa(300, 460)}>Ativo</label></div>],
   ])("%s vale como botão", (_nome, alvo) => {
     abrir(alvo);
     expect(topo()).toBe(260);
@@ -64,6 +65,11 @@ describe("o lugar do aviso", () => {
 
   it("a casa da planilha vale como campo: a grade cheia não manda o aviso para o alto", () => {
     abrir(<table><tbody><tr><td role="gridcell" tabIndex={-1} {...coisa(100, 660)} /></tr></tbody></table>);
+    expect(topo()).toBe(700);
+  });
+
+  it("o nome de um campo de digitar não conta", () => {
+    abrir(<div><label htmlFor="c" {...coisa(700)}>Descrição</label><input id="c" /></div>);
     expect(topo()).toBe(700);
   });
 

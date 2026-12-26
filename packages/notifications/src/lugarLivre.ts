@@ -3,7 +3,10 @@
 // a casa da planilha (DataGrid) vale como campo; a do calendário, que se clica, como botão
 const CAMPOS = 'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select, textarea, td[role="gridcell"]';
 const ALVOS =
-  'a[href], button, input, select, summary, textarea, [role="button"], [role="checkbox"], [role="gridcell"][tabindex], [role="link"], [role^="menuitem"], [role="option"], [role="radio"], [role="slider"], [role="switch"], [role="tab"], [role="treeitem"]';
+  'a[href], button, input, label, select, summary, textarea, [role="button"], [role="checkbox"], [role="gridcell"][tabindex], [role="link"], [role^="menuitem"], [role="option"], [role="radio"], [role="slider"], [role="switch"], [role="tab"], [role="treeitem"]';
+
+/** O texto da caixa de marcar ou da opção se toca como ela; o nome de um campo de digitar, não. */
+const nomeDeCampo = (el: Element) => el instanceof HTMLLabelElement && !(el.control instanceof HTMLInputElement && ["checkbox", "radio"].includes(el.control.type));
 
 /** O que muda quando uma seção se abre ou fecha com o conteúdo já na página (Accordion, Collapse). Nunca `style`: o do próprio aviso muda aqui. */
 const ABRE_E_FECHA = ["aria-expanded", "data-open", "hidden", "inert", "open"];
@@ -17,7 +20,7 @@ function subida(raiz: HTMLElement): number {
   const folga = parseFloat(getComputedStyle(raiz).rowGap) || 0;
   const topo = Math.min(...avisos.map((a) => a.top));
   const alvos = [...document.querySelectorAll(ALVOS)]
-    .filter((el) => !raiz.contains(el))
+    .filter((el) => !raiz.contains(el) && !nomeDeCampo(el))
     .map((el) => ({ el, campo: el.matches(CAMPOS) && el !== document.activeElement, r: el.getBoundingClientRect() })) // o campo em uso não se cobre
     .filter(({ r }) => r.width > 2 && r.height > 2);
 
