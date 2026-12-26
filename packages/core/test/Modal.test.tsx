@@ -93,6 +93,23 @@ describe("Modal e Drawer", () => {
     expect(confirmar).toHaveBeenCalledTimes(1);
   });
 
+  it.each([["Modal", Modal], ["Drawer", Drawer]] as const)("%s: aberta sem foco em quem abriu (o clique no Safari), outro Enter não confirma de novo", async (_, C) => {
+    const confirmar = vi.fn();
+    function Tela() {
+      const [aberta, setAberta] = useState(true);
+      return (
+        <C opened={aberta} onClose={() => setAberta(false)} title="Excluir?">
+          <Button onClick={() => { confirmar(); setAberta(false); }}>Confirmar</Button>
+        </C>
+      );
+    }
+    render(<Tela />);
+    act(() => screen.getByRole("button", { name: "Confirmar" }).focus());
+    await userEvent.setup().keyboard("{Enter}{Enter}");
+    expect(document.activeElement).toBe(document.body);
+    expect(confirmar).toHaveBeenCalledTimes(1);
+  });
+
   it("janela sobre janela: o Tab anda na de cima e o Esc fecha só ela", async () => {
     const user = userEvent.setup();
     const fecharDeBaixo = vi.fn();

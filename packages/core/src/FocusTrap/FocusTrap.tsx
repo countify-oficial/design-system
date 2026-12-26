@@ -74,7 +74,7 @@ export function FocusTrap({ active = true, returnFocus = true, children }: Focus
       if (!returnFocus || !antes) return;
       antes.focus();
       // quem abriu saiu da página ou se apagou: o foco não fica na janela que está fechando, onde outro Enter confirmaria de novo
-      if (antes !== document.body && root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      if (root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     };
   }, [active, returnFocus, root]);
 
