@@ -1,6 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState, type ReactNode } from "react";
+import { createRef, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionBar, Button, DataTable, Modal } from "../src";
 import { semViolacoes } from "./setup";
@@ -9,6 +9,7 @@ import { semViolacoes } from "./setup";
 const larguraDe = (el: Element): number => {
   if (el.getAttribute("role") === "toolbar") return [...el.children].reduce((s, f) => s + larguraDe(f), 0);
   if (el.getAttribute("data-action-bar") === "more") return 40;
+  if (el.hasAttribute("hidden") && !el.hasAttribute("data-action-bar")) return 0;
   return el.tagName !== "BUTTON" ? 100 : el.textContent.length * 10;
 };
 let centro = 512;
@@ -18,6 +19,13 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     const width = larguraDe(this);
     return new DOMRect(centro - width / 2, 0, width, 40);
+  });
+  // como o Chrome: quem se esconde perde o foco na hora, antes dos efeitos
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- vai com o .call
+  const por = Element.prototype.setAttribute;
+  vi.spyOn(Element.prototype, "setAttribute").mockImplementation(function (this: Element, nome, valor) {
+    por.call(this, nome, valor);
+    if (nome === "hidden" && this.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
   });
 });
 afterEach(() => vi.restoreAllMocks());
@@ -94,6 +102,59 @@ describe("ActionBar: o que não cabe vai para o ⋯", () => {
     expect(naBarra()).toEqual(["Ativar", "Mais ações"]);
     rerender(tela(false));
     expect(naBarra()).toEqual(["Ativar", "Mais ações"]);
+  });
+
+  it("a janela alarga com o menu aberto: ele fecha, o foco vai à barra, e o menu não reabre sozinho ao estreitar", async () => {
+    centro = 125;
+    render(<Barra max={1024}>{tres()}</Barra>);
+    const mudar = async (para: number) => {
+      centro = para;
+      act(() => void window.dispatchEvent(new Event("resize")));
+      await act(() => new Promise((r) => setTimeout(r, 300)));
+    };
+    await userEvent.click(mais());
+    // o menu pega o foco um quadro depois de abrir
+    await vi.waitFor(() => expect(screen.getByRole("menu").contains(document.activeElement)).toBe(true));
+    await mudar(512);
+    expect(screen.queryAllByRole("menuitem")).toEqual([]);
+    expect(document.activeElement?.textContent).toBe("Apagar");
+    await mudar(125);
+    expect(screen.queryAllByRole("menuitem")).toEqual([]);
+  });
+
+  it("com as ações desligadas ninguém recebe o foco, e o menu fecha do mesmo jeito", async () => {
+    centro = 100;
+    render(<Barra max={1024}><Button disabled>Ativar</Button><Button disabled>Apagar</Button></Barra>);
+    const mudar = async (para: number) => {
+      centro = para;
+      act(() => void window.dispatchEvent(new Event("resize")));
+      await act(() => new Promise((r) => setTimeout(r, 300)));
+    };
+    await userEvent.click(mais());
+    await mudar(512);
+    await mudar(100);
+    expect(screen.queryAllByRole("menuitem")).toEqual([]);
+  });
+
+  it("o ref e o id do botão continuam do botão, também com o menu aberto", async () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<Barra max={150}><Button>Ativar</Button><Button ref={ref} id="apagar">Apagar</Button></Barra>);
+    const botao = ref.current;
+    expect(botao).not.toBeNull();
+    await userEvent.click(mais());
+    expect(document.querySelectorAll("#apagar").length).toBe(1);
+    await userEvent.keyboard("{Escape}");
+    await act(() => new Promise((r) => setTimeout(r, 300)));
+    expect(ref.current).toBe(botao);
+  });
+
+  it("o botão que a tela escondeu não conta na largura nem aparece no menu", async () => {
+    const filhos = <><Button>Ativar</Button><Button hidden>Inativar tudo</Button><Button>Apagar</Button></>;
+    const { rerender } = render(<Barra max={220}>{filhos}</Barra>);
+    expect(naBarra()).toEqual(["Ativar", "Apagar"]);
+    rerender(<Barra max={219}>{filhos}</Barra>);
+    await userEvent.click(mais());
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Apagar"]);
   });
 
   it("no ⋯, a ação leva o clique, a cor, o desligado e o ocupado; o que não é Button fica à vista", async () => {

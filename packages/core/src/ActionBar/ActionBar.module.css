@@ -39,7 +39,7 @@
 }
 
 /* o display do botão ganharia do hidden */
-.root:not([data-measuring]) > [hidden] {
+.root > [hidden] {
   display: none;
 }
 
@@ -48,6 +48,6 @@
   max-width: none;
 }
 
-.root[data-measuring] > [hidden] {
+.root[data-measuring] > [data-action-bar][hidden] {
   display: inline-flex;
 }

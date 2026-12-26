@@ -1,6 +1,6 @@
 import { useComponentProps, useMessages } from "@countify-oficial/provider";
 import { useMergeRefs } from "@floating-ui/react";
-import { Children, cloneElement, Fragment, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, Fragment, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { Button, type ButtonProps } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import { Loader } from "../Loader/Loader";
@@ -24,8 +24,8 @@ export interface ActionBarProps extends StylesApiProps, Omit<ComponentPropsWithR
 }
 
 type Acao = ReactElement<ButtonProps>;
-/** Um botão que é link (`component`) não vira item de menu. */
-const ehAcao = (f: ReactNode): f is Acao => isValidElement<ButtonProps>(f) && f.type === Button && f.props.component === undefined;
+/** Um botão que é link (`component`) não vira item de menu; o que a tela escondeu não conta. */
+const ehAcao = (f: ReactNode): f is Acao => isValidElement<ButtonProps>(f) && f.type === Button && f.props.component === undefined && !f.props.hidden;
 
 /** Os filhos sem os fragmentos; cada um guarda a chave do seu lugar. */
 const soltar = (filhos: ReactNode, antes = ""): ReactNode[] =>
@@ -35,8 +35,8 @@ const soltar = (filhos: ReactNode, antes = ""): ReactNode[] =>
     return f.type === Fragment ? soltar(f.props.children, key) : [cloneElement(f, { key })];
   });
 
-/** A cara do botão não vai para o item do menu. */
-const SEM_APARENCIA = { variant: undefined, size: undefined, radius: undefined, fullWidth: undefined, className: undefined, style: undefined, classNames: undefined, styles: undefined };
+/** O que não vai para o item do menu: a cara do botão, e o ref e o id, que continuam do botão. */
+const SO_DO_BOTAO = { ref: undefined, id: undefined, variant: undefined, size: undefined, radius: undefined, fullWidth: undefined, className: undefined, style: undefined, classNames: undefined, styles: undefined };
 
 /** A ação como item do ⋯. */
 function Item({ acao, focar }: { acao: Acao; focar: () => void }) {
@@ -44,7 +44,7 @@ function Item({ acao, focar }: { acao: Acao; focar: () => void }) {
   return (
     <Menu.Item
       {...resto}
-      {...SEM_APARENCIA}
+      {...SO_DO_BOTAO}
       color={color === "accent" ? undefined : color}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
@@ -67,40 +67,58 @@ function Barra({ opened, children, style, ref, ...rest }: ComponentPropsWithRef<
   const itens = soltar(children);
   const acoes = itens.filter(ehAcao);
   const dobradas = acoes.slice(cabem);
+  const temMais = dobradas.length > 0;
+  // o ⋯ saiu com o menu aberto: fecha de vez, e não reabre sozinho quando a barra encolher
+  if (aberto && !temMais) setAberto(false);
   const ocupada = dobradas.some((a) => a.props.loading);
+
+  const focarAUltima = () => [...(barra.current?.querySelectorAll<HTMLElement>(`:scope > [${MARCA}="action"]:not(:disabled)`) ?? [])].at(-1)?.focus();
+
+  // e o foco que estava no menu vai à última ação, porque o ⋯ não está mais ali para recebê-lo
+  const estavaAberto = useRef(false);
+  useLayoutEffect(() => {
+    if (estavaAberto.current && !temMais) focarAUltima();
+    estavaAberto.current = aberto;
+  }, [aberto, temMais]);
+
+  // quem tinha o foco na hora da medida: o Chrome o tira de quem se esconde antes de qualquer efeito
+  const comFoco = useRef<Element>(null);
+  const medir = useCallback(() => {
+    const el = barra.current;
+    if (!el) return;
+    comFoco.current = el.contains(document.activeElement) ? document.activeElement : null;
+    setCabem(quantasCabem(el));
+  }, []);
+
+  // o botão com o foco foi para o ⋯, ou o ⋯ saiu
+  useLayoutEffect(() => {
+    if (!comFoco.current?.closest("[hidden]")) return;
+    if (comFoco.current === mais.current) focarAUltima();
+    else mais.current?.focus();
+  }, [cabem]);
 
   // saindo, a barra fica como estava: sem a contagem caberia mais, e os botões pulariam
   useLayoutEffect(() => {
-    if (opened && barra.current) setCabem(quantasCabem(barra.current));
-  }, [opened, children, style]);
+    if (opened) medir();
+  }, [opened, children, style, medir]);
   useEffect(() => {
-    const el = barra.current;
-    if (!opened || !el) return;
-    const medir = () => setCabem(quantasCabem(el));
+    if (!opened || !barra.current) return;
     // a letra que chega e a escala da tela mudam a barra; a janela mais larga, não
     const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(medir);
-    observador?.observe(el);
+    observador?.observe(barra.current);
     window.addEventListener("resize", medir);
     return () => {
       observador?.disconnect();
       window.removeEventListener("resize", medir);
     };
-  }, [opened]);
-
-  // o botão com o foco foi para o ⋯, ou o ⋯ saiu
-  useLayoutEffect(() => {
-    const atual = document.activeElement;
-    if (!atual?.closest("[hidden]") || !barra.current?.contains(atual)) return;
-    if (atual === mais.current) [...barra.current.querySelectorAll<HTMLElement>(`:scope > [${MARCA}="action"]`)].at(-1)?.focus();
-    else mais.current?.focus();
-  }, [cabem]);
+  }, [opened, medir]);
 
   return (
     <div role="toolbar" {...rest} style={style} ref={useMergeRefs([barra, ref])}>
-      {itens.map((f) => (ehAcao(f) ? cloneElement(f, { [MARCA]: "action", hidden: dobradas.includes(f) || f.props.hidden } as object) : f))}
+      {itens.map((f) => (ehAcao(f) ? cloneElement(f, { [MARCA]: "action", hidden: dobradas.includes(f) } as object) : f))}
       {/* o menu aberto põe marcas dele ao lado do botão: aqui dentro, elas não contam como mais um vão da barra */}
-      <span className={classes["more"]} hidden={dobradas.length === 0} {...{ [MARCA]: "more" }}>
-        <Menu position="top-end" opened={aberto && dobradas.length > 0} onChange={setAberto}>
+      <span className={classes["more"]} hidden={!temMais} {...{ [MARCA]: "more" }}>
+        <Menu position="top-end" opened={aberto} onChange={setAberto}>
           <Menu.Target>
             <Button ref={mais} variant="subtle" aria-label={messages.moreActions} aria-busy={ocupada || undefined}>
               {ocupada ? <Loader size="sm" color="currentColor" label={false} /> : <Icon name="dots" />}
