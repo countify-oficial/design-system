@@ -1,5 +1,18 @@
 # @countify-oficial/core
 
+## 0.32.0
+
+### Minor Changes
+
+- 298ce77: `CameraFrame`: a imagem da câmera com a moldura de mira, que fica verde e mostra o que acabou de somar (`badge`). `cameraFrameArea(video)` diz que pedaço do vídeo a moldura cerca, para o app recortar e ler. Só a aparência: câmera, permissão e leitura são do app.
+
+### Patch Changes
+
+- 44a22db: `Notifications` (web): o aviso não cobre mais o botão. Continua no lugar de sempre; com um botão embaixo dele, sobe até o primeiro espaço livre e procura de novo quando a tela rola, muda de tamanho ou de conteúdo. Sem espaço até o meio da tela, pode ficar por cima de um campo de digitar. O app não muda nada. Se a tela só tem botões, da altura toda, não há para onde subir e ele fica onde está.
+  
+  `Chip` e `SegmentedControl` (web): no Safari, a caixa de marcar por baixo do desenho passa a ter o tamanho dele, e não um canto de 12 por 12.
+- ed82623: `MasterDetail` (panel): na tela estreita, quando um item toma o lugar do outro (`detailKey`), a página vai ao começo dele, com o título e o voltar à vista; ao lado da lista, só volta se o começo dele ficou para cima da janela. Antes, no Chrome do celular, ela rolava e escondia o título.
+
 ## 0.31.1
 
 ### Patch Changes

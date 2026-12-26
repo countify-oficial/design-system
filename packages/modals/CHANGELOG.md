@@ -1,5 +1,14 @@
 # @countify-oficial/modals
 
+## 0.32.0
+
+### Patch Changes
+
+- Updated dependencies [44a22db]
+- Updated dependencies [ed82623]
+- Updated dependencies [298ce77]
+  - @countify-oficial/core@0.32.0
+
 ## 0.31.0
 
 ### Patch Changes
