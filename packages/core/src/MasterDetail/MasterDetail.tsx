@@ -1,4 +1,4 @@
-import { useMergeRefs } from "@floating-ui/react";
+import { getOverflowAncestors, useMergeRefs } from "@floating-ui/react";
 import { useMediaQuery, useScreenScale } from "@countify-oficial/hooks";
 import { hasContent, useComponentProps } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
@@ -52,6 +52,9 @@ const MENOR_PAINEL = 420;
 
 /** O panel troca pela largura da área, que só o CSS sabe. */
 const escondido = (el: HTMLElement | null) => el !== null && getComputedStyle(el).display === "none";
+
+/** O alto do que se vê do elemento: o da janela ou, se uma área em volta o corta mais abaixo (o miolo do app, sob o cabeçalho), o dela. */
+const altoVisivel = (el: HTMLElement) => Math.max(0, ...getOverflowAncestors(el, [], false).map((area) => (area instanceof Element ? area.getBoundingClientRect().top : 0)));
 
 const linhas = (lista: HTMLElement | null) => [...(lista?.querySelectorAll("li") ?? [])];
 
@@ -123,9 +126,9 @@ function useFocoNaTroca(detailKey: string | undefined, lista: RefObject<HTMLDivE
     if (antes.current === detailKey) return;
     antes.current = detailKey;
     if (dentro.current && !document.activeElement?.closest("[data-detail]")) area.current?.focus({ preventScroll: true });
-    // ao lado da lista, só se o começo ficou para cima da janela (o celular deitado, mais baixo que o painel)
+    // ao lado da lista, só se o começo ficou escondido no alto (o celular deitado, mais baixo que o painel)
     const el = detalhe.current;
-    if (el && (escondido(lista.current) || el.getBoundingClientRect().top < 0)) el.scrollIntoView({ block: "start" });
+    if (el && (escondido(lista.current) || el.getBoundingClientRect().top < altoVisivel(el))) el.scrollIntoView({ block: "start" });
   }, [detailKey, lista, detalhe]);
   return {
     area,

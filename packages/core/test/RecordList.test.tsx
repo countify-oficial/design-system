@@ -117,6 +117,24 @@ describe("MasterDetail panel", () => {
     focar.mockRestore();
   });
 
+  it.each([
+    { caso: "atrás do cabeçalho do app", area: 94, detalhe: 65, rola: true },
+    { caso: "à vista, abaixo do cabeçalho", area: 94, detalhe: 114, rola: false },
+    { caso: "acima da janela, sem área em volta", area: undefined, detalhe: -10, rola: true },
+    { caso: "acima da janela, com a área também acima", area: -50, detalhe: -20, rola: true },
+  ])("ao lado da lista, o item novo $caso", ({ area, detalhe, rola }) => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const tela = (chave: string) => (area === undefined ? painel(chave) : <div data-area="" style={{ overflowY: "auto" }}>{painel(chave)}</div>);
+    const { rerender } = render(tela("a"));
+    const alto = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(0, this.matches("[data-area]") ? area : this.matches("[data-detail]") ? detalhe : -999, 800, 420);
+    });
+    rerender(tela("b"));
+    alto.mockRestore();
+    expect(rolar).toHaveBeenCalledTimes(rola ? 1 : 0);
+  });
+
   it("os totais da lista ficam fora da área que rola, e só quando há", async () => {
     const tela = (totais?: string) => <MasterDetail variant="panel" opened={false} onBack={() => undefined} detailLabel="Nota" list={<Tela />} listFooter={totais} />;
     const { container, rerender } = render(tela("NF-e: 12"));
