@@ -94,6 +94,15 @@ describe("o lugar do aviso", () => {
     expect(topo()).toBe(568);
   });
 
+  it.each([
+    ["uma tira embaixo", 435, 300, [[435, 272]], 663],
+    ["uma tira em cima", 705, 300, [[735, 270]], 665],
+    ["só o meio", 690, 60, [[690, 20], [730, 20]], 666],
+  ])("do botão alto com %s à vista, não cobre essa parte", (_nome, y, h, porCima, esperado) => {
+    abrir(<><button {...coisa(y, h)}>Loja Centro</button>{porCima.map(([de, alto]) => <div key={de} {...coisa(de ?? 0, alto)} />)}</>);
+    expect(topo()).toBe(esperado);
+  });
+
   it("do botão que só aparece por uma fresta, a parte escondida não conta", () => {
     abrir(<><button {...coisa(300, 460)}>Loja Centro</button><div {...coisa(300, 229)} /><div {...coisa(531, 229)} /></>);
     expect(topo()).toBe(700);

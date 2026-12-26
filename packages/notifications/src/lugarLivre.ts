@@ -27,7 +27,8 @@ function parteAVista(raiz: HTMLElement, el: Element, esquerda: number, direita: 
       const quem = document.elementsFromPoint(e + largura * p, y).find((x) => !raiz.contains(x));
       return quem !== undefined && el.contains(quem);
     });
-  const visto = [0.5, 0.1, 0.9].map((p) => cima + (baixo - cima) * p).find(aVista);
+  // a rolagem sempre deixa à vista uma das pontas, ou o meio, se corta dos dois lados
+  const visto = [(cima + baixo) / 2, cima + 1, baixo - 1].find(aVista);
   if (visto === undefined) return undefined;
   // a borda da rolagem corta o alvo: de 4 em 4 px até a parte que se vê
   let de = cima;
