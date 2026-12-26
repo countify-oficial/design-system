@@ -114,7 +114,7 @@ function useAvisoDeEstreito(raiz: RefObject<HTMLDivElement | null>, avisar: ((na
   }, [raiz, ligado, escala]);
 }
 
-/** Quem estava com o foco no detalhe continua nele quando o item troca (o botão que respondeu saiu da tela): senão, o teclado voltaria ao começo da página. Na tela estreita, o item novo aparece pelo começo. */
+/** Quem estava com o foco no detalhe continua nele quando o item troca (o botão que respondeu saiu da tela): senão, o teclado voltaria ao começo da página. O item novo aparece pelo começo. */
 function useFocoNaTroca(detailKey: string | undefined, lista: RefObject<HTMLDivElement | null>, detalhe: RefObject<HTMLDivElement | null>) {
   const area = useRef<HTMLDivElement>(null);
   const dentro = useRef(false);
@@ -123,7 +123,9 @@ function useFocoNaTroca(detailKey: string | undefined, lista: RefObject<HTMLDivE
     if (antes.current === detailKey) return;
     antes.current = detailKey;
     if (dentro.current && !document.activeElement?.closest("[data-detail]")) area.current?.focus({ preventScroll: true });
-    if (escondido(lista.current)) detalhe.current?.scrollIntoView({ block: "start" });
+    // ao lado da lista, só se o começo ficou para cima da janela (o celular deitado, mais baixo que o painel)
+    const el = detalhe.current;
+    if (el && (escondido(lista.current) || el.getBoundingClientRect().top < 0)) el.scrollIntoView({ block: "start" });
   }, [detailKey, lista, detalhe]);
   return {
     area,

@@ -94,7 +94,7 @@ describe("MasterDetail panel", () => {
     await semViolacoes(container);
   });
 
-  it("na tela estreita, o item que toma o lugar do outro aparece pelo começo; ao lado da lista, a página não se mexe", () => {
+  it("na tela estreita, o item que toma o lugar do outro aparece pelo começo; ao lado da lista, a página só volta se ele estiver cortado no alto", () => {
     const rolar = vi.fn();
     Element.prototype.scrollIntoView = rolar;
     const focar = vi.spyOn(HTMLElement.prototype, "focus");
@@ -109,6 +109,11 @@ describe("MasterDetail panel", () => {
     rerender(painel("c"));
     expect(rolar.mock.calls).toEqual([[{ block: "start" }]]);
     expect(rolar.mock.contexts).toEqual([container.querySelector("[data-detail]")]);
+    if (lista instanceof HTMLElement) lista.style.display = "";
+    const alto = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, -193, 800, 420));
+    rerender(painel("d"));
+    expect(rolar).toHaveBeenCalledTimes(2);
+    alto.mockRestore();
     focar.mockRestore();
   });
 
