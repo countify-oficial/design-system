@@ -1,7 +1,12 @@
 // O aviso fica no lugar de sempre; com um botão embaixo dele, sobe até o primeiro espaço livre.
 
-const CAMPOS = 'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select, textarea';
-const ALVOS = 'a[href], button, input, select, summary, textarea, :is([role="button"], [role="checkbox"], [role="link"], [role="menuitem"], [role="option"], [role="radio"], [role="slider"], [role="switch"], [role="tab"])';
+// a casa da planilha (DataGrid) vale como campo; a do calendário, que se clica, como botão
+const CAMPOS = 'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select, textarea, td[role="gridcell"]';
+const ALVOS =
+  'a[href], button, input, select, summary, textarea, [role="button"], [role="checkbox"], [role="gridcell"][tabindex], [role="link"], [role^="menuitem"], [role="option"], [role="radio"], [role="slider"], [role="switch"], [role="tab"], [role="treeitem"]';
+
+/** O que muda quando uma seção se abre ou fecha com o conteúdo já na página (Accordion, Collapse). Nunca `style`: o do próprio aviso muda aqui. */
+const ABRE_E_FECHA = ["aria-expanded", "data-open", "hidden", "inert", "open"];
 
 /** Tempo sem rolar nem mudar a tela até procurar de novo, em ms: o aviso não pula no meio da rolagem. */
 const ESPERA = 150;
@@ -13,7 +18,7 @@ function subida(raiz: HTMLElement): number {
   const topo = Math.min(...avisos.map((a) => a.top));
   const alvos = [...document.querySelectorAll(ALVOS)]
     .filter((el) => !raiz.contains(el))
-    .map((el) => ({ el, campo: el.matches(CAMPOS), r: el.getBoundingClientRect() }))
+    .map((el) => ({ el, campo: el.matches(CAMPOS) && el !== document.activeElement, r: el.getBoundingClientRect() })) // o campo em uso não se cobre
     .filter(({ r }) => r.width > 2 && r.height > 2);
 
   const cobre = (sobe: number, { el, r }: (typeof alvos)[number]) =>
@@ -23,9 +28,11 @@ function subida(raiz: HTMLElement): number {
       const cima = Math.max(r.top, a.top - sobe - folga);
       const baixo = Math.min(r.bottom, a.bottom - sobe + folga);
       if (direita - esquerda < 1 || baixo - cima < 1) return false;
-      // o que está rolado para fora ou atrás de uma janela não conta
-      const aVista = document.elementsFromPoint((esquerda + direita) / 2, (cima + baixo) / 2).find((e) => !raiz.contains(e));
-      return aVista !== undefined && el.contains(aVista);
+      // o que está rolado para fora ou atrás de uma janela não conta; de ponta a ponta, porque a borda da rolagem pode cortar o meio
+      return [0.1, 0.5, 0.9].some((p) => {
+        const aVista = document.elementsFromPoint(esquerda + (direita - esquerda) * p, cima + (baixo - cima) * p).find((e) => !raiz.contains(e));
+        return aVista !== undefined && el.contains(aVista);
+      });
     });
   const procurar = (ate: number, contam: typeof alvos) => {
     for (let sobe = 0; topo - sobe >= ate; sobe += folga / 2 || 4) if (!contam.some((alvo) => cobre(sobe, alvo))) return sobe;
@@ -39,6 +46,8 @@ function subida(raiz: HTMLElement): number {
 export function ficarNoLugarLivre(raiz: HTMLElement | null): (() => void) | undefined {
   if (!raiz) return undefined;
   let relogio: ReturnType<typeof setTimeout> | undefined;
+  // e não `:hover`, que no toque fica preso depois que o dedo sai
+  let emCima = false;
   const colocar = () => {
     raiz.style.translate = "";
     const sobe = subida(raiz);
@@ -48,23 +57,28 @@ export function ficarNoLugarLivre(raiz: HTMLElement | null): (() => void) | unde
     clearTimeout(relogio);
     relogio = setTimeout(() => {
       // com o mouse ou o foco nele, não foge da pessoa: procura quando ela sair
-      if (!raiz.matches(":hover, :focus-within")) colocar();
+      if (!emCima && !raiz.contains(document.activeElement)) colocar();
     }, ESPERA);
   };
   // outro aviso ou outro texto: já, antes de aparecer; a tela atrás mudou: quando ela sossegar
   const mudou = new MutationObserver((mudancas) => (mudancas.some((m) => raiz.contains(m.target)) ? colocar() : depois()));
+  const entrou = () => (emCima = true);
+  const saiu = () => {
+    emCima = false;
+    depois();
+  };
   colocar();
-  mudou.observe(document.body, { childList: true, subtree: true, characterData: true });
-  window.addEventListener("scroll", depois, { capture: true, passive: true });
-  window.addEventListener("resize", depois);
-  raiz.addEventListener("pointerleave", depois);
-  raiz.addEventListener("focusout", depois);
+  mudou.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ABRE_E_FECHA });
+  // a seção que se abre empurra a tela até a animação acabar; o foco num campo muda o que se pode cobrir
+  const eventos = ["scroll", "resize", "transitionend", "focusin", "focusout"];
+  for (const e of eventos) window.addEventListener(e, depois, { capture: true, passive: true });
+  raiz.addEventListener("pointerenter", entrou);
+  raiz.addEventListener("pointerleave", saiu);
   return () => {
     clearTimeout(relogio);
     mudou.disconnect();
-    window.removeEventListener("scroll", depois, { capture: true });
-    window.removeEventListener("resize", depois);
-    raiz.removeEventListener("pointerleave", depois);
-    raiz.removeEventListener("focusout", depois);
+    for (const e of eventos) window.removeEventListener(e, depois, { capture: true });
+    raiz.removeEventListener("pointerenter", entrou);
+    raiz.removeEventListener("pointerleave", saiu);
   };
 }

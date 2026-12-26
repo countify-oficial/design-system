@@ -53,9 +53,31 @@ describe("o lugar do aviso", () => {
     expect(topo()).toBe(660);
   });
 
-  it("a caixa de marcar vale como botão", () => {
-    abrir(<input type="checkbox" {...coisa(300, 460)} />);
+  it.each([
+    ["a caixa de marcar", <input key="x" type="checkbox" {...coisa(300, 460)} />],
+    ["o item da árvore", <div key="x" role="treeitem" aria-selected={false} {...coisa(300, 460)} />],
+    ["o dia do calendário", <div key="x" role="gridcell" tabIndex={-1} {...coisa(300, 460)} />],
+  ])("%s vale como botão", (_nome, alvo) => {
+    abrir(alvo);
     expect(topo()).toBe(260);
+  });
+
+  it("a casa da planilha vale como campo: a grade cheia não manda o aviso para o alto", () => {
+    abrir(<table><tbody><tr><td role="gridcell" tabIndex={-1} {...coisa(100, 660)} /></tr></tbody></table>);
+    expect(topo()).toBe(700);
+  });
+
+  it("o campo em que a pessoa digita não se cobre", async () => {
+    abrir(<input {...coisa(300, 460)} />);
+    expect(topo()).toBe(700);
+    act(() => screen.getByRole("textbox").focus());
+    await passar(200);
+    expect(topo()).toBe(260);
+  });
+
+  it("o botão cortado pela borda da rolagem, com a metade de baixo à vista, conta", () => {
+    abrir(<><button {...coisa(700)}>Salvar</button><div {...coisa(690, 36)} /></>);
+    expect(topo()).toBeLessThan(700);
   });
 
   it("o que está atrás de uma janela não conta", () => {
@@ -80,6 +102,32 @@ describe("o lugar do aviso", () => {
     const { trocar } = abrir(<p>Carregando</p>);
     expect(topo()).toBe(700);
     trocar(<button {...coisa(710)}>Novo</button>);
+    await passar(200);
+    expect(topo()).toBe(668);
+  });
+
+  it("uma seção se abre só por atributo, sem trocar filhos: procura de novo; e outra vez quando a animação acaba", async () => {
+    abrir(<div data-testid="secao"><button {...coisa(100)}>Salvar</button></div>);
+    const botao = screen.getByRole("button");
+    botao.dataset["y"] = "710";
+    screen.getByTestId("secao").setAttribute("data-open", "true");
+    await passar(200);
+    expect(topo()).toBe(668);
+    botao.dataset["y"] = "690";
+    fireEvent.transitionEnd(screen.getByTestId("secao"));
+    await passar(200);
+    expect(topo()).toBe(648);
+  });
+
+  it("com o mouse em cima, não foge; procura quando ele sai", async () => {
+    abrir(<button {...coisa(100)}>Salvar</button>);
+    const raiz = screen.getByRole("status").closest("[data-cf-portal] > div") ?? document.body;
+    fireEvent.pointerEnter(raiz);
+    screen.getByRole("button").dataset["y"] = "710";
+    fireEvent.scroll(window);
+    await passar(200);
+    expect(topo()).toBe(700);
+    fireEvent.pointerLeave(raiz);
     await passar(200);
     expect(topo()).toBe(668);
   });
