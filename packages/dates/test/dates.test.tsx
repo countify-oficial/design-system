@@ -448,6 +448,16 @@ describe("DateInput e TimeInput", () => {
     await semViolacoes(container);
   });
 
+  it("DateInput: a data errada continua a travar o formulário depois de passar por só leitura", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<DateInput label="Dia" />);
+    await user.type(screen.getByLabelText("Dia"), "31022026");
+    rerender(<DateInput label="Dia" readOnly />);
+    rerender(<DateInput label="Dia" />);
+    const campo = screen.getByLabelText<HTMLInputElement>("Dia");
+    expect([campo.value, campo.validity.customError]).toEqual(["31/02/2026", true]);
+  });
+
   it("DateInput: o limite que é data inválida não limita", async () => {
     const user = userEvent.setup();
     render(<DateInput label="Dia" minDate={new Date(NaN)} maxDate={new Date(NaN)} />);

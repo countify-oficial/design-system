@@ -180,7 +180,8 @@ export function DateInput(props: DateInputProps) {
   const { dia, texto, erro, erroVisivel, acusar, escolher, digitar, sair } = useDateInputState(p);
   const [aberto, setAberto] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => input.current?.setCustomValidity(erro ?? ""), [erro]);
+  // o campo volta outro depois do só leitura: a trava vai de novo
+  useEffect(() => input.current?.setCustomValidity(erro ?? ""), [erro, readOnly]);
   if (readOnly) {
     return <InputBase {...campo} component="input" disabled={disabled} readOnly value={texto} />;
   }
