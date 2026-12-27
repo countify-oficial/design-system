@@ -430,6 +430,24 @@ describe("DateInput e TimeInput", () => {
     expect(screen.getByRole("grid", { name: "Novembro de 2026" })).toBeTruthy();
   });
 
+  it.each(["filled", "cell"] as const)("DateInput só leitura: lê a data, recebe o foco e não abre, não limpa nem muda (%s)", async (variant) => {
+    const user = userEvent.setup();
+    const aoMudar = vi.fn();
+    const { container } = render(<DateInput label="Início" name="inicio" variant={variant} value={new Date(2026, 10, 5)} onChange={aoMudar} readOnly />);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Início" });
+    expect([campo.value, campo.name, campo.readOnly, campo.disabled]).toEqual(["05/11/2026", "inicio", true, false]);
+    await user.tab();
+    expect(document.activeElement).toBe(campo);
+    await user.keyboard("{Backspace}1");
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(campo.value).toBe("05/11/2026");
+    expect(aoMudar).not.toHaveBeenCalled();
+    // sem o contorno de quem se pode editar, e sem o apagado do desabilitado
+    expect(container.querySelector("[data-readonly]")).not.toBeNull();
+    expect(container.querySelector("[data-disabled]")).toBeNull();
+    await semViolacoes(container);
+  });
+
   it("DateInput: o limite que é data inválida não limita", async () => {
     const user = userEvent.setup();
     render(<DateInput label="Dia" minDate={new Date(NaN)} maxDate={new Date(NaN)} />);

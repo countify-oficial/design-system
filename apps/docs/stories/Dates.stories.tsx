@@ -67,6 +67,11 @@ export const Estados: Story = {
   ),
 };
 export const Digitado: Story = { name: "DateInput", render: () => <DateInput label="Dia" description="dd/mm/aaaa" maxDate={hoje} /> };
+export const SoLeitura: Story = {
+  name: "DateInput só leitura (readOnly)",
+  parameters: { docs: { description: { story: "Para quem só vê: a data aparece num campo que recebe o foco e o leitor de tela lê, sem o calendário." } } },
+  render: () => <DateInput label="Início" readOnly defaultValue={hoje} />,
+};
 export const Hora: Story = {
   name: "TimeInput (24 h)",
   render: () => (

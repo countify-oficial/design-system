@@ -167,18 +167,23 @@ export type DateInputProps = DateFieldProps &
     /** O dia digitado ou escolhido, também fora do limite; null só com o campo apagado; com o texto errado, data inválida: confira com
      * `Number.isNaN(d.getTime())` antes de usar (`toISOString()` lança erro, e o JSON dela é null). */
     onChange?: ((value: DateValue) => void) | undefined;
+    /** Só leitura: mostra a data num campo que recebe o foco, sem calendário. */
+    readOnly?: boolean | undefined;
   };
 
 /** Data digitada ("15/09/2026", altura 48), com o calendário no ícone. A data errada continua escrita, com erro, e o formulário não envia. */
 export function DateInput(props: DateInputProps) {
   const messages = useMessages();
   const p = useComponentProps("DateInput", {}, props);
-  const { month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, disabled } = p;
-  const campo = semChaves(p, [...DO_CALENDARIO, "disabled"]);
+  const { month, defaultMonth, onMonthChange, minDate, maxDate, excludeDate, firstDayOfWeek, defaultLevel, maxLevel, disabled, readOnly } = p;
+  const campo = semChaves(p, [...DO_CALENDARIO, "disabled", "readOnly"]);
   const { dia, texto, erro, erroVisivel, acusar, escolher, digitar, sair } = useDateInputState(p);
   const [aberto, setAberto] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.setCustomValidity(erro ?? ""), [erro]);
+  if (readOnly) {
+    return <InputBase {...campo} component="input" disabled={disabled} readOnly value={texto} />;
+  }
   return (
     <MaskInput
       {...(campo as Omit<MaskInputProps, "mask">)}
