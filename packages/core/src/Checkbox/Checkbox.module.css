@@ -48,6 +48,18 @@
   clip-path: inset(40% 0);
 }
 
+/* escolha única: redondo, com o ponto no meio, para não se ler como caixa de marcar várias */
+.input[type="radio"] {
+  border-radius: var(--cf-radius-full);
+}
+
+.input[type="radio"]:checked::before {
+  width: calc(var(--check-size) * 0.4);
+  height: calc(var(--check-size) * 0.4);
+  border-radius: var(--cf-radius-full);
+  clip-path: none;
+}
+
 /* no toque, a área é a de 44 em volta da caixa, sem mudar o desenho (vale também para o Radio) */
 @media (pointer: coarse) {
   .input {
