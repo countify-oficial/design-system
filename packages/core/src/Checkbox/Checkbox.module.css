@@ -54,8 +54,9 @@
 }
 
 .input[type="radio"]:checked::before {
-  width: calc(var(--check-size) * 0.4);
-  height: calc(var(--check-size) * 0.4);
+  /* par, como o círculo: sobra pixel inteiro dos dois lados, e o ponto fica no centro também na tela comum */
+  width: round(down, var(--check-size) * 0.5, 2px);
+  height: round(down, var(--check-size) * 0.5, 2px);
   border-radius: var(--cf-radius-full);
   clip-path: none;
 }
