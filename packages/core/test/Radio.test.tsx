@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Radio } from "../src";
 import { semViolacoes } from "./setup";
@@ -20,5 +22,12 @@ describe("Radio", () => {
     expect(aoMudar).toHaveBeenLastCalledWith("semana");
     expect(screen.getByRole("radio", { name: "Hoje" })).toHaveProperty("checked", false);
     await semViolacoes(container);
+  });
+
+  // o navegador diz :indeterminate de cada Radio do grupo sem escolha, e a folha é a mesma da caixa de marcar
+  it('Radio.Group sem escolha: o traço de "algumas" é só da caixa de marcar', () => {
+    const css = readFileSync(join(import.meta.dirname, "../src/Checkbox/Checkbox.module.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).toContain(":indeterminate");
+    expect(css.replaceAll('[type="checkbox"]:indeterminate', "")).not.toContain(":indeterminate");
   });
 });

@@ -30,12 +30,13 @@
   cursor: pointer;
 }
 
-.input:is(:checked, :indeterminate) {
+/* só a caixa tem o "algumas": o navegador diz :indeterminate também de cada Radio do grupo sem escolha, que fica vazio */
+.input:is(:checked, [type="checkbox"]:indeterminate) {
   background-color: var(--cf-color-accent);
   box-shadow: none;
 }
 
-.input:is(:checked, :indeterminate)::before {
+.input:is(:checked, [type="checkbox"]:indeterminate)::before {
   content: "";
   width: calc(var(--check-size) * 0.6);
   height: calc(var(--check-size) * 0.6);
@@ -43,7 +44,7 @@
   clip-path: polygon(14% 44%, 0 58%, 38% 94%, 100% 20%, 86% 7%, 37% 66%);
 }
 
-.input:indeterminate::before {
+.input[type="checkbox"]:indeterminate::before {
   clip-path: inset(40% 0);
 }
 
