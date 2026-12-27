@@ -570,6 +570,15 @@ describe("DataTable", () => {
     expect([...quebram].map((c) => c.textContent)).toEqual([lojas[0]?.cidade]);
   });
 
+  it("verticalAlign: no alto só quando se pede", () => {
+    const { rerender } = render(<DataTable columns={colunas} rows={lojas.slice(0, 1)} getRowId={id} />);
+    expect(document.querySelector("[data-align-top]")).toBeNull();
+    rerender(<DataTable columns={colunas} rows={lojas.slice(0, 1)} getRowId={id} verticalAlign="top" />);
+    expect(document.querySelector("[data-align-top]")?.tagName).toBe("TBODY");
+    const css = readFileSync(join(import.meta.dirname, "../src/DataTable/DataTable.module.css"), "utf8");
+    expect(css).toMatch(/\[data-align-top\] \{\s+vertical-align: top;/);
+  });
+
   it("coluna com wrap: vale também para a primeira, que é o cabeçalho da linha", () => {
     render(<DataTable columns={colunas.map((c, i) => (i === 0 ? { ...c, wrap: true } : c))} rows={lojas.slice(0, 1)} getRowId={id} />);
     expect(document.querySelector("[data-wrap]")).toBe(screen.getByRole("rowheader"));

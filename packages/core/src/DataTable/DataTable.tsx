@@ -171,6 +171,8 @@ export interface DataTableProps<T>
   verticalSpacing?: Spacing | undefined;
   /** Altura das linhas: condensed, normal ou spacious (só o recuo vertical). Padrão: normal. */
   density?: TableDensity | undefined;
+  /** Onde fica o conteúdo de cada célula na altura da linha: top, para comparar textos que quebram em alturas diferentes. Padrão: middle. */
+  verticalAlign?: "middle" | "top" | undefined;
   /** Altura máxima da moldura; mais linhas rolam dentro dela. */
   maxHeight?: CSSProperties["maxHeight"];
 }
@@ -188,7 +190,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     selectable, selectedIds, defaultSelectedIds, onSelectedIdsChange, actions,
     expandedRowContent, expandedRowIds, defaultExpandedRowIds, onExpandedRowIdsChange, getExpandLabel,
     loading, emptyState, error, onRetry, onRowClick,
-    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, density, maxHeight, narrowLayout = "scroll", narrowTitle,
+    stickyHeader, stickyFirstColumn, striped, highlightOnHover, verticalSpacing, density, verticalAlign, maxHeight, narrowLayout = "scroll", narrowTitle,
     className, style, classNames, styles, ...rest
   } = useComponentProps("DataTable", {}, props);
   const getStyles = useStyles("DataTable", classes, { className, style, classNames, styles });
@@ -431,7 +433,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               ))}
             </Table.Tr>
           </Table.Thead>
-          <Table.Tbody {...papel("rowgroup")}>
+          <Table.Tbody {...papel("rowgroup")} data-align-top={verticalAlign === "top" || undefined}>
             {loading ? (
               Array.from({ length: porPagina ?? 5 }, (_, i) => (
                 <Table.Tr key={i} {...papel("row")}>

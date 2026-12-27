@@ -74,6 +74,11 @@
   cursor: pointer;
 }
 
+/* a célula herda da linha, e a linha, daqui; a tabela de dentro do detalhe tem o tbody dela */
+.root [data-align-top] {
+  vertical-align: top;
+}
+
 /* linha de total, no pé */
 .total {
   border-top: var(--cf-border-thick) solid var(--cf-color-divider);
