@@ -30,6 +30,8 @@ export type SelectProps = PolymorphicProps<
     onSearchChange?: ((busca: string) => void) | undefined;
     /** false: as opções já vêm filtradas (do servidor) e o campo não filtra de novo. Padrão: true. */
     filter?: boolean | undefined;
+    /** Só leitura: mostra o valor num campo de texto que recebe o foco, sem lista nem botão de limpar. */
+    readOnly?: boolean | undefined;
     maxDropdownHeight?: number | string | undefined;
     withCheckIcon?: boolean | undefined;
     /** Como desenhar cada opção na lista (o campo mostra o rótulo). Padrão: o rótulo. */
@@ -42,7 +44,7 @@ export function Select(props: SelectProps) {
   const messages = useMessages();
   const {
     data, value, defaultValue, onChange, searchable, clearable, allowDeselect = true, nothingFoundMessage = messages.nothingFound, limit, onSearchChange, filter = true, maxDropdownHeight, withCheckIcon,
-    renderOption, disabled, onBlur, onClick, onFocus, onKeyDown, ...rest
+    renderOption, disabled, readOnly, onBlur, onClick, onFocus, onKeyDown, ...rest
   } = useComponentProps("Select", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
   const itens = useMemo(() => allItems(grupos), [grupos]);
@@ -58,6 +60,9 @@ export function Select(props: SelectProps) {
   const [aberto, setAberto] = useState(false);
   const escolhido = valor === null ? undefined : vistos.get(valor);
   const visiveis = filterCombobox(grupos, searchable && filter ? (busca ?? "") : "", limit);
+  if (readOnly) {
+    return <InputBase {...rest} component="input" disabled={disabled} readOnly value={escolhido?.label ?? ""} onBlur={onBlur} onClick={onClick} onFocus={onFocus} onKeyDown={onKeyDown} />;
+  }
   return (
     <Combobox
       opened={aberto && !disabled}

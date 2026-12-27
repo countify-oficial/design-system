@@ -12,6 +12,11 @@ type Story = StoryObj<typeof meta>;
 export const Padrao: Story = {};
 export const ComBusca: Story = { name: "Com busca (searchable) e limpar", args: { searchable: true, clearable: true, defaultValue: "Sobral" } };
 export const ComErro: Story = { args: { error: "Escolha uma cidade" } };
+export const SoLeitura: Story = {
+  name: "Só leitura (readOnly)",
+  parameters: { docs: { description: { story: "Para quem só vê: o valor aparece num campo que recebe o foco e o leitor de tela lê, sem lista nem botão de limpar." } } },
+  args: { readOnly: true, defaultValue: "Sobral" },
+};
 const cfops = [
   { value: "5102", label: "5.102 · Venda de mercadoria", description: "Dentro do estado; mercadoria comprada de terceiros." },
   { value: "5405", label: "5.405 · Venda com ST já retida", description: "Dentro do estado; o ICMS já foi pago antes, por substituição tributária." },

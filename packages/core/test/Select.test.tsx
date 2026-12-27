@@ -174,6 +174,27 @@ describe("Autocomplete e ComboboxPopover", () => {
   });
 });
 
+describe("Select só leitura", () => {
+  it.each([false, true])("lê o valor, recebe o foco e não abre nem limpa (searchable: %s)", async (searchable) => {
+    const user = userEvent.setup();
+    const mudou = vi.fn();
+    const { container } = render(<Select label="Cidade" data={cidades} defaultValue="crato" onChange={mudou} clearable searchable={searchable} readOnly />);
+    const campo = screen.getByRole<HTMLInputElement>("textbox", { name: "Cidade" });
+    expect(campo.value).toBe("Crato");
+    expect(campo.readOnly).toBe(true);
+    await user.tab();
+    expect(document.activeElement).toBe(campo);
+    await user.click(campo);
+    await user.keyboard("{ArrowDown}{Enter}a{Backspace}");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(campo.value).toBe("Crato");
+    expect(mudou).not.toHaveBeenCalled();
+    expect(container.querySelector("[data-readonly]")).not.toBeNull();
+    await semViolacoes(container);
+  });
+});
+
 describe("Select com busca no servidor", () => {
   it("avisa a busca, não filtra de novo e mantém o nome da escolhida fora da lista", async () => {
     const user = userEvent.setup();
