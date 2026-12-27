@@ -48,9 +48,9 @@ describe("Input e TextInput", () => {
 
   // no toque o contorno neutro fica sempre à vista: não pode ser mais forte que o vermelho do erro nem que o anel do foco
   it.each([
-    ["Input", <TextInput key="i" aria-label="Campo" variant="cell" />, <TextInput key="i" aria-label="Campo" variant="cell" error="Até 2" />],
-    ["PillsInput", <TagsInput key="p" inputProps={{ "aria-label": "Campo" }} variant="cell" />, <TagsInput key="p" inputProps={{ "aria-label": "Campo" }} variant="cell" error="Até 2" />],
-  ])("cell no toque: %s com erro ou com foco não leva o contorno neutro", (pasta, parado, comErro) => {
+    ["Input", <TextInput key="i" aria-label="Campo" variant="cell" />, <TextInput key="i" aria-label="Campo" variant="cell" error="Até 2" />, <TextInput key="i" aria-label="Campo" variant="cell" disabled />],
+    ["PillsInput", <TagsInput key="p" inputProps={{ "aria-label": "Campo" }} variant="cell" />, <TagsInput key="p" inputProps={{ "aria-label": "Campo" }} variant="cell" error="Até 2" />, <TagsInput key="p" inputProps={{ "aria-label": "Campo" }} variant="cell" disabled />],
+  ])("cell no toque: %s com erro, com foco ou desabilitado não leva o contorno neutro", (pasta, parado, comErro, desabilitado) => {
     const css = readFileSync(join(import.meta.dirname, `../src/${pasta}/${pasta}.module.css`), "utf8");
     const seletor = /@media \(hover: none\) \{\s+(\.root\[data-variant="cell"\][^{]*) \{\s+box-shadow/.exec(css)?.[1]?.replace(".root", "");
     const neutro = () => document.querySelector('[data-variant="cell"]')?.matches(seletor as string);
@@ -60,6 +60,8 @@ describe("Input e TextInput", () => {
     expect(neutro()).toBe(false);
     act(() => screen.getByLabelText("Campo").blur());
     rerender(comErro);
+    expect(neutro()).toBe(false);
+    rerender(desabilitado);
     expect(neutro()).toBe(false);
   });
 

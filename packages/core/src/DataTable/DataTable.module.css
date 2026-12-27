@@ -269,6 +269,7 @@
 .root.root.root[data-list] > * > table > tbody > tr > td:not([data-stack-narrow], .detail) [data-variant="cell"]:has(> input) {
   inset-inline-start: 0;
   width: auto;
+  margin-inline-start: 0; /* o recuo para fora é da coluna; aqui ele encostava a caixa no nome do campo */
   padding-inline-end: 0;
 }
 
