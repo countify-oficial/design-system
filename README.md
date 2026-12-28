@@ -84,7 +84,7 @@ import { Button, Text } from "@countify-oficial/native";
 ```
 
 Pede o React Native 0.79 ou mais novo. O npm não avisa se faltar o `expo-clipboard`: ele fica só em
-`peerDependenciesMeta` ([por quê](specs/desenvolvimento.md#dependências-e-por-quê)). A letra Roboto vem do
+`peerDependenciesMeta`. A letra Roboto vem do
 `@expo-google-fonts/roboto`.
 
 ## Pacotes
@@ -149,13 +149,7 @@ pnpm check             # build, tipos, lint e testes de todos os pacotes
 pnpm --filter @countify-oficial/docs dev   # Storybook em http://localhost:6006
 ```
 
-| Para | Leia |
-|---|---|
-| criar ou mudar um componente ou um token | [specs/componentes.md](specs/componentes.md) |
-| entender a organização do código | [specs/codigo.md](specs/codigo.md) |
-| abrir os apps de demonstração, publicar e ver o motivo de cada dependência | [specs/desenvolvimento.md](specs/desenvolvimento.md) |
-| saber de onde vem cada token | [docs/TOKENS_COUNTIFY.md](docs/TOKENS_COUNTIFY.md) |
-| conhecer as regras do projeto e a segurança (OWASP ASVS) | [specs/project.md](specs/project.md) |
+De onde vem cada token: [docs/TOKENS_COUNTIFY.md](docs/TOKENS_COUNTIFY.md).
 
 ## Licença
 
