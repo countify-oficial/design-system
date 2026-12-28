@@ -84,6 +84,23 @@ describe("CountifyProvider (web)", () => {
       expect(document.documentElement.style.cssText).toBe("");
     });
 
+    it("com o zoom que quebra o ponto da tela, grava o tamanho dele; em 1, 2 e 3, o CSS já sabe", () => {
+      comMouse(true);
+      monitor(1800, 1169);
+      const ponto = () => Number.parseFloat(document.documentElement.style.getPropertyValue("--cf-device-px"));
+      vi.stubGlobal("devicePixelRatio", 2.2);
+      const { unmount } = escalaCom({ referenceScreen: mac });
+      expect(ponto()).toBeCloseTo(1 / 2.2, 3);
+      vi.stubGlobal("devicePixelRatio", 2);
+      act(() => void window.dispatchEvent(new Event("resize")));
+      expect(ponto()).toBeNaN();
+      vi.stubGlobal("devicePixelRatio", 1.8);
+      act(() => void window.dispatchEvent(new Event("resize")));
+      expect(ponto()).toBeCloseTo(1 / 1.8, 3);
+      unmount();
+      expect(document.documentElement.style.cssText).toBe("");
+    });
+
     it("mede o campo de novo quando a letra de verdade chega", async () => {
       comMouse(true);
       monitor(800, 600);

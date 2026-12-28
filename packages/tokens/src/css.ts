@@ -19,6 +19,8 @@ const px = (n: number) => `calc(${n} * var(--cf-px))`;
 const eachPx = (prefix: string, obj: Record<string, number>) => Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, px(v)));
 /** Linhas: nunca somem na tela pequena. */
 const linha = (n: number) => `max(${Math.min(n, 1)}px, ${px(n)})`;
+/** Em pontos inteiros da tela: o Safari arredonda por fora e por dentro do anel em separado, e 2,46 saía 2 de um lado e 3 do outro. */
+const inteira = (n: number) => `round(nearest, ${linha(n)}, var(--cf-device-px))`;
 const eachLinha = (prefix: string, obj: Record<string, number>) => Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, linha(v)));
 
 /** Letras em rem (16 px por rem): acompanham o tamanho de letra escolhido no navegador. */
@@ -60,6 +62,8 @@ function compactas(): string[] {
 export function createCssVariables(): string {
   const fixas = [
     decl("px", "calc(1px * var(--cf-scale, 1))"),
+    // um ponto da tela, em px do CSS: abaixo, o das telas de 2 e 3; o provider põe o do zoom (hooks/src/screenScale.ts)
+    decl("device-px", "1px"),
     // o provider troca as três quando há escala: ver medirCampo, em hooks/src/screenScale.ts
     decl("field-contain", "none"),
     decl("field-natural-width", "none"),
@@ -137,6 +141,14 @@ export function createCssVariables(): string {
     `@media (prefers-reduced-motion: reduce) {\n${bloco(":root", Object.keys(duration).map((k) => decl(`duration-${k}`, "0ms")))}\n}`,
     // em tela comum (menos de 2 pontos por pixel) meio pixel sai borrado e torto no Safari: a borda grossa vira 2 px inteiros
     `@media (max-resolution: 1.99dppx) {\n${bloco(":root", [decl("border-thick", linha(2))])}\n}`,
+    // um fio a mais que 1/3: um a menos, e o Safari corta o ponto inteiro
+    `@media (min-resolution: 2dppx) {\n${bloco(":root", [decl("device-px", "0.5px")])}\n}`,
+    `@media (min-resolution: 3dppx) {\n${bloco(":root", [decl("device-px", "0.3334px")])}\n}`,
+    // navegador sem round() fica com a linha quebrada, e não sem o anel de foco
+    `@supports (width: round(nearest, 1px, 1px)) {\n${bloco(":root", [
+      ...Object.entries(focusRing).map(([k, v]) => decl(`focus-ring-${k}`, inteira(v))),
+      decl("border-thick", inteira(borderWidth.thick)),
+    ])}\n@media (max-resolution: 1.99dppx) {\n${bloco(":root", [decl("border-thick", inteira(2))])}\n}\n}`,
     // :where não soma peso: quem ajusta uma variável em :root continua valendo
     `@media ${compactDensity.media} {\n${bloco(':root:where(:not([data-cf-density="normal"]))', compactas())}\n}`,
     // depois da compacta: na janela baixa, a margem menor vence

@@ -105,9 +105,17 @@ describe("proporção da tela", () => {
 
   it("toda medida em px segue --cf-scale: fora dela, só o cano arredondado e o fio, de pixel inteiro", () => {
     const soltos = [...css.matchAll(/^\s*(--cf-[\w-]+): (?!.*var\(--cf-(?:px|scale|border-thin))(.*\d(?:\.\d+)?px.*);$/gm)].map((m) => m[1]);
-    expect([...new Set(soltos)]).toEqual(["--cf-radius-full", "--cf-border-thin"]);
+    expect([...new Set(soltos)]).toEqual(["--cf-device-px", "--cf-radius-full", "--cf-border-thin"]);
     expect(css).toContain("--cf-px: calc(1px * var(--cf-scale, 1));");
     expect(css).toContain("--cf-border-thick: max(1px, calc(1.5 * var(--cf-px)));");
+  });
+
+  it("o anel e a borda grossa têm pontos inteiros da tela, e sem round() continuam a existir", () => {
+    const inteiras = css.slice(css.indexOf("@supports (width: round("));
+    for (const n of ["focus-ring-width", "focus-ring-offset", "border-thick"]) {
+      expect(css).toMatch(new RegExp(`--cf-${n}: max\\(1px`));
+      expect(inteiras).toMatch(new RegExp(`--cf-${n}: round\\(nearest, max\\(1px, .*\\), var\\(--cf-device-px\\)\\);`));
+    }
   });
 
   it("a letra, em rem, segue pela raiz, sem somar peso; no papel, o tamanho de sempre", () => {

@@ -118,6 +118,30 @@ function medirCampo(peso: "regular" | "medium"): string {
   return `${em}em`;
 }
 
+/** Um ponto da tela em px do CSS, em `--cf-device-px`, quando o zoom o deixa quebrado: o CSS só sabe o das telas de 1, 2 e 3. */
+export function useDevicePixel() {
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    let lista: MediaQueryList | undefined;
+    const soltar = () => lista?.removeEventListener("change", medirPonto);
+    function medirPonto() {
+      soltar();
+      const pontos = window.devicePixelRatio;
+      lista = window.matchMedia(`(resolution: ${pontos}dppx)`);
+      lista.addEventListener("change", medirPonto);
+      if ([1, 2, 3].includes(pontos)) html.style.removeProperty("--cf-device-px");
+      else html.style.setProperty("--cf-device-px", `${1 / pontos + 0.0001}px`); // o fio a mais: um a menos, e o Safari corta o ponto inteiro
+    }
+    medirPonto();
+    window.addEventListener("resize", medirPonto);
+    return () => {
+      soltar();
+      window.removeEventListener("resize", medirPonto);
+      html.style.removeProperty("--cf-device-px");
+    };
+  }, []);
+}
+
 /**
  * Põe a escala no documento: `--cf-scale`, de que todo token em px e a letra da raiz dependem, o fio, a largura
  * natural do campo e os cortes de tamanho das folhas de estilo (uma media query não lê variável), também nas que chegarem depois.

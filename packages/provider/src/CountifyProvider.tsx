@@ -1,10 +1,11 @@
-import { ScreenScale, useApplyScreenScale, useMeasuredScreenScale, useMediaQuery, useScreenScale } from "@countify-oficial/hooks";
+import { ScreenScale, useApplyScreenScale, useDevicePixel, useMeasuredScreenScale, useMediaQuery, useScreenScale } from "@countify-oficial/hooks";
 import { useEffect } from "react";
 import { CountifyContext, useProviderValue, type CountifyProviderProps } from "./context";
 
 /** Antes dos filhos na árvore: o efeito dele vem primeiro, e eles já se medem na escala certa. */
 function AplicaEscala({ escala }: { escala: number }) {
   useApplyScreenScale(escala);
+  useDevicePixel();
   return null;
 }
 
