@@ -5,8 +5,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // Valor visual só nos tokens: o CSS dos componentes usa as variáveis --cf-*. As exceções são as media queries
-// (que não aceitam variável e repetem tokens.breakpoints), o 1px da técnica do VisuallyHidden e, no SkeletonMask, o
-// tamanho (13) e a margem de baixo (3) da caixa de marcar do Chrome, guardados quando ela perde o desenho do sistema.
+// (que não aceitam variável e repetem tokens.breakpoints), o 1px da técnica do VisuallyHidden, o passo de 2px com que o
+// ponto do Radio se arredonda para cair em pixel inteiro e, no SkeletonMask, o tamanho (13) e a margem de baixo (3) da caixa
+// de marcar do Chrome, guardados quando ela perde o desenho do sistema.
 const src = fileURLToPath(new URL("../src/", import.meta.url));
 const arquivos = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".module.css"));
 
@@ -36,7 +37,7 @@ describe("CSS dos componentes", () => {
     // 480: no toque, janela mais baixa que isso é celular deitado
     const alturas = lidas(/\(min-height: (\d+)px\)/g);
     for (const q of alturas) expect(q).toBe(480);
-    const permitidos = new Set([...[...minimas, ...maximas, ...alturas].map((q) => `${q}px`), ...(arquivo.includes("VisuallyHidden") ? ["1px", "-1px"] : []), ...(arquivo.includes("SkeletonMask") ? ["13px", "-3px"] : [])]);
+    const permitidos = new Set([...[...minimas, ...maximas, ...alturas].map((q) => `${q}px`), ...(arquivo.includes("VisuallyHidden") ? ["1px", "-1px"] : []), ...(arquivo.includes("Checkbox") ? ["2px"] : []), ...(arquivo.includes("SkeletonMask") ? ["13px", "-3px"] : [])]);
     expect([...css.matchAll(/-?\d*\.?\d+px/g)].map((m) => m[0]).filter((px) => !permitidos.has(px))).toEqual([]);
     // o navegador recusa, e descarta a regra inteira
     expect(hasDentroDeHas(css)).toEqual([]);
