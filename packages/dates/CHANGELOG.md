@@ -1,5 +1,17 @@
 # @countify-oficial/dates
 
+## 0.34.0
+
+### Patch Changes
+
+- 8e12844: DateInput (web) com `readOnly` mostra a data sem o calendário e sem apagar o texto; o campo continua recebendo o foco. Para quem só pode ver, use `readOnly`, e não `disabled`.
+- Updated dependencies [ea942be]
+- Updated dependencies [a838e7b]
+- Updated dependencies [ca0b5c8]
+- Updated dependencies [f45e1ac]
+- Updated dependencies [195450c]
+  - @countify-oficial/core@0.34.0
+
 ## 0.33.0
 
 ### Patch Changes

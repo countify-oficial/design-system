@@ -1,5 +1,18 @@
 # @countify-oficial/core
 
+## 0.34.0
+
+### Minor Changes
+
+- 195450c: `DataTable` (web): `verticalAlign="top"` alinha as células no alto da linha, para comparar lado a lado textos que quebram em alturas diferentes. O padrão continua no meio.
+
+### Patch Changes
+
+- ea942be: `DataTable` (web) em ficha: a caixa do campo não encosta mais no nome da coluna. No toque, o campo de célula desabilitado não mostra o contorno de quem se pode editar.
+- a838e7b: Radio é redondo, com o ponto no meio, e não se confunde mais com a caixa de marcar. O tamanho e a área de toque são os mesmos.
+- ca0b5c8: Radio.Group sem nenhuma opção escolhida mostra todas vazias. Antes, todas apareciam cheias, com o traço da caixa "algumas".
+- f45e1ac: Select com `readOnly` mostra o valor sem abrir a lista nem limpar; o campo continua recebendo o foco. Antes, a propriedade era ignorada.
+
 ## 0.33.0
 
 ### Minor Changes
