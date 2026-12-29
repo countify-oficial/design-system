@@ -2,7 +2,7 @@
   "name": "@countify-oficial/hooks",
   "version": "0.5.0",
   "description": "Hooks da Countify para web e React Native: estado controlado, abrir e fechar, debounce, id, media query e área de transferência",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/countify-oficial/design-system.git", "directory": "packages/hooks" },
   "type": "module",
   "sideEffects": false,

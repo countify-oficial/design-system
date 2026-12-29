@@ -2,7 +2,7 @@
   "name": "@countify-oficial/dropzone",
   "version": "0.34.0",
   "description": "Área de soltar arquivos da Countify (web e Electron)",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/countify-oficial/design-system.git",

@@ -2,7 +2,7 @@
   "name": "@countify-oficial/spotlight",
   "version": "0.34.0",
   "description": "Busca rápida da Countify (Ctrl+K / ⌘K) para a web e o Electron",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/countify-oficial/design-system.git",
