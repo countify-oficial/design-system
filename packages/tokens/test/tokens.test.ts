@@ -105,16 +105,17 @@ describe("proporção da tela", () => {
 
   it("toda medida em px segue --cf-scale: fora dela, só o cano arredondado e o fio, de pixel inteiro", () => {
     const soltos = [...css.matchAll(/^\s*(--cf-[\w-]+): (?!.*var\(--cf-(?:px|scale|border-thin))(.*\d(?:\.\d+)?px.*);$/gm)].map((m) => m[1]);
-    expect([...new Set(soltos)]).toEqual(["--cf-device-px", "--cf-radius-full", "--cf-border-thin"]);
+    expect([...new Set(soltos)]).toEqual(["--cf-device-px", "--cf-radius-full", "--cf-border-thin-px", "--cf-border-thin"]);
     expect(css).toContain("--cf-px: calc(1px * var(--cf-scale, 1));");
     expect(css).toContain("--cf-border-thick: max(1px, calc(1.5 * var(--cf-px)));");
   });
 
   it("o anel e a borda grossa têm pontos inteiros da tela, e sem round() continuam a existir", () => {
     const inteiras = css.slice(css.indexOf("@supports (width: round("));
+    expect(inteiras).toContain("--cf-border-thin: max(var(--cf-device-px), round(nearest, var(--cf-border-thin-px), var(--cf-device-px)));");
     for (const n of ["focus-ring-width", "focus-ring-offset", "border-thick"]) {
       expect(css).toMatch(new RegExp(`--cf-${n}: max\\(1px`));
-      expect(inteiras).toMatch(new RegExp(`--cf-${n}: round\\(nearest, max\\(1px, .*\\), var\\(--cf-device-px\\)\\);`));
+      expect(inteiras).toMatch(new RegExp(`--cf-${n}: max\\(var\\(--cf-device-px\\), round\\(nearest, max\\(1px, .*\\), var\\(--cf-device-px\\)\\)\\);`));
     }
   });
 

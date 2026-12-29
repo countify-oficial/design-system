@@ -30,7 +30,8 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { colorScheme: "auto" },
+  // `referencia` só pelo endereço (`&globals=referencia:sim`): liga a proporção da tela, para medir os contornos nela
+  initialGlobals: { colorScheme: "auto", referencia: "" },
   parameters: {
     a11y: { test: "error" },
     controls: { expanded: true },
@@ -69,7 +70,7 @@ const preview: Preview = {
   },
   decorators: [
     (Story, { globals }) => (
-      <CountifyProvider colorScheme={globals["colorScheme"] as ColorSchemeSetting}>
+      <CountifyProvider colorScheme={globals["colorScheme"] as ColorSchemeSetting} referenceScreen={globals["referencia"] ? { width: 1800, height: 1169 } : undefined}>
         <div className="cf-story">
           <Story />
         </div>

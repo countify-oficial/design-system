@@ -78,13 +78,13 @@ describe("CountifyProvider (web)", () => {
       // a largura natural do campo, que o navegador arredonda em cada letra, vai junto (no jsdom, 0)
       const estilo = document.documentElement.style;
       expect([estilo.getPropertyValue("--cf-field-contain"), estilo.getPropertyValue("--cf-field-natural-width")]).toEqual(["inline-size", "0em"]);
-      expect(estilo.getPropertyValue("--cf-border-thin")).toBe("1px");
+      expect(estilo.getPropertyValue("--cf-border-thin-px")).toBe("1px");
       expect(document.querySelector("body > input")).toBeNull();
       unmount();
       expect(document.documentElement.style.cssText).toBe("");
     });
 
-    it("com o zoom que quebra o ponto da tela, grava o tamanho dele; em 1, 2 e 3, o CSS já sabe", () => {
+    it("grava o tamanho do ponto da tela, também com zoom", () => {
       comMouse(true);
       monitor(1800, 1169);
       const ponto = () => Number.parseFloat(document.documentElement.style.getPropertyValue("--cf-device-px"));
@@ -93,7 +93,7 @@ describe("CountifyProvider (web)", () => {
       expect(ponto()).toBeCloseTo(1 / 2.2, 3);
       vi.stubGlobal("devicePixelRatio", 2);
       act(() => void window.dispatchEvent(new Event("resize")));
-      expect(ponto()).toBeNaN();
+      expect(ponto()).toBe(0.5);
       vi.stubGlobal("devicePixelRatio", 1.8);
       act(() => void window.dispatchEvent(new Event("resize")));
       expect(ponto()).toBeCloseTo(1 / 1.8, 3);
@@ -133,7 +133,7 @@ describe("CountifyProvider (web)", () => {
       fireEvent(window, new Event("focus"));
       expect(result.current).toBeCloseTo(2160 / 1169);
       expect(Number(gravada())).toBeCloseTo(2160 / 1169);
-      expect(document.documentElement.style.getPropertyValue("--cf-border-thin")).toBe("2px");
+      expect(document.documentElement.style.getPropertyValue("--cf-border-thin-px")).toBe("2px");
     });
 
     it("no toque, na tela de referência e sem ela: 1, e nada no <html>", () => {

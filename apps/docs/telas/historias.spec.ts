@@ -1,20 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { porComponente } from "./historias";
 
 /** Toda história abre sem erro e nenhuma faz a página rolar de lado, nas quatro telas de conferência. */
 const TELAS = [[800, 600], [1366, 768], [1800, 1169], [2560, 1440]] as const;
 
-interface Historia {
-  id: string;
-  title: string;
-  name: string;
-  type: string;
-}
-const { entries } = JSON.parse(readFileSync(new URL("../dist/index.json", import.meta.url), "utf8")) as { entries: Record<string, Historia> };
-const todas = Object.values(entries).filter((h) => h.type === "story");
-
-for (const componente of new Set(todas.map((h) => h.title))) {
-  const historias = todas.filter((h) => h.title === componente);
+for (const [componente, historias] of porComponente) {
   test(componente, async ({ page }) => {
     test.setTimeout(historias.length * 15_000);
     const erros: string[] = [];

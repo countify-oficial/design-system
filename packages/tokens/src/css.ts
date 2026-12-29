@@ -20,7 +20,8 @@ const eachPx = (prefix: string, obj: Record<string, number>) => Object.entries(o
 /** Linhas: nunca somem na tela pequena. */
 const linha = (n: number) => `max(${Math.min(n, 1)}px, ${px(n)})`;
 /** Em pontos inteiros da tela: o Safari arredonda por fora e por dentro do anel em separado, e 2,46 saía 2 de um lado e 3 do outro. */
-const inteira = (n: number) => `round(nearest, ${linha(n)}, var(--cf-device-px))`;
+const emPontos = (medida: string) => `max(var(--cf-device-px), round(nearest, ${medida}, var(--cf-device-px)))`;
+const inteira = (n: number) => emPontos(linha(n));
 const eachLinha = (prefix: string, obj: Record<string, number>) => Object.entries(obj).map(([k, v]) => decl(`${prefix}-${k}`, linha(v)));
 
 /** Letras em rem (16 px por rem): acompanham o tamanho de letra escolhido no navegador. */
@@ -118,7 +119,8 @@ export function createCssVariables(): string {
     decl("pulse-opacity", state.pulseOpacity),
     decl("scrim-opacity", state.scrimOpacity),
     // pixel inteiro: o fio quebrado o navegador arredonda para baixo, e cada linha da tabela ficaria mais baixa. O provider põe o da escala
-    decl("border-thin", `${borderWidth.thin}px`),
+    decl("border-thin-px", `${borderWidth.thin}px`),
+    decl("border-thin", "var(--cf-border-thin-px)"),
     decl("border-thick", linha(borderWidth.thick)),
     decl("loader-stroke", `${loaderStroke}`),
     decl("icon-stroke", iconGrid.stroke),
@@ -147,6 +149,8 @@ export function createCssVariables(): string {
     // navegador sem round() fica com a linha quebrada, e não sem o anel de foco
     `@supports (width: round(nearest, 1px, 1px)) {\n${bloco(":root", [
       ...Object.entries(focusRing).map(([k, v]) => decl(`focus-ring-${k}`, inteira(v))),
+      // com zoom, o pixel do CSS também quebra
+      decl("border-thin", emPontos("var(--cf-border-thin-px)")),
       decl("border-thick", inteira(borderWidth.thick)),
     ])}\n@media (max-resolution: 1.99dppx) {\n${bloco(":root", [decl("border-thick", inteira(2))])}\n}\n}`,
     // :where não soma peso: quem ajusta uma variável em :root continua valendo

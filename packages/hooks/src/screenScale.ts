@@ -118,7 +118,7 @@ function medirCampo(peso: "regular" | "medium"): string {
   return `${em}em`;
 }
 
-/** Um ponto da tela em px do CSS, em `--cf-device-px`, quando o zoom o deixa quebrado: o CSS só sabe o das telas de 1, 2 e 3. */
+/** Um ponto da tela em px do CSS, em `--cf-device-px`. O CSS sabe o do monitor, e no Safari a media query não conta o zoom. */
 export function useDevicePixel() {
   useLayoutEffect(() => {
     const html = document.documentElement;
@@ -129,8 +129,8 @@ export function useDevicePixel() {
       const pontos = window.devicePixelRatio;
       lista = window.matchMedia(`(resolution: ${pontos}dppx)`);
       lista.addEventListener("change", medirPonto);
-      if ([1, 2, 3].includes(pontos)) html.style.removeProperty("--cf-device-px");
-      else html.style.setProperty("--cf-device-px", `${1 / pontos + 0.0001}px`); // o fio a mais: um a menos, e o Safari corta o ponto inteiro
+      // na conta quebrada, um fio a mais: um a menos, e o Safari corta o ponto inteiro
+      html.style.setProperty("--cf-device-px", `${1 / pontos + (pontos === 1 || pontos === 2 ? 0 : 0.0001)}px`);
     }
     medirPonto();
     window.addEventListener("resize", medirPonto);
@@ -158,7 +158,7 @@ export function useApplyScreenScale(scale: number) {
     };
     html.style.setProperty("--cf-scale", String(scale));
     // em pixel inteiro, para o navegador não arredondar por conta dele: Table, RecordList e Paper tiram do recuo a diferença
-    html.style.setProperty("--cf-border-thin", `${Math.max(1, Math.round(scale))}px`);
+    html.style.setProperty("--cf-border-thin-px", `${Math.max(1, Math.round(scale))}px`);
     html.style.setProperty("--cf-field-contain", "inline-size");
     campo();
     mudar();
@@ -171,7 +171,7 @@ export function useApplyScreenScale(scale: number) {
     return () => {
       novas.disconnect();
       pararDeEsperar();
-      for (const nome of ["--cf-scale", "--cf-border-thin", "--cf-field-contain", "--cf-field-natural-width", "--cf-field-natural-width-medium"]) html.style.removeProperty(nome);
+      for (const nome of ["--cf-scale", "--cf-border-thin-px", "--cf-field-contain", "--cf-field-natural-width", "--cf-field-natural-width-medium"]) html.style.removeProperty(nome);
       mudarFolhas(1);
     };
   }, [scale]);
