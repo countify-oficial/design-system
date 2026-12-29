@@ -1,5 +1,21 @@
 # @countify-oficial/tokens
 
+## 0.17.0
+
+### Minor Changes
+
+- 8c5b4bd: Erro com cor e ícone próprios: o tom `down` tem fundo vermelho claro (`downTint`) no Alert, no Badge e no ThemeIcon, e o ícone `error`, um octógono, no Alert e no EmptyState de erro. Antes, o fundo era o cinza do chip e o ícone, o mesmo triângulo da atenção.
+  
+  Ao atualizar: quem monta um tema próprio precisa informar `downTint`.
+
+### Patch Changes
+
+- 8c5b4bd: Button e ActionIcon (web) com `loading`, e as setas da Pagination no fim, não perdem mais o foco. No toque, os botões reagem ao dedo. A opção alcançada pelas setas do teclado tem contorno, e o trilho do Switch desligado aparece melhor.
+  
+  Ao atualizar: nesses casos o botão usa `aria-disabled` no lugar de `disabled`. Um teste que confere `toBeDisabled()` durante o carregamento deve conferir `aria-disabled` ou `aria-busy`.
+- b19aa6c: O contorno de seleção, foco e erro tem a mesma espessura nos quatro lados, em todo componente e também com zoom. No Safari, em telas em que a proporção dava número quebrado, um lado saía mais grosso que o outro.
+- 88efae3: O pacote diz a licença que o repositório já tem: MIT.
+
 ## 0.16.0
 
 ### Minor Changes

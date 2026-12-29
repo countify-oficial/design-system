@@ -1,5 +1,15 @@
 # @countify-oficial/hooks
 
+## 0.6.0
+
+### Minor Changes
+
+- b19aa6c: O contorno de seleção, foco e erro tem a mesma espessura nos quatro lados, em todo componente e também com zoom. No Safari, em telas em que a proporção dava número quebrado, um lado saía mais grosso que o outro.
+
+### Patch Changes
+
+- 88efae3: O pacote diz a licença que o repositório já tem: MIT.
+
 ## 0.5.0
 
 ### Minor Changes

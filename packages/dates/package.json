@@ -1,6 +1,6 @@
 {
   "name": "@countify-oficial/dates",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "description": "Datas da Countify: Calendar, EventCalendar, DatePicker (dia e período), DateInput, DateTimePicker e TimeInput, na web e no React Native",
   "license": "MIT",
   "repository": {

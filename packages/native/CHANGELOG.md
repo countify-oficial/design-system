@@ -1,5 +1,28 @@
 # @countify-oficial/native
 
+## 0.35.0
+
+### Minor Changes
+
+- 8c5b4bd: Erro com cor e ícone próprios: o tom `down` tem fundo vermelho claro (`downTint`) no Alert, no Badge e no ThemeIcon, e o ícone `error`, um octógono, no Alert e no EmptyState de erro. Antes, o fundo era o cinza do chip e o ícone, o mesmo triângulo da atenção.
+  
+  Ao atualizar: quem monta um tema próprio precisa informar `downTint`.
+
+### Patch Changes
+
+- 88efae3: O pacote diz a licença que o repositório já tem: MIT.
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [b19aa6c]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [88efae3]
+  - @countify-oficial/provider@0.21.0
+  - @countify-oficial/tokens@0.17.0
+  - @countify-oficial/hooks@0.6.0
+  - @countify-oficial/icons-tabler@0.1.1
+
 ## 0.33.0
 
 ### Patch Changes

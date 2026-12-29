@@ -1,5 +1,24 @@
 # @countify-oficial/charts
 
+## 0.35.0
+
+### Patch Changes
+
+- 88efae3: O pacote diz a licença que o repositório já tem: MIT.
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [7f32db1]
+- Updated dependencies [b19aa6c]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [88efae3]
+- Updated dependencies [8c5b4bd]
+  - @countify-oficial/provider@0.21.0
+  - @countify-oficial/core@0.35.0
+  - @countify-oficial/tokens@0.17.0
+  - @countify-oficial/hooks@0.6.0
+
 ## 0.34.0
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @countify-oficial/icons-tabler
 
+## 0.1.1
+
+### Patch Changes
+
+- 88efae3: O pacote diz a licença que o repositório já tem: MIT.
+
 ## 0.1.0
 
 ### Minor Changes

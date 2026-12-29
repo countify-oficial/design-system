@@ -1,5 +1,26 @@
 # @countify-oficial/provider
 
+## 0.21.0
+
+### Minor Changes
+
+- 8c5b4bd: Select, MultiSelect e Autocomplete (web): `loading`, `loadError` e `onRetry`, para as opções que vêm do servidor. A lista mostra "Buscando…" ou "Não foi possível buscar" com "Tentar de novo", também pelo teclado. O leitor de tela é avisado quando a busca não acha nada.
+  
+  Ao atualizar: a mensagem "Nada encontrado" agora é uma opção desabilitada da lista; um teste que conta `role="option"` passa a contá-la.
+- 8c5b4bd: DataTable (web): a barra de seleção tem "Desmarcar", que tira também as marcas das outras páginas. A troca de página é anunciada ao leitor de tela.
+- 8c5b4bd: FilterSelect (web): filtro de uma escolha para a FilterBar. Com poucas opções abre um menu; com mais de 12, ou vindas do servidor, abre com busca. Na folha da tela estreita vira um campo com rótulo, sem repetir os filtros em `sheet`.
+
+### Patch Changes
+
+- b19aa6c: O contorno de seleção, foco e erro tem a mesma espessura nos quatro lados, em todo componente e também com zoom. No Safari, em telas em que a proporção dava número quebrado, um lado saía mais grosso que o outro.
+- 88efae3: O pacote diz a licença que o repositório já tem: MIT.
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [b19aa6c]
+- Updated dependencies [8c5b4bd]
+- Updated dependencies [88efae3]
+  - @countify-oficial/tokens@0.17.0
+  - @countify-oficial/hooks@0.6.0
+
 ## 0.20.0
 
 ### Minor Changes
