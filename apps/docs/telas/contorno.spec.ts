@@ -28,15 +28,13 @@ function linhasQuebradas() {
   };
   for (const folha of document.styleSheets) acender(folha.cssRules);
   for (const e of document.querySelectorAll("body *")) {
+    if (e.closest('body > [class^="sb-"]')) continue; // a moldura do Storybook
     for (const parte of ["", "::before", "::after"]) {
       const s = getComputedStyle(e, parte);
       if (parte && s.content === "none") continue;
-      const medidas = [
-        // sombra sem borrão: o anel e as linhas de um lado só ("cor x y borrão espessura inset")
-        ...s.boxShadow.split(/,(?![^(]*\))/).filter((x) => / 0px -?[\d.]+px( inset)?$/.test(x)).flatMap((x) => x.replace(/^.*\)/, "").match(/-?[\d.]+px/g) ?? []),
-        ...(s.outlineStyle === "none" ? [] : [s.outlineWidth, s.outlineOffset]),
-        s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth,
-      ];
+      // sombra sem borrão: o anel e as linhas de um lado só ("cor x y borrão espessura inset"). A espessura de border e outline
+      // o navegador já leva ao ponto inteiro
+      const medidas = s.boxShadow.split(/,(?![^(]*\))/).filter((x) => / 0px -?[\d.]+px( inset)?$/.test(x)).flatMap((x) => x.replace(/^.*\)/, "").match(/-?[\d.]+px/g) ?? []);
       for (const m of medidas) {
         const n = Number.parseFloat(m) * devicePixelRatio;
         if (Math.abs(n - Math.round(n)) > 0.02) quebradas.add(`${e.tagName.toLowerCase()}.${e.classList[0] ?? ""}${parte}: ${m}`);
