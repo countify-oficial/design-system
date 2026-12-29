@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 import { porComponente } from "./historias";
 
 /**
@@ -44,8 +44,15 @@ function linhasQuebradas() {
   return [...quebradas];
 }
 
+// o Playwright só fecha sozinho o contexto que ele mesmo abre; abertos, estes enchem a memória até a máquina cair
+let contexto: BrowserContext | undefined;
+test.afterEach(async () => {
+  await contexto?.close();
+  contexto = undefined;
+});
+
 async function abrir(browser: Browser, { width, height, pontos }: typeof DO_PROBLEMA) {
-  const contexto = await browser.newContext({ viewport: { width, height }, screen: { width, height }, deviceScaleFactor: pontos, reducedMotion: "reduce" });
+  contexto = await browser.newContext({ viewport: { width, height }, screen: { width, height }, deviceScaleFactor: pontos, reducedMotion: "reduce" });
   const page = await contexto.newPage();
   return async (id: string) => {
     await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=referencia:sim`);
