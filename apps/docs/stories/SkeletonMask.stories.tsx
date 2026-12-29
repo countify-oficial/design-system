@@ -144,7 +144,7 @@ export const Controles: Story = {
         </Card>
         <Stack gap="md">
           <Card>
-            <Table>
+            <Table.ScrollContainer><Table>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Grupo</Table.Th>
@@ -161,7 +161,7 @@ export const Controles: Story = {
                   </Table.Tr>
                 ))}
               </Table.Tbody>
-            </Table>
+            </Table></Table.ScrollContainer>
             <Group justify="space-between">
               <Text size="sm" color="text2">1–3 de 40</Text>
               <Pagination total={14} defaultValue={2} />
