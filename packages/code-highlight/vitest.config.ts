@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: { environment: "jsdom", include: ["test/**/*.test.{ts,tsx}"], setupFiles: ["@countify-oficial/test-utils/setup"] },
+  test: { environment: "jsdom", testTimeout: 60000, include: ["test/**/*.test.{ts,tsx}"], setupFiles: ["@countify-oficial/test-utils/setup"] },
 });

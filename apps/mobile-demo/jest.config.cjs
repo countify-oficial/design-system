@@ -1,7 +1,7 @@
 // Testes da galeria (jest-expo cuida dos módulos do Expo, como as fontes).
 module.exports = {
-  // o 1º teste de cada arquivo transforma o React Native inteiro; com o monorepo todo em paralelo, 5 s não bastam
-  testTimeout: 15000,
+  // o 1º teste de cada arquivo transforma o React Native inteiro; na máquina do GitHub, com o monorepo todo junto, 15 s não bastaram
+  testTimeout: 60000,
   preset: "jest-expo",
   testMatch: ["<rootDir>/test/**/*.test.{ts,tsx}"],
   // sem o módulo nativo da área de transferência no Jest
