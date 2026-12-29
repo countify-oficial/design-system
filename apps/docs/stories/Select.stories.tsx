@@ -50,6 +50,16 @@ export const NomesCompridos: Story = {
   parameters: { docs: { description: { story: "Nome que não cabe quebra a linha dentro da pílula, em vez de sumir nas reticências." } } },
   render: () => <div style={{ maxWidth: 520 }}><MultiSelect label="Atividades secundárias (CNAE)" placeholder="Buscar e acrescentar" data={atividades} searchable defaultValue={["4619200", "4649408", "4789005"]} /></div>,
 };
+export const DoServidor: Story = {
+  name: "Opções do servidor: buscando e a busca falhou (loading, loadError, onRetry)",
+  render: () => (
+    <Stack>
+      <Select label="Buscando" placeholder="Digite o nome" data={[]} searchable filter={false} loading />
+      <Select label="Falhou" placeholder="Digite o nome" data={[]} searchable filter={false} loadError onRetry={() => undefined} />
+    </Stack>
+  ),
+};
+export const VariosSoLeitura: Story = { name: "MultiSelect só leitura (readOnly)", render: () => <MultiSelect label="Lojas" data={lojas} readOnly defaultValue={["Lume Jardins", "Lume Orla"]} /> };
 export const Varios: Story = { name: "MultiSelect", render: () => <MultiSelect label="Lojas" placeholder="Escolha as lojas" data={lojas} clearable defaultValue={["Lume Jardins"]} /> };
 export const Sugestoes: Story = { name: "Autocomplete", render: () => <Autocomplete label="Loja" placeholder="Comece a digitar" data={lojas} /> };
 export const Etiquetas: Story = { name: "TagsInput", render: () => <TagsInput label="Categorias" placeholder="Digite e aperte Enter" data={["Calçados", "Acessórios", "Bolsas"]} defaultValue={["Calçados"]} clearable /> };

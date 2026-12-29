@@ -31,7 +31,9 @@ describe("Button", () => {
     render(<Button loading leftSection={<Icon name="plus" />} onClick={aoClicar}>Salvar</Button>);
     const b = screen.getByRole("button", { name: "Salvar" });
     expect(b.getAttribute("aria-busy")).toBe("true");
-    expect(b.hasAttribute("disabled")).toBe(true);
+    // sem o disabled do navegador, que tiraria o foco de quem acabou de apertar
+    expect(b.getAttribute("aria-disabled")).toBe("true");
+    expect(b.hasAttribute("disabled")).toBe(false);
     expect(b.hasAttribute("data-loading")).toBe(true);
     expect(b.querySelector("svg")).toBeNull();
     expect(b.querySelector('[aria-hidden="true"]')).not.toBeNull();

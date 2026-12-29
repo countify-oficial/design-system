@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
 import { Loader } from "../Loader/Loader";
 import type { PolymorphicProps } from "../polymorphic";
 import { cx, responsiveVars, useStyles, type StylesApiProps } from "../styles";
-import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
+import { paradoComFoco, UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./Button.module.css";
 
 /**
@@ -50,13 +50,14 @@ function ButtonRoot<C extends ElementType = "button">(props: ButtonProps<C>) {
   return (
     <UnstyledButton
       component={component as ElementType}
-      disabled={disabled || loading}
+      disabled={disabled}
       aria-busy={loading || undefined}
       data-variant={variant}
       data-color={color}
       data-full-width={fullWidth || undefined}
       data-loading={loading || undefined}
       {...rest}
+      {...(loading && !disabled && paradoComFoco)}
       {...getStyles("root", {
         ...responsiveVars("--button-height", size, (s) => `var(--cf-button-height-${s})`),
         ...responsiveVars("--button-px", size, (s) => `var(--cf-control-padding-x-${s})`),

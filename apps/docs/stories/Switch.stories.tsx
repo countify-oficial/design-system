@@ -45,3 +45,4 @@ export const SemRotulo: Story = {
     </Table>
   ),
 };
+export const SoLeitura: Story = { name: "Só leitura (readOnly)", args: { readOnly: true, defaultChecked: true } };

@@ -3,7 +3,7 @@ import { paginationRange, useComponentProps, useMessages } from "@countify-ofici
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Icon } from "../Icon/Icon";
 import { useStyles, type StylesApiProps } from "../styles";
-import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
+import { paradoComFoco, UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./Pagination.module.css";
 
 export interface PaginationProps extends StylesApiProps<"root" | "control" | "dots" | "label">, Omit<ComponentPropsWithRef<"nav">, "className" | "style" | "onChange"> {
@@ -40,7 +40,7 @@ export function Pagination(props: PaginationProps) {
   return (
     <nav aria-label={messages.pagination} {...rest} {...getStyles("root")}>
       {withControls && (
-        <UnstyledButton aria-label={messages.previousPage} disabled={disabled || pagina <= 1} onClick={() => ir(pagina - 1)} {...getStyles("control")}>
+        <UnstyledButton aria-label={messages.previousPage} disabled={disabled} onClick={() => ir(pagina - 1)} {...(!disabled && pagina <= 1 && paradoComFoco)} {...getStyles("control")}>
           <Icon name="back" />
         </UnstyledButton>
       )}
@@ -65,7 +65,7 @@ export function Pagination(props: PaginationProps) {
           )
         : <span {...getStyles("label")}>{label ?? messages.stepOf(pagina, ultima)}</span>}
       {withControls && (
-        <UnstyledButton aria-label={messages.nextPage} disabled={disabled || pagina >= ultima} onClick={() => ir(pagina + 1)} {...getStyles("control")}>
+        <UnstyledButton aria-label={messages.nextPage} disabled={disabled} onClick={() => ir(pagina + 1)} {...(!disabled && pagina >= ultima && paradoComFoco)} {...getStyles("control")}>
           <Icon name="chevron-right" />
         </UnstyledButton>
       )}

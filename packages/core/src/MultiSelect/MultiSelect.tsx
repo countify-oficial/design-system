@@ -3,13 +3,13 @@ import { allItems, filterCombobox, parseComboboxData, useComponentProps, useMess
 import { useMemo, useState, type ComponentPropsWithRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { Combobox } from "../Combobox/Combobox";
-import { ComboboxOptions } from "../Combobox/Options";
+import { ComboboxOptions, semRepetir, type ComboboxSearchState } from "../Combobox/Options";
 import { useVistos } from "../Combobox/vistos";
 import { Icon } from "../Icon/Icon";
 import { Pill } from "../Pill/Pill";
 import { PillsInput, type PillsInputProps } from "../PillsInput/PillsInput";
 
-export interface MultiSelectProps extends Omit<PillsInputProps, "onChange" | "defaultValue" | "rightSection" | "children"> {
+export interface MultiSelectProps extends Omit<PillsInputProps, "onChange" | "defaultValue" | "rightSection" | "children">, ComboboxSearchState {
   data: ComboboxData;
   value?: string[] | undefined;
   defaultValue?: string[] | undefined;
@@ -29,6 +29,8 @@ export interface MultiSelectProps extends Omit<PillsInputProps, "onChange" | "de
   /** false: as opções já vêm filtradas (do servidor) e o campo não filtra de novo. Padrão: true. */
   filter?: boolean | undefined;
   maxDropdownHeight?: number | string | undefined;
+  /** Só leitura: as escolhidas ficam à vista, sem tirar nem abrir a lista; o campo continua recebendo o foco. */
+  readOnly?: boolean | undefined;
   /** Props do campo de texto. */
   inputProps?: ComponentPropsWithRef<"input"> | undefined;
 }
@@ -38,7 +40,7 @@ export function MultiSelect(props: MultiSelectProps) {
   const messages = useMessages();
   const {
     data, value, defaultValue, onChange, searchable = true, clearable, maxValues, hidePickedOptions, nothingFoundMessage = messages.nothingFound, placeholder, limit,
-    onSearchChange, filter = true, maxDropdownHeight, inputProps, disabled, onClick, ...rest
+    onSearchChange, filter = true, maxDropdownHeight, inputProps, loading, loadError, onRetry, readOnly, disabled, onClick, ...rest
   } = useComponentProps("MultiSelect", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
   const itens = useMemo(() => allItems(grupos), [grupos]);
@@ -57,8 +59,16 @@ export function MultiSelect(props: MultiSelectProps) {
   };
   const base = hidePickedOptions ? grupos.map((g) => ({ ...g, items: g.items.filter((i) => !valores.includes(i.value)) })) : grupos;
   const visiveis = filterCombobox(base, searchable && filter ? busca : "", limit);
+  if (readOnly) {
+    return (
+      <PillsInput {...rest} disabled={disabled} onClick={onClick}>
+        {valores.map((v) => <Pill key={v} disabled={disabled}>{vistos.get(v)?.label ?? v}</Pill>)}
+        <PillsInput.Field {...inputProps} value="" readOnly placeholder={undefined} />
+      </PillsInput>
+    );
+  }
   return (
-    <Combobox opened={aberto && !disabled} onOpenedChange={setAberto} maxDropdownHeight={maxDropdownHeight} disabled={disabled} onOptionSubmit={escolher}>
+    <Combobox opened={aberto && !disabled} onOpenedChange={setAberto} maxDropdownHeight={maxDropdownHeight} disabled={disabled} onOptionSubmit={semRepetir(escolher, onRetry)}>
       <Combobox.Anchor>
         <PillsInput
           {...rest}
@@ -96,7 +106,7 @@ export function MultiSelect(props: MultiSelectProps) {
         </PillsInput>
       </Combobox.Anchor>
       <Combobox.Dropdown>
-        <ComboboxOptions grupos={visiveis} escolhidos={valores} vazio={nothingFoundMessage} />
+        <ComboboxOptions grupos={visiveis} escolhidos={valores} vazio={nothingFoundMessage} loading={loading} loadError={loadError} onRetry={onRetry} />
       </Combobox.Dropdown>
     </Combobox>
   );

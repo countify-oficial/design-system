@@ -25,7 +25,7 @@ export interface AlertOwnProps extends StylesApiProps<"root" | "icon" | "body" |
 
 export type AlertProps<C extends ElementType = "div"> = PolymorphicProps<C, AlertOwnProps>;
 
-const iconePadrao: Record<Tone, IconName> = { accent: "info", down: "alert", warn: "alert", up: "check", gray: "wifi" };
+const iconePadrao: Record<Tone, IconName> = { accent: "info", down: "error", warn: "alert", up: "check", gray: "wifi" };
 
 /** Aviso num cartão: erro, informação ou situação. Erro e alerta são anunciados na hora (role="alert"). */
 export function Alert<C extends ElementType = "div">(props: AlertProps<C>) {

@@ -49,6 +49,7 @@ export { Drawer, type DrawerPosition, type DrawerProps } from "./Drawer/Drawer";
 export { EmptyState, type EmptyStateOwnProps, type EmptyStateProps } from "./EmptyState/EmptyState";
 export { Fieldset, type FieldsetProps } from "./Fieldset/Fieldset";
 export { FilterBar, type FilterBarProps } from "./FilterBar/FilterBar";
+export { FilterSelect, type FilterSelectProps } from "./FilterSelect/FilterSelect";
 export { FilterChip, type FilterChipOwnProps, type FilterChipProps } from "./FilterChip/FilterChip";
 export { FileButton, type FileButtonProps } from "./FileButton/FileButton";
 export { FileIcon, type FileIconProps } from "./FileIcon/FileIcon";

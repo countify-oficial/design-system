@@ -13,6 +13,10 @@
   line-height: var(--cf-line-height);
 }
 
+.root[data-color="down"] {
+  background-color: var(--tone-tint);
+}
+
 .icon {
   display: inline-flex;
   flex: none;

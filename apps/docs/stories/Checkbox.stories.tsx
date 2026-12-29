@@ -35,3 +35,4 @@ function SelecionarTodos() {
   );
 }
 export const ListaComCaixas: Story = { name: "Lista com caixas (mockup)", render: () => <SelecionarTodos /> };
+export const SoLeitura: Story = { name: "Só leitura (readOnly)", args: { readOnly: true, defaultChecked: true } };

@@ -23,7 +23,7 @@ describe("cores", () => {
     const fundos: ColorRole[] = ["bg", "card", "sheet", "field"];
     const pares: [ColorRole, ColorRole][] = [
       ...textos.flatMap((t) => fundos.map((f): [ColorRole, ColorRole] => [t, f])),
-      ["onButton", "button"], ["bg", "down"], ["accent", "accentTint"], ["up", "upTint"], ["warn", "warnTint"], ["bg", "text"], ["label", "chip"],
+      ["onButton", "button"], ["bg", "down"], ["accent", "accentTint"], ["up", "upTint"], ["warn", "warnTint"], ["down", "downTint"], ["text", "downTint"], ["text2", "downTint"], ["bg", "text"], ["label", "chip"],
     ];
     for (const [t, f] of pares) expect(contrast(c[t], c[f]), `${t} sobre ${f}`).toBeGreaterThanOrEqual(4.5);
   });

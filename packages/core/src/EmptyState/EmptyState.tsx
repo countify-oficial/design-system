@@ -31,7 +31,7 @@ export function EmptyState<C extends ElementType = "div">(props: EmptyStateProps
   const messages = useMessages();
   const { component, variant = "empty", icon, title, description, children, onRetry, className, style, classNames, styles, ...rest } = useComponentProps("EmptyState", {}, props);
   const erro = variant === "error";
-  const simbolo = icon ?? (erro ? <Icon name="alert" /> : undefined);
+  const simbolo = icon ?? (erro ? <Icon name="error" /> : undefined);
   const titulo = title ?? (erro ? messages.loadFailed : undefined);
   const tentar = erro && onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{messages.retry}</Button>;
   const getStyles = useStyles("EmptyState", classes, { className, style, classNames, styles });

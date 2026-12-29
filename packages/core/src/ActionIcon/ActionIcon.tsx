@@ -4,7 +4,7 @@ import type { ElementType, ReactNode } from "react";
 import { Loader } from "../Loader/Loader";
 import type { PolymorphicProps } from "../polymorphic";
 import { colorVar, useStyles, type StylesApiProps } from "../styles";
-import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
+import { paradoComFoco, UnstyledButton } from "../UnstyledButton/UnstyledButton";
 import classes from "./ActionIcon.module.css";
 
 /** subtle: sem fundo (Voltar); default: cartão com anel (Editar); filled: fundo de chip. */
@@ -40,11 +40,12 @@ export function ActionIcon<C extends ElementType = "button">(props: ActionIconPr
   return (
     <UnstyledButton
       component={component as ElementType}
-      disabled={disabled || loading}
+      disabled={disabled}
       aria-busy={loading || undefined}
       data-variant={variant}
       data-loading={loading || undefined}
       {...rest}
+      {...(loading && !disabled && paradoComFoco)}
       {...getStyles("root", {
         "--ai-size": `var(--cf-button-height-${size})`,
         "--ai-radius": `var(--cf-radius-${radius})`,

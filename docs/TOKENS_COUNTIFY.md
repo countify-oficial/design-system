@@ -49,6 +49,7 @@ Origem: **cores** (índices da lista `MODOS[modo]["cores"]`). Contraste mínimo 
 | scrim | #C9CFD8 | #020617 | véu |
 | sheet | #F4F6FA | #111827 | folha |
 | upTint | #E9F7F0 | #16372F | tinta-verde |
+| downTint | #FDEDEE | #541710 | fundo do aviso de erro (item 54) |
 | button / onButton | #225BA5 / #FFFFFF | #225BA5 / #FFFFFF | `botao`, `botao_txt` |
 
 Aprovado em 11/12/2026 (fora da tabela `MODOS`): no escuro, `bg` #070B13 (o Marinho da marca mais escuro, no mesmo
@@ -185,7 +186,7 @@ Valores que a identidade já usa, agora com nome nos tokens:
 17. **Blocos do "Carregando"** (`skeletonStat`): o cartão de número tem blocos de 96 × 16, 140 × 32 e 112 × 16, com
     canto de 4 (a cor era a da divisória; agora é a do chip, ver 42). Origem: **mockup** `X-DocEstados`.
 18. **Tons** (`tones`): para Badge, ThemeIcon, Avatar, Alert e Progress, cada tom junta três papéis que já existem:
-    texto, fundo claro e fundo cheio. A queda não tem tinta na identidade, então o fundo claro dela é o do chip.
+    texto, fundo claro e fundo cheio. A queda não tem tinta na identidade; desde 28/12/2026 usa a `downTint` (item 54).
 19. **Linha compacta de 56** (`compactRowHeight`): lista com caixas e interruptor (**mockup** `X-DocComponentes`) e o
     cabeçalho do acordeão (**0.1.0**).
 20. **Espaço entre letras do rótulo** (`overlineTracking`): 0,08 em no rótulo de seção em maiúsculas. Origem: **0.1.0**.
@@ -386,3 +387,9 @@ Valores que a identidade já usa, agora com nome nos tokens:
     com um fio da `scrim` do modo escuro por dentro e por fora. As cores são as mesmas nos dois modos, porque ficam por
     cima da imagem: traço no `text` do modo escuro e, ao ler, no `up` dele; o selo, no `up` do modo claro com letra
     `onButton`, tamanho `lg`. O desenho tinha outros dois verdes; valem os da marca.
+54. **Erro com cor e ícone próprios** (aprovado pelo dono em 28/12/2026): `downTint`, o fundo claro do tom de queda, usa os
+    extremos da escala vermelha que já existia (`red` 0 no claro, 9 no escuro). O ícone `error` é um octógono no traço do
+    conjunto, para o erro não se confundir com o triângulo da atenção sem depender da cor.
+55. **Estados mais visíveis** (28/12/2026), sem valor novo: `--cf-pressed-opacity` leva para a web o `pressedOpacity` 0,8 do
+    celular, só no toque; o trilho do interruptor desligado usa `controlBorder` (item 40), para passar de 3:1; a opção
+    alcançada pelas setas, no menu e nas listas, ganha por dentro o anel da cor principal.

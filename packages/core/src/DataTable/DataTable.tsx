@@ -4,6 +4,7 @@ import type { Spacing } from "@countify-oficial/tokens";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ActionBar } from "../ActionBar/ActionBar";
 import { ActionIcon } from "../ActionIcon/ActionIcon";
+import { Button } from "../Button/Button";
 import { CheckboxItem as Checkbox } from "../Checkbox/Checkbox";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { Icon } from "../Icon/Icon";
@@ -268,6 +269,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
   };
   // na ficha, a linha sem valor não diz nada: some. O traço é como os apps marcam o vazio na tabela
   const semValor = (v: ReactNode) => !hasContent(v) || v === "—";
+  const celula = (c: DataTableColumn<T>, row: T) => {
+    const valor = conteudo(c, row);
+    return (
+      <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} data-no-value={semValor(valor) || undefined} numeric={c.numeric}>
+        {dica(c)}
+        {valor}
+      </Table.Td>
+    );
+  };
   const abrir = onRowClick
     ? (row: T) => (e: MouseEvent<HTMLTableRowElement>) => {
         // a caixa de marcar e os botões e links da linha fazem só o que é deles; no teclado, o nome da linha é o botão que abre
@@ -486,10 +496,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                             {onRowClick ? <UnstyledButton onClick={() => onRowClick(row)}>{conteudo(c, row)}</UnstyledButton> : conteudo(c, row)}
                           </Table.Th>
                         ) : (
-                          <Table.Td key={c.key} {...papel("cell")} {...estreita(c)} data-no-value={semValor(conteudo(c, row)) || undefined} numeric={c.numeric}>
-                            {dica(c)}
-                            {conteudo(c, row)}
-                          </Table.Td>
+                          celula(c, row)
                         ),
                       )}
                       {/* no fim: os seletores de posição da tabela (coluna fixa) não o contam; na ficha, o CSS o põe em cima */}
@@ -542,7 +549,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
               {...getStyles("pageSize")}
             />
           )}
-          <span>
+          {/* trocar de página muda a tabela inteira sem mexer no foco: a faixa nova é anunciada */}
+          <span aria-live="polite">
             {messages.pageRange(
               formatNumber((pagina - 1) * porPagina + 1, { locale }),
               formatNumber(Math.min(pagina * porPagina, linhas), { locale }),
@@ -562,6 +570,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
               {/* ao sair, a barra some sem o "0 selecionadas" */}
               {escolhidas.length > 0 && <span className={classes.selectedCount}>{messages.selectedCount(escolhidas.length)}</span>}
               {actions}
+              {/* no fim: sem espaço, é a primeira a ir para o ⋯ */}
+              {escolhidas.length > 0 && <Button variant="subtle" onClick={() => setEscolhidas([])}>{messages.clearSelection}</Button>}
             </ActionBar>
           )}
         </>

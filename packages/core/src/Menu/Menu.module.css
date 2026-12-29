@@ -37,6 +37,12 @@
   background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
 }
 
+/* pelo teclado, o véu sozinho quase não aparece: ganha o anel do foco, por dentro */
+.item:focus-visible {
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: calc(-1 * var(--cf-focus-ring-width));
+}
+
 .item[data-disabled] {
   opacity: var(--cf-disabled-opacity);
 }

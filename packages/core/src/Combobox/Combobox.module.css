@@ -70,6 +70,12 @@
   background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
 }
 
+/* pelo teclado, o véu sozinho quase não aparece: ganha o anel do foco, por dentro */
+.option[data-active="keyboard"] {
+  outline: var(--cf-focus-ring-width) solid var(--cf-color-accent);
+  outline-offset: calc(-1 * var(--cf-focus-ring-width));
+}
+
 .option[aria-selected="true"] {
   color: var(--cf-color-accent);
   font-weight: var(--cf-font-weight-medium);

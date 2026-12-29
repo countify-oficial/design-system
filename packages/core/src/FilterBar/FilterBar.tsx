@@ -2,9 +2,10 @@ import { useMediaQuery, useScreenScale } from "@countify-oficial/hooks";
 import { hasContent, useComponentProps, useMessages } from "@countify-oficial/provider";
 import { breakpoints } from "@countify-oficial/tokens";
 import { useMergeRefs } from "@floating-ui/react";
-import { Children, useEffect, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { Children, createContext, useEffect, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { Button } from "../Button/Button";
 import { Drawer } from "../Drawer/Drawer";
+import { Stack } from "../Stack/Stack";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./FilterBar.module.css";
 
@@ -13,7 +14,7 @@ export interface FilterBarProps extends StylesApiProps<"root" | "search" | "acti
   search?: ReactNode;
   /** Os filtros, em linha: FilterChip. Abaixo de 600, vão para a folha. */
   children?: ReactNode;
-  /** O que a folha mostra no lugar dos mesmos filtros: campos com rótulo (Select, NativeSelect). */
+  /** O que a folha mostra no lugar dos mesmos filtros: campos com rótulo (Select, NativeSelect). Com FilterSelect não precisa: ele vira campo sozinho. */
   sheet?: ReactNode;
   /** Quantos filtros estão aplicados: "Filtros (2)". Padrão: 0. */
   count?: number | undefined;
@@ -26,6 +27,9 @@ export interface FilterBarProps extends StylesApiProps<"root" | "search" | "acti
   /** O botão que fecha a folha ("Ver 12 lojas"). Padrão: "Aplicar" do provider. */
   applyLabel?: ReactNode;
 }
+
+/** Dentro da folha: o FilterSelect vira campo com rótulo. */
+export const NaFolha = createContext(false);
 
 /** Busca e filtros de uma lista: em linha quando a barra tem 600 ou mais de largura; abaixo disso, um botão abre os filtros numa folha. Os filtros valem na hora. */
 export function FilterBar(props: FilterBarProps) {
@@ -78,7 +82,7 @@ export function FilterBar(props: FilterBarProps) {
           </>
         }
       >
-        {sheet ?? children}
+        <NaFolha value>{sheet ?? <Stack>{children}</Stack>}</NaFolha>
       </Drawer>
     </div>
   );

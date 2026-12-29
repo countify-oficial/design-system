@@ -39,6 +39,7 @@ const usos: Record<ColorRole, string> = {
   down: "Queda, erro e ação que apaga (Excluir).",
   warn: "Aviso que pede atenção, mas não é erro.",
   warnTint: "Fundo claro de um aviso de atenção.",
+  downTint: "Fundo claro de um aviso de erro.",
   divider: "Linha entre linhas de tabela e entre seções; contorno do cartão.",
   border: "Contorno fino de caixa, como o trilho do interruptor.",
   borderStrong: "Trilho do controle deslizante, do progresso e das etapas; barra de rolagem.",

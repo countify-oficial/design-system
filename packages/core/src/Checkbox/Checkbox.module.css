@@ -116,3 +116,7 @@
   color: var(--cf-color-down);
   font-size: var(--cf-font-size-sm);
 }
+
+.root[data-readonly] :is(.input, .label) {
+  cursor: default;
+}

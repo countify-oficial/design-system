@@ -36,6 +36,11 @@ export interface CountifyMessages {
   clearSearch: string;
   /** lista vazia da busca */
   nothingFound: string;
+  /** a lista de um campo de escolha enquanto o app busca as opções, e quando a busca falha (o botão é `retry`) */
+  searching: string;
+  searchFailed: string;
+  /** FilterSelect: a opção que não filtra */
+  all: string;
   /** botão de tirar uma etiqueta (Pill) */
   remove: (rotulo: string) => string;
   /** TagsInput com sortable ou editable: o tipo da etiqueta que recebe o foco, o aviso de que ela mudou de lugar e o nome do campo que a renomeia */
@@ -144,6 +149,8 @@ export interface CountifyMessages {
   selectRow: (rotulo: string) => string;
   selectPageRows: string;
   selectedCount: (n: number) => string;
+  /** DataTable: o botão da barra que tira todas as marcas, também as de outras páginas */
+  clearSelection: string;
   selectionActions: string;
   /** DataTable em lista (narrowLayout): o campo de ordenar e cada opção dele */
   sortBy: string;
@@ -234,6 +241,9 @@ export const defaultMessages: CountifyMessages = {
   search: "Buscar",
   clearSearch: "Limpar busca",
   nothingFound: "Nada encontrado",
+  searching: "Buscando…",
+  searchFailed: "Não foi possível buscar",
+  all: "Todos",
   remove: (rotulo) => `Remover ${rotulo}`,
   tag: "etiqueta",
   tagMoved: (rotulo, posicao, total) => `${rotulo}: posição ${posicao} de ${total}`,
@@ -309,6 +319,7 @@ export const defaultMessages: CountifyMessages = {
   noChange: "sem variação",
   selectRow: (rotulo) => `Selecionar ${rotulo}`,
   selectPageRows: "Selecionar todas desta página",
+  clearSelection: "Desmarcar",
   selectedCount: (n) => (n === 1 ? "1 selecionada" : `${n} selecionadas`),
   selectionActions: "Ações das linhas selecionadas",
   sortBy: "Ordenar por",

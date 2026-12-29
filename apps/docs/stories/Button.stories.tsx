@@ -1,6 +1,7 @@
 import { Button, Group, Icon, Kbd, Menu, Stack, Text, type ButtonColor, type ButtonVariant } from "@countify-oficial/core";
 import type { Size } from "@countify-oficial/tokens";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { fn } from "storybook/test";
 
 const meta = {
@@ -56,6 +57,22 @@ export const Estados: Story = {
     </Group>
   ),
 };
+
+function Salvar() {
+  const [salvando, setSalvando] = useState(false);
+  return (
+    <Button
+      loading={salvando}
+      onClick={() => {
+        setSalvando(true);
+        setTimeout(() => setSalvando(false), 2000);
+      }}
+    >
+      Salvar
+    </Button>
+  );
+}
+export const SalvarCarregando: Story = { name: "Salvar carregando: o foco fica no botão", render: () => <Salvar /> };
 
 export const ComIcones: Story = {
   name: "Com ícones (seções)",

@@ -28,7 +28,7 @@
   height: var(--cf-switch-height);
   padding: 0 calc((var(--cf-switch-height) - var(--cf-switch-thumb)) / 2);
   border-radius: calc(var(--cf-switch-height) / 2);
-  background-color: var(--cf-color-border);
+  background-color: var(--cf-color-control-border); /* 3:1 sobre o cartão (WCAG 1.4.11) */
   transition: background-color var(--cf-duration-base) var(--cf-easing-out);
 }
 
@@ -100,4 +100,8 @@
     width: 100%;
     height: var(--cf-touch-target);
   }
+}
+
+.root[data-readonly] :is(.input, .label) {
+  cursor: default;
 }

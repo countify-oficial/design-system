@@ -16,3 +16,4 @@ export const Grupo: Story = {
   ),
 };
 export const EmLinha: Story = { name: "Em linha", render: () => <Radio.Group label="Gráfico" orientation="row" gap="lg" defaultValue="linha"><Radio value="linha" label="Linha" /><Radio value="barra" label="Barras" /></Radio.Group> };
+export const SoLeitura: Story = { name: "Só leitura (readOnly no grupo)", render: () => <Radio.Group label="Tipo" readOnly defaultValue="loja"><Radio value="loja" label="Loja" /><Radio value="deposito" label="Depósito" /></Radio.Group> };

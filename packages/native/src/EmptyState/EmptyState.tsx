@@ -31,7 +31,7 @@ export function EmptyState(props: EmptyStateProps) {
   const messages = useMessages();
   const { variant = "empty", icon, title, description, children, onRetry, style, testID } = useComponentProps("EmptyState", {}, props);
   const erro = variant === "error";
-  const simbolo = icon ?? (erro ? <Icon name="alert" /> : undefined);
+  const simbolo = icon ?? (erro ? <Icon name="error" /> : undefined);
   const titulo = title ?? (erro ? messages.loadFailed : undefined);
   const tentar = erro && onRetry && <Button variant="outline" size="sm" onPress={onRetry}>{messages.retry}</Button>;
   const { colors: c } = useCountifyTheme();

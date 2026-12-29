@@ -47,6 +47,7 @@ const light = {
   up: green[6],
   upTint: green[0],
   down: red[6],
+  downTint: red[0],
   warn: amber[6],
   warnTint: amber[0],
   divider: "#D0D5DD", // aprovado em 11/12/2026: a linha no tom da borda; com gray[1] o cartão e a tabela sumiam no branco
@@ -87,6 +88,7 @@ const dark: SchemeColors = {
   up: green[3],
   upTint: green[9],
   down: red[3],
+  downTint: red[9],
   warn: amber[3],
   warnTint: amber[9],
   divider: gray[7],
@@ -114,6 +116,6 @@ export const tones = {
   accent: { c: "accent", tint: "accentTint", fill: "accent" },
   up: { c: "up", tint: "upTint", fill: "up" },
   // a identidade não tem tinta de queda: o fundo claro é o do chip
-  down: { c: "down", tint: "chip", fill: "down" },
+  down: { c: "down", tint: "downTint", fill: "down" },
   warn: { c: "warn", tint: "warnTint", fill: "warn" },
 } as const satisfies Record<Tone, { c: ColorRole; tint: ColorRole; fill: ColorRole }>;

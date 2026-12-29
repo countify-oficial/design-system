@@ -109,6 +109,7 @@ export function createCssVariables(): string {
     decl("transition-scale", transition.scale),
     ...eachLinha("focus-ring", focusRing),
     decl("disabled-opacity", state.disabledOpacity),
+    decl("pressed-opacity", state.pressedOpacity),
     decl("hover-veil", state.hoverVeil),
     decl("pulse-opacity", state.pulseOpacity),
     decl("scrim-opacity", state.scrimOpacity),

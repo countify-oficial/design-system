@@ -18,6 +18,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -27,9 +28,11 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { ANUNCIO } from "../anuncio";
 import { Icon } from "../Icon/Icon";
 import { usePopoverBase, type PopoverBase } from "../Popover/usePopover";
 import { sizeValue, useStyles, type StylesApiProps } from "../styles";
+import { VisuallyHidden } from "../VisuallyHidden/VisuallyHidden";
 import inputClasses from "../Input/Input.module.css";
 import classes from "./Combobox.module.css";
 
@@ -55,6 +58,11 @@ interface Contexto {
   aberto: boolean;
   setAberto: (v: boolean) => void;
   ativo: number | null;
+  /** A ativa veio das setas, e não do mouse. */
+  peloTeclado: boolean;
+  setPeloTeclado: (v: boolean) => void;
+  /** O que o leitor de tela ouve no lugar das opções. */
+  avisar: (v: ReactNode) => void;
   base: PopoverBase;
   getReferenceProps: (p?: Record<string, unknown>) => Record<string, unknown>;
   getFloatingProps: (p?: Record<string, unknown>) => Record<string, unknown>;
@@ -105,6 +113,7 @@ export function ComboboxTarget({
       ...children.props,
       ref,
       onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+        c.setPeloTeclado(true);
         // a opção marcada vem antes do campo: o Enter do TagsInput vê o defaultPrevented e não cria o texto digitado
         if (e.key === "Enter" && c.aberto && c.ativo !== null) {
           e.preventDefault();
@@ -249,13 +258,14 @@ export function ComboboxOption(props: ComboboxOptionProps) {
       data-description={comDescricao || undefined}
       aria-selected={!!selected}
       aria-disabled={disabled || undefined}
-      data-active={ativo || undefined}
+      data-active={ativo ? (c.peloTeclado ? "keyboard" : true) : undefined}
       // sem `active`: o Floating UI trocaria o id da ativa e o aria-activedescendant apontaria para um id que não existe
       {...c.getItemProps({
         ...rest,
         selected: !!selected,
         // mantém o foco no campo ao clicar
         onMouseDown: (e: React.MouseEvent) => e.preventDefault(),
+        onPointerMove: () => c.setPeloTeclado(false),
         onClick: (e: React.MouseEvent<HTMLDivElement>) => {
           onClick?.(e);
           if (!disabled) c.enviar(value);
@@ -302,9 +312,23 @@ export function ComboboxGroup({
   );
 }
 
-/** Mensagem quando nada bate com a busca. */
+/** Mensagem no lugar das opções (nada encontrado, buscando, a busca falhou), também anunciada. */
 export function ComboboxEmpty({ children }: { children?: ReactNode }) {
-  return <div className={classes["empty"]}>{children}</div>;
+  const { avisar } = useComboboxContext();
+  useEffect(() => {
+    // depois da região de aviso, que nasce junto com a lista
+    const espera = setTimeout(() => avisar(children), ANUNCIO);
+    return () => {
+      clearTimeout(espera);
+      avisar(null);
+    };
+  }, [avisar, children]);
+  // uma lista (listbox) só pode ter opções: a mensagem é uma que não se escolhe
+  return (
+    <div role="option" aria-selected={false} aria-disabled className={classes["empty"]} onMouseDown={(e) => e.preventDefault()}>
+      {children}
+    </div>
+  );
 }
 
 /** A base dos campos de escolha (Select, Autocomplete, MultiSelect, TagsInput…): alvo, lista, opções, grupos e vazio. */
@@ -336,6 +360,8 @@ function ComboboxRoot(props: ComboboxProps) {
   });
   const elementos = useRef<(HTMLElement | null)[]>([]);
   const [ativo, setAtivo] = useState<number | null>(null);
+  const [peloTeclado, setPeloTeclado] = useState(false);
+  const [aviso, avisar] = useState<ReactNode>(null);
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
     [
       useRole(base.context, { role, enabled: !inline }),
@@ -361,6 +387,9 @@ function ComboboxRoot(props: ComboboxProps) {
         aberto: inline || aberto,
         setAberto,
         ativo,
+        peloTeclado,
+        setPeloTeclado,
+        avisar,
         base,
         getReferenceProps,
         getFloatingProps,
@@ -373,6 +402,7 @@ function ComboboxRoot(props: ComboboxProps) {
       }}
     >
       {children}
+      {(inline || aberto) && <VisuallyHidden aria-live="polite">{aviso}</VisuallyHidden>}
     </ComboboxContext>
   );
 }

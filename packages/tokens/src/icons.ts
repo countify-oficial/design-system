@@ -26,6 +26,8 @@ export const icons = {
   "eye-off": '<path d="M2 11s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="11" cy="11" r="2.5"/><path d="M3 3l16 16"/>',
   help: '<circle cx="11" cy="11" r="8"/><path d="M8.8 8.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 2-2.2 3.2M11 15.4v.01"/>',
   info: '<circle cx="11" cy="11" r="8"/><path d="M11 10v5M11 7v.01"/>',
+  /** erro: o octógono, para não se confundir com o triângulo da atenção */
+  error: '<path d="M7.7 3h6.6L19 7.7v6.6L14.3 19H7.7L3 14.3V7.7zM11 7v4.5M11 15v.01"/>',
   alert: '<path d="M11 3l9 16H2zM11 9v4M11 16v.01"/>',
   clock: '<circle cx="11" cy="11" r="8"/><path d="M11 7v4l3 2"/>',
   calendar: '<rect x="3" y="5" width="16" height="14" rx="2"/><path d="M3 9h16M7 3v4M15 3v4"/>',

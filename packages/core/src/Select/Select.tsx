@@ -3,7 +3,7 @@ import { allItems, filterCombobox, parseComboboxData, useComponentProps, useMess
 import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
 import { CloseButton } from "../CloseButton/CloseButton";
 import { Combobox } from "../Combobox/Combobox";
-import { ComboboxOptions } from "../Combobox/Options";
+import { ComboboxOptions, semRepetir, type ComboboxSearchState } from "../Combobox/Options";
 import { useVistos } from "../Combobox/vistos";
 import { Icon } from "../Icon/Icon";
 import { InputBase, type InputBaseOwnProps } from "../Input/Input";
@@ -11,7 +11,7 @@ import type { PolymorphicProps } from "../polymorphic";
 
 export type SelectProps = PolymorphicProps<
   "input",
-  Omit<InputBaseOwnProps, "rightSection"> & {
+  Omit<InputBaseOwnProps, "rightSection"> & ComboboxSearchState & {
     data: ComboboxData;
     value?: string | null | undefined;
     defaultValue?: string | null | undefined;
@@ -44,7 +44,7 @@ export function Select(props: SelectProps) {
   const messages = useMessages();
   const {
     data, value, defaultValue, onChange, searchable, clearable, allowDeselect = true, nothingFoundMessage = messages.nothingFound, limit, onSearchChange, filter = true, maxDropdownHeight, withCheckIcon,
-    renderOption, disabled, readOnly, onBlur, onClick, onFocus, onKeyDown, ...rest
+    renderOption, loading, loadError, onRetry, disabled, readOnly, onBlur, onClick, onFocus, onKeyDown, ...rest
   } = useComponentProps("Select", {}, props);
   const grupos = useMemo(() => parseComboboxData(data), [data]);
   const itens = useMemo(() => allItems(grupos), [grupos]);
@@ -70,11 +70,11 @@ export function Select(props: SelectProps) {
       role={searchable ? "combobox" : "select"}
       maxDropdownHeight={maxDropdownHeight}
       disabled={disabled}
-      onOptionSubmit={(v) => {
+      onOptionSubmit={semRepetir((v) => {
         setValor(allowDeselect && v === valor ? null : v);
         setBusca(null);
         setAberto(false);
-      }}
+      }, onRetry)}
     >
       <Combobox.Target>
         <InputBase
@@ -112,7 +112,7 @@ export function Select(props: SelectProps) {
         />
       </Combobox.Target>
       <Combobox.Dropdown>
-        <ComboboxOptions grupos={visiveis} escolhidos={valor === null ? [] : [valor]} vazio={nothingFoundMessage} withCheckIcon={withCheckIcon} renderOption={renderOption} />
+        <ComboboxOptions grupos={visiveis} escolhidos={valor === null ? [] : [valor]} vazio={nothingFoundMessage} withCheckIcon={withCheckIcon} renderOption={renderOption} loading={loading} loadError={loadError} onRetry={onRetry} />
       </Combobox.Dropdown>
     </Combobox>
   );

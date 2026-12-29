@@ -155,9 +155,13 @@ describe("Pagination", () => {
     await user.click(screen.getByRole("button", { name: "Próxima página" }));
     expect(aoMudar).toHaveBeenLastCalledWith(6);
     await user.click(screen.getByRole("button", { name: "Página 10" }));
-    expect(
-      screen.getByRole("button", { name: "Próxima página" }),
-    ).toHaveProperty("disabled", true);
+    // no fim, a seta não faz nada e continua com o foco
+    const proxima = screen.getByRole("button", { name: "Próxima página" });
+    expect(proxima.getAttribute("aria-disabled")).toBe("true");
+    aoMudar.mockClear();
+    await user.click(proxima);
+    expect(aoMudar).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(proxima);
     await semViolacoes(container);
   });
 

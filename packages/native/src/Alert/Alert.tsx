@@ -22,7 +22,7 @@ export interface AlertProps {
   testID?: string | undefined;
 }
 
-const iconePadrao: Record<Tone, IconName> = { accent: "info", down: "alert", warn: "alert", up: "check", gray: "wifi" };
+const iconePadrao: Record<Tone, IconName> = { accent: "info", down: "error", warn: "alert", up: "check", gray: "wifi" };
 
 /** Aviso num cartão: erro, informação ou situação. Erro e alerta são anunciados na hora. */
 export function Alert(props: AlertProps) {
@@ -37,7 +37,7 @@ export function Alert(props: AlertProps) {
       accessibilityRole={urgente ? "alert" : "summary"}
       accessibilityLiveRegion={urgente ? "assertive" : "polite"}
       style={[
-        { flexDirection: "row", alignItems: "flex-start", gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: c.card, borderWidth: borderWidth.thin, borderColor: c.divider },
+        { flexDirection: "row", alignItems: "flex-start", gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: color === "down" ? c.downTint : c.card, borderWidth: borderWidth.thin, borderColor: c.divider },
         tema,
         style,
       ]}

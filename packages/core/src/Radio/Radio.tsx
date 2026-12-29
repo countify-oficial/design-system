@@ -4,6 +4,7 @@ import type { Size } from "@countify-oficial/tokens";
 import { createContext, useContext, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from "react";
 import classes from "../Checkbox/Checkbox.module.css";
 import { ChoiceGroup, type ChoiceGroupOwnProps } from "../ChoiceGroup/ChoiceGroup";
+import { soLeitura } from "../readOnlyChoice";
 import { useStyles, type StylesApiProps } from "../styles";
 
 export interface RadioProps
@@ -15,7 +16,7 @@ export interface RadioProps
   labelPosition?: "right" | "left" | undefined;
 }
 
-const GrupoDeRadios = createContext<{ valor: string | null; escolher: (v: string) => void; nome: string } | null>(null);
+const GrupoDeRadios = createContext<{ valor: string | null; escolher: (v: string) => void; nome: string; readOnly: boolean | undefined } | null>(null);
 
 /** Opção de escolha única. Dentro de Radio.Group, escolhe pelo value. */
 export function RadioItem(props: RadioProps) {
@@ -28,8 +29,8 @@ export function RadioItem(props: RadioProps) {
     ? { name: grupo.nome, checked: grupo.valor === String(value), onChange: (e: ChangeEvent<HTMLInputElement>) => { grupo.escolher(String(value)); onChange?.(e); } }
     : { name, checked, onChange };
   return (
-    <div data-label-position={labelPosition} data-disabled={disabled || undefined} {...getStyles("root", { "--check-size": `var(--cf-icon-size-${size})` })}>
-      <input id={campo} type="radio" value={value} disabled={disabled} aria-describedby={hasContent(description) ? `${campo}-description` : undefined} {...rest} {...doGrupo} {...getStyles("input")} />
+    <div data-label-position={labelPosition} data-disabled={disabled || undefined} data-readonly={grupo?.readOnly || undefined} {...getStyles("root", { "--check-size": `var(--cf-icon-size-${size})` })}>
+      <input id={campo} type="radio" value={value} disabled={disabled} aria-describedby={hasContent(description) ? `${campo}-description` : undefined} {...rest} {...doGrupo} {...soLeitura(grupo?.readOnly)} {...getStyles("input")} />
       {(hasContent(label) || hasContent(description)) && (
         <div {...getStyles("body")}>
           {hasContent(label) && <label htmlFor={campo} {...getStyles("label")}>{label}</label>}
@@ -47,16 +48,18 @@ export type RadioGroupProps = ChoiceGroupOwnProps &
     onChange?: ((value: string) => void) | undefined;
     /** name dos radios (formulários). Padrão: um id. */
     name?: string | undefined;
+    /** Só leitura: mostra a marca e recebe o foco, sem mudar. Para quem pode ver e não pode alterar. */
+    readOnly?: boolean | undefined;
   };
 
 /** Grupo de opções de escolha única (setas do teclado andam entre elas). */
 export function RadioGroup(props: RadioGroupProps) {
-  const { value, defaultValue, onChange, name, ...rest } = useComponentProps("RadioGroup", {}, props);
+  const { value, defaultValue, onChange, name, readOnly, ...rest } = useComponentProps("RadioGroup", {}, props);
   const nome = useId(name);
   const [valor, setValor] = useControllableState<string | null>({ value, defaultValue: defaultValue ?? null, onChange: (v) => v !== null && onChange?.(v) });
   return (
-    <GrupoDeRadios value={{ valor, escolher: setValor, nome }}>
-      <ChoiceGroup name="RadioGroup" role="radiogroup" {...rest} />
+    <GrupoDeRadios value={{ valor, escolher: setValor, nome, readOnly }}>
+      <ChoiceGroup name="RadioGroup" role="radiogroup" aria-readonly={readOnly || undefined} {...rest} />
     </GrupoDeRadios>
   );
 }

@@ -17,7 +17,7 @@ describe("ActionIcon e CloseButton", () => {
   it("loading troca o ícone pelo girador e desliga", () => {
     render(<ActionIcon aria-label="Salvar" loading><Icon name="bookmark" /></ActionIcon>);
     const b = screen.getByRole("button", { name: "Salvar" });
-    expect(b.hasAttribute("disabled")).toBe(true);
+    expect(b.getAttribute("aria-disabled")).toBe("true");
     expect(b.querySelector("svg")).toBeNull();
   });
 

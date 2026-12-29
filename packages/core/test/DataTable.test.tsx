@@ -215,7 +215,7 @@ describe("DataTable", () => {
 
   it("seleção controlada: as caixas seguem selectedIds; a barra sai sem a contagem", async () => {
     const { container, rerender } = render(<DataTable columns={colunas} rows={lojas} getRowId={id} selectable selectedIds={["2"]} onSelectedIdsChange={() => undefined} actions="Mover" />);
-    expect(screen.getByRole("toolbar").textContent).toBe("1 selecionadaMover");
+    expect(screen.getByRole("toolbar").textContent).toBe("1 selecionadaMoverDesmarcar");
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Selecionar Ávila Centro" }).checked).toBe(true);
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Brisa" }));
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Selecionar Brisa" }).checked).toBe(false);

@@ -149,6 +149,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Textarea | ok | ok | adaptado | no celular, sem autosize (o campo de várias linhas do sistema já cresce) |
 | PasswordInput | ok | ok | ok | |
 | FilterBar | ok | ok | N/A | no app do celular, monte com `SearchInput`, `FilterChip` e `Drawer` |
+| FilterSelect | ok | ok | N/A | filtro de uma escolha para a `FilterBar`, que também é só da web; no app do celular, monte com `FilterChip` e `Select` |
 | FormFooter | ok | ok | N/A | no app do celular, os botões ficam no fim da tela |
 | SearchInput | ok | ok | adaptado | no celular, sem atalho de teclado (`shortcut`) nem Esc (não há teclado físico); teclado do sistema com a tecla "buscar" |
 | NumberInput | ok | ok | adaptado | no celular, teclado numérico do sistema; sem setas do teclado |
@@ -166,9 +167,9 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
-| Checkbox (+ Group) | ok | ok | adaptado | na web, a caixa do sistema na cor de destaque (`accent-color`, como no mockup); no celular, desenhada (o React Native não tem caixa) |
-| Radio (+ Group) | ok | ok | adaptado | igual ao Checkbox |
-| Switch (+ Group) | ok | ok | adaptado | na web, desenhado com as medidas do mockup; no celular, o `Switch` do sistema nas cores da identidade, com a linha toda tocável |
+| Checkbox (+ Group) | ok | ok | adaptado | na web, a caixa do sistema na cor de destaque (`accent-color`, como no mockup); no celular, desenhada (o React Native não tem caixa); `readOnly` só na web |
+| Radio (+ Group) | ok | ok | adaptado | igual ao Checkbox; `readOnly` no grupo, só na web |
+| Switch (+ Group) | ok | ok | adaptado | na web, desenhado com as medidas do mockup; no celular, o `Switch` do sistema nas cores da identidade, com a linha toda tocável; `readOnly` só na web |
 | Chip (+ Group) | ok | ok | ok | |
 | SegmentedControl | ok | ok | adaptado | na web, setas do teclado entre as opções (são radios) |
 | Rating | ok | ok | ok | a estrela foi acrescentada ao conjunto de ícones (não existia na 0.1.0) |
@@ -205,10 +206,10 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Componente | Web | Electron | Celular | Motivo |
 |---|---|---|---|---|
 | Combobox | ok | ok | adaptado | na web, o padrão WAI-ARIA 1.2 (o foco fica no campo; `aria-activedescendant`); no celular, as opções abrem numa folha. `description` na opção: texto menor embaixo do rótulo; entra no nome lido da opção, nas duas plataformas |
-| Select | ok | ok | adaptado | no celular, o campo abre a folha com as opções (e a busca, com searchable); `description` em cada item de `data` aparece embaixo do rótulo e entra na busca, nas duas plataformas |
+| Select | ok | ok | adaptado | no celular, o campo abre a folha com as opções (e a busca, com searchable); `description` em cada item de `data` aparece embaixo do rótulo e entra na busca, nas duas plataformas; `loading`, `loadError` e `onRetry` (as opções vêm do servidor) só na web |
 | IconPicker | ok | ok | N/A | escolher ícone é tarefa de quem configura, no computador; no celular, use Select com os nomes |
-| MultiSelect | ok | ok | adaptado | igual ao Select (inclusive a `description` dos itens); a folha marca e desmarca sem fechar |
-| Autocomplete | ok | ok | adaptado | no celular, as sugestões aparecem logo abaixo do campo (não flutuam) |
+| MultiSelect | ok | ok | adaptado | igual ao Select (inclusive a `description` dos itens); a folha marca e desmarca sem fechar; `loading`, `loadError`, `onRetry` e `readOnly` só na web |
+| Autocomplete | ok | ok | adaptado | no celular, as sugestões aparecem logo abaixo do campo (não flutuam); `loading`, `loadError` e `onRetry` só na web |
 | TagsInput | ok | ok | adaptado | no celular, o "OK" do teclado cria a etiqueta; as sugestões ficam só na web. `sortable`, `lockedValues`, `pillDescription` e `editable` ainda só na web (no celular da web, arrasta com o dedo) |
 | Pill, PillsInput | ok | ok | ok | a `description` da Pill (texto menor depois do nome) ainda só na web |
 | ComboboxPopover | ok | ok | adaptado | no celular abre na folha (o "Chip de filtro" do mockup: "mostra a escolha e abre a folha") |

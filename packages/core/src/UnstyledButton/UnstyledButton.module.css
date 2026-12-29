@@ -20,3 +20,10 @@
 .root:is([data-disabled], [aria-disabled="true"]) {
   cursor: not-allowed;
 }
+
+/* no toque não há hover: o botão responde ao dedo */
+@media (hover: none) {
+  .root:active:not([data-disabled], [aria-disabled="true"]) {
+    opacity: var(--cf-pressed-opacity);
+  }
+}

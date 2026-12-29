@@ -3,6 +3,7 @@ import { hasContent, useComponentProps } from "@countify-oficial/provider";
 import type { Size } from "@countify-oficial/tokens";
 import { createContext, useContext, useEffect, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from "react";
 import { ChoiceGroup, type ChoiceGroupOwnProps } from "../ChoiceGroup/ChoiceGroup";
+import { soLeitura } from "../readOnlyChoice";
 import { useStyles, type StylesApiProps } from "../styles";
 import { LabelWithHelp } from "../HelpTip/HelpTip";
 import classes from "./Checkbox.module.css";
@@ -18,6 +19,8 @@ export interface CheckboxProps
   error?: ReactNode;
   /** Meio marcado (o "Selecionar todos" com só alguns). */
   indeterminate?: boolean | undefined;
+  /** Só leitura: mostra a marca e recebe o foco, sem mudar. Para quem pode ver e não pode alterar. */
+  readOnly?: boolean | undefined;
   /** Lado da caixa, o dos ícones: xs 16, sm 18, md 22, lg 28, xl 32. Padrão: xs (16): o 22 do mockup ficou grosseiro na tela (dono, 11/12/2026). */
   size?: Size | undefined;
   /** Rótulo à direita (padrão) ou à esquerda, com a caixa no fim da linha. */
@@ -33,7 +36,7 @@ const GrupoDeCaixas = createContext<Grupo | null>(null);
 /** Caixa de marcar com rótulo. Dentro de Checkbox.Group, marca pelo value. */
 export function CheckboxItem(props: CheckboxProps) {
   const grupo = useContext(GrupoDeCaixas);
-  const { label, description, help, helpLabel, error, indeterminate, size = "xs", labelPosition = "right", id, checked, onChange, value, disabled, className, style, classNames, styles, ...rest } =
+  const { label, description, help, helpLabel, error, indeterminate, size = "xs", labelPosition = "right", id, checked, onChange, value, disabled, readOnly, className, style, classNames, styles, ...rest } =
     useComponentProps("Checkbox", {}, props);
   const getStyles = useStyles("Checkbox", classes, { className, style, classNames, styles });
   const campo = useId(id);
@@ -44,7 +47,7 @@ export function CheckboxItem(props: CheckboxProps) {
   }, [campo, indeterminate]);
   const doGrupo = grupo && value !== undefined ? { checked: grupo.valor.includes(String(value)), onChange: (e: ChangeEvent<HTMLInputElement>) => { grupo.alternar(String(value)); onChange?.(e); } } : { checked, onChange };
   return (
-    <div data-label-position={labelPosition} data-disabled={disabled || undefined} {...getStyles("root", { "--check-size": `var(--cf-icon-size-${size})` })}>
+    <div data-label-position={labelPosition} data-disabled={disabled || undefined} data-readonly={readOnly || undefined} {...getStyles("root", { "--check-size": `var(--cf-icon-size-${size})` })}>
       <input
         id={campo}
         type="checkbox"
@@ -54,6 +57,8 @@ export function CheckboxItem(props: CheckboxProps) {
         aria-describedby={[hasContent(description) && `${campo}-description`, hasContent(error) && `${campo}-error`].filter(Boolean).join(" ") || undefined}
         {...rest}
         {...doGrupo}
+        aria-readonly={readOnly || undefined}
+        {...soLeitura(readOnly)}
         {...getStyles("input")}
       />
       {(hasContent(label) || hasContent(description) || hasContent(error)) && (

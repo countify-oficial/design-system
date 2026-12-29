@@ -11,7 +11,10 @@ export interface UnstyledButtonOwnProps extends StylesApiProps {
 
 export type UnstyledButtonProps<C extends ElementType = "button"> = PolymorphicProps<C, UnstyledButtonOwnProps>;
 
-const bloquear = (e: SyntheticEvent) => e.preventDefault();
+export const bloquear = (e: SyntheticEvent) => e.preventDefault();
+
+/** Parado por um instante, mas com o foco: `disabled` no <button> manda o foco para o começo da página. O clique (e o envio do formulário) não passa. */
+export const paradoComFoco = { "aria-disabled": true, onClick: bloquear } as const;
 
 /** Botão sem aparência: zera o estilo do navegador e mantém o foco visível. Base dos outros botões. */
 export function UnstyledButton<C extends ElementType = "button">(props: UnstyledButtonProps<C>) {

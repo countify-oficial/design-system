@@ -69,6 +69,7 @@ export const descricoes: Record<string, string> = {
   "Campos/PinInput": "Código com uma caixa por caractere.",
   "Campos/OneTimeCodeInput": "Código do autenticador num campo só, para colar e preencher sozinho.",
   "Campos/FilterBar": "Busca e filtros em linha; no celular, um botão que abre a folha.",
+  "Campos/FilterSelect": "Filtro de uma escolha: chip que abre as opções; na folha, vira campo.",
   "Campos/FormFooter": "Barra de salvar presa embaixo do formulário.",
   "Campos/SearchInput": "Busca no topo da lista: lupa, botão de limpar, Esc e atalho de teclado.",
   "Campos/TextInput": "Campo de texto com rótulo, ajuda e erro.",
