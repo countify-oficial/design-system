@@ -21,3 +21,8 @@ export const ChipsDeEscolha: Story = {
   ),
 };
 export const UmSo: Story = { name: "Um só (radio)", render: () => <Chip.Group label="Período" defaultValue={["hoje"]}><Chip value="hoje">Hoje</Chip><Chip value="ontem">Ontem</Chip><Chip value="semana">7 dias</Chip></Chip.Group> };
+const dias = [["seg", "Seg"], ["ter", "Ter"], ["qua", "Qua"], ["qui", "Qui"], ["sex", "Sex"], ["sab", "Sáb"], ["dom", "Dom"]] as const;
+export const MesmoTamanho: Story = {
+  name: "Do mesmo tamanho (minColWidth)",
+  render: () => <Chip.Group label="Dias" multiple minColWidth={64} defaultValue={["seg", "ter", "qua", "qui", "sex"]}>{dias.map(([v, dia]) => <Chip key={v} value={v}>{dia}</Chip>)}</Chip.Group>,
+};

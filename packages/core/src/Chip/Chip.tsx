@@ -3,6 +3,7 @@ import { useComponentProps } from "@countify-oficial/provider";
 import type { Size } from "@countify-oficial/tokens";
 import { createContext, useContext, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from "react";
 import { ChoiceGroup, type ChoiceGroupOwnProps } from "../ChoiceGroup/ChoiceGroup";
+import { SimpleGrid, type SimpleGridOwnProps } from "../SimpleGrid/SimpleGrid";
 import { useStyles, type StylesApiProps } from "../styles";
 import classes from "./Chip.module.css";
 
@@ -14,7 +15,7 @@ export interface ChipProps extends StylesApiProps<"root" | "input" | "label">, O
   children?: ReactNode;
 }
 
-const GrupoDeChips = createContext<{ valor: string[]; multiplo: boolean; alternar: (v: string) => void; nome: string } | null>(null);
+const GrupoDeChips = createContext<{ valor: string[]; multiplo: boolean; alternar: (v: string) => void; nome: string; emGrade: boolean } | null>(null);
 
 /** Chip de escolha: marca e desmarca, com o visual do mockup. */
 export function ChipItem(props: ChipProps) {
@@ -31,7 +32,7 @@ export function ChipItem(props: ChipProps) {
       }
     : { type: type ?? "checkbox", name, checked, onChange };
   return (
-    <span {...getStyles("root", { "--chip-radius": `var(--cf-radius-${radius})` })}>
+    <span data-fill={grupo?.emGrade || undefined} {...getStyles("root", { "--chip-radius": `var(--cf-radius-${radius})` })}>
       <input id={campo} value={value} {...rest} {...doGrupo} {...getStyles("input")} />
       <label htmlFor={campo} {...getStyles("label")}>{children}</label>
     </span>
@@ -45,17 +46,22 @@ export type ChipGroupProps = ChoiceGroupOwnProps &
     value?: string[] | undefined;
     defaultValue?: string[] | undefined;
     onChange?: ((value: string[]) => void) | undefined;
+    /** Chips do mesmo tamanho: largura mínima da coluna, como no SimpleGrid. Cabem quantos couberem, e o resto desce. Sem ela, cada um tem a largura do texto. */
+    minColWidth?: SimpleGridOwnProps["minColWidth"];
   };
 
 /** Grupo de chips em linha (os "Chips de escolha" do mockup). */
 export function ChipGroup(props: ChipGroupProps) {
-  const { multiple = false, value, defaultValue, onChange, orientation = "row", ...rest } = useComponentProps("ChipGroup", {}, props);
+  const { multiple = false, value, defaultValue, onChange, orientation = "row", minColWidth, gap = "sm", children, ...rest } = useComponentProps("ChipGroup", {}, props);
   const nome = useId();
   const [valor, setValor] = useControllableState<string[]>({ value, defaultValue: defaultValue ?? [], onChange });
   const alternar = (v: string) => setValor(multiple ? (valor.includes(v) ? valor.filter((x) => x !== v) : [...valor, v]) : [v]);
+  const emGrade = minColWidth !== undefined;
   return (
-    <GrupoDeChips value={{ valor, multiplo: multiple, alternar, nome }}>
-      <ChoiceGroup name="ChipGroup" role={multiple ? "group" : "radiogroup"} orientation={orientation} {...rest} />
+    <GrupoDeChips value={{ valor, multiplo: multiple, alternar, nome, emGrade }}>
+      <ChoiceGroup name="ChipGroup" role={multiple ? "group" : "radiogroup"} orientation={emGrade ? "row" : orientation} gap={gap} {...rest}>
+        {emGrade ? <SimpleGrid className={classes["grid"]} minColWidth={minColWidth} spacing={gap}>{children}</SimpleGrid> : children}
+      </ChoiceGroup>
     </GrupoDeChips>
   );
 }

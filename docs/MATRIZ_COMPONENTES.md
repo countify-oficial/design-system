@@ -170,7 +170,7 @@ Componente × plataforma. **ok**: igual nas três. **adaptado**: mesma API, comp
 | Checkbox (+ Group) | ok | ok | adaptado | na web, a caixa do sistema na cor de destaque (`accent-color`, como no mockup); no celular, desenhada (o React Native não tem caixa); `readOnly` só na web |
 | Radio (+ Group) | ok | ok | adaptado | igual ao Checkbox; `readOnly` no grupo, só na web |
 | Switch (+ Group) | ok | ok | adaptado | na web, desenhado com as medidas do mockup; no celular, o `Switch` do sistema nas cores da identidade, com a linha toda tocável; `readOnly` só na web |
-| Chip (+ Group) | ok | ok | ok | |
+| Chip (+ Group) | ok | ok | ok | `minColWidth` no grupo (chips do mesmo tamanho) só na web |
 | SegmentedControl | ok | ok | adaptado | na web, setas do teclado entre as opções (são radios) |
 | Rating | ok | ok | ok | a estrela foi acrescentada ao conjunto de ícones (não existia na 0.1.0) |
 | Slider, RangeSlider | ok | ok | adaptado | no celular, papel `adjustable`: o leitor de tela aumenta e diminui deslizando o dedo |
