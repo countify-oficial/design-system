@@ -8,7 +8,8 @@
     "dev": "storybook dev -p 6006",
     "build": "storybook build -o dist --quiet",
     "lint": "eslint .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "telas": "playwright test"
   },
   "devDependencies": {
     "@countify-oficial/carousel": "workspace:*",
@@ -17,14 +18,15 @@
     "@countify-oficial/core": "workspace:*",
     "@countify-oficial/dates": "workspace:*",
     "@countify-oficial/dropzone": "workspace:*",
-    "@countify-oficial/hooks": "workspace:*",
     "@countify-oficial/eslint-config": "workspace:*",
+    "@countify-oficial/hooks": "workspace:*",
     "@countify-oficial/modals": "workspace:*",
     "@countify-oficial/notifications": "workspace:*",
     "@countify-oficial/provider": "workspace:*",
     "@countify-oficial/spotlight": "workspace:*",
     "@countify-oficial/tokens": "workspace:*",
     "@countify-oficial/tsconfig": "workspace:*",
+    "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "10.6.5",
     "@storybook/addon-docs": "10.6.5",
     "@storybook/react-vite": "10.6.5",

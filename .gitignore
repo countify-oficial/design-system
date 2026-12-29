@@ -7,3 +7,4 @@ apps/*/out/
 *.tsbuildinfo
 .DS_Store
 .expo/
+test-results/

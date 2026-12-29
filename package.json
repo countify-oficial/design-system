@@ -12,9 +12,10 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "check": "turbo run build typecheck lint test",
+    "telas": "turbo run telas",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "git diff --quiet && turbo run build typecheck lint test && changeset publish"
+    "release": "sh scripts/pode-publicar.sh && turbo run build typecheck lint test && changeset publish"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
