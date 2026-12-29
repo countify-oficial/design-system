@@ -29,7 +29,7 @@
 }
 
 @media (hover: hover) {
-  .control:not(:disabled):not([aria-current="page"]):hover {
+  .control:not(:disabled, [aria-disabled="true"], [aria-current="page"]):hover {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }
 }
@@ -39,7 +39,7 @@
   outline-offset: var(--cf-focus-ring-offset);
 }
 
-.control:disabled {
+.control:is(:disabled, [aria-disabled="true"]) {
   color: var(--cf-color-text3);
   cursor: not-allowed;
 }

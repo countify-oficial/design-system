@@ -32,3 +32,31 @@ test("FilterSelect: busca com muitas opções; no celular, campo na folha", asyn
   await page.getByRole("button", { name: /Filtros/ }).click();
   await expect(page.getByRole("combobox", { name: "Estado" })).toHaveValue("Ceará");
 });
+
+test("seta parada da paginação: apagada e sem o realce do mouse", async ({ page }) => {
+  await page.goto("/iframe.html?id=navegação-pagination--padrao&viewMode=story");
+  await page.getByRole("button", { name: "Página 1", exact: true }).click();
+  const seta = page.getByRole("button", { name: "Página anterior" });
+  await expect(seta).toHaveAttribute("aria-disabled", "true");
+  const apagada = await page.evaluate(() => {
+    const e = document.body.appendChild(document.createElement("i"));
+    e.style.color = "var(--cf-color-text3)";
+    const cor = getComputedStyle(e).color;
+    e.remove();
+    return cor;
+  });
+  await expect(seta).toHaveCSS("color", apagada);
+  await seta.hover();
+  await expect(seta).toHaveCSS("background-image", "none");
+  // a que anda continua acesa
+  const proxima = page.getByRole("button", { name: "Próxima página" });
+  await proxima.hover();
+  await expect(proxima).not.toHaveCSS("background-image", "none");
+});
+
+test("botão de ícone carregando: sem o realce do mouse", async ({ page }) => {
+  await page.goto("/iframe.html?id=botões-actionicon--estados&viewMode=story");
+  const botao = page.locator('button[aria-busy="true"]').first();
+  await botao.hover();
+  await expect(botao).toHaveCSS("background-image", "none");
+});

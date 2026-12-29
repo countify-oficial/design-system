@@ -20,7 +20,7 @@
 }
 
 @media (hover: hover) {
-  .root:not([data-disabled]):hover {
+  .root:not([data-disabled], [aria-disabled="true"]):hover {
     background-image: linear-gradient(var(--cf-hover-veil), var(--cf-hover-veil));
   }
 }
