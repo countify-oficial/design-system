@@ -395,4 +395,4 @@ Valores que a identidade já usa, agora com nome nos tokens:
     alcançada pelas setas, no menu e nas listas, ganha por dentro o anel da cor principal.
 56. **Contorno igual nos quatro lados** (pedido do dono em 28/12/2026), sem valor novo: o fio, a borda grossa e o anel de foco
     vão ao ponto inteiro da tela mais próximo (`--cf-device-px`, com o zoom). Na escala 1,23, o anel de 2 dava 2,46 pontos, e
-    o Safari desenhava 2 de um lado e 3 do outro. Todo contorno usa essas três medidas; `pnpm telas` confere.
+    o Safari desenhava 2 de um lado e 3 do outro. Todo contorno usa essas três medidas; `pnpm telas` confere, e o `css.test.ts` do core reprova outra medida.

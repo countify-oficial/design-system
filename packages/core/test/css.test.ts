@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { breakpoints } from "@countify-oficial/tokens";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -44,5 +44,18 @@ describe("CSS dos componentes", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css).not.toMatch(/\b\d*\.?\d+m?s\b/);
     expect(css).not.toMatch(/font-family:(?!\s*var\(--cf-)/);
+  });
+});
+
+describe("contorno", () => {
+  // o Safari arredonda por fora e por dentro em separado: só estas três medidas vão a pontos inteiros da tela (tokens/src/css.ts)
+  it("todo anel, de qualquer pacote, usa uma das três medidas em pontos inteiros", () => {
+    const pacotes = fileURLToPath(new URL("../../", import.meta.url));
+    const folhas = readdirSync(pacotes).filter((p) => existsSync(`${pacotes}${p}/src`)).flatMap((p) =>
+      readdirSync(`${pacotes}${p}/src`, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".css")).map((f) => `${p}/src/${f}`));
+    // o véu do Tour (100vmax) cobre a tela inteira: não é contorno
+    const aneis = folhas.flatMap((f) => [...readFileSync(pacotes + f, "utf8").matchAll(/(?:[:,]|inset)\s*0 0 0 (?!100vmax)([^;,]+)/g)].map((m) => `${f}: ${m[1]}`));
+    expect(aneis.length).toBeGreaterThan(30);
+    expect(aneis.filter((a) => !/: var\(--cf-(border-thin|border-thick|focus-ring-width)\) /.test(a))).toEqual([]);
   });
 });
